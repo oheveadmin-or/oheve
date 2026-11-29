@@ -1,6 +1,7 @@
 import { pool } from '../config/database';
 import { sqlVisibleEmail } from '../auth/username';
 import { sqlIsPartner } from '../prestataire-subscription';
+import { sqlIsPhotolessProspect } from './prospect-visibility';
 
 export interface PrestaProfileRow {
   id: number;
@@ -131,6 +132,8 @@ export class PrestatairesRepository {
       conditions.push(`COALESCE(p.is_hidden, false)=false`);
       conditions.push(`COALESCE(p.is_suspended, false)=false`);
       conditions.push(`u.is_active=true`);
+      // Prospects importés sans aucune photo : masqués (pas supprimés), voir prospect-visibility.ts
+      conditions.push(`NOT ${sqlIsPhotolessProspect('p')}`);
       // TOUS les prestataires inscrits sont visibles dans l'annuaire, avec ou
       // sans abonnement actif (2026-11-08) : avant, un prestataire qui
       // publiait des reels pouvait être absent de sa catégorie côté client.

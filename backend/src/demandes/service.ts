@@ -3,6 +3,7 @@ import type { PoolClient } from 'pg';
 import { pool } from '../config/database';
 import { sqlVisibleEmail } from '../auth/username';
 import { sqlIsPartner } from '../prestataire-subscription/partner-sql';
+import { sqlIsPhotolessProspect } from '../prestataires/prospect-visibility';
 import { CONTENU_MAX, CONTENU_MIN, demandesConfig, DemandeStatut, STATUTS_OUVERTS } from './config';
 import { renderDemandeComplete } from './emails/demande-complete';
 import { renderDemandeVerrouillee } from './emails/demande-verrouillee';
@@ -68,7 +69,9 @@ export function prestaAbonneActif(row: {
   // Abonnement store (Apple/Google) ou offert par l'admin : la date de fin
   // stockée fait foi (pas de webhook Stripe pour le repasser à « canceled »).
   const id = row.presta_sub_id ?? '';
-  const horsStripe = id.startsWith('apple:') || id.startsWith('google:') || id === 'admin:grant';
+  // Accès offert par l'admin ≠ abonnement partenaire (voir partner-sql.ts).
+  if (id === 'admin:grant') return false;
+  const horsStripe = id.startsWith('apple:') || id.startsWith('google:');
   if (horsStripe && row.presta_current_period_end && new Date(row.presta_current_period_end).getTime() < Date.now()) {
     return false;
   }
@@ -764,6 +767,7 @@ export async function prestatairesSimilaires(demandeId: number, clientId: number
        AND p.user_id <> $2
        AND u.is_active = true AND u.role = 'prestataire'
        AND COALESCE(p.is_hidden,false) = false AND COALESCE(p.is_suspended,false) = false
+       AND NOT ${sqlIsPhotolessProspect('p')}
        AND NOT EXISTS (SELECT 1 FROM demandes x WHERE x.client_id = $3 AND x.prestataire_id = p.user_id)
        AND ($4::text IS NULL OR p.location_city ILIKE $4)
      ORDER BY ${SQL_ABONNE_ACTIF} DESC,

@@ -36,15 +36,36 @@ const FEATURES = [
 
 // ── Blocs partagés (hero, prix, features) ────────────────────────────────────
 function SubscribeHero({ priceLabel, offer }: { priceLabel: string; offer: PrestaOffer }) {
+  const { user } = useAuth();
+  // Compte créé par l'équipe (identifiant) en mode payant : dès l'entrée on
+  // explique que sa fiche est déjà référencée et que l'accès passe par
+  // l'abonnement — sinon il croit à un bug en tombant sur cet écran.
+  const welcome = mustPayBeforeAccess(user);
   return (
     <>
       {/* Hero */}
       <View style={styles.hero}>
         <View style={styles.badge}>
-          <ThemedText style={styles.badgeTxt}>ESPACE PRESTATAIRE</ThemedText>
+          <ThemedText style={styles.badgeTxt}>{welcome ? 'BIENVENUE SUR OHEVE' : 'ESPACE PRESTATAIRE'}</ThemedText>
         </View>
-        <ThemedText style={styles.heroTitle}>Développez votre activité{'\n'}sur Oheve</ThemedText>
-        <ThemedText style={styles.heroSub}>Accès complet à votre espace professionnel</ThemedText>
+        {welcome ? (
+          <>
+            <ThemedText style={styles.heroTitle}>Votre fiche est déjà{'\n'}sur Oheve</ThemedText>
+            <View style={styles.welcomeCard}>
+              <Ionicons name="checkmark-circle" size={20} color={C.saugeDark} />
+              <ThemedText style={styles.welcomeTxt}>
+                Votre entreprise est déjà référencée dans l&apos;application des futurs mariés.
+                Pour accéder à votre espace — gérer votre fiche et vos photos, répondre aux
+                messages, recevoir des rendez-vous — activez votre abonnement ci-dessous.
+              </ThemedText>
+            </View>
+          </>
+        ) : (
+          <>
+            <ThemedText style={styles.heroTitle}>Développez votre activité{'\n'}sur Oheve</ThemedText>
+            <ThemedText style={styles.heroSub}>Accès complet à votre espace professionnel</ThemedText>
+          </>
+        )}
       </View>
 
       {/* Offre de lancement : annoncée seulement tant qu'il reste des places. */}
@@ -550,6 +571,11 @@ const styles = StyleSheet.create({
   badgeTxt: { color: '#fff', fontWeight: '800', fontSize: 11, letterSpacing: 1.5 },
   heroTitle: { fontSize: 25, fontFamily: 'OheveSerif-Medium', color: C.textDark, textAlign: 'center', lineHeight: 33 },
   heroSub: { fontSize: 14, color: C.textLight, textAlign: 'center' },
+  welcomeCard: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: 10, alignSelf: 'stretch',
+    backgroundColor: C.saugePale, borderRadius: RADIUS.md, padding: 14, marginTop: 4,
+  },
+  welcomeTxt: { flex: 1, fontSize: 14, color: C.textDark, lineHeight: 21 },
 
   launchBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,

@@ -9,12 +9,19 @@
  * rend partenaires TOUS les profils du groupe.
  */
 
-/** Abonnement actif sur la ligne users `g` elle-même. */
+/**
+ * Abonnement actif sur la ligne users `g` elle-même.
+ *
+ * ⚠️ L'accès « offert » par l'admin (presta_sub_id = 'admin:grant') n'est PAS
+ * un abonnement partenaire : c'est juste un compte créé par l'équipe qui peut
+ * entrer dans l'app sans payer. Partenaire = abonnement réellement souscrit
+ * (Stripe, App Store, Google Play) — demande de l'utilisatrice 2026-11-25.
+ */
 export function sqlOwnSubActive(g: string): string {
   return `(COALESCE(${g}.presta_sub_status,'') IN ('trialing','active')
+    AND COALESCE(${g}.presta_sub_id,'') <> 'admin:grant'
     AND (COALESCE(${g}.presta_sub_id,'') NOT LIKE 'apple:%'
          AND COALESCE(${g}.presta_sub_id,'') NOT LIKE 'google:%'
-         AND COALESCE(${g}.presta_sub_id,'') <> 'admin:grant'
          OR ${g}.presta_current_period_end IS NULL
          OR ${g}.presta_current_period_end > NOW()))`;
 }
@@ -30,6 +37,8 @@ export function sqlIsPartner(u = 'u'): string {
   return `(${sqlOwnSubActive(u)} OR EXISTS (
     SELECT 1 FROM users ${g}
      WHERE ${g}.role = 'prestataire'
+       -- Un compte désactivé ne rend plus ses profils partenaires
+       AND ${g}.is_active IS NOT FALSE
        AND (${g}.id = ${groupe} OR ${g}.presta_owner_id = ${groupe})
        AND ${sqlOwnSubActive(g)}))`;
 }

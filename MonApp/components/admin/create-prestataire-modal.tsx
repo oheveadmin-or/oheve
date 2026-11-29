@@ -148,8 +148,8 @@ export function CreatePrestataireModal({ visible, token, onClose, onCreated }: P
     setCreated({
       ids: `Identifiants Oheve\nIdentifiant : ${login}\nMot de passe : ${password}`,
       info: mode === 'offert'
-        ? `Abonnement offert${months ? ` ${months} mois` : ' sans limite'} : la fiche est visible dans l'annuaire dès maintenant.`
-        : 'Mode payant : le prestataire active son abonnement depuis l\'app pour apparaître dans l\'annuaire.',
+        ? `Accès offert${months ? ` ${months} mois` : ' sans limite'} : la fiche est visible dans l'annuaire dès maintenant, SANS badge « Partenaire » (il le devient seulement s'il s'abonne).`
+        : 'Mode payant : le prestataire devra activer son abonnement à sa 1re connexion ; il sera alors « Partenaire ».',
       coverFailed,
     });
     reset();
@@ -277,8 +277,8 @@ export function CreatePrestataireModal({ visible, token, onClose, onCreated }: P
           <ModeOption
             selected={mode === 'offert'}
             onPress={() => setMode('offert')}
-            title="Abonnement offert"
-            text="Gratuit, aucun prélèvement. La fiche est visible dans l'annuaire dès la création."
+            title="Accès offert (non partenaire)"
+            text="Gratuit, aucun prélèvement. La fiche est visible dans l'annuaire dès la création, sans badge « Partenaire » : il le devient seulement s'il s'abonne lui-même."
           />
           {mode === 'offert' && (
             <View style={styles.chips}>
@@ -293,7 +293,7 @@ export function CreatePrestataireModal({ visible, token, onClose, onCreated }: P
             selected={mode === 'payant'}
             onPress={() => setMode('payant')}
             title="Abonnement payant"
-            text="Le prestataire se connecte et active lui-même son abonnement (39,99 €/mois après la période offerte) pour apparaître dans l'annuaire."
+            text="Le prestataire doit activer lui-même son abonnement (39,99 €/mois après la période offerte) dès sa 1re connexion ; il devient alors « Partenaire »."
           />
 
           <Pressable style={[styles.saveBtn, !canSave && { opacity: 0.45 }]} onPress={submit} disabled={!canSave}>

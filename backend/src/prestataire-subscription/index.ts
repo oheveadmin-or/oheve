@@ -57,9 +57,9 @@ export function isAdminGrant(subId?: string | null): boolean {
 }
 
 // ── Prestataire PARTENAIRE ──────────────────────────────────────────────────
-// Partenaire = abonnement en cours (essai ou payant, Stripe / store / offert
-// par l'admin). Seul un partenaire reçoit la prise de rendez-vous et le
-// paiement dans l'app. Un non-partenaire reste visible dans l'annuaire (après
+// Partenaire = abonnement en cours (essai ou payant, Stripe / store) — l'accès
+// « offert » par l'admin (admin:grant) n'en fait PAS un partenaire.
+// Seul un partenaire reçoit la prise de rendez-vous et le paiement dans l'app. Un non-partenaire reste visible dans l'annuaire (après
 // les partenaires) et joignable par message — via les « demandes » (4
 // offertes puis verrouillées, voir src/demandes). Même règle que SQL_ABONNE_ACTIF.
 // Les abonnements store / admin ont une date de fin locale qui fait foi
