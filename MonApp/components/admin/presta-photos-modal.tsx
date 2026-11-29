@@ -141,7 +141,7 @@ export function PrestaPhotosModal({ token, userId, name, onClose }: {
       while (next < items.length) {
         const it = items[next++];
         const res = await adminApi.uploadPrestatairePhoto(token, userId, it.uri, { caption: it.caption, inFeed: pendingInFeed });
-        if (res.success && res.data) { added++; setPhotos((p) => [...p, res.data as unknown as Photo]); }
+        if (res.success && res.data) { added++; setPhotos((p) => [res.data as unknown as Photo, ...p]); }
         else if ((res as { duplicate?: boolean }).duplicate) dupes++;
         else { errors.push(res.message ?? 'Erreur'); failed.push(it); }
         done++;
