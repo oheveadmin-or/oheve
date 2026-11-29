@@ -29,7 +29,7 @@ export interface PhotoRow {
 export class PhotosRepository {
   async findByPrestataire(prestataireId: number): Promise<PhotoRow[]> {
     const r = await pool.query(
-      `SELECT * FROM prestataire_photos WHERE prestataire_id=$1 ORDER BY is_cover DESC, created_at ASC`,
+      `SELECT * FROM prestataire_photos WHERE prestataire_id=$1 ORDER BY created_at DESC, id DESC`,
       [prestataireId]
     );
     return r.rows as PhotoRow[];

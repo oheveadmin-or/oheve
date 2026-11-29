@@ -170,7 +170,7 @@ export default function PortfolioScreen() {
             caption ? { caption } : undefined,
           );
           if (res?.success && res.data) {
-            setPhotos((prev) => [...prev, res.data as never]);
+            setPhotos((prev) => [res.data as never, ...prev]);
           } else if (res?.message) {
             failed += 1;
           }
