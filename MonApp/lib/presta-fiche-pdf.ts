@@ -12,6 +12,8 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
+import { thumbUrlFor } from '@/components/thumb-image';
+import { posterUrlFor } from '@/components/video-thumbnail';
 import { buildBrochureHtml, type BrochureMedia } from '@/lib/presta-brochure-html';
 import { prestatairesApi } from '@/services/auth/api';
 
@@ -118,6 +120,23 @@ async function videoThumb(url: string): Promise<string | null> {
   }
 }
 
+/**
+ * Photo affichée en petit dans le PDF (grille 3 colonnes ≈ 180 px, avatar) :
+ * on télécharge la miniature 720 px du serveur au lieu de la photo HD
+ * (≈ 10× plus légère → export bien plus rapide, PDF plus léger). Retombe sur
+ * l'original si la miniature n'est pas disponible.
+ */
+async function smallImage(url: string): Promise<string | null> {
+  const thumb = thumbUrlFor(url);
+  return (thumb && (await remoteToDataUri(thumb))) || remoteToDataUri(url);
+}
+
+/** Vidéo : l'aperçu déjà fabriqué par le serveur (sinon extraction sur le téléphone, lente). */
+async function videoPreview(url: string): Promise<string | null> {
+  const poster = posterUrlFor(url);
+  return (poster && (await smallImage(poster))) || videoThumb(url);
+}
+
 async function fontDataUri(mod: number): Promise<string | null> {
   try {
     const a = Asset.fromModule(mod);
@@ -154,10 +173,10 @@ export async function prepareFicheHtml(opts: {
 
   const [cover, avatar, media, docsRes, regular, semibold] = await Promise.all([
     coverUrl ? remoteToDataUri(coverUrl) : Promise.resolve(null),
-    avatarUrl ? (avatarUrl === coverUrl ? Promise.resolve('same') : remoteToDataUri(avatarUrl)) : Promise.resolve(null),
-    mapLimit(portfolio, 4, async (ph): Promise<BrochureMedia | null> => {
+    avatarUrl ? (avatarUrl === coverUrl ? Promise.resolve('same') : smallImage(avatarUrl)) : Promise.resolve(null),
+    mapLimit(portfolio, 6, async (ph): Promise<BrochureMedia | null> => {
       const video = ph.media_type === 'video';
-      const src = video ? await videoThumb(ph.url) : await remoteToDataUri(ph.url);
+      const src = video ? await videoPreview(ph.url) : await smallImage(ph.url);
       // Une vidéo sans miniature reste dans la grille (tuile sombre ▶).
       return src || video ? { src, caption: ph.caption, video } : null;
     }),
