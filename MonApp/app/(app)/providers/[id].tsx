@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { ThumbImage } from '@/components/thumb-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -344,7 +345,7 @@ export default function ProviderDetailScreen() {
             <View style={styles.heroTextWrap}>
               {/* Photo de profil du prestataire */}
               {profilePhoto && (
-                <Image source={{ uri: profilePhoto }} style={styles.heroAvatar} contentFit="cover" />
+                <ThumbImage source={{ uri: profilePhoto }} style={styles.heroAvatar} contentFit="cover" />
               )}
               <ThemedText style={styles.heroTitle} numberOfLines={2}>{display?.nom ?? '…'}</ThemedText>
               {isPartner && (
@@ -467,7 +468,7 @@ export default function ProviderDetailScreen() {
                     {item.media_type === 'video' ? (
                       <VideoThumbnail uri={item.url} iconSize={26} style={styles.galleryImage} />
                     ) : (
-                      <Image source={{ uri: item.url }} style={styles.galleryImage} contentFit="cover" />
+                      <ThumbImage source={{ uri: item.url }} style={styles.galleryImage} contentFit="cover" />
                     )}
                     {item.is_cover && (
                       <View style={styles.galleryBadge}>

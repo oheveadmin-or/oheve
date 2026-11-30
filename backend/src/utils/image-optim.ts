@@ -3,6 +3,7 @@ import path from 'path';
 import { NextFunction, Request, Response } from 'express';
 import type SharpType from 'sharp';
 import { logger } from './logger';
+import { ensureLocalFile } from './persistent-uploads';
 
 // sharp est un module natif : si son binaire ne se charge pas sur la plateforme
 // (ex. binaire Linux absent du déploiement), un import classique ferait crasher
@@ -28,6 +29,13 @@ function getSharp(): typeof SharpType | null {
 const MAX_DIM = 1600;
 const AVATAR_MAX_DIM = 800;
 const JPEG_QUALITY = 80;
+// Photos des prestataires et du site de mariage : gardées en HD (affichées en
+// plein écran). Les grilles utilisent la miniature « _thumb.jpg » (voir
+// serveThumbnails) : la HD ne ralentit donc pas les listes.
+const PHOTO_HD_DIM = 2560;
+const PHOTO_HD_QUALITY = 86;
+const THUMB_DIM = 720;
+const THUMB_QUALITY = 78;
 
 // En dessous de ce poids, une image est considérée déjà optimisée (utile pour
 // le passage sur les fichiers existants au démarrage).
@@ -49,7 +57,7 @@ function isOptimizableImage(filePath: string, mimetype?: string): boolean {
  * appliquée. Ne réécrit le fichier que si le résultat est plus léger.
  * Toute erreur (format exotique, fichier corrompu) laisse l'original intact.
  */
-export async function optimizeImageFile(filePath: string, maxDim: number = MAX_DIM): Promise<void> {
+export async function optimizeImageFile(filePath: string, maxDim: number = MAX_DIM, quality: number = JPEG_QUALITY): Promise<void> {
   const sharp = getSharp();
   if (!sharp) return;
   try {
@@ -64,10 +72,10 @@ export async function optimizeImageFile(filePath: string, maxDim: number = MAX_D
     if (ext === '.png') {
       out = await img.png({ compressionLevel: 9, palette: true, quality: 90 }).toBuffer();
     } else if (ext === '.webp') {
-      out = await img.webp({ quality: JPEG_QUALITY }).toBuffer();
+      out = await img.webp({ quality }).toBuffer();
     } else {
       // .jpg/.jpeg — et .heic/.heif si le libvips embarqué sait les lire
-      out = await img.jpeg({ quality: JPEG_QUALITY, mozjpeg: true }).toBuffer();
+      out = await img.jpeg({ quality, mozjpeg: true }).toBuffer();
     }
 
     if (out.length < original.size) {
@@ -82,10 +90,10 @@ export async function optimizeImageFile(filePath: string, maxDim: number = MAX_D
  * Middleware à placer juste après multer : compresse req.file s'il s'agit
  * d'une image. Les vidéos, PDF, GIF… passent tels quels.
  */
-export function optimizeUploadedImage(maxDim: number = MAX_DIM) {
+export function optimizeUploadedImage(maxDim: number = MAX_DIM, quality: number = JPEG_QUALITY) {
   return async (req: Request, _res: Response, next: NextFunction) => {
     if (req.file?.path && isOptimizableImage(req.file.path, req.file.mimetype)) {
-      await optimizeImageFile(req.file.path, maxDim);
+      await optimizeImageFile(req.file.path, maxDim, quality);
       try {
         req.file.size = (await fs.promises.stat(req.file.path)).size;
       } catch { /* taille d'origine conservée */ }
@@ -95,6 +103,62 @@ export function optimizeUploadedImage(maxDim: number = MAX_DIM) {
 }
 
 export const optimizeAvatarUpload = () => optimizeUploadedImage(AVATAR_MAX_DIM);
+/** Photos portfolio / reels / site de mariage : version HD conservée. */
+export const optimizePhotoUpload = () => optimizeUploadedImage(PHOTO_HD_DIM, PHOTO_HD_QUALITY);
+
+// ── Miniatures à la demande ─────────────────────────────────────────────────
+// « photos/abc.jpg » → « photos/abc_thumb.jpg » (720 px). Fabriquée au premier
+// appel depuis l'original (anciennes photos comprises), puis servie depuis le
+// disque. Non sauvegardée en base : après un redéploiement elle est simplement
+// refabriquée (≈50 ms), sans alourdir la base.
+const THUMB_RE = /^photos\/([^/]+)_thumb\.jpg$/;
+const THUMB_SOURCE_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.JPEG', '.PNG', '.WEBP'];
+const thumbJobs = new Map<string, Promise<void>>();
+
+async function buildThumb(base: string, dest: string): Promise<void> {
+  const sharp = getSharp();
+  if (!sharp) return;
+  for (const ext of THUMB_SOURCE_EXTS) {
+    const src = await ensureLocalFile(`photos/${base}${ext}`);
+    if (!src) continue;
+    const out = await sharp(src).rotate()
+      .resize(THUMB_DIM, THUMB_DIM, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: THUMB_QUALITY, mozjpeg: true })
+      .toBuffer();
+    const tmp = `${dest}.tmp_${process.pid}_${Date.now()}`;
+    await fs.promises.writeFile(tmp, out);
+    await fs.promises.rename(tmp, dest);
+    return;
+  }
+}
+
+/** Middleware monté sur /uploads AVANT restoreMissingUploads/express.static. */
+export function serveThumbnails() {
+  return async (req: Request, _res: Response, next: NextFunction) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    let rel: string;
+    try {
+      rel = decodeURIComponent(req.path).replace(/^\/+/, '');
+    } catch {
+      return next();
+    }
+    const m = THUMB_RE.exec(rel);
+    if (!m || rel.includes('..')) return next();
+    const dest = path.join(process.cwd(), 'uploads', rel);
+    if (fs.existsSync(dest)) return next();
+    let job = thumbJobs.get(rel);
+    if (!job) {
+      job = buildThumb(m[1], dest).finally(() => thumbJobs.delete(rel));
+      thumbJobs.set(rel, job);
+    }
+    try {
+      await job;
+    } catch (err) {
+      logger.warn({ err, rel }, 'Miniature impossible à fabriquer');
+    }
+    next(); // fichier créé → servi par express.static ; sinon 404 normal
+  };
+}
 
 function isHeic(filePath: string, mimetype?: string): boolean {
   if (mimetype === 'image/heic' || mimetype === 'image/heif') return true;
@@ -156,7 +220,7 @@ export async function optimizeExistingUploads(): Promise<void> {
   }
 
   const dirs: Array<{ dir: string; maxDim: number }> = [
-    { dir: path.join(base, 'photos'), maxDim: MAX_DIM },
+    { dir: path.join(base, 'photos'), maxDim: PHOTO_HD_DIM },
     { dir: path.join(base, 'avatars'), maxDim: AVATAR_MAX_DIM },
     { dir: path.join(base, 'chat'), maxDim: MAX_DIM },
   ];
@@ -177,7 +241,7 @@ export async function optimizeExistingUploads(): Promise<void> {
       try {
         const stat = await fs.promises.stat(filePath);
         if (stat.isFile() && stat.size > ALREADY_SMALL_BYTES) {
-          await optimizeImageFile(filePath, maxDim);
+          await optimizeImageFile(filePath, maxDim, maxDim === PHOTO_HD_DIM ? PHOTO_HD_QUALITY : JPEG_QUALITY);
           processed++;
         }
         done.add(key);

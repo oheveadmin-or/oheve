@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { ThumbImage } from '@/components/thumb-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -193,7 +194,7 @@ export default function ProvidersScreen() {
                     onPress={() => router.push(`/(app)/providers/${p.id}` as never)}
                   >
                     {(p.coverUrl || p.avatarUrl) ? (
-                      <Image source={{ uri: (p.coverUrl || p.avatarUrl)! }} style={styles.providerCardImg} contentFit="cover" />
+                      <ThumbImage source={{ uri: (p.coverUrl || p.avatarUrl)! }} style={styles.providerCardImg} contentFit="cover" />
                     ) : (
                       <View style={[styles.providerCardImg, { backgroundColor: C.beige, alignItems: 'center', justifyContent: 'center' }]}>
                         <Ionicons name="business-outline" size={36} color={C.saugeDark} />
@@ -239,7 +240,7 @@ export default function ProvidersScreen() {
                 onPress={() => router.push(`/(app)/providers/${p.id}` as never)}
               >
                 {(p.coverUrl || p.avatarUrl) ? (
-                  <Image source={{ uri: (p.coverUrl || p.avatarUrl)! }} style={styles.recentIcon} contentFit="cover" />
+                  <ThumbImage source={{ uri: (p.coverUrl || p.avatarUrl)! }} style={styles.recentIcon} contentFit="cover" />
                 ) : (
                   <View style={[styles.recentIcon, { alignItems: 'center', justifyContent: 'center' }]}>
                     <Ionicons name="business-outline" size={22} color={C.saugeDark} />

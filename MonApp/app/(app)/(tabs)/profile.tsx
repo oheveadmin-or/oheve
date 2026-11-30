@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { ThumbImage } from '@/components/thumb-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
@@ -477,7 +478,7 @@ function PrestataireInstaProfile() {
                   {item.media_type === 'video' ? (
                     <VideoThumbnail uri={item.url} style={{ width: '100%', height: '100%' }} />
                   ) : (
-                    <Image source={{ uri: item.url }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+                    <ThumbImage source={{ uri: item.url }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
                   )}
                   {item.is_cover && (
                     <View style={instaStyles.coverBadge}>

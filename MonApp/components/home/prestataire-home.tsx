@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { ThumbImage } from '@/components/thumb-image';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useState } from 'react';
@@ -391,7 +392,7 @@ export function PrestataireHome() {
                   style={[styles.photoThumb, item.is_cover && styles.photoThumbCover]}
                   onPress={() => router.push('/(app)/(tabs)/portfolio' as never)}
                 >
-                  <Image source={{ uri: item.url }} style={styles.photoImage} contentFit="cover" />
+                  <ThumbImage source={{ uri: item.url }} style={styles.photoImage} contentFit="cover" />
                   {item.is_cover && (
                     <View style={styles.photoCoverBadge}>
                       <Ionicons name="star" size={10} color="#fff" />

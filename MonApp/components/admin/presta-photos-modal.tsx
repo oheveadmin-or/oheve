@@ -7,6 +7,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { Image } from 'expo-image';
+import { ThumbImage } from '@/components/thumb-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
@@ -338,7 +339,7 @@ export function PrestaPhotosModal({ token, userId, name, onClose }: {
                     <Ionicons name="play-circle" size={34} color="#fff" />
                   </View>
                 ) : (
-                  <Image source={{ uri: p.url }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                  <ThumbImage source={{ uri: p.url }} style={StyleSheet.absoluteFill} contentFit="cover" />
                 )}
                 <View style={styles.badges}>
                   {p.is_cover ? (

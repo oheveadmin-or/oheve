@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
+import { ThumbImage } from '@/components/thumb-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
@@ -311,7 +312,7 @@ function ProviderModal({
                 {providerPosts.map((p) => (
                   <View key={p.id} style={[provStyles.postThumb, { backgroundColor: p.bgColor }]}>
                     {p.mediaUri && p.mediaType === 'image' ? (
-                      <Image source={{ uri: p.mediaUri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                      <ThumbImage source={{ uri: p.mediaUri }} style={StyleSheet.absoluteFill} contentFit="cover" />
                     ) : (
                       <Ionicons name={catDef(p.category).icon} size={28} color="#929B83" />
                     )}
@@ -590,7 +591,7 @@ function ReelCardBase({
         <View style={reelStyles.authorRow}>
           <View style={[reelStyles.avatar, { backgroundColor: catColor }]}>
             {post.authorPhoto ? (
-              <Image source={{ uri: post.authorPhoto }} style={reelStyles.avatarImg} contentFit="cover" />
+              <ThumbImage source={{ uri: post.authorPhoto }} style={reelStyles.avatarImg} contentFit="cover" />
             ) : (
               <ThemedText style={reelStyles.avatarTxt}>{post.author[0]}</ThemedText>
             )}
@@ -681,7 +682,7 @@ const GridCard = memo(function GridCard({
       {post.mediaUri && isVideo ? (
         <VideoThumbnail uri={post.mediaUri} iconSize={0} style={StyleSheet.absoluteFill} />
       ) : post.mediaUri ? (
-        <Image source={{ uri: post.mediaUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+        <ThumbImage source={{ uri: post.mediaUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
       ) : (
         <View style={[StyleSheet.absoluteFill, gridStyles.placeholder]}>
           <Ionicons name={catDef(post.category).icon} size={40} color="#929B83" />
@@ -803,7 +804,7 @@ function PostDetailModal({
             >
               <View style={[detailStyles.avatar, { backgroundColor: catColor }]}>
                 {post.authorPhoto ? (
-                  <Image source={{ uri: post.authorPhoto }} style={detailStyles.avatarImg} contentFit="cover" />
+                  <ThumbImage source={{ uri: post.authorPhoto }} style={detailStyles.avatarImg} contentFit="cover" />
                 ) : (
                   <ThemedText style={detailStyles.avatarTxt}>{post.author[0]}</ThemedText>
                 )}

@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
+
+import { ThumbImage } from '@/components/thumb-image';
 import { useEffect, useState } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
@@ -119,7 +121,7 @@ export function VideoThumbnail({ uri, style, iconSize = 30 }: VideoThumbnailProp
   return (
     <View style={[vtStyles.wrap, style]}>
       {!useLocal && serverPoster ? (
-        <Image
+        <ThumbImage
           source={{ uri: serverPoster }}
           style={StyleSheet.absoluteFill}
           contentFit="cover"

@@ -30,7 +30,7 @@ import { weddingSitesRoutes } from './wedding-sites';
 import { rsvpRoutes } from './rsvp/rsvp.routes';
 import { healthRoutes } from './routes/health.routes';
 import { subscriptionRoutes } from './subscriptions';
-import { optimizeExistingUploads } from './utils/image-optim';
+import { optimizeExistingUploads, serveThumbnails } from './utils/image-optim';
 import { optimizeExistingVideos } from './utils/video-optim';
 import { backfillStoredFiles, restoreMissingUploads } from './utils/persistent-uploads';
 import { PhotosRepository } from './prestataires/photos.repository';
@@ -121,6 +121,7 @@ app.use(express.json({ limit: '2mb' }));
 // Les fichiers uploadés ont un nom unique (jamais réécrits sous le même nom) :
 // cache long + immutable → l'app ne retélécharge pas les mêmes photos à chaque
 // affichage du feed / d'un portfolio.
+app.use('/uploads', serveThumbnails());
 app.use('/uploads', restoreMissingUploads());
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads'), {
   maxAge: '30d',

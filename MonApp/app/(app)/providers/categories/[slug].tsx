@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { ThumbImage } from '@/components/thumb-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -335,7 +336,7 @@ export default function CategoryProvidersScreen() {
                 onPress={() => router.push(`/(app)/providers/${p.user_id}` as never)}
               >
                 {prestaPhoto(p) ? (
-                  <Image source={{ uri: prestaPhoto(p)! }} style={styles.cardThumb} contentFit="cover" />
+                  <ThumbImage source={{ uri: prestaPhoto(p)! }} style={styles.cardThumb} contentFit="cover" />
                 ) : (
                   <View style={[styles.cardThumb, styles.cardThumbPlaceholder]}>
                     <Ionicons name="business-outline" size={22} color={C.sauge} />

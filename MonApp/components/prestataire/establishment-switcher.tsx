@@ -8,6 +8,7 @@
  */
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { ThumbImage } from '@/components/thumb-image';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable,
@@ -124,7 +125,7 @@ export function EstablishmentSwitcher({ visible, onClose, startAdding = false }:
                           accessibilityLabel={`Ouvrir ${name}`}
                         >
                           {e.cover_url ? (
-                            <Image source={{ uri: e.cover_url }} style={styles.avatar} contentFit="cover" />
+                            <ThumbImage source={{ uri: e.cover_url }} style={styles.avatar} contentFit="cover" />
                           ) : (
                             <View style={[styles.avatar, styles.avatarFallback]}>
                               <ThemedText style={styles.avatarLetter}>{name[0]?.toUpperCase()}</ThemedText>

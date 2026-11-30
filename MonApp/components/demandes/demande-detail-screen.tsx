@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
+import { ThumbImage } from '@/components/thumb-image';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
@@ -180,7 +181,7 @@ export function DemandeDetailScreen() {
             </ThemedText>
             {similaires.prestataires.map((p) => (
               <Pressable key={p.user_id} style={styles.simRow} onPress={() => router.push(`/(app)/providers/${p.user_id}` as never)}>
-                {p.cover_url ? <Image source={{ uri: p.cover_url }} style={styles.simImg} /> : <View style={[styles.simImg, { backgroundColor: C.saugePale }]} />}
+                {p.cover_url ? <ThumbImage source={{ uri: p.cover_url }} style={styles.simImg} /> : <View style={[styles.simImg, { backgroundColor: C.saugePale }]} />}
                 <View style={{ flex: 1 }}>
                   <ThemedText style={styles.simName} numberOfLines={1}>{p.business_name}</ThemedText>
                   {p.city ? <ThemedText style={styles.muted} numberOfLines={1}>{p.city}</ThemedText> : null}
