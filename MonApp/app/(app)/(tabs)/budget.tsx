@@ -17,6 +17,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Circle, G, Svg } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PremiumGate } from '@/components/premium-gate';
 import { ScreenLayout } from '@/components/screen-layout';
 import { ThemedText } from '@/components/themed-text';
 import { KeyboardDoneBar, keyboardDoneProps } from '@/components/ui/keyboard-done-bar';
@@ -53,7 +54,12 @@ const STATUS_COLOR = { safe: C.sauge, warning: '#D4A853', danger: '#C0503A' };
 const TYPE_LABELS = { acompte: 'Acompte', solde: 'Solde final', depense: 'Dépense' };
 const TYPE_COLORS = { acompte: '#D4A853', solde: C.sauge, depense: C.textMid };
 
+// Budget réservé aux comptes Premium (comme le Plan de table et le Site).
 export default function BudgetScreen() {
+  return <PremiumGate feature="Budget" icon="wallet-outline"><BudgetContent /></PremiumGate>;
+}
+
+function BudgetContent() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const overline = isWedding(user?.event_type) ? 'Mon mariage' : `Ma ${eventConfig(user?.event_type).label}`;
