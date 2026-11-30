@@ -19,7 +19,10 @@ import path from 'path';
 
 import { pool } from '../config/database';
 
-const SOURCES = ['lieux-paris', 'lieux-lyon', 'lieux-marseille-aix'];
+// --traiteurs → liste des traiteurs casher importés (demande 2026-11-30)
+const SOURCES = process.argv.includes('--traiteurs')
+  ? ['traiteurs-casher-paris']
+  : ['lieux-paris', 'lieux-lyon', 'lieux-marseille-aix'];
 
 const TARGETS_SQL = `
   SELECT u.id AS user_id, api.source, u.nom, u.username, p.id AS profile_id
@@ -41,7 +44,7 @@ async function main() {
      WHERE api.source = ANY($1) GROUP BY 1 ORDER BY 1`, [SOURCES]);
   const targets = await pool.query(TARGETS_SQL, [SOURCES]);
 
-  console.log('📋 Fiches importées (lieux) :');
+  console.log(`📋 Fiches importées (${SOURCES.join(', ')}) :`);
   for (const r of all.rows) {
     const del = targets.rows.filter((t) => t.source === r.source).length;
     console.log(`   • ${r.source} : ${r.n} au total → ${del} sans photo à supprimer, ${r.n - del} gardées`);
