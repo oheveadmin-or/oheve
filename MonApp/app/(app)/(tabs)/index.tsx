@@ -282,26 +282,30 @@ export default function DashboardScreen() {
     ]);
   }, []);
 
+  // Dépend du jeton seulement (pas de l'objet user, recréé à chaque mise à
+  // jour du profil) et requêtes en parallèle : avant, 6 appels l'un après
+  // l'autre à chaque changement du profil.
+  const photosToken = user?.accessToken;
   useEffect(() => {
-    if (!user?.accessToken) return;
-    prestatairesApi.list(user.accessToken)
+    if (!photosToken) return;
+    let alive = true;
+    prestatairesApi.list(photosToken)
       .then(async (res) => {
         if (!res?.success || !Array.isArray(res.data)) return;
-        const all: ProviderPhoto[] = [];
-        for (const presta of res.data.slice(0, 5)) {
+        const lists = await Promise.all(res.data.slice(0, 5).map(async (presta: { user_id: number; business_name: string }) => {
           try {
-            const photosRes = await prestatairesApi.getPhotos(user.accessToken, presta.user_id);
+            const photosRes = await prestatairesApi.getPhotos(photosToken, presta.user_id);
             if (photosRes?.success && Array.isArray(photosRes.data)) {
-              for (const p of photosRes.data) {
-                all.push({ ...p, prestataire_name: presta.business_name, prestataire_id: presta.user_id });
-              }
+              return photosRes.data.map((p: ProviderPhoto) => ({ ...p, prestataire_name: presta.business_name, prestataire_id: presta.user_id }));
             }
           } catch { /* ignoré */ }
-        }
-        setProviderPhotos(all);
+          return [] as ProviderPhoto[];
+        }));
+        if (alive) setProviderPhotos(lists.flat());
       })
       .catch(() => {});
-  }, [user]);
+    return () => { alive = false; };
+  }, [photosToken]);
 
   // Recalcule la progression depuis la liste courante (locale ou serveur).
   const refreshTodoStats = useCallback((tasks: TodoTask[]) => {

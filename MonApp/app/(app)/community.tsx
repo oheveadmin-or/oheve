@@ -196,7 +196,8 @@ export default function CommunityScreen() {
         for (const id of Object.keys(next)) if (Number(id) >= minId) delete next[Number(id)];
       }
       for (const m of latest) next[m.id] = m;
-      return next;
+      // Rien de neuf : même objet, pas de nouveau rendu du salon toutes les 3 s.
+      return JSON.stringify(next) === JSON.stringify(prev) ? prev : next;
     });
     if (opts.reset || !loadedOnce.current) setHasMore(!!res.has_more);
     loadedOnce.current = true;

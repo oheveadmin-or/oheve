@@ -52,14 +52,21 @@ function resolveFont(style: StyleProp<TextStyle>, parent: Parent) {
   return { size, weight, extra: { fontFamily, fontWeight: 'normal' as const } };
 }
 
+// Le texte n'a que du texte brut comme enfants (cas de loin le plus courant) :
+// aucun Text imbriqué ne lira le contexte, inutile d'ajouter un Provider.
+// Une couche de composant en moins pour chaque texte de l'app (sensible sur
+// Android, où un écran en affiche des centaines).
+function hasOnlyPlainChildren(children: unknown): boolean {
+  if (children == null || typeof children === 'string' || typeof children === 'number' || typeof children === 'boolean') return true;
+  return Array.isArray(children) && children.every(hasOnlyPlainChildren);
+}
+
 function Text(props: TextProps & { ref?: Ref<RN.Text> }) {
   const parent = useContext(ParentText);
   const { size, weight, extra } = resolveFont(props.style, parent);
-  return (
-    <ParentText.Provider value={{ size, weight }}>
-      <RN.Text {...props} style={extra ? [props.style, extra] : props.style} />
-    </ParentText.Provider>
-  );
+  const text = <RN.Text {...props} style={extra ? [props.style, extra] : props.style} />;
+  if (hasOnlyPlainChildren(props.children)) return text;
+  return <ParentText.Provider value={{ size, weight }}>{text}</ParentText.Provider>;
 }
 
 function OheveTextInput(props: TextInputProps & { ref?: Ref<RN.TextInput> }) {

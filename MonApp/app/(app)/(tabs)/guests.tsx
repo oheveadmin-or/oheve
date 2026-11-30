@@ -5,7 +5,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as XLSX from 'xlsx';
 
@@ -500,11 +500,78 @@ export default function GuestsScreen() {
   const statusLabel: Record<GuestStatus, string> = { confirmed: 'Confirme', declined: 'Refuse' };
   const statusColor: Record<GuestStatus, string>  = { confirmed: '#747E68', declined: '#C17E7E' };
 
+  const renderGuest = ({ item: guest }: { item: Guest }) => {
+    const attendingEvents = guest.events
+      ? Object.entries(guest.events).filter(([, ev]) => ev.attending).map(([id]) => id)
+      : guest.manualEventId ? [guest.manualEventId] : [];
+
+    const details = [`${guest.guestCount} personne${guest.guestCount > 1 ? 's' : ''}`];
+    if (guest.table) details.push(`Table ${guest.table}`);
+    if (!guest.fromRSVP) details.push(guest.group);
+
+    return (
+      <Pressable
+        style={({ pressed }) => [styles.guestCard, pressed && styles.guestCardPressed]}
+        onLongPress={() => onDeleteGuest(guest.id)}
+      >
+        <View style={styles.guestIconWrap}>
+          <Ionicons name="people-outline" size={11} color="#929B83" />
+        </View>
+        <View style={styles.guestBody}>
+          <View style={styles.guestTopRow}>
+            <ThemedText style={styles.guestName} numberOfLines={1}>{guest.name}</ThemedText>
+            <View style={styles.guestRightSide}>
+              <ThemedText style={[styles.statusBadge, { color: statusColor[guest.status] }]} numberOfLines={1}>
+                {statusLabel[guest.status]}
+              </ThemedText>
+            </View>
+          </View>
+          <ThemedText style={styles.guestDetails} numberOfLines={1}>
+            {details.join(' • ')}{guest.email ? ` • ${guest.email}` : ''}
+          </ThemedText>
+          {attendingEvents.length > 0 && (
+            <View style={styles.guestEventRow}>
+              {attendingEvents.map((id) => (
+                <View key={id} style={styles.guestEventTag}>
+                  <ThemedText style={styles.guestEventTagText}>{eventEmoji(id)} {eventLabel(id)}</ThemedText>
+                </View>
+              ))}
+            </View>
+          )}
+          {guest.fromRSVP && <ThemedText style={styles.rsvpBadge}>RSVP site</ThemedText>}
+        </View>
+        {mySiteLinks && (
+          <Pressable onPress={() => sendGuestInvitation(guest)} hitSlop={8} style={styles.guestDeleteBtn} accessibilityLabel={`Envoyer l'invitation à ${guest.name}`}>
+            <Ionicons name="paper-plane-outline" size={15} color="#747E68" />
+          </Pressable>
+        )}
+        <Pressable onPress={() => onDeleteGuest(guest.id)} hitSlop={8} style={styles.guestDeleteBtn}>
+          <Ionicons name="trash-outline" size={14} color="#ece8e0" />
+        </Pressable>
+      </Pressable>
+    );
+  };
+
   // ── Render ───────────────────────────────────────────────────────────────────
 
   return (
     <ScreenLayout constrainWidth={false} edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerStyle={[styles.pageContent, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+      {/* Liste virtualisée : seuls les invités proches de l'écran sont dessinés
+          (avant : toute la liste d'un coup → écran lent sur Android dès
+          quelques centaines d'invités). En-tête et pied de page inchangés. */}
+      <FlatList
+        data={filtered}
+        keyExtractor={(g) => g.id}
+        renderItem={renderGuest}
+        ItemSeparatorComponent={GuestSeparator}
+        contentContainerStyle={[styles.pageContent, { paddingBottom: Math.max(insets.bottom, 8) }]}
+        keyboardShouldPersistTaps="handled"
+        initialNumToRender={15}
+        maxToRenderPerBatch={15}
+        windowSize={9}
+        removeClippedSubviews={Platform.OS === 'android'}
+        ListHeaderComponent={
+          <>
         <Pressable style={styles.homeButton} onPress={() => router.replace('/(app)/(tabs)')}>
           <ThemedText style={styles.homeButtonText}>← Retour a l accueil</ThemedText>
         </Pressable>
@@ -714,9 +781,9 @@ export default function GuestsScreen() {
           </View>
         )}
 
-        {/* Guest list */}
-        <View style={styles.listContent}>
-          {filtered.length === 0 && (
+          </>
+        }
+        ListEmptyComponent={
             <View style={styles.emptyState}>
               <ThemedText style={styles.emptyText}>
                 {eventFilter !== 'all'
@@ -724,67 +791,15 @@ export default function GuestsScreen() {
                   : 'Aucun invité — synchronisez votre site ou ajoutez manuellement'}
               </ThemedText>
             </View>
-          )}
-          {filtered.map((guest) => {
-            const attendingEvents = guest.events
-              ? Object.entries(guest.events).filter(([, ev]) => ev.attending).map(([id]) => id)
-              : guest.manualEventId ? [guest.manualEventId] : [];
-
-            const details = [`${guest.guestCount} personne${guest.guestCount > 1 ? 's' : ''}`];
-            if (guest.table) details.push(`Table ${guest.table}`);
-            if (!guest.fromRSVP) details.push(guest.group);
-
-            return (
-              <Pressable
-                key={guest.id}
-                style={({ pressed }) => [styles.guestCard, pressed && styles.guestCardPressed]}
-                onLongPress={() => onDeleteGuest(guest.id)}
-              >
-                <View style={styles.guestIconWrap}>
-                  <Ionicons name="people-outline" size={11} color="#929B83" />
-                </View>
-                <View style={styles.guestBody}>
-                  <View style={styles.guestTopRow}>
-                    <ThemedText style={styles.guestName} numberOfLines={1}>{guest.name}</ThemedText>
-                    <View style={styles.guestRightSide}>
-                      <ThemedText style={[styles.statusBadge, { color: statusColor[guest.status] }]} numberOfLines={1}>
-                        {statusLabel[guest.status]}
-                      </ThemedText>
-                    </View>
-                  </View>
-                  <ThemedText style={styles.guestDetails} numberOfLines={1}>
-                    {details.join(' • ')}{guest.email ? ` • ${guest.email}` : ''}
-                  </ThemedText>
-                  {attendingEvents.length > 0 && (
-                    <View style={styles.guestEventRow}>
-                      {attendingEvents.map((id) => (
-                        <View key={id} style={styles.guestEventTag}>
-                          <ThemedText style={styles.guestEventTagText}>{eventEmoji(id)} {eventLabel(id)}</ThemedText>
-                        </View>
-                      ))}
-                    </View>
-                  )}
-                  {guest.fromRSVP && <ThemedText style={styles.rsvpBadge}>RSVP site</ThemedText>}
-                </View>
-                {mySiteLinks && (
-                  <Pressable onPress={() => sendGuestInvitation(guest)} hitSlop={8} style={styles.guestDeleteBtn} accessibilityLabel={`Envoyer l'invitation à ${guest.name}`}>
-                    <Ionicons name="paper-plane-outline" size={15} color="#747E68" />
-                  </Pressable>
-                )}
-                <Pressable onPress={() => onDeleteGuest(guest.id)} hitSlop={8} style={styles.guestDeleteBtn}>
-                  <Ionicons name="trash-outline" size={14} color="#ece8e0" />
-                </Pressable>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <View style={styles.listFooter}>
-          <Pressable style={({ pressed }) => [styles.primaryBtn, pressed && styles.primaryBtnPressed]} onPress={() => setModalVisible(true)}>
-            <ThemedText style={styles.primaryBtnText}>+ Ajouter un invité</ThemedText>
-          </Pressable>
-        </View>
-      </ScrollView>
+        }
+        ListFooterComponent={
+          <View style={[styles.listFooter, { marginTop: 10 }]}>
+            <Pressable style={({ pressed }) => [styles.primaryBtn, pressed && styles.primaryBtnPressed]} onPress={() => setModalVisible(true)}>
+              <ThemedText style={styles.primaryBtnText}>+ Ajouter un invité</ThemedText>
+            </Pressable>
+          </View>
+        }
+      />
 
       {/* Modal : message d'invitation */}
       <Modal visible={templateModalVisible} animationType="fade" transparent onRequestClose={() => setTemplateModalVisible(false)}>
@@ -890,6 +905,10 @@ export default function GuestsScreen() {
       </Modal>
     </ScreenLayout>
   );
+}
+
+function GuestSeparator() {
+  return <View style={{ height: 4 }} />;
 }
 
 const styles = StyleSheet.create({

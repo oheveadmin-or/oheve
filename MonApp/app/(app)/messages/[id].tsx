@@ -704,7 +704,9 @@ export default function ChatScreen() {
         return;
       }
       if (json.success) {
-        setMessages(json.data);
+        // Rafraîchissement sans nouveauté : on garde la même liste, sinon toute
+        // la conversation se redessinait toutes les 4 s (saisie qui rame sur Android).
+        setMessages((prev) => (JSON.stringify(prev) === JSON.stringify(json.data) ? prev : json.data));
         if (!silent) setTimeout(() => flatRef.current?.scrollToEnd({ animated: false }), 50);
       }
     } catch {}

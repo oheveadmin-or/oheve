@@ -667,12 +667,11 @@ const GRID_GAP = 2;
 const CARD_W = (W - GRID_GAP) / 2;
 const CARD_H = Math.round(CARD_W * 1.4);
 
-function GridCard({
+const GridCard = memo(function GridCard({
   post,
   onOpen,
 }: {
   post: Post;
-  onLike?: (id: string) => void;
   onOpen: (id: string) => void;
 }) {
   const title = post.businessName || post.author;
@@ -718,7 +717,7 @@ function GridCard({
       </View>
     </Pressable>
   );
-}
+});
 
 const gridStyles = StyleSheet.create({
   card: {
@@ -1243,13 +1242,7 @@ export default function ExploreScreen() {
 
   useFocusEffect(useCallback(() => {
     loadFeed();
-    // Tant que l'écran Explore est visible, on rafraîchit les compteurs.
-    const timer = setInterval(refreshCounters, 8000);
-    const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') refreshCounters();
-    });
-    return () => { clearInterval(timer); sub.remove(); };
-  }, [loadFeed, refreshCounters]));
+  }, [loadFeed]));
 
   // ── Sync boutique reels into explore feed ────────────────────────────────
   useEffect(() => {
@@ -1309,12 +1302,18 @@ export default function ExploreScreen() {
   }, [posterKey]);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
+  // Lu par les gestionnaires ci-dessous : sans ça ils changeaient à chaque
+  // mise à jour des posts et toutes les tuiles/reels se redessinaient.
+  const postsRef = useRef(posts);
+  useEffect(() => {
+    postsRef.current = posts;
+  });
   const handleLike = useCallback((id: string) => {
     // Optimiste : on ajuste aussi le compteur (le serveur renvoie un compteur
     // qui inclut déjà notre like — ne jamais additionner les deux).
     // Les reels boutique sont ajustés par leur contexte : on ne touche que isLiked.
     const isBoutique = id.startsWith('boutique-');
-    const likedPost = posts.find((p) => p.id === id);
+    const likedPost = postsRef.current.find((p) => p.id === id);
     if (likedPost && !likedPost.isLiked) bumpAffinity(likedPost.category, 3);
     setPosts((prev) => prev.map((p) => (
       p.id === id
@@ -1349,13 +1348,13 @@ export default function ExploreScreen() {
           .finally(() => { pendingLikesRef.current.delete(id); });
       }
     }
-  }, [toggleReelLike, user?.accessToken, posts, bumpAffinity]);
+  }, [toggleReelLike, user?.accessToken, bumpAffinity]);
 
   const handleOpenPost = useCallback((id: string) => {
     setOpenedPostId(id);
-    const post = posts.find((p) => p.id === id);
+    const post = postsRef.current.find((p) => p.id === id);
     if (post) bumpAffinity(post.category, 1);
-  }, [posts, bumpAffinity]);
+  }, [bumpAffinity]);
 
   // Applique la liste serveur à un post, en gardant les commentaires optimistes
   // (envoyés à l'instant, pas encore confirmés) pour ne rien faire clignoter.
@@ -1533,6 +1532,27 @@ export default function ExploreScreen() {
   // plus que le précédent (bout du reel suivant visible, texte coupé en bas).
   const [reelH, setReelH] = useState(0);
   const reelsOpen = mode === 'reels';
+  // Compteurs (j'aime/commentaires) rafraîchis seulement quand ils sont À
+  // L'ÉCRAN (reels ou publication ouverte) : la grille ne les affiche pas.
+  // Avant : tout le fil (≈150 posts) retéléchargé toutes les 8 s même sur la
+  // grille → saccades sur Android à chaque rafraîchissement.
+  const countersVisible = isFocused && (reelsOpen || openedPostId != null);
+  useEffect(() => {
+    if (!countersVisible) return;
+    const timer = setInterval(refreshCounters, 10000);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') refreshCounters();
+    });
+    return () => { clearInterval(timer); sub.remove(); };
+  }, [countersVisible, refreshCounters]);
+  // Android : les reels ne sont montés que pendant qu'on les regarde. Montés
+  // cachés derrière la grille, leurs 3 lecteurs vidéo (ExoPlayer) tournaient
+  // en permanence et rendaient la grille lente. iOS garde le préchargement.
+  const mountReels = Platform.OS !== 'android' || reelsOpen;
+  const renderGridItem = useCallback(
+    ({ item }: { item: Post }) => <GridCard post={item} onOpen={handleOpenPost} />,
+    [handleOpenPost],
+  );
   // Index du reel affiché, calculé PENDANT le glissement (dès qu'il est à
   // moitié à l'écran) : la vidéo démarre sans attendre la fin de l'animation.
   const onReelsScroll = useCallback((e: { nativeEvent: { contentOffset: { y: number } } }) => {
@@ -1712,11 +1732,27 @@ export default function ExploreScreen() {
 
       {/* Grid mode */}
       {mode === 'grid' && (
-        <ScrollView
+        // Liste virtualisée : seules les tuiles proches de l'écran existent
+        // (avant : TOUTES les photos/vidéos montées d'un coup dans un
+        // ScrollView → mémoire saturée et défilement saccadé sur Android).
+        <FlatList
+          data={filtered}
+          keyExtractor={(p) => p.id}
+          renderItem={renderGridItem}
+          numColumns={2}
+          columnWrapperStyle={styles.gridRow}
           contentContainerStyle={[styles.gridContent, { paddingBottom: insets.bottom + 90 }]}
           showsVerticalScrollIndicator={false}
-        >
-          {filtered.length === 0 ? (
+          initialNumToRender={8}
+          maxToRenderPerBatch={6}
+          windowSize={7}
+          removeClippedSubviews={Platform.OS === 'android'}
+          getItemLayout={(_, index) => {
+            const row = Math.floor(index / 2);
+            return { length: CARD_H + GRID_GAP, offset: (CARD_H + GRID_GAP) * row, index };
+          }}
+          ListEmptyComponent={
+
             <View style={styles.emptyWrap}>
               <Ionicons name={query ? 'search-outline' : 'sparkles-outline'} size={44} color="#929B83" />
               <ThemedText style={styles.emptyTitle}>
@@ -1733,14 +1769,8 @@ export default function ExploreScreen() {
                 </Pressable>
               )}
             </View>
-          ) : (
-            <View style={styles.grid}>
-              {filtered.map((p) => (
-                <GridCard key={p.id} post={p} onLike={handleLike} onOpen={handleOpenPost} />
-              ))}
-            </View>
-          )}
-        </ScrollView>
+          }
+        />
       )}
 
       {/* Reels — monté dès l'ouverture d'Explore mais invisible tant qu'on est
@@ -1757,10 +1787,14 @@ export default function ExploreScreen() {
           if (h > 0 && Math.abs(h - reelH) > 0.5) setReelH(h);
         }}
       >
-        {reelH > 0 && (
+        {reelH > 0 && mountReels && (
           <FlatList
             // Filtres changés (catégorie, recherche) : liste neuve, repart du début.
             key={filterKey}
+            // Android (reels remontés à chaque ouverture) : on revient sur le
+            // reel où l'on s'était arrêté, sinon la vidéo active ne serait
+            // plus celle affichée.
+            initialScrollIndex={Math.max(0, filtered.findIndex((p) => p.id === activeReelId))}
             ref={viewRef}
             data={filtered}
             keyExtractor={(p) => p.id}
@@ -1913,7 +1947,7 @@ const styles = StyleSheet.create({
   subChipLblOn: { color: '#929B83' },
 
   gridContent: { paddingTop: 4 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  gridRow: { justifyContent: 'space-between' },
 
   emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 10 },
   emptyTitle: { fontSize: 18, fontWeight: '700', color: '#343630' },
