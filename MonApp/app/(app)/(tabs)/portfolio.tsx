@@ -158,7 +158,7 @@ export default function PortfolioScreen() {
     setUploading(true);
     let failed = 0;
     try {
-      // 3 envois en parallèle : bien plus rapide qu'un par un pour un lot.
+      // 4 envois en parallèle : bien plus rapide qu'un par un pour un lot.
       let next = 0;
       const worker = async () => { while (next < uris.length) { const uri = uris[next++];
         try {
@@ -179,7 +179,7 @@ export default function PortfolioScreen() {
           failed += 1;
         }
       } };
-      await Promise.all(Array.from({ length: Math.min(3, uris.length) }, worker));
+      await Promise.all(Array.from({ length: Math.min(4, uris.length) }, worker));
     } finally {
       setUploading(false);
     }

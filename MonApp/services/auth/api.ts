@@ -1,6 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 import { API_ENDPOINTS } from '@/constants/config';
+import { shrinkImageBlob, shrinkImageForUpload } from '@/lib/shrink-image';
 
 // ── Requêtes robustes ─────────────────────────────────────────────────────────
 // Toutes les requêtes passent par request() : jamais de throw vers les écrans,
@@ -123,7 +124,7 @@ export async function uploadFile(
   // Navigateur : FileSystem.uploadAsync n'existe pas, on envoie le blob via fetch.
   if (Platform.OS === 'web') {
     try {
-      const blob = await (await fetch(fileUri)).blob();
+      const blob = await shrinkImageBlob(await (await fetch(fileUri)).blob());
       const ext = (blob.type.split('/')[1] || 'bin').replace('quicktime', 'mov').replace('jpeg', 'jpg');
       const fd = new FormData();
       fd.append(fieldName, blob, `upload.${ext}`);
@@ -135,6 +136,8 @@ export async function uploadFile(
       return { success: false, message: 'Envoi impossible : vérifiez votre connexion internet, puis réessayez.' };
     }
   }
+  // Photo réduite à 2560 px sur le téléphone : ~5× moins de données à envoyer.
+  fileUri = await shrinkImageForUpload(fileUri);
   let result: FileSystem.FileSystemUploadResult;
   // Serveur momentanément indisponible (Railway redémarre pendant un
   // déploiement → 502 « Application failed to respond ») : on renvoie le

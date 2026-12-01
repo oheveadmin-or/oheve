@@ -40,6 +40,8 @@ const THUMB_QUALITY = 78;
 // En dessous de ce poids, une image est considérée déjà optimisée (utile pour
 // le passage sur les fichiers existants au démarrage).
 const ALREADY_SMALL_BYTES = 400 * 1024;
+// Une photo dans les dimensions et sous ce poids est gardée telle quelle à l'upload.
+const ALREADY_OPTIMIZED_BYTES = 1.5 * 1024 * 1024;
 
 const OPTIMIZABLE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif']);
 
@@ -62,6 +64,17 @@ export async function optimizeImageFile(filePath: string, maxDim: number = MAX_D
   if (!sharp) return;
   try {
     const original = await fs.promises.stat(filePath);
+    const ext0 = path.extname(filePath).toLowerCase();
+    // Déjà réduite par l'app (2560 px, JPEG ~0,7 Mo) : rien à gagner à la
+    // recompresser — on évite ~0,5–1 s de CPU et une 2e perte de qualité.
+    if ((ext0 === '.jpg' || ext0 === '.jpeg') && original.size <= ALREADY_OPTIMIZED_BYTES) {
+      const meta = await sharp(filePath).metadata();
+      if (
+        (meta.width ?? Infinity) <= maxDim &&
+        (meta.height ?? Infinity) <= maxDim &&
+        (!meta.orientation || meta.orientation === 1)
+      ) return;
+    }
     const img = sharp(filePath).rotate().resize(maxDim, maxDim, {
       fit: 'inside',
       withoutEnlargement: true,
