@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { ThumbImage } from '@/components/thumb-image';
+import { VideoThumbnail } from '@/components/video-thumbnail';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useState } from 'react';
@@ -120,7 +121,7 @@ export function PrestataireHome() {
   const { user } = useAuth();
   const offer = usePrestaOffer();
   const [profile, setProfile] = useState<PrestataireProfile | null>(null);
-  const [portfolioPhotos, setPortfolioPhotos] = useState<{ id: number; url: string; is_cover: boolean }[]>([]);
+  const [portfolioPhotos, setPortfolioPhotos] = useState<{ id: number; url: string; is_cover: boolean; media_type?: string }[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -371,7 +372,7 @@ export function PrestataireHome() {
           </View>
 
           <FlatList
-            data={[{ id: 'add', url: '', is_cover: false }, ...portfolioPhotos.map((p) => ({ id: String(p.id), url: p.url, is_cover: p.is_cover }))]}
+            data={[{ id: 'add', url: '', is_cover: false, media_type: 'image' }, ...portfolioPhotos.map((p) => ({ id: String(p.id), url: p.url, is_cover: p.is_cover, media_type: p.media_type ?? 'image' }))]}
             horizontal
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => item.id}
@@ -392,7 +393,12 @@ export function PrestataireHome() {
                   style={[styles.photoThumb, item.is_cover && styles.photoThumbCover]}
                   onPress={() => router.push('/(app)/(tabs)/portfolio' as never)}
                 >
-                  <ThumbImage source={{ uri: item.url }} style={styles.photoImage} contentFit="cover" />
+                  {/* Une vidéo n'est pas une image : sans ça la case restait vide (beige). */}
+                  {item.media_type === 'video' ? (
+                    <VideoThumbnail uri={item.url} iconSize={22} style={styles.photoImage} />
+                  ) : (
+                    <ThumbImage source={{ uri: item.url }} style={styles.photoImage} contentFit="cover" />
+                  )}
                   {item.is_cover && (
                     <View style={styles.photoCoverBadge}>
                       <Ionicons name="star" size={10} color="#fff" />

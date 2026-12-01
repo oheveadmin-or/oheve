@@ -199,6 +199,9 @@ function NativeFeedVideo({
         style={StyleSheet.absoluteFill}
         contentFit={fit}
         nativeControls={nativeControls}
+        // Le plein écran natif lancé depuis une fenêtre (Modal) laisse un écran
+        // noir figé sur iOS : la fenêtre vidéo est déjà en grand, on le retire.
+        fullscreenOptions={{ enable: false }}
         onFirstFrameRender={() => setReady(true)}
         // Android : TextureView se déplace avec la liste pendant le défilement.
         // La SurfaceView par défaut est une fenêtre à part → vidéo qui « traîne »

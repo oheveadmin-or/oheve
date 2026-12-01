@@ -64,6 +64,10 @@ export default function PortfolioScreen() {
   const [pendingUri, setPendingUri] = useState<string | null>(null);
   const [pendingIsVideo, setPendingIsVideo] = useState(false);
 
+  // Mode « choisir la couverture » : le prochain toucher sur une photo de la
+  // grille la met en couverture (avant, seul un appui long caché le permettait).
+  const [pickingCover, setPickingCover] = useState(false);
+
   const tileSize = gridW > 0 ? (gridW - GAP * 2) / 3 : PHOTO_SIZE;
 
   const openCaption = (photo: Photo) => {
@@ -213,6 +217,78 @@ export default function PortfolioScreen() {
     );
   };
 
+  /** Couverture choisie depuis la fenêtre description : on la ferme d'abord,
+   *  sinon iOS n'affiche pas la question « reels ? » (deux fenêtres à la fois). */
+  const setCoverFromSheet = (photo: Photo) => {
+    setCaptionPhoto(null);
+    setTimeout(() => { setCover(photo.id); }, 450);
+  };
+
+  /** Importe UNE nouvelle photo depuis la galerie et en fait directement la
+   *  couverture (avant : le bouton « Aucune photo de couverture » ajoutait la
+   *  photo au portfolio sans la mettre en couverture → la couverture restait vide). */
+  const uploadNewCover = async () => {
+    if (!user?.accessToken) return;
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission requise', 'Autorisez l\'accès à votre galerie dans les Réglages.');
+      return;
+    }
+    let result: ImagePicker.ImagePickerResult;
+    try {
+      result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: false, quality: 0.85 });
+    } catch {
+      Alert.alert('Photo illisible', "La photo n'a pas pu être lue (parfois une image iCloud non téléchargée). Réessayez.");
+      return;
+    }
+    if (result.canceled || !result.assets.length) return;
+    // Laisse la galerie se refermer avant la question (sinon iOS l'ignore).
+    await new Promise((r) => setTimeout(r, 450));
+    const inFeed = await askCoverInFeed();
+    if (inFeed === null) return;
+    setUploading(true);
+    try {
+      const res = await uploadFile(
+        `${API_ENDPOINTS.prestataires}/me/photos`,
+        user.accessToken,
+        result.assets[0].uri,
+        'photo',
+        { asCover: 'true', inFeed: inFeed ? 'true' : 'false' },
+      );
+      if (res?.success && res.data) {
+        const added = { ...(res.data as Photo), is_cover: true, in_feed: inFeed };
+        setPhotos((prev) => [added, ...prev.map((p) => ({ ...p, is_cover: false }))]);
+      } else {
+        Alert.alert('Erreur', res?.message || 'La photo de couverture n\'a pas pu être envoyée. Réessayez.');
+      }
+    } catch {
+      Alert.alert('Erreur', 'Vérifiez votre connexion puis réessayez.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  /** Changer / choisir la couverture : photo du portfolio OU nouvelle photo. */
+  const startPickCover = () => {
+    const candidates = photos.filter((p) => !p.is_cover && p.media_type !== 'video');
+    showActionSheet('Photo de couverture', 'Quelle photo voulez-vous mettre en couverture ?', [
+      ...(candidates.length > 0
+        ? [{ text: 'Choisir dans mon portfolio', onPress: () => setPickingCover(true) }]
+        : []),
+      { text: 'Importer une nouvelle photo', onPress: uploadNewCover },
+    ]);
+  };
+
+  const onTilePress = (photo: Photo) => {
+    if (!pickingCover) { openCaption(photo); return; }
+    if (photo.media_type === 'video') {
+      Alert.alert('Vidéo', 'Une vidéo ne peut pas servir de couverture. Choisissez une photo.');
+      return;
+    }
+    setPickingCover(false);
+    if (!photo.is_cover) setCover(photo.id);
+  };
+
   /** Publier / retirer une photo des reels (elle reste dans le portfolio). */
   const toggleInFeed = async (photo: Photo) => {
     if (!user?.accessToken) return;
@@ -315,9 +391,25 @@ export default function PortfolioScreen() {
                 </Pressable>
                 <Pressable
                   style={styles.coverDeleteBtn}
-                  onPress={() => deletePhoto(coverPhoto.id)}
+                  onPress={() =>
+                    // Beaucoup supprimaient la couverture pour la « changer » et
+                    // se retrouvaient sans couverture : on propose de la remplacer.
+                    showActionSheet('Photo de couverture', 'Voulez-vous la remplacer par une autre photo, ou la supprimer ?', [
+                      { text: 'Changer la couverture', onPress: startPickCover },
+                      { text: 'Supprimer la photo', style: 'destructive', onPress: () => deletePhoto(coverPhoto.id) },
+                    ])
+                  }
                 >
                   <Ionicons name="trash-outline" size={16} color="#fff" />
+                </Pressable>
+                <Pressable
+                  style={styles.coverChangeBtn}
+                  onPress={startPickCover}
+                  hitSlop={6}
+                  accessibilityLabel="Changer la photo de couverture"
+                >
+                  <Ionicons name="swap-horizontal" size={14} color="#fff" />
+                  <ThemedText style={styles.coverBadgeText}>Changer</ThemedText>
                 </Pressable>
                 <View style={styles.coverCaptionBar}>
                   <Ionicons name="text-outline" size={13} color="#fff" />
@@ -327,13 +419,13 @@ export default function PortfolioScreen() {
                 </View>
               </Pressable>
             ) : (
-              <Pressable style={styles.coverEmpty} onPress={pickAndUpload}>
+              <Pressable style={styles.coverEmpty} onPress={startPickCover}>
                 <Ionicons name="image-outline" size={40} color="#929b83" />
                 <ThemedText style={styles.coverEmptyTitle}>
                   Aucune photo de couverture
                 </ThemedText>
                 <ThemedText style={styles.coverEmptyHint}>
-                  La première photo de votre portfolio sera mise en avant. Appuyez pour ajouter.
+                  Appuyez pour choisir une photo de votre portfolio ou en importer une nouvelle.
                 </ThemedText>
               </Pressable>
             )}
@@ -352,9 +444,19 @@ export default function PortfolioScreen() {
               )}
             </View>
 
-            <ThemedText style={styles.gridSubHint}>
-              Appuyez sur une photo pour ajouter une description
-            </ThemedText>
+            {pickingCover ? (
+              <View style={styles.pickCoverBanner}>
+                <Ionicons name="star" size={14} color="#fff" />
+                <ThemedText style={styles.pickCoverTxt}>Touchez la photo à mettre en couverture</ThemedText>
+                <Pressable onPress={() => setPickingCover(false)} hitSlop={10}>
+                  <ThemedText style={styles.pickCoverCancel}>Annuler</ThemedText>
+                </Pressable>
+              </View>
+            ) : (
+              <ThemedText style={styles.gridSubHint}>
+                Appuyez sur une photo pour ajouter une description
+              </ThemedText>
+            )}
 
             <View style={styles.grid} onLayout={(e) => setGridW(e.nativeEvent.layout.width)}>
               {/* Add photo tile */}
@@ -368,7 +470,7 @@ export default function PortfolioScreen() {
                 <Pressable
                   key={photo.id}
                   style={[styles.photoTile, { width: tileSize, height: tileSize }, photo.is_cover && styles.photoTileCover]}
-                  onPress={() => openCaption(photo)}
+                  onPress={() => onTilePress(photo)}
                   onLongPress={() =>
                     // Menu universel : sur Android, Alert.alert ne montrait que
                     // 3 choix sur 5 et « Supprimer » disparaissait.
@@ -507,6 +609,11 @@ export default function PortfolioScreen() {
               multiline
               maxLength={280}
               autoFocus
+              // Touche Entrée = valider (avant elle ajoutait des lignes vides
+              // et le texte disparaissait en haut de la case).
+              returnKeyType="done"
+              submitBehavior="blurAndSubmit"
+              onSubmitEditing={pendingUri ? confirmPendingUpload : saveCaption}
             />
             <ThemedText style={styles.captionCount}>{captionText.length}/280</ThemedText>
             <Pressable
@@ -520,6 +627,12 @@ export default function PortfolioScreen() {
                 <ThemedText style={styles.captionSaveTxt}>{pendingUri ? 'Publier la photo' : 'Enregistrer'}</ThemedText>
               )}
             </Pressable>
+            {captionPhoto && !captionPhoto.is_cover && captionPhoto.media_type !== 'video' && (
+              <Pressable style={styles.captionCoverBtn} onPress={() => setCoverFromSheet(captionPhoto)}>
+                <Ionicons name="star-outline" size={16} color="#5f6650" />
+                <ThemedText style={styles.captionCoverTxt}>Définir comme photo de couverture</ThemedText>
+              </Pressable>
+            )}
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -697,6 +810,24 @@ const styles = StyleSheet.create({
     backgroundColor: C.sauge, borderRadius: 14, paddingVertical: 15,
     alignItems: 'center', marginTop: 4,
   },
+  captionCoverBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    borderWidth: 1.5, borderColor: C.border, borderRadius: 14, paddingVertical: 13,
+  },
+  captionCoverTxt: { color: '#5f6650', fontWeight: '700', fontSize: 14 },
+  coverChangeBtn: {
+    position: 'absolute', right: 12, bottom: 44,
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 14,
+    paddingHorizontal: 11, paddingVertical: 6,
+  },
+  pickCoverBanner: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    backgroundColor: C.sauge, borderRadius: 12,
+    paddingHorizontal: 12, paddingVertical: 10, marginBottom: 10,
+  },
+  pickCoverTxt: { flex: 1, color: '#fff', fontWeight: '700', fontSize: 13 },
+  pickCoverCancel: { color: '#fff', fontWeight: '800', fontSize: 13, textDecorationLine: 'underline' },
   captionSaveTxt: { color: '#fff', fontWeight: '800', fontSize: 15 },
   photoCoverBadge: {
     position: 'absolute',

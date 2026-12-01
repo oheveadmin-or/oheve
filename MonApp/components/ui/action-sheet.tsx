@@ -30,7 +30,11 @@ export function showActionSheet(title: string | undefined, message: string | und
       .filter((i) => i >= 0);
     ActionSheetIOS.showActionSheetWithOptions(
       { title, message, options: labels, cancelButtonIndex: labels.length - 1, destructiveButtonIndex },
-      (idx) => { if (idx < choices.length) choices[idx].onPress?.(); },
+      // On attend la fin de l'animation de fermeture : une alerte ouverte
+      // pendant qu'iOS referme la feuille est ignorée en silence (ex. « Définir
+      // comme couverture » → question « reels ? » jamais affichée → rien ne
+      // se passait).
+      (idx) => { if (idx < choices.length) { const o = choices[idx]; setTimeout(() => o.onPress?.(), 450); } },
     );
     return;
   }

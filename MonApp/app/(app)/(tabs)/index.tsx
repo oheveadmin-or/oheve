@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { ThumbImage } from '@/components/thumb-image';
+import { VideoThumbnail } from '@/components/video-thumbnail';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
@@ -801,7 +802,11 @@ export default function DashboardScreen() {
                     style={styles.providerPhotoCard}
                     onPress={() => item.prestataire_id && router.push(`/(app)/providers/${item.prestataire_id}` as never)}
                   >
-                    <ThumbImage source={{ uri: item.url }} style={styles.providerPhotoImg} contentFit="cover" />
+                    {item.media_type === 'video' ? (
+                      <VideoThumbnail uri={item.url} iconSize={22} style={styles.providerPhotoImg} />
+                    ) : (
+                      <ThumbImage source={{ uri: item.url }} style={styles.providerPhotoImg} contentFit="cover" />
+                    )}
                     {item.prestataire_name && (
                       <View style={styles.providerPhotoLabel}>
                         <ThemedText style={styles.providerPhotoLabelText} numberOfLines={1}>
