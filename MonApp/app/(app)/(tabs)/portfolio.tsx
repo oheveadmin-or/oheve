@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenLayout } from '@/components/screen-layout';
 import { ThemedText } from '@/components/themed-text';
+import { showActionSheet } from '@/components/ui/action-sheet';
 import { VideoThumbnail } from '@/components/video-thumbnail';
 import { MyPrestaDocuments } from '@/components/presta-documents';
 import { askCoverInFeed } from '@/lib/ask-cover-in-feed';
@@ -369,15 +370,17 @@ export default function PortfolioScreen() {
                   style={[styles.photoTile, { width: tileSize, height: tileSize }, photo.is_cover && styles.photoTileCover]}
                   onPress={() => openCaption(photo)}
                   onLongPress={() =>
-                    Alert.alert(
+                    // Menu universel : sur Android, Alert.alert ne montrait que
+                    // 3 choix sur 5 et « Supprimer » disparaissait.
+                    showActionSheet(
                       photo.is_cover ? 'Photo de couverture' : photo.media_type === 'video' ? 'Vidéo' : 'Photo',
                       'Que voulez-vous faire ?',
                       [
                         { text: photo.caption ? 'Modifier la description' : 'Ajouter une description', onPress: () => openCaption(photo) },
                         // Une vidéo ne peut pas servir de couverture (affichée en image partout)
-                        !photo.is_cover && photo.media_type !== 'video'
-                          ? { text: 'Définir comme couverture', onPress: () => setCover(photo.id) }
-                          : { text: 'Annuler', style: 'cancel' },
+                        ...(!photo.is_cover && photo.media_type !== 'video'
+                          ? [{ text: 'Définir comme couverture', onPress: () => setCover(photo.id) }]
+                          : []),
                         {
                           text: photo.in_feed === false ? 'Publier dans les reels' : 'Retirer des reels',
                           onPress: () => toggleInFeed(photo),
@@ -387,8 +390,7 @@ export default function PortfolioScreen() {
                           style: 'destructive',
                           onPress: () => deletePhoto(photo.id),
                         },
-                        { text: 'Annuler', style: 'cancel' },
-                      ]
+                      ],
                     )
                   }
                 >

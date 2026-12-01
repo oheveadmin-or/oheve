@@ -8,18 +8,17 @@ import {
   Alert,
   Dimensions,
   Linking,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
   View,
 } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BookingModal } from '@/components/booking-modal';
-import { FeedVideo } from '@/components/feed-video';
+import { PhotoSwipeViewer } from '@/components/photo-swipe-viewer';
 import { PrestaDocumentsList } from '@/components/presta-documents';
 import { ThemedText } from '@/components/themed-text';
 import { VideoThumbnail } from '@/components/video-thumbnail';
@@ -66,7 +65,7 @@ export default function ProviderDetailScreen() {
   const [notes, setNotes] = useState('');
   const [added, setAdded] = useState(id ? isProviderInHome(id) : false);
   const [photos, setPhotos] = useState<Photo[]>([]);
-  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [apiRow, setApiRow] = useState<ApiRow | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   // Couverture renvoyée par la fiche (secours si la liste des photos échoue)
@@ -292,33 +291,8 @@ export default function ProviderDetailScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      {/* ── Modal plein écran photo ───────────────────────────────── */}
-      <Modal visible={!!selectedPhoto} transparent animationType="fade" onRequestClose={() => setSelectedPhoto(null)}>
-        <Pressable style={styles.modalOverlay} onPress={() => setSelectedPhoto(null)}>
-          {selectedPhoto && (
-            <AnimatedView entering={FadeIn.springify()} style={styles.modalImageWrap}>
-              {selectedPhoto.media_type === 'video' ? (
-                <FeedVideo
-                  uri={selectedPhoto.url}
-                  nativeControls
-                  startMuted={false}
-                  style={styles.modalImage}
-                />
-              ) : (
-                <Image source={{ uri: selectedPhoto.url }} style={styles.modalImage} contentFit="contain" />
-              )}
-              {selectedPhoto.caption ? (
-                <View style={styles.modalCaption}>
-                  <ThemedText style={styles.modalCaptionTxt}>{selectedPhoto.caption}</ThemedText>
-                </View>
-              ) : null}
-            </AnimatedView>
-          )}
-          <Pressable style={styles.modalClose} onPress={() => setSelectedPhoto(null)}>
-            <Ionicons name="close-circle" size={34} color="#fff" />
-          </Pressable>
-        </Pressable>
-      </Modal>
+      {/* ── Visionneuse plein écran : on glisse pour passer d'une photo à l'autre ── */}
+      <PhotoSwipeViewer media={photos} index={viewerIndex} onClose={() => setViewerIndex(null)} />
 
       {/* ── Header fixe AU-DESSUS du ScrollView ─────────────────── */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
@@ -339,7 +313,7 @@ export default function ProviderDetailScreen() {
 
         {/* ── Photo de couverture hero ─────────────────────────────── */}
         {heroUrl ? (
-          <Pressable style={styles.heroWrap} onPress={() => coverImage && setSelectedPhoto(coverImage)}>
+          <Pressable style={styles.heroWrap} onPress={() => { const i = coverImage ? photos.indexOf(coverImage) : -1; if (i >= 0) setViewerIndex(i); }}>
             <Image source={{ uri: heroUrl }} style={styles.heroImage} contentFit="cover" />
             <View style={styles.heroOverlay} />
             <View style={styles.heroTextWrap}>
@@ -459,11 +433,11 @@ export default function ProviderDetailScreen() {
               </ThemedText>
               {/* Grille façon Instagram : tout le portfolio visible d'un coup */}
               <View style={styles.galleryGrid}>
-                {photos.map((item) => (
+                {photos.map((item, i) => (
                   <Pressable
                     key={item.id}
                     style={[styles.galleryThumb, item.is_cover && styles.galleryThumbCover]}
-                    onPress={() => setSelectedPhoto(item)}
+                    onPress={() => setViewerIndex(i)}
                   >
                     {item.media_type === 'video' ? (
                       <VideoThumbnail uri={item.url} iconSize={26} style={styles.galleryImage} />
@@ -846,28 +820,4 @@ const styles = StyleSheet.create({
   },
   addBtnDone: { backgroundColor: C.textLight, shadowColor: C.textLight },
   addBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-
-  // Modal plein écran
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.92)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalImageWrap: {
-    width: SCREEN_WIDTH,
-    height: SCREEN_WIDTH * 1.2,
-  },
-  modalImage: { width: '100%', height: '100%' },
-  modalCaption: {
-    position: 'absolute', left: 16, right: 16, bottom: 24,
-    backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 12,
-    paddingHorizontal: 14, paddingVertical: 10,
-  },
-  modalCaptionTxt: { color: '#fff', fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  modalClose: {
-    position: 'absolute',
-    top: 56,
-    right: 20,
-  },
 });

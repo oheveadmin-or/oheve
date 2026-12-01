@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { C } from '@/constants/OheveTheme';
@@ -23,6 +24,8 @@ const ACTIONS = [
 
 export function QuickActionsSheet({ visible, onClose }: QuickActionsSheetProps) {
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   // « Site Mariage » → « Site Bar Mitsva » etc. selon l'événement du compte
   const base = ACTIONS.map((a) => (a.route === '/(app)/wedding-card' ? { ...a, label: siteTexts(user?.event_type).screenTitle } : a));
   const actions = user?.role === 'admin'
@@ -30,11 +33,17 @@ export function QuickActionsSheet({ visible, onClose }: QuickActionsSheetProps) 
     : base;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <Pressable style={styles.overlay} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={(event) => event.stopPropagation()}>
+        {/* Android : la feuille passait sous la barre de navigation système
+            (bouton « Fermer » / dernières actions inaccessibles) → marge du bas
+            = zone sûre, et défilement si l'écran est petit ou la police agrandie. */}
+        <Pressable
+          style={[styles.sheet, { paddingBottom: insets.bottom, maxHeight: height - insets.top - 24 }]}
+          onPress={(event) => event.stopPropagation()}
+        >
           <View style={styles.handle} />
-          <View style={styles.content}>
+          <ScrollView contentContainerStyle={styles.content} bounces={false} showsVerticalScrollIndicator={false}>
           <ThemedText style={styles.title}>Ajouter rapidement</ThemedText>
           {actions.map((action) => (
             <Pressable
@@ -57,7 +66,7 @@ export function QuickActionsSheet({ visible, onClose }: QuickActionsSheetProps) 
           <Pressable style={styles.cancelBtn} onPress={onClose}>
             <ThemedText style={styles.cancelText}>Fermer</ThemedText>
           </Pressable>
-          </View>
+          </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>

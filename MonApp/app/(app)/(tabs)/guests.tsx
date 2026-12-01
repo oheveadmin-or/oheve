@@ -348,7 +348,7 @@ export default function GuestsScreen() {
 
   const onSyncFromSite = () => {
     if (!weddingSlug.trim()) {
-      Alert.prompt
+      Platform.OS === 'ios'
         ? Alert.prompt('Slug du site', 'Entrez le slug de votre site mariage', (val) => {
             if (val) { setWeddingSlug(val); syncFromBackend(val); }
           })

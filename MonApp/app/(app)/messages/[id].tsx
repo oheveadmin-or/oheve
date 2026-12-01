@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BookingModal, ProposeAppointmentModal } from '@/components/booking-modal';
 import { ThemedText } from '@/components/themed-text';
+import { showActionSheet } from '@/components/ui/action-sheet';
 import { PayProviderModal } from '@/components/pay-provider-modal';
 import { KeyboardDoneBar, keyboardDoneProps } from '@/components/ui/keyboard-done-bar';
 import { C, RADIUS } from '@/constants/OheveTheme';
@@ -845,11 +846,11 @@ export default function ChatScreen() {
         },
       );
     } else {
-      Alert.alert('Joindre ou créer', '', [
+      // Alert.alert d'Android coupe au-delà de 3 boutons (prestataire = 4).
+      showActionSheet('Joindre ou créer', undefined, [
         { text: 'Photo depuis la galerie', onPress: pickImage },
         { text: 'Document (PDF, Word)', onPress: pickDocument },
         ...(isPrestataire ? [{ text: 'Générer un devis', onPress: () => setDevisModal(true) }] : []),
-        { text: 'Annuler', style: 'cancel' },
       ]);
     }
   };

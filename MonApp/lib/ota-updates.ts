@@ -18,6 +18,16 @@ import * as Updates from 'expo-updates';
  */
 const MIN_AWAY_MS = 10 * 60 * 1000;
 
+// Écran affiché pendant l'application d'une mise à jour : fond ivoire + logo,
+// comme l'écran de démarrage, au lieu d'un écran noir.
+const RELOAD_SCREEN: Updates.ReloadScreenOptions = {
+  backgroundColor: '#F3EDE3',
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  image: require('../assets/images/splash-icon.png'),
+  imageResizeMode: 'contain',
+  fade: true,
+};
+
 export function useOtaUpdates() {
   const { isUpdatePending } = Updates.useUpdates();
   const pendingRef = useRef(isUpdatePending);
@@ -38,7 +48,9 @@ export function useOtaUpdates() {
       if (away < MIN_AWAY_MS) return;
 
       if (pendingRef.current) {
-        Updates.reloadAsync().catch(() => {});
+        // Sans écran de rechargement, Android affichait un écran noir/vide
+        // pendant le redémarrage (impression que l'app avait planté).
+        Updates.reloadAsync({ reloadScreenOptions: RELOAD_SCREEN }).catch(() => {});
         return;
       }
       if (checking.current) return;

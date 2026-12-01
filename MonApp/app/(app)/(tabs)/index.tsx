@@ -392,16 +392,22 @@ export default function DashboardScreen() {
           <AnimatedView entering={FadeInDown.delay(index * 60).springify()} style={styles.sectionWrap}>
             <Pressable
               style={styles.venueCard}
-              onPress={() => venueProvider?.id && router.push(`/(app)/providers/${venueProvider.id}` as never)}
+              // Sans salle choisie, la carte ne faisait rien au toucher : elle
+              // ouvre maintenant l'annuaire des lieux de réception.
+              onPress={() => router.push(
+                (venueProvider?.id ? `/(app)/providers/${venueProvider.id}` : '/(app)/providers/categories/salle') as never,
+              )}
             >
               {venueProvider?.photoUrl ? (
                 <Image source={{ uri: venueProvider.photoUrl }} style={styles.venueBg} contentFit="cover" />
               ) : (
-                <View style={[styles.venueBg, { backgroundColor: C.saugePale, alignItems: 'flex-end', justifyContent: 'flex-start', padding: 18 }]}>
-                  <Ionicons name="business-outline" size={30} color={C.sauge} />
+                // Pas de photo : aplat sauge de la charte (avant : fond pâle
+                // assombri par le voile noir → gris terne).
+                <View style={[styles.venueBg, { backgroundColor: C.sauge, alignItems: 'flex-end', justifyContent: 'flex-start', padding: 18 }]}>
+                  <Ionicons name="business-outline" size={30} color="rgba(255,255,255,0.55)" />
                 </View>
               )}
-              <View style={styles.venueOverlay} />
+              {venueProvider?.photoUrl ? <View style={styles.venueOverlay} /> : null}
               <View style={styles.venueContent}>
                 <ThemedText style={styles.venueOverline}>{weddingEv ? 'Mon mariage sera' : `La ${ev.label} aura lieu`}</ThemedText>
                 {venueProvider ? (
@@ -423,8 +429,14 @@ export default function DashboardScreen() {
                     <Ionicons name="chevron-forward" size={14} color="rgba(255,255,255,0.8)" />
                   </View>
                 )}
-                {!lieuAvecPreposition && !venueProvider && (
-                  <ThemedText style={styles.venueHint}>Complétez votre profil pour ajouter votre lieu</ThemedText>
+                {!venueProvider && (
+                  <View style={styles.venueProviderRow}>
+                    <View style={styles.venueProviderBadge}>
+                      <Ionicons name="search" size={11} color="#fff" />
+                      <ThemedText style={styles.venueProviderName}>Trouver une salle</ThemedText>
+                    </View>
+                    <Ionicons name="chevron-forward" size={14} color="rgba(255,255,255,0.8)" />
+                  </View>
                 )}
               </View>
             </Pressable>
@@ -779,6 +791,8 @@ export default function DashboardScreen() {
               <FlatList
                 data={providerPhotos}
                 horizontal
+                nestedScrollEnabled
+                removeClippedSubviews={false}
                 keyExtractor={(item) => `pp-${item.id}`}
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ gap: 10 }}
@@ -931,6 +945,13 @@ export default function DashboardScreen() {
             keyExtractor={(item) => item}
             showsVerticalScrollIndicator={false}
             onScroll={(event) => { headerOffset.value = event.nativeEvent.contentOffset.y; }}
+            scrollEventThrottle={16}
+            // Android active removeClippedSubviews par défaut : avec les
+            // animations d'entrée et les lignes glissables, des cartes pouvaient
+            // rester invisibles ou ne plus répondre au toucher. 11 sections
+            // seulement : on les garde toutes montées.
+            removeClippedSubviews={false}
+            initialNumToRender={HOME_SECTIONS.length}
             contentContainerStyle={styles.listContent}
             renderItem={({ item, index }) => renderSection(item, index)}
           />
@@ -1149,7 +1170,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10, paddingVertical: 4,
   },
   venueProviderName: { fontSize: 12, color: '#fff', fontWeight: '700' },
-  venueHint: { fontSize: 12, color: 'rgba(255,255,255,0.65)' },
   jsGroup: { marginBottom: 14 },
   jsGroupHeader: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
   jsGroupIcon: { fontSize: 16 },

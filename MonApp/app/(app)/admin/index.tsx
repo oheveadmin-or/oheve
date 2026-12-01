@@ -17,6 +17,7 @@ import {
   CreatePrestataireModal, GRANT_DURATIONS, generatePassword, grantUntil,
 } from '@/components/admin/create-prestataire-modal';
 import { ThemedText } from '@/components/themed-text';
+import { showActionSheet } from '@/components/ui/action-sheet';
 import { useAuth, UserRole } from '@/contexts/auth-context';
 import { adminApi } from '@/services/auth/api';
 import { EVENT_TYPES, eventConfig } from '@/lib/event-type';
@@ -157,7 +158,7 @@ export default function AdminDashboard() {
 
   const changeRole = (userId: number, name: string) => {
     if (!token) return;
-    Alert.alert('Changer le rôle', `Pour ${name}`, [
+    showActionSheet('Changer le rôle', `Pour ${name}`, [
       ...ROLE_OPTIONS.map((r) => ({
         text: r,
         onPress: async () => {
@@ -235,10 +236,10 @@ export default function AdminDashboard() {
       if (!res.success) Alert.alert('Impossible', res.message ?? 'Réessayez.');
       load();
     };
-    Alert.alert('Mode de fonctionnement', name, [
+    showActionSheet('Mode de fonctionnement', name, [
       ...GRANT_DURATIONS.map((d) => ({ text: `Offert · ${d.label}`, onPress: () => apply('offert', d.months) })),
       { text: 'Payant (le prestataire s\'abonne)', onPress: () => apply('payant') },
-      { text: 'Annuler', style: 'cancel' as const },
+      { text: 'Annuler', style: 'cancel' },
     ]);
   };
 
@@ -394,7 +395,7 @@ export default function AdminDashboard() {
       <View style={styles.cardActions}>
         <Pressable style={styles.iconBtn} onPress={() => {
           if (!token) return;
-          Alert.alert('Abonnement', 'Choisir un plan', [
+          showActionSheet('Abonnement', 'Choisir un plan', [
             { text: 'Aucun', onPress: () => adminApi.updateBoutique(token, b.id as number, { subscription_plan: null, subscription_status: 'inactive' }).then(load) },
             { text: 'Basic', onPress: () => adminApi.updateBoutique(token, b.id as number, { subscription_plan: 'basic', subscription_status: 'active' }).then(load) },
             { text: 'Plus', onPress: () => adminApi.updateBoutique(token, b.id as number, { subscription_plan: 'plus', subscription_status: 'active' }).then(load) },

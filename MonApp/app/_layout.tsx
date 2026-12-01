@@ -11,6 +11,7 @@ import { AuthProvider } from '@/contexts/auth-context';
 import { BoutiqueProvider } from '@/contexts/boutique-context';
 import { MessagesProvider } from '@/contexts/messages-context';
 import { ErrorBoundary } from '@/components/error-boundary';
+import { ActionSheetHost } from '@/components/ui/action-sheet';
 import { useOtaUpdates } from '@/lib/ota-updates';
 
 function RootNavigator() {
@@ -57,6 +58,7 @@ export default function RootLayout() {
             </BoutiqueProvider>
           </AuthProvider>
         </ErrorBoundary>
+        <ActionSheetHost />
         <StatusBar style="dark" />
       </SafeAreaProvider>
     </GestureHandlerRootView>
