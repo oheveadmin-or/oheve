@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 
-import { EVENT_TYPES, PrestatairesRepository, PrestaProfileRow, sanitizeEventTypes, viewerEventType } from './repository';
+import { EVENT_TYPES, PrestatairesRepository, PrestaProfileRow, sanitizeContactEmail, sanitizeEventTypes, sanitizeWeddingServices, viewerEventType } from './repository';
 
 const repo = new PrestatairesRepository();
 
@@ -35,11 +35,19 @@ export class PrestatairesController {
     if (event_types && event_types.length === 0) {
       return res.status(400).json({ success: false, message: 'Choisissez au moins un type d\'événement' });
     }
+    const wedding_services = sanitizeWeddingServices(req.body.wedding_services);
+    const contact_email = sanitizeContactEmail(req.body.contact_email);
+    if (typeof req.body.contact_email === 'string' && req.body.contact_email.trim() && !contact_email) {
+      return res.status(400).json({ success: false, message: 'Adresse email de contact invalide' });
+    }
     try {
       const profile = await repo.upsert(userId, {
         business_name, category, description, location_city,
         location_country, price_min, price_max, price_range, phone, website_url, instagram_url,
         event_types,
+        // Liste vide = rien de valide envoyé → inchangé
+        wedding_services: wedding_services?.length ? wedding_services : undefined,
+        contact_email,
       });
       return res.status(200).json({ success: true, data: profile });
     } catch (err) {

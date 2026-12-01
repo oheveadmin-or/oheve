@@ -19,6 +19,10 @@ export interface PrestaProfileRow {
   instagram_url?: string;
   /** Événements couverts ; null/vide = tous (fiches d'avant l'option) */
   event_types?: string[] | null;
+  /** Prestations mariage : mariage / after / fiancailles ; null = non précisé */
+  wedding_services?: string[] | null;
+  /** Email de contact saisi pour ce profil (sinon email du compte) */
+  contact_email?: string | null;
   is_verified: boolean;
   rating: number;
   reviews_count: number;
@@ -39,6 +43,21 @@ export const EVENT_TYPES = ['mariage', 'bar_mitsva', 'bat_mitsva', 'brit_mila', 
 export function sanitizeEventTypes(v: unknown): string[] | undefined {
   if (!Array.isArray(v)) return undefined;
   return EVENT_TYPES.filter((t) => v.includes(t));
+}
+
+export const WEDDING_SERVICES = ['mariage', 'after', 'fiancailles'];
+
+export function sanitizeWeddingServices(v: unknown): string[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  return WEDDING_SERVICES.filter((t) => v.includes(t));
+}
+
+/** Email de contact : undefined = inchangé/invalide, null = effacé, sinon adresse. */
+export function sanitizeContactEmail(v: unknown): string | null | undefined {
+  if (v === undefined) return undefined;
+  const s = typeof v === 'string' ? v.trim().toLowerCase() : '';
+  if (!s) return null;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 254 ? s : undefined;
 }
 
 /** Condition SQL « la fiche `alias` couvre l'événement `param` » (NULL/vide = tous). */
@@ -70,12 +89,16 @@ export class PrestatairesRepository {
     instagram_url?: string;
     /** undefined = inchangé (anciennes versions de l'app ne l'envoient pas) */
     event_types?: string[];
+    wedding_services?: string[];
+    /** undefined = inchangé, null = effacé */
+    contact_email?: string | null;
   }) {
     const r = await pool.query(
       `INSERT INTO prestataire_profiles
          (user_id,business_name,category,description,location_city,location_country,
-          price_min,price_max,price_range,phone,website_url,instagram_url,event_types,updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW())
+          price_min,price_max,price_range,phone,website_url,instagram_url,event_types,
+          wedding_services,contact_email,updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,NOW())
        ON CONFLICT (user_id) DO UPDATE SET
          business_name=EXCLUDED.business_name,
          category=EXCLUDED.category,
@@ -89,6 +112,8 @@ export class PrestatairesRepository {
          website_url=EXCLUDED.website_url,
          instagram_url=EXCLUDED.instagram_url,
          event_types=COALESCE(EXCLUDED.event_types, prestataire_profiles.event_types),
+         wedding_services=COALESCE(EXCLUDED.wedding_services, prestataire_profiles.wedding_services),
+         contact_email=CASE WHEN $16::boolean THEN EXCLUDED.contact_email ELSE prestataire_profiles.contact_email END,
          updated_at=NOW()
        RETURNING *`,
       [userId, data.business_name, data.category, data.description ?? null,
@@ -96,7 +121,8 @@ export class PrestatairesRepository {
        data.price_min ?? null, data.price_max ?? null,
        data.price_range ?? null, data.phone ?? null,
        data.website_url ?? null, data.instagram_url ?? null,
-       data.event_types ?? null]
+       data.event_types ?? null, data.wedding_services ?? null,
+       data.contact_email ?? null, data.contact_email !== undefined]
     );
     return r.rows[0] as PrestaProfileRow;
   }
@@ -104,12 +130,16 @@ export class PrestatairesRepository {
   async findByUserId(userId: number): Promise<PrestaProfileRow | null> {
     const r = await pool.query(
       `SELECT p.*,${sqlVisibleEmail('u.email')} AS email,u.nom,u.prenom,u.avatar_url,
+              -- Email à afficher : celui saisi pour ce profil, sinon celui du
+              -- compte, sinon celui du compte principal (profils d'un groupe).
+              COALESCE(NULLIF(p.contact_email,''), ${sqlVisibleEmail('u.email')}, ${sqlVisibleEmail('owner.email')}) AS contact_email,
               ph.url AS cover_url, ph.filename AS cover_filename,
               -- Le client ne peut payer que si le prestataire a activé Stripe Connect
               COALESCE(sca.charges_enabled, false) AS payments_enabled,
               ${sqlIsPartner('u')} AS is_partner
        FROM prestataire_profiles p
        JOIN users u ON u.id=p.user_id
+       LEFT JOIN users owner ON owner.id=u.presta_owner_id
        LEFT JOIN stripe_connect_accounts sca ON sca.user_id=p.user_id
        LEFT JOIN LATERAL (
          SELECT url, filename FROM prestataire_photos

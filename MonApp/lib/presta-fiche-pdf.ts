@@ -28,6 +28,8 @@ export type FicheProfile = {
   price_range?: string | null;
   phone?: string | null;
   email?: string | null;
+  /** Email de contact du profil (serveur : saisi, sinon compte, sinon compte principal). */
+  contact_email?: string | null;
   website_url?: string | null;
   website?: string | null;
   instagram_url?: string | null;
@@ -35,6 +37,7 @@ export type FicheProfile = {
   cover_url?: string | null;
   avatar_url?: string | null;
   event_types?: string[] | null;
+  wedding_services?: string[] | null;
   is_partner?: boolean | null;
 };
 
@@ -195,10 +198,11 @@ export async function prepareFicheHtml(opts: {
     description: p.description,
     price: formatPrice(p),
     phone: p.phone,
-    email: p.email,
+    email: clean(p.contact_email) || clean(p.email),
     website: clean(p.website_url) || clean(p.website),
     instagram: clean(p.instagram_url) || clean(p.instagram),
     eventTypes: Array.isArray(p.event_types) ? p.event_types : null,
+    weddingServices: Array.isArray(p.wedding_services) ? p.wedding_services : null,
     isPartner: !!p.is_partner,
     cover,
     avatar: avatar === 'same' ? cover : avatar,

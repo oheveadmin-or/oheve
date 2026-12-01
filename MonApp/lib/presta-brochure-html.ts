@@ -12,7 +12,7 @@
  * papier puis réduit (×0,8) ; Chromium/Android compte 96 px pour 72 pt (×0,75).
  * `printZoom` compense pour que la page 595 × 842 remplisse exactement l'A4.
  */
-import { eventConfig } from '@/lib/event-type';
+import { eventConfig, weddingServiceLabel } from '@/lib/event-type';
 import { categoryLabel } from '@/lib/presta-categories';
 
 export type BrochureMedia = { src?: string | null; caption?: string | null; video?: boolean };
@@ -28,6 +28,8 @@ export type BrochureData = {
   website?: string | null;
   instagram?: string | null;
   eventTypes?: string[] | null;
+  /** Mariage précisé : mariage / after / fiancailles (remplace la pastille « Mariage »). */
+  weddingServices?: string[] | null;
   isPartner?: boolean;
   cover?: string | null;
   avatar?: string | null;
@@ -173,7 +175,11 @@ export function buildBrochureHtml(d: BrochureData): string {
   const website = t(d.website).replace(/^https?:\/\//, '').replace(/\/$/, '');
   const phone = t(d.phone) === '-' ? '' : t(d.phone);
   const email = t(d.email) === '-' ? '' : t(d.email);
-  const events = (d.eventTypes ?? []).filter(Boolean).map((e) => eventConfig(e).label);
+  const services = (d.weddingServices ?? []).filter(Boolean);
+  const events = (d.eventTypes ?? []).filter(Boolean).flatMap((e) =>
+    e === 'mariage' && services.length ? services.map(weddingServiceLabel) : [eventConfig(e).label]);
+  // Le compteur reste par événement (mariage + after = 1 type).
+  const nEventTypes = (d.eventTypes ?? []).filter(Boolean).length;
   const initial = esc(name.charAt(0).toUpperCase());
   const media = d.media;
   const nVideos = media.filter((m) => m.video).length;
@@ -193,12 +199,15 @@ export function buildBrochureHtml(d: BrochureData): string {
     t(d.price) && ['tag', t(d.price)],
   ].filter(Boolean) as [string, string][];
   const contactRows = Math.ceil(contacts.length / 2);
+  // Pastilles d'événements : passent à la ligne (estimation ≈ 5,4 px / lettre).
+  const chipsW = events.reduce((w, e) => w + e.length * 5.4 + 18 + 5, 0);
+  const chipRows = Math.min(3, Math.max(1, Math.ceil(chipsW / (W - 2 * MX))));
   const BANNER = 190;
   const headerH0 =
     BANNER + 64 /* rangée photo + chiffres */ + 12 +
     nameLines * 34 + 20 /* catégorie · ville */ + (d.isPartner ? 30 : 0) + 12 +
     bioLines * 18.5 + (longBio ? 18 : 0) + 12 +
-    (events.length ? 30 : 0) +
+    (events.length ? 30 + (chipRows - 1) * 25 : 0) +
     contactRows * 36 + 10 +
     40 /* onglet Portfolio */;
   const rows1 = Math.max(0, Math.floor((FOOT_TOP - Math.ceil(headerH0) + GAP) / (SQ + GAP)));
@@ -234,7 +243,7 @@ export function buildBrochureHtml(d: BrochureData): string {
         <div class="stat"><b>${nPhotos}</b><span>photo${nPhotos > 1 ? 's' : ''}</span></div>
         ${nVideos || !events.length
           ? `<div class="stat"><b>${nVideos}</b><span>vidéo${nVideos > 1 ? 's' : ''}</span></div>`
-          : `<div class="stat"><b>${events.length}</b><span>type${events.length > 1 ? 's' : ''} d'événement</span></div>`}
+          : `<div class="stat"><b>${nEventTypes}</b><span>type${nEventTypes > 1 ? 's' : ''} d'événement</span></div>`}
       </div>
     </div>
     <div class="who">
@@ -356,7 +365,7 @@ h1, h2, .brand, .serif { font-family: 'OheveSerif', Georgia, 'Times New Roman', 
   overflow-wrap: anywhere; word-break: break-word; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .bio.empty { color: #9A9A90; font-style: italic; }
 .more { margin: 4px ${MX}px 0; font-size: 9.5px; color: #747E68; font-style: italic; }
-.chips { margin: 10px ${MX}px 0; display: flex; flex-wrap: nowrap; gap: 5px; overflow: hidden; height: 20px; }
+.chips { margin: 10px ${MX}px 0; display: flex; flex-wrap: wrap; gap: 5px; overflow: hidden; max-height: 70px; }
 .chip { font-size: 9.5px; color: #5A6250; background: #fff; border: 1px solid #D3D6C8; border-radius: 20px; padding: 3px 9px; white-space: nowrap; }
 .contacts { margin: 12px ${MX}px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .cbtn { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; background: #fff; border: 1px solid #E2DED2; border-radius: 8px;

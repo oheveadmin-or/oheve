@@ -16,6 +16,18 @@ export type EventType = 'mariage' | 'bar_mitsva' | 'bat_mitsva' | 'brit_mila' | 
 /** halake = Coupe de cheveux (Halaké / Upsherin) : 1re coupe d'un garçon de 3 ans. */
 export const EVENT_TYPES: EventType[] = ['mariage', 'bar_mitsva', 'bat_mitsva', 'brit_mila', 'halake'];
 
+/** Prestations d'un prestataire pour le mariage (fiche + export PDF). */
+export type WeddingService = 'mariage' | 'after' | 'fiancailles';
+export const WEDDING_SERVICES: WeddingService[] = ['mariage', 'after', 'fiancailles'];
+const WEDDING_SERVICE_LABELS: Record<WeddingService, string> = {
+  mariage: 'Mariage',
+  after: 'After mariage',
+  fiancailles: 'Fiançailles',
+};
+export function weddingServiceLabel(s: string): string {
+  return WEDDING_SERVICE_LABELS[s as WeddingService] ?? 'Mariage';
+}
+
 export function normalizeEventType(v?: string | null): EventType {
   return (EVENT_TYPES as string[]).includes(String(v)) ? (v as EventType) : 'mariage';
 }

@@ -18,9 +18,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { EventTypesPicker, eventTypesFromServer } from '@/components/prestataire/event-types-picker';
+import { EventTypesPicker, eventTypesFromServer, weddingServicesFromServer } from '@/components/prestataire/event-types-picker';
 import { useAuth } from '@/contexts/auth-context';
-import type { EventType } from '@/lib/event-type';
+import type { EventType, WeddingService } from '@/lib/event-type';
 import { prestatairesApi, uploadFile } from '@/services/auth/api';
 import { API_ENDPOINTS } from '@/constants/config';
 import { normalizeCategory, PRESTA_CATEGORIES } from '@/lib/presta-categories';
@@ -33,6 +33,7 @@ type ProfileData = {
   category: string;
   city: string;
   phone: string;
+  contact_email: string;
   description: string;
   instagram: string;
   website: string;
@@ -49,6 +50,7 @@ export default function PrestataireProfileEdit() {
     category: '',
     city: '',
     phone: '',
+    contact_email: '',
     description: '',
     instagram: '',
     website: '',
@@ -60,6 +62,7 @@ export default function PrestataireProfileEdit() {
   const [uploadingCover, setUploadingCover] = useState(false);
   // null tant que la fiche n'est pas chargée : on n'écrase alors pas le choix serveur.
   const [eventTypes, setEventTypes] = useState<EventType[] | null>(null);
+  const [weddingServices, setWeddingServices] = useState<WeddingService[]>(['mariage']);
 
   // Charger le profil existant
   useEffect(() => {
@@ -74,6 +77,8 @@ export default function PrestataireProfileEdit() {
             category: d.category ? normalizeCategory(d.category) : '',
             city: d.location_city ?? d.city ?? '',
             phone: d.phone ?? '',
+            // Celui saisi pour ce profil, sinon l'email du compte / compte principal.
+            contact_email: d.contact_email ?? '',
             description: d.description ?? '',
             instagram: d.instagram_url ?? d.instagram ?? '',
             website: d.website_url ?? d.website ?? '',
@@ -81,6 +86,7 @@ export default function PrestataireProfileEdit() {
             cover_url: d.cover_url,
           });
           setEventTypes(eventTypesFromServer(d.event_types));
+          setWeddingServices(weddingServicesFromServer(d.wedding_services));
         }
       })
       .catch(() => {})
@@ -156,6 +162,8 @@ export default function PrestataireProfileEdit() {
         price_range: form.price_range.trim() || undefined,
         phone: form.phone.trim() || undefined,
         ...(eventTypes ? { event_types: eventTypes } : {}),
+        ...(eventTypes?.includes('mariage') ? { wedding_services: weddingServices } : {}),
+        contact_email: form.contact_email.trim(),
       });
       if (res.success) {
         Alert.alert('Profil mis à jour', 'Vos informations ont été sauvegardées.', [
@@ -269,7 +277,12 @@ export default function PrestataireProfileEdit() {
 
           <ThemedText style={styles.fieldLabel}>Événements que vous faites *</ThemedText>
           <ThemedText style={styles.eventsHint}>Vous n&apos;apparaîtrez qu&apos;auprès des familles qui organisent ces événements.</ThemedText>
-          <EventTypesPicker value={eventTypes ?? ['mariage']} onChange={setEventTypes} />
+          <EventTypesPicker
+            value={eventTypes ?? ['mariage']}
+            onChange={setEventTypes}
+            weddingServices={weddingServices}
+            onWeddingServicesChange={setWeddingServices}
+          />
 
           <ThemedText style={styles.fieldLabel}>Ville principale *</ThemedText>
           <TextInput
@@ -290,6 +303,20 @@ export default function PrestataireProfileEdit() {
             placeholderTextColor="#9a9c93"
             keyboardType="phone-pad"
           />
+
+          <ThemedText style={styles.fieldLabel}>Email de contact</ThemedText>
+          <TextInput
+            style={styles.input}
+            value={form.contact_email}
+            onChangeText={set('contact_email')}
+            placeholder="contact@exemple.fr"
+            placeholderTextColor="#9a9c93"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            textContentType="emailAddress"
+          />
+          <ThemedText style={styles.eventsHint}>Affiché sur votre fiche et dans l&apos;export PDF.</ThemedText>
         </View>
 
         {/* ── Présentation ─────────────────────────────────────────── */}

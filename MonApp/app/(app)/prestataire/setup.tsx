@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ClaimSheet, type ClaimMatch } from '@/components/prestataire/claim-sheet';
 import { EventTypesPicker } from '@/components/prestataire/event-types-picker';
 import { ThemedText } from '@/components/themed-text';
-import type { EventType } from '@/lib/event-type';
+import type { EventType, WeddingService } from '@/lib/event-type';
 import { API_ENDPOINTS } from '@/constants/config';
 import { useAuth } from '@/contexts/auth-context';
 import { trialLabel, usePrestaOffer } from '@/lib/presta-offer';
@@ -28,6 +28,8 @@ type SetupForm = {
   category: string;
   city: string;
   phone: string;
+  /** Email affiché sur la fiche (prérempli avec celui du compte). */
+  contact_email: string;
   description: string;
   price_range: string;
   instagram: string;
@@ -49,6 +51,7 @@ export default function PrestataireSetup() {
     category: '',
     city: '',
     phone: '',
+    contact_email: user?.email && !/@identifiant\.oheve$/i.test(user.email) ? user.email : '',
     description: '',
     price_range: '',
     instagram: '',
@@ -58,6 +61,8 @@ export default function PrestataireSetup() {
   const [loading, setLoading] = useState(false);
   // Événements couverts : mariage pré-coché, le prestataire ajoute les autres.
   const [eventTypes, setEventTypes] = useState<EventType[]>(['mariage']);
+  // Pour le mariage : mariage / after / fiançailles (la fiche dit exactement quoi).
+  const [weddingServices, setWeddingServices] = useState<WeddingService[]>(['mariage']);
 
   const set = useCallback(
     (key: keyof SetupForm) => (value: string) =>
@@ -125,6 +130,8 @@ export default function PrestataireSetup() {
         instagram_url: form.instagram.trim() || undefined,
         website_url: form.website.trim() || undefined,
         event_types: eventTypes,
+        ...(eventTypes.includes('mariage') ? { wedding_services: weddingServices } : {}),
+        contact_email: form.contact_email.trim(),
       });
       if (!res.success) {
         Alert.alert('Erreur', res.message ?? 'Impossible de sauvegarder le profil');
@@ -225,7 +232,12 @@ export default function PrestataireSetup() {
         {/* Événements couverts */}
         <ThemedText style={styles.label}>Événements que vous faites *</ThemedText>
         <ThemedText style={styles.hint}>Vous n&apos;apparaîtrez qu&apos;auprès des familles qui organisent ces événements.</ThemedText>
-        <EventTypesPicker value={eventTypes} onChange={setEventTypes} />
+        <EventTypesPicker
+          value={eventTypes}
+          onChange={setEventTypes}
+          weddingServices={weddingServices}
+          onWeddingServicesChange={setWeddingServices}
+        />
 
         {/* City */}
         <ThemedText style={styles.label}>Ville principale *</ThemedText>
@@ -248,6 +260,20 @@ export default function PrestataireSetup() {
           placeholderTextColor="#9a9c93"
           keyboardType="phone-pad"
         />
+
+        <ThemedText style={styles.label}>Email de contact</ThemedText>
+        <TextInput
+          style={styles.input}
+          value={form.contact_email}
+          onChangeText={set('contact_email')}
+          placeholder="contact@exemple.fr"
+          placeholderTextColor="#9a9c93"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          textContentType="emailAddress"
+        />
+        <ThemedText style={styles.hint}>Affiché sur votre fiche et dans l&apos;export PDF.</ThemedText>
 
         {/* Description */}
         <ThemedText style={styles.label}>Description</ThemedText>

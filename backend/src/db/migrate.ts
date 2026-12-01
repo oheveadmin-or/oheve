@@ -368,6 +368,12 @@ export async function runMigrations(): Promise<void> {
     // Événements couverts par le prestataire (mariage, bar_mitsva, bat_mitsva,
     // brit_mila). NULL / vide = fiche d'avant l'option → visible pour tous.
     await pool.query(`ALTER TABLE prestataire_profiles ADD COLUMN IF NOT EXISTS event_types TEXT[]`);
+    // Mariage : ce que le prestataire fait vraiment (mariage, after, fiançailles).
+    // NULL = non précisé (affiché « Mariage »). N'influence pas la visibilité.
+    await pool.query(`ALTER TABLE prestataire_profiles ADD COLUMN IF NOT EXISTS wedding_services TEXT[]`);
+    // Email affiché sur la fiche et l'export PDF (chaque profil d'un groupe a le
+    // sien ; vide = email du compte, puis celui du compte principal).
+    await pool.query(`ALTER TABLE prestataire_profiles ADD COLUMN IF NOT EXISTS contact_email TEXT`);
 
     // ── Admin : suspension prestataires, masquage annonces ───────────────────
     await pool.query(`ALTER TABLE prestataire_profiles ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN NOT NULL DEFAULT false`);
