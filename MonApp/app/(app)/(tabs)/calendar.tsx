@@ -761,7 +761,9 @@ function PrestataireAgenda() {
       if (res?.success) {
         setSettings(res.data);
         setShowSettings(false);
-        Alert.alert('Enregistré', 'Vos disponibilités ont été mises à jour.');
+        // Après la fermeture de la fenêtre : une alerte ouverte pendant
+        // l'animation peut être ignorée ou figer l'écran sur iOS.
+        setTimeout(() => Alert.alert('Enregistré', 'Vos disponibilités ont été mises à jour.'), 450);
       } else {
         Alert.alert('Erreur', res?.message ?? 'Impossible d\'enregistrer vos disponibilités.');
       }
@@ -844,7 +846,7 @@ function PrestataireAgenda() {
       });
       if (res?.success) {
         setRescheduleModal(null);
-        Alert.alert('Rendez-vous déplacé', 'Le client a été notifié du nouveau créneau.');
+        setTimeout(() => Alert.alert('Rendez-vous déplacé', 'Le client a été notifié du nouveau créneau.'), 450);
         load();
       } else {
         Alert.alert('Erreur', res?.message ?? 'Déplacement impossible. Réessayez.');

@@ -1184,7 +1184,7 @@ export default function ExploreScreen() {
           mediaType: (p.media_type === 'video' ? 'video' : 'image') as 'image' | 'video',
           // Priorité à la description saisie par le prestataire lors de l'ajout ;
           // à défaut, on affiche le nom de l'établissement.
-          caption: (p.caption && p.caption.trim()) || p.business_name || `${p.prenom} ${p.nom}`.trim(),
+          caption: (p.caption && p.caption.trim()) || p.business_name || [p.prenom, p.nom].filter(Boolean).join(' '),
           category: normalizeCategory(p.category),
           author: `${p.prenom} ${p.nom ? p.nom[0] + '.' : ''}`.trim(),
           authorPhoto: prestaPhoto(p) ?? undefined,
