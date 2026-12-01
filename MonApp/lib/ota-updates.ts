@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import * as Updates from 'expo-updates';
 
@@ -66,4 +66,60 @@ export function useOtaUpdates() {
     });
     return () => sub.remove();
   }, []);
+}
+
+/**
+ * Porte de démarrage : à l'ouverture à froid, on n'affiche PAS l'app tant que
+ * expo-updates est encore en train de chercher / télécharger une mise à jour.
+ *
+ * Pourquoi : le natif n'attend que fallbackToCacheTimeout (5 s). Si le
+ * téléchargement dure plus (1re installation, mise à jour Store, réseau moyen),
+ * il lance l'ANCIENNE version embarquée et finit le téléchargement en fond →
+ * le client voyait l'ancienne version et devait fermer/rouvrir l'app.
+ *
+ * Ici : écran de démarrage (même visuel que le splash) pendant la fin du
+ * téléchargement, puis redémarrage immédiat sur la nouvelle version, avant que
+ * l'utilisateur ait touché quoi que ce soit. Plafond MAX_BOOT_WAIT_MS : jamais
+ * d'écran bloqué (pas de réseau, serveur lent → on ouvre l'app quand même).
+ */
+const MAX_BOOT_WAIT_MS = 20 * 1000;
+
+export type OtaBootState = { ready: boolean; downloading: boolean; progress?: number };
+
+export function useOtaStartupGate(): OtaBootState {
+  const u = Updates.useUpdates();
+  const [timedOut, setTimedOut] = useState(false);
+  const [reloadFailed, setReloadFailed] = useState(false);
+  const opened = useRef(false); // une fois l'app ouverte, on ne la bloque plus jamais
+  const reloading = useRef(false);
+
+  // Seulement au 1er démarrage du JS : après un reloadAsync on ne recommence pas
+  // (évite toute boucle de redémarrage).
+  const firstBoot = u.restartCount === 0;
+  const canReload = Updates.isEnabled && firstBoot && !reloadFailed;
+
+  useEffect(() => {
+    const t = setTimeout(() => setTimedOut(true), MAX_BOOT_WAIT_MS);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (opened.current || reloading.current || !canReload || !u.isUpdatePending) return;
+    reloading.current = true;
+    Updates.reloadAsync({ reloadScreenOptions: RELOAD_SCREEN }).catch(() => {
+      reloading.current = false;
+      setReloadFailed(true);
+    });
+  }, [u.isUpdatePending, canReload]);
+
+  const busy =
+    canReload &&
+    (u.isStartupProcedureRunning || u.isChecking || u.isDownloading || u.isUpdatePending);
+  if (!busy || timedOut) opened.current = true;
+
+  return {
+    ready: opened.current,
+    downloading: u.isDownloading || u.isUpdatePending,
+    progress: u.downloadProgress,
+  };
 }

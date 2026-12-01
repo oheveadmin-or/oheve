@@ -12,7 +12,8 @@ import { BoutiqueProvider } from '@/contexts/boutique-context';
 import { MessagesProvider } from '@/contexts/messages-context';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { ActionSheetHost } from '@/components/ui/action-sheet';
-import { useOtaUpdates } from '@/lib/ota-updates';
+import { OtaBootScreen } from '@/components/ota-boot-screen';
+import { useOtaStartupGate, useOtaUpdates } from '@/lib/ota-updates';
 
 function RootNavigator() {
   return (
@@ -44,6 +45,10 @@ export default function RootLayout() {
   // quand même l'app (repli sur la police système), jamais d'écran bloqué.
   const [fontsLoaded, fontError] = useFonts(OHEVE_FONTS);
   useOtaUpdates();
+  // 1re ouverture / après une MAJ Store : on attend la dernière version au lieu
+  // d'afficher l'ancienne (voir lib/ota-updates.ts).
+  const boot = useOtaStartupGate();
+  if (!boot.ready) return <OtaBootScreen downloading={boot.downloading} progress={boot.progress} />;
   if (!fontsLoaded && !fontError) return null;
 
   return (
