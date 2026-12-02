@@ -233,6 +233,16 @@ export class CalendarRepository {
     const endMin = parseTimeToMinutes(settings.work_end);
     const step = settings.slot_duration_minutes;
 
+    // Jamais de créneau dans le passé : ni les jours écoulés, ni les heures
+    // déjà passées aujourd'hui (heure de Paris — le serveur tourne en UTC).
+    const nowLocal = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Paris',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false,
+    }).format(new Date()); // « 2026-12-01 18:05 »
+    const todayIso = nowLocal.slice(0, 10);
+    const nowHm = nowLocal.slice(11, 16);
+
     const result: { date: string; slots: string[] }[] = [];
     const from = new Date(`${fromDate}T12:00:00`);
     const to = new Date(`${toDate}T12:00:00`);
@@ -242,6 +252,7 @@ export class CalendarRepository {
       const dow = d.getDay();
 
       if (!settings.working_days.includes(dow)) continue;
+      if (iso < todayIso) continue;
 
       const isBlocked = blocked.some(
         (b) => iso >= b.start_date && iso <= b.end_date,
@@ -251,6 +262,7 @@ export class CalendarRepository {
       const slots: string[] = [];
       for (let m = startMin; m + step <= endMin; m += step) {
         const time = minutesToTime(m).slice(0, 5);
+        if (iso === todayIso && time <= nowHm) continue;
         if (!bookedSet.has(`${iso}|${time}`)) {
           slots.push(time);
         }

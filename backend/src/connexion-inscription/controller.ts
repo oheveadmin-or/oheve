@@ -761,7 +761,10 @@ export class ConnexionInscriptionController {
       return res.status(400).json({ success: false, message: `Nouveau mot de passe min. ${MIN_PWD} caractères` });
     }
     try {
-      const user = await repo.findById(req.auth!.sub);
+      // findById ne lit volontairement PAS le hash (il alimente /me) : sans
+      // cette relecture, tout compte email était pris pour un compte social.
+      const byId = await repo.findById(req.auth!.sub);
+      const user = byId ? await repo.findByEmail(byId.email) : null;
       if (!user) return res.status(404).json({ success: false, message: 'Utilisateur introuvable' });
       if (!user.mot_de_passe) {
         return res.status(400).json({ success: false, message: 'Compte social — aucun mot de passe à changer' });
