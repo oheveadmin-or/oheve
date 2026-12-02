@@ -349,10 +349,10 @@ export default function GuestsScreen() {
   const onSyncFromSite = () => {
     if (!weddingSlug.trim()) {
       Platform.OS === 'ios'
-        ? Alert.prompt('Slug du site', 'Entrez le slug de votre site mariage', (val) => {
+        ? Alert.prompt('Adresse du site', 'Entrez la fin du lien de votre site (ex. sarah-et-david)', (val) => {
             if (val) { setWeddingSlug(val); syncFromBackend(val); }
           })
-        : Alert.alert('Slug requis', 'Entrez le slug dans le champ avant de synchroniser.');
+        : Alert.alert('Adresse du site requise', 'Entrez la fin du lien de votre site (ex. sarah-et-david) avant de synchroniser.');
       return;
     }
     syncFromBackend(weddingSlug.trim());
@@ -361,8 +361,21 @@ export default function GuestsScreen() {
   const onAddGuest = () => {
     const cleanedName  = name.trim();
     const cleanedGroup = group.trim();
-    const count = Number(guestCount);
-    if (!cleanedName || !cleanedGroup || Number.isNaN(count) || count < 1) return;
+    const count = Number(guestCount.replace(',', '.'));
+    // Jamais de refus silencieux : le bouton « Ajouter » qui ne fait rien
+    // donne l'impression que l'app est cassée.
+    if (!cleanedName) {
+      Alert.alert('Nom manquant', 'Indiquez le nom de l’invité ou du foyer.');
+      return;
+    }
+    if (!cleanedGroup) {
+      Alert.alert('Groupe manquant', 'Indiquez un groupe (ex. Famille, Amis, Collègues).');
+      return;
+    }
+    if (!Number.isFinite(count) || count < 1 || count > 100) {
+      Alert.alert('Nombre de personnes', 'Entrez un nombre entre 1 et 100.');
+      return;
+    }
 
     storeAddGuest({
       id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -497,7 +510,7 @@ export default function GuestsScreen() {
 
   // ── Labels ───────────────────────────────────────────────────────────────────
 
-  const statusLabel: Record<GuestStatus, string> = { confirmed: 'Confirme', declined: 'Refuse' };
+  const statusLabel: Record<GuestStatus, string> = { confirmed: 'Confirmé', declined: 'Refusé' };
   const statusColor: Record<GuestStatus, string>  = { confirmed: '#747E68', declined: '#C17E7E' };
 
   const renderGuest = ({ item: guest }: { item: Guest }) => {
@@ -573,12 +586,12 @@ export default function GuestsScreen() {
         ListHeaderComponent={
           <>
         <Pressable style={styles.homeButton} onPress={() => router.replace('/(app)/(tabs)')}>
-          <ThemedText style={styles.homeButtonText}>← Retour a l accueil</ThemedText>
+          <ThemedText style={styles.homeButtonText}>← Retour à l'accueil</ThemedText>
         </Pressable>
 
         <View style={styles.header}>
-          <ThemedText style={styles.title}>Invites</ThemedText>
-          <ThemedText style={styles.subtitle}>Gerez vos invites et suivez leurs confirmations.</ThemedText>
+          <ThemedText style={styles.title}>Invités</ThemedText>
+          <ThemedText style={styles.subtitle}>Gérez vos invités et suivez leurs confirmations.</ThemedText>
         </View>
 
         {/* Summary card */}
@@ -611,14 +624,14 @@ export default function GuestsScreen() {
             <View style={styles.summaryDivider} />
             <View style={styles.summaryStatCol}>
               <ThemedText style={[styles.summaryStatValue, { color: '#dc2626' }]}>{declinedCount}</ThemedText>
-              <ThemedText style={styles.summaryStatLabel}>refusees</ThemedText>
+              <ThemedText style={styles.summaryStatLabel}>refusés</ThemedText>
             </View>
             {availableEvents.length > 0 && (
               <>
                 <View style={styles.summaryDivider} />
                 <View style={styles.summaryStatCol}>
                   <ThemedText style={styles.summaryStatValue}>{availableEvents.length}</ThemedText>
-                  <ThemedText style={styles.summaryStatLabel}>evenements</ThemedText>
+                  <ThemedText style={styles.summaryStatLabel}>événements</ThemedText>
                 </View>
               </>
             )}
@@ -654,7 +667,7 @@ export default function GuestsScreen() {
         <View style={styles.slugRow}>
           <TextInput
             style={styles.slugInput}
-            placeholder="Slug du site (ex: sarah-et-david)"
+            placeholder="Lien du site (ex : sarah-et-david)"
             value={weddingSlug}
             onChangeText={(v) => setWeddingSlug(extractSlug(v))}
             autoCapitalize="none"
@@ -694,7 +707,7 @@ export default function GuestsScreen() {
           {(['all', 'confirmed', 'declined'] as GuestFilter[]).map((key) => (
             <Pressable key={key} style={[styles.filterChip, statusFilter === key && styles.filterChipActive]} onPress={() => setStatusFilter(key)}>
               <ThemedText style={[styles.filterChipText, statusFilter === key && styles.filterChipTextActive]}>
-                {{ all: 'Tous', confirmed: 'Confirmes', declined: 'Refuses' }[key]}
+                {{ all: 'Tous', confirmed: 'Confirmés', declined: 'Refusés' }[key]}
               </ThemedText>
             </Pressable>
           ))}

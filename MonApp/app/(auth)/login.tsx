@@ -98,6 +98,14 @@ export default function LoginScreen() {
         presta_current_period_end: data.presta_current_period_end,
         username: data.username,
         must_change_password: data.must_change_password,
+        // Sans ces champs, juste après la connexion : prénoms du couple absents
+        // et une Bar/Bat Mitsva ou Brit Mila affichée comme un mariage
+        // (jusqu'au prochain redémarrage de l'app).
+        bride_name: data.bride_name,
+        groom_name: data.groom_name,
+        event_type: data.event_type,
+        needed_providers: data.needed_providers,
+        premium_purchased_at: data.premium_purchased_at,
       });
 
       // Compte créé par l'admin : on propose tout de suite de choisir son mot

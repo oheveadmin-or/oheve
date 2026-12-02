@@ -137,8 +137,11 @@ function WeddingSiteBuilderContent() {
   const [selectedStyle, setSelectedStyle] = useState<StyleId>('classic');
 
   // Info
-  const [brideName, setBrideName] = useState(user?.prenom ? `${user.prenom} ${user.nom ?? ''}`.trim() : '');
-  const [groomName, setGroomName] = useState('');
+  // Prénoms saisis à l'inscription (bride_name / groom_name). Ne jamais coller
+  // prenom + nom : pour un couple, « nom » contient le prénom du marié
+  // (→ « Sarah David & David » dans l'aperçu).
+  const [brideName, setBrideName] = useState(user?.bride_name?.trim() || user?.prenom?.trim() || '');
+  const [groomName, setGroomName] = useState(user?.groom_name?.trim() || '');
   const [weddingDate, setWeddingDate] = useState(user?.date_mariage?.slice(0, 10) ?? '');
   const [city, setCity] = useState([user?.wedding_city, user?.wedding_country].filter(Boolean).join(', ') || '');
   const [venue, setVenue] = useState('');

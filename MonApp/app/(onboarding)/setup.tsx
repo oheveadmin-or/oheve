@@ -296,6 +296,7 @@ export default function OnboardingSetupScreen() {
     setCitySearching(true);
     searchCity(debouncedCityQuery)
       .then(r => { if (!cancelled) setCityResults(r); })
+      .catch(() => { if (!cancelled) setCityResults([]); })
       .finally(() => { if (!cancelled) setCitySearching(false); });
     return () => { cancelled = true; };
   }, [debouncedCityQuery, selectedCity]);

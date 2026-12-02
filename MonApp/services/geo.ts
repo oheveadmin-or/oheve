@@ -17,11 +17,15 @@ export async function searchCity(q: string): Promise<GeoResult[]> {
   const url =
     'https://nominatim.openstreetmap.org/search?' +
     new URLSearchParams({
-      q: `${q}, France`,
+      // France ET Israël (+ voisins francophones) : l'écran propose
+      // « Jérusalem, Tel Aviv… » — limité à la France, « Jérusalem » tombait
+      // sur des lieux-dits des Alpes-Maritimes ou de Moselle.
+      q: q.trim(),
       format: 'json',
       addressdetails: '1',
-      limit: '8',
-      countrycodes: 'fr',
+      limit: '10',
+      countrycodes: 'fr,il,be,ch,lu,mc',
+      'accept-language': 'fr',
     }).toString();
 
   const res = await fetch(url, {
@@ -43,11 +47,24 @@ export async function searchCity(q: string): Promise<GeoResult[]> {
     };
   }>;
 
-  return data.map((item) => ({
-    displayName: item.display_name,
-    lat: Number(item.lat),
-    lon: Number(item.lon),
-    city: item.address?.city || item.address?.town || item.address?.village,
-    country: item.address?.country_code?.toUpperCase(),
-  }));
+  // Nominatim renvoie souvent plusieurs entrées pour la même ville (commune,
+  // limite administrative, arrondissement…) → « Paris » affiché 3 fois.
+  const seen = new Set<string>();
+  const out: GeoResult[] = [];
+  for (const item of data) {
+    const city = item.address?.city || item.address?.town || item.address?.village;
+    const country = item.address?.country_code?.toUpperCase();
+    const key = city ? `${city.toLowerCase()}|${country ?? ''}` : item.display_name;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      displayName: item.display_name,
+      lat: Number(item.lat),
+      lon: Number(item.lon),
+      city,
+      country,
+    });
+    if (out.length >= 8) break;
+  }
+  return out;
 }

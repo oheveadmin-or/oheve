@@ -356,12 +356,16 @@ export default function DashboardScreen() {
   useEffect(() => {
     const fetchWeather = async () => {
       if (!user?.date_mariage || !user?.wedding_city) return;
+      // Open-Meteo ne prévoit qu'à 16 jours : au-delà (ou date passée) la
+      // requête échoue en 400 à chaque ouverture de l'accueil → on ne l'envoie pas.
+      const dateStr = String(user.date_mariage).slice(0, 10);
+      const daysAway = (new Date(`${dateStr}T12:00:00`).getTime() - Date.now()) / 86_400_000;
+      if (!(daysAway >= -1 && daysAway <= 15)) return;
       try {
         const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(user.wedding_city)}&count=1&language=fr&format=json`);
         const geoData = await geoRes.json();
         if (!geoData?.results?.[0]) return;
         const { latitude, longitude } = geoData.results[0];
-        const dateStr = user.date_mariage;
         const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=weathercode,temperature_2m_max&timezone=Europe%2FParis&start_date=${dateStr}&end_date=${dateStr}`);
         const weatherJson = await weatherRes.json();
         const code = weatherJson?.daily?.weathercode?.[0];

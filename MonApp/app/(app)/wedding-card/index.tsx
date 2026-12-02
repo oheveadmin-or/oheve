@@ -66,8 +66,16 @@ export default function SiteMariageScreen() {
   // le formulaire de création, sinon le couple croit avoir perdu son lien.
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [brideName, setBrideName] = useState('');
-  const [groomName, setGroomName] = useState('');
+  // Mariage : prénoms déjà saisis à l'inscription → pas besoin de les retaper.
+  const [brideName, setBrideName] = useState(wedding ? (user?.bride_name?.trim() ?? '') : '');
+  const [groomName, setGroomName] = useState(wedding ? (user?.groom_name?.trim() ?? '') : '');
+  // L'écran peut être monté avant que le profil soit chargé : on complète dès
+  // qu'il arrive, sans jamais écraser ce que le couple a déjà tapé.
+  useEffect(() => {
+    if (!wedding) return;
+    if (user?.bride_name) setBrideName((v) => v || user.bride_name!.trim());
+    if (user?.groom_name) setGroomName((v) => v || user.groom_name!.trim());
+  }, [wedding, user?.bride_name, user?.groom_name]);
   const [creating, setCreating] = useState(false);
   // Jeton longue durée (30 j) pour la WebView du builder — évite l'expiration
   // « Session expirée » en pleine conception. Fallback : access token.
@@ -140,9 +148,11 @@ export default function SiteMariageScreen() {
             coupleName,
             brideName: brideName.trim(),
             groomName: groomName.trim(),
-            date: '',
+            // Date et ville déjà connues (onboarding) : sans elles, un lien
+            // envoyé tout de suite montrait un site sans date (compte à rebours à 0).
+            date: user.date_mariage ? String(user.date_mariage).slice(0, 10) : '',
             time: '',
-            city: '',
+            city: user.wedding_city ?? '',
             venue: '',
             welcomeText: '',
             mainText: '',

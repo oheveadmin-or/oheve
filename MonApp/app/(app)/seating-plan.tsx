@@ -1150,8 +1150,9 @@ const styles = StyleSheet.create({
   },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   emptyText: { color: '#9a9c93', fontSize: 14, textAlign: 'center' },
-  legend: { position: 'absolute', bottom: 8, left: 0, right: 0, alignItems: 'center' },
-  legendText: { fontSize: 10, color: '#b0a9f5', fontWeight: '500' },
+  // Marges latérales : sans elles le texte collait au bord et chevauchait le cadre pointillé.
+  legend: { position: 'absolute', bottom: 22, left: 28, right: 28, alignItems: 'center' },
+  legendText: { fontSize: 10, color: '#b0a9f5', fontWeight: '500', textAlign: 'center' },
 
   dot: { position: 'absolute', width: 10, height: 10, borderRadius: 5 },
   resizeBtn: {
