@@ -16,7 +16,7 @@ export default function ForgotPasswordScreen() {
 
   const handleSend = async () => {
     if (!email.trim()) {
-      Alert.alert('Email requis', 'Saisis ton adresse email');
+      Alert.alert('Email requis', 'Saisis ton adresse email ou ton identifiant');
       return;
     }
     setLoading(true);
@@ -28,7 +28,7 @@ export default function ForgotPasswordScreen() {
       });
       const json = await res.json();
       if (!json.success) {
-        Alert.alert('Erreur', json.message ?? 'Erreur serveur');
+        Alert.alert(json.code === 'NO_EMAIL' ? 'Pas d\'email sur ce compte' : 'Erreur', json.message ?? 'Erreur serveur');
         return;
       }
       router.push({
@@ -56,10 +56,10 @@ export default function ForgotPasswordScreen() {
 
           <ThemedText style={styles.title}>Mot de passe oublié ?</ThemedText>
           <ThemedText style={styles.sub}>
-            Saisis ton email. Si un compte existe, tu recevras un code de réinitialisation valable 15 minutes.
+            Saisis ton email (ou ton identifiant Oheve). Si un compte existe, tu recevras un code de réinitialisation valable 15 minutes.
           </ThemedText>
 
-          <ThemedText style={styles.label}>Email</ThemedText>
+          <ThemedText style={styles.label}>Email ou identifiant</ThemedText>
           <TextInput
             style={styles.input}
             placeholder="sophie@email.com"

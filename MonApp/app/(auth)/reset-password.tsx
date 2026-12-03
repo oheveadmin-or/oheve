@@ -102,7 +102,7 @@ export default function ResetPasswordScreen() {
 
           <ThemedText style={styles.title}>Nouveau mot de passe</ThemedText>
           <ThemedText style={styles.sub}>
-            Code envoyé à{' '}
+            {String(email ?? '').includes('@') ? 'Code envoyé à ' : 'Code envoyé à l\'adresse email du compte '}
             <ThemedText style={styles.emailTxt}>{email}</ThemedText>
           </ThemedText>
 

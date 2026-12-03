@@ -524,7 +524,13 @@ export default function AdminDashboard() {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.hero}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={styles.backBtn}>
+        <Pressable
+          // Après « Revenir à l'admin » (router.replace), il n'y a plus d'écran
+          // derrière : back() ne faisait rien → on ramène à l'accueil de l'app.
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(app)/(tabs)' as never))}
+          hitSlop={12}
+          style={styles.backBtn}
+        >
           <Ionicons name="arrow-back" size={22} color="#fff" />
         </Pressable>
         <View>

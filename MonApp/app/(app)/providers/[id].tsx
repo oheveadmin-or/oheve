@@ -152,6 +152,14 @@ export default function ProviderDetailScreen() {
   // (demande 2026-11-08), sinon son avatar de compte.
   const heroUrl = coverImage?.url ?? apiCoverUrl ?? avatarUrl ?? null;
   const profilePhoto = coverImage?.url ?? apiCoverUrl ?? avatarUrl ?? null;
+  // Bandeau du haut = carrousel : la couverture d'abord, puis les autres
+  // PHOTOS du portfolio, à faire défiler du doigt (comme une annonce).
+  const heroSlides = useMemo(() => {
+    const images = photos.filter((p) => p.media_type !== 'video');
+    const first = coverImage && coverImage.media_type !== 'video' ? coverImage : null;
+    return first ? [first, ...images.filter((p) => p.id !== first.id)] : images;
+  }, [photos, coverImage]);
+  const [heroIndex, setHeroIndex] = useState(0);
 
   const display = useMemo(() => {
     if (!id) return null;
@@ -313,10 +321,42 @@ export default function ProviderDetailScreen() {
 
         {/* ── Photo de couverture hero ─────────────────────────────── */}
         {heroUrl ? (
-          <Pressable style={styles.heroWrap} onPress={() => { const i = coverImage ? photos.indexOf(coverImage) : -1; if (i >= 0) setViewerIndex(i); }}>
-            <Image source={{ uri: heroUrl }} style={styles.heroImage} contentFit="cover" />
-            <View style={styles.heroOverlay} />
-            <View style={styles.heroTextWrap}>
+          <View style={styles.heroWrap}>
+            {heroSlides.length > 0 ? (
+              <ScrollView
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                decelerationRate="fast"
+                onMomentumScrollEnd={(e) => {
+                  const w = e.nativeEvent.layoutMeasurement.width || SCREEN_WIDTH;
+                  setHeroIndex(Math.round(e.nativeEvent.contentOffset.x / w));
+                }}
+                // Web : pas d'événement de fin d'inertie → on suit le défilement.
+                onScroll={(e) => {
+                  const w = e.nativeEvent.layoutMeasurement.width || SCREEN_WIDTH;
+                  const i = Math.round(e.nativeEvent.contentOffset.x / w);
+                  if (i !== heroIndex) setHeroIndex(i);
+                }}
+                scrollEventThrottle={64}
+                style={StyleSheet.absoluteFill}
+              >
+                {heroSlides.map((ph) => (
+                  <Pressable
+                    key={ph.id}
+                    style={styles.heroSlide}
+                    onPress={() => { const i = photos.indexOf(ph); if (i >= 0) setViewerIndex(i); }}
+                    accessibilityLabel="Agrandir la photo"
+                  >
+                    <Image source={{ uri: ph.url }} style={styles.heroImage} contentFit="cover" />
+                  </Pressable>
+                ))}
+              </ScrollView>
+            ) : (
+              <Image source={{ uri: heroUrl }} style={styles.heroImage} contentFit="cover" />
+            )}
+            <View style={styles.heroOverlay} pointerEvents="none" />
+            <View style={styles.heroTextWrap} pointerEvents="none">
               {/* Photo de profil du prestataire */}
               {profilePhoto && (
                 <ThumbImage source={{ uri: profilePhoto }} style={styles.heroAvatar} contentFit="cover" />
@@ -335,13 +375,27 @@ export default function ProviderDetailScreen() {
                 </View>
               )}
             </View>
-            {photos.length > 0 && (
-              <View style={styles.heroPhotoCount}>
+            {heroSlides.length > 1 ? (
+              <View style={styles.heroPhotoCount} pointerEvents="none">
+                <Ionicons name="images-outline" size={13} color="#fff" />
+                <ThemedText style={styles.heroPhotoCountText}>
+                  {Math.min(heroIndex + 1, heroSlides.length)} / {heroSlides.length}
+                </ThemedText>
+              </View>
+            ) : photos.length > 0 && (
+              <View style={styles.heroPhotoCount} pointerEvents="none">
                 <Ionicons name="images-outline" size={13} color="#fff" />
                 <ThemedText style={styles.heroPhotoCountText}>{photos.length}</ThemedText>
               </View>
             )}
-          </Pressable>
+            {heroSlides.length > 1 && heroSlides.length <= 10 && (
+              <View style={styles.heroDots} pointerEvents="none">
+                {heroSlides.map((ph, i) => (
+                  <View key={ph.id} style={[styles.heroDot, i === heroIndex && styles.heroDotOn]} />
+                ))}
+              </View>
+            )}
+          </View>
         ) : (
           <View style={styles.heroPlaceholder}>
             <Ionicons name="business-outline" size={48} color={C.sauge} />
@@ -610,8 +664,16 @@ const styles = StyleSheet.create({
     width: SCREEN_WIDTH,
     height: 280,
     backgroundColor: C.beige,
+    overflow: 'hidden',
   },
   heroImage: { width: '100%', height: '100%' },
+  heroSlide: { width: SCREEN_WIDTH, height: 280 },
+  heroDots: {
+    position: 'absolute', top: 12, left: 0, right: 0,
+    flexDirection: 'row', justifyContent: 'center', gap: 5,
+  },
+  heroDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.5)' },
+  heroDotOn: { backgroundColor: '#fff', width: 16 },
   heroOverlay: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(20,10,10,0.38)',

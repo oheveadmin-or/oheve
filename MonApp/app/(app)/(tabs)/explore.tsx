@@ -1061,6 +1061,15 @@ export default function ExploreScreen() {
   feedUrlRef.current = feedUrl;
   const { reels: boutiqueReels, toggleReelLike, recordReelView } = useBoutique();
   const [posts, setPosts] = useState<Post[]>(DEMO);
+  // Tant que le fil n'est pas arrivé, on n'affiche JAMAIS « Aucune réalisation »
+  // (le client croyait l'app vide à chaque ouverture) : chargement, puis
+  // contenu, ou message d'erreur avec « Réessayer ».
+  const [feedStatus, setFeedStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const feedRetryRef = useRef(0);
+  const feedRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Dernière version de loadFeed (pour les nouvelles tentatives différées).
+  const loadFeedRef = useRef<() => void>(() => {});
+  useEffect(() => () => { if (feedRetryTimer.current) clearTimeout(feedRetryTimer.current); }, []);
   const [category, setCategory] = useState<MainCategory>('tout');
   const [search, setSearch] = useState('');
   const [subCategory, setSubCategory] = useState<SubCategory | null>(null);
@@ -1148,6 +1157,7 @@ export default function ExploreScreen() {
         try {
           const cached = JSON.parse(raw) as Post[];
           if (Array.isArray(cached) && cached.length > 0) {
+            setFeedStatus('ready');
             setPosts((prev) => {
               const withoutFeed = prev.filter((p) => !p.id.startsWith('feed-'));
               return [...cached, ...withoutFeed];
@@ -1165,11 +1175,28 @@ export default function ExploreScreen() {
     // Compte pas encore chargé : on attend de connaître sa fête.
     if (!accountEvent) return;
     const url = feedUrl;
-    fetch(url, { headers })
+    // Délai max : à l'ouverture le réseau n'est parfois pas encore prêt et une
+    // requête bloquée laissait le fil vide indéfiniment.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const failed = () => {
+      if (feedUrlRef.current !== url) return;
+      setFeedStatus((st) => (st === 'ready' ? st : 'error'));
+      // Nouvelle tentative automatique (3 max, espacées), sans action du client.
+      if (feedRetryRef.current < 3) {
+        feedRetryRef.current += 1;
+        if (feedRetryTimer.current) clearTimeout(feedRetryTimer.current);
+        feedRetryTimer.current = setTimeout(() => loadFeedRef.current(), 2000 * feedRetryRef.current);
+      }
+    };
+    fetch(url, { headers, signal: ctrl.signal })
       .then((r) => r.json())
       .then((json) => {
-        if (!json?.success || !Array.isArray(json.data)) return;
+        clearTimeout(timer);
+        if (!json?.success || !Array.isArray(json.data)) { failed(); return; }
         if (feedUrlRef.current !== url) return;
+        feedRetryRef.current = 0;
+        setFeedStatus('ready');
         const feedPosts: Post[] = json.data.map((p: {
           id: number; url: string; is_cover: boolean; created_at: string;
           user_id: number; business_name: string; category: string; prenom: string; nom: string;
@@ -1203,8 +1230,14 @@ export default function ExploreScreen() {
         }));
         applyFeedPosts(rankFeed(feedPosts, affinityRef.current));
       })
-      .catch(() => {});
+      .catch(() => { clearTimeout(timer); failed(); });
   }, [user?.accessToken, applyFeedPosts, feedUrl, accountEvent]);
+  useEffect(() => { loadFeedRef.current = loadFeed; }, [loadFeed]);
+  const retryFeed = useCallback(() => {
+    feedRetryRef.current = 0;
+    setFeedStatus('loading');
+    loadFeedRef.current();
+  }, []);
 
   // ── Rafraîchissement live des compteurs (j'aime + commentaires) ───────────
   // On ne recharge PAS tout le feed (ça réordonnerait les reels sous le doigt) :
@@ -1753,7 +1786,21 @@ export default function ExploreScreen() {
             return { length: CARD_H + GRID_GAP, offset: (CARD_H + GRID_GAP) * row, index };
           }}
           ListEmptyComponent={
-
+            !query && feedStatus === 'loading' ? (
+              <View style={styles.emptyWrap}>
+                <ActivityIndicator size="large" color="#929B83" />
+                <ThemedText style={styles.emptySub}>Chargement des réalisations…</ThemedText>
+              </View>
+            ) : !query && feedStatus === 'error' ? (
+              <View style={styles.emptyWrap}>
+                <Ionicons name="cloud-offline-outline" size={44} color="#929B83" />
+                <ThemedText style={styles.emptyTitle}>Connexion difficile</ThemedText>
+                <ThemedText style={styles.emptySub}>{"Les réalisations n'ont pas pu être chargées."}</ThemedText>
+                <Pressable style={styles.emptyBtn} onPress={retryFeed}>
+                  <ThemedText style={styles.emptyBtnTxt}>Réessayer</ThemedText>
+                </Pressable>
+              </View>
+            ) :
             <View style={styles.emptyWrap}>
               <Ionicons name={query ? 'search-outline' : 'sparkles-outline'} size={44} color="#929B83" />
               <ThemedText style={styles.emptyTitle}>
@@ -1824,6 +1871,20 @@ export default function ExploreScreen() {
             viewabilityConfig={viewabilityConfig.current}
             onViewableItemsChanged={onViewableItemsChanged.current}
             ListEmptyComponent={
+              feedStatus !== 'ready' ? (
+              <View style={[styles.emptyWrap, { height: reelH, backgroundColor: '#111' }]}>
+                {feedStatus === 'loading' ? (
+                  <ActivityIndicator size="large" color="#fff" />
+                ) : (
+                  <>
+                    <ThemedText style={[styles.emptyTitle, { color: '#fff' }]}>Connexion difficile</ThemedText>
+                    <Pressable style={styles.emptyBtn} onPress={retryFeed}>
+                      <ThemedText style={styles.emptyBtnTxt}>Réessayer</ThemedText>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+              ) :
               <View style={[styles.emptyWrap, { height: reelH, backgroundColor: '#111' }]}>
                 <Ionicons name="sparkles-outline" size={44} color="#fff" />
                 <ThemedText style={[styles.emptyTitle, { color: '#fff' }]}>Aucune réalisation pour l'instant</ThemedText>

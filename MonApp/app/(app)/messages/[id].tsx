@@ -907,7 +907,7 @@ export default function ChatScreen() {
       )}
       {/* Header */}
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(app)/(tabs)/messages' as never))} hitSlop={12}>
           <Ionicons name="arrow-back" size={22} color="#929B83" />
         </Pressable>
         <View style={styles.headerCenter}>
