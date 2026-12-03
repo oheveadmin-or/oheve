@@ -5,7 +5,7 @@ import compression from 'compression';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { initSentry, Sentry } from './utils/sentry';
 import { logger } from './utils/logger';
 
@@ -41,6 +41,11 @@ import { googleIapRoutes } from './iap/google';
 import { backfillVideoPosters } from './prestataires/video-background';
 
 const app = express();
+// Railway place un proxy devant le serveur : sans ce réglage, req.ip est
+// l'adresse (changeante) du proxy et les limiteurs ci-dessous ne comptaient
+// jamais rien (« 199 restantes » à chaque requête) — aucune protection réelle.
+// 1 = on fait confiance au seul proxy Railway, qui ajoute l'IP du client.
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3003;
 
 // ── Security headers ──────────────────────────────────────────────────────────
@@ -90,7 +95,14 @@ app.use(cors(corsOptions));
 // ── Rate limiting global (brute-force protection) ────────────────────────────
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 min
-  max: 200,
+  // Par utilisateur (IP réelle). 200 se dépassait en navigation normale
+  // (~20 écrans) ; la lecture des discussions, rafraîchie toutes les 3–4 s,
+  // est exclue ci-dessous sinon un salon ouvert 10 min bloquait le compte.
+  max: 1500,
+  skip: (req) => req.method === 'GET' && (
+    req.path === '/community/messages' ||
+    /^\/conversations\/\d+\/messages$/.test(req.path)
+  ),
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Trop de requêtes, réessaie dans 15 minutes.' },
@@ -101,18 +113,33 @@ app.get('/api/auth/avatar-file/:userId', serveAvatar);
 app.use('/api/', globalLimiter);
 
 // Rate limit strict sur les endpoints sensibles (OTP, connexion, reset)
+// Connexion / codes : compté par (IP + compte visé). Plusieurs clients derrière
+// la même IP (réseau mobile, Wi-Fi d'une salle) ne se bloquent donc pas entre
+// eux, mais 20 essais sur UN compte en 15 min → refus (forçage du mot de passe).
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 20,
+  keyGenerator: (req) => {
+    const who = String((req.body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase().slice(0, 200);
+    return `${ipKeyGenerator(req.ip ?? '')}|${who}`;
+  },
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Trop de tentatives, réessaie dans 15 minutes.' },
 });
-app.use('/api/auth/send-otp', authLimiter);
-app.use('/api/auth/connexion', authLimiter);
-app.use('/api/auth/forgot-password', authLimiter);
-app.use('/api/auth/reset-password', authLimiter);
-app.use('/api/auth/inscription', authLimiter);
+// Plafond large par IP seule : empêche d'essayer des centaines de comptes.
+const authIpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 150,
+  standardHeaders: false,
+  legacyHeaders: false,
+  message: { success: false, message: 'Trop de tentatives, réessaie dans 15 minutes.' },
+});
+// express.json() ici pour lire l'email visé (le parseur global vient plus bas ;
+// un corps déjà lu n'est pas relu).
+for (const route of ['send-otp', 'connexion', 'forgot-password', 'reset-password', 'inscription']) {
+  app.use(`/api/auth/${route}`, express.json({ limit: '2mb' }), authIpLimiter, authLimiter);
+}
 
 // ── Body parsers ──────────────────────────────────────────────────────────────
 // Le webhook Stripe nécessite le body brut (raw) avant express.json()

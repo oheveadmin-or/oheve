@@ -4,6 +4,7 @@ import { pool } from '../config/database';
 import { optionalAuth, requireAuth } from '../middleware/requireAuth';
 import { promouvoirDemandesVerrouillees } from '../demandes/service';
 import { sqlIsPartner, sqlOwnSubActive } from './partner-sql';
+import { visibleEmail } from '../auth/username';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? '', { apiVersion: '2026-05-27.dahlia' as any });
 
@@ -268,7 +269,9 @@ export async function ensureCustomer(userId: number): Promise<string> {
   if (u.stripe_customer_id) return u.stripe_customer_id;
 
   const customer = await stripe.customers.create({
-    email: u.email ?? undefined,
+    // Jamais l'adresse technique « …@identifiant.oheve » (compte créé par
+    // l'équipe sans email) : Stripe y enverrait reçus et factures.
+    email: visibleEmail(u.email) || undefined,
     name: `${u.prenom ?? ''} ${u.nom ?? ''}`.trim() || undefined,
     metadata: { user_id: String(userId) },
   });

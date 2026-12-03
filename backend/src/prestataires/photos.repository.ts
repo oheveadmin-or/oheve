@@ -79,15 +79,24 @@ export class PhotosRepository {
     return (r.rows[0] as PhotoRow) ?? null;
   }
 
-  async setCover(prestataireId: number, photoId: number): Promise<void> {
-    await pool.query(
-      `UPDATE prestataire_photos SET is_cover=false WHERE prestataire_id=$1`,
-      [prestataireId]
+  /**
+   * Met `photoId` en couverture, en UNE requête. Avant : on retirait d'abord
+   * toutes les couvertures puis on posait la nouvelle — si la photo n'existait
+   * plus (supprimée depuis un autre écran), n'était pas à ce prestataire ou
+   * était une vidéo, il se retrouvait SANS couverture. Renvoie false dans ces
+   * cas, et rien n'est modifié.
+   */
+  async setCover(prestataireId: number, photoId: number): Promise<boolean> {
+    if (!Number.isInteger(photoId) || photoId <= 0) return false;
+    const r = await pool.query(
+      `UPDATE prestataire_photos SET is_cover = (id = $2)
+        WHERE prestataire_id = $1
+          AND EXISTS (SELECT 1 FROM prestataire_photos
+                       WHERE id = $2 AND prestataire_id = $1
+                         AND COALESCE(media_type, 'image') = 'image')`,
+      [prestataireId, photoId]
     );
-    await pool.query(
-      `UPDATE prestataire_photos SET is_cover=true WHERE id=$1 AND prestataire_id=$2`,
-      [photoId, prestataireId]
-    );
+    return (r.rowCount ?? 0) > 0;
   }
 
   /** Publie (true) ou retire (false) une photo des reels ; elle reste sur la fiche. */

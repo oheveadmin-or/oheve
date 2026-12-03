@@ -273,7 +273,9 @@ export class ConnexionInscriptionController {
           refreshToken,
           role: effectiveRole,
           id: user.id,
-          email: user.email,
+          // Compte à identifiant sans email : jamais l'adresse technique
+          // « …@identifiant.oheve » (l'app l'affichait dans le profil).
+          email: visibleEmail(user.email),
           nom: user.nom,
           prenom: user.prenom,
         },
@@ -700,13 +702,23 @@ export class ConnexionInscriptionController {
     if (!email) {
       return res.status(400).json({ success: false, message: 'Email requis' });
     }
-    const normalizedEmail = email.trim().toLowerCase();
     try {
-      const user = await repo.findByEmail(normalizedEmail);
+      // Email OU identifiant (comptes prestataires créés par l'équipe) : avant,
+      // un identifiant ne trouvait aucun compte → « code envoyé » mais rien reçu.
+      const user = await repo.findByLogin(String(email).trim().toLowerCase());
       // On répond toujours succès pour ne pas révéler si le compte existe
       if (!user || !user.is_active) {
         return res.status(200).json({ success: true, message: 'Si ce compte existe, un code a été envoyé' });
       }
+      if (isPlaceholderEmail(user.email)) {
+        return res.status(400).json({
+          success: false,
+          code: 'NO_EMAIL',
+          message: 'Ce compte n\'a pas encore d\'email : impossible d\'y envoyer un code. Contactez l\'équipe Oheve sur WhatsApp, elle vous redonnera un accès.',
+        });
+      }
+      // Le code est rattaché à l'email RÉEL du compte (c'est là qu'il arrive).
+      const normalizedEmail = user.email.trim().toLowerCase();
       const code = String(Math.floor(100000 + Math.random() * 900000));
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 min
       await repo.saveOtp(normalizedEmail, code, 'reset-password', expiresAt);
@@ -731,8 +743,10 @@ export class ConnexionInscriptionController {
     if (String(new_password).length < MIN_PWD) {
       return res.status(400).json({ success: false, message: `Mot de passe min. ${MIN_PWD} caractères` });
     }
-    const normalizedEmail = email.trim().toLowerCase();
     try {
+      // Même résolution que forgot-password : l'identifiant tapé → email du compte.
+      const owner = await repo.findByLogin(String(email).trim().toLowerCase());
+      const normalizedEmail = (owner?.email ?? String(email)).trim().toLowerCase();
       const otpValid = await repo.verifyOtp(normalizedEmail, String(otp_code), 'reset-password');
       if (!otpValid) {
         return res.status(400).json({ success: false, message: 'Code incorrect ou expiré' });

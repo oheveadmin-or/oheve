@@ -298,7 +298,9 @@ export class PhotosController {
       const prestataireId = userId ? await repo.findPrestataireIdByUserId(userId) : null;
       if (prestataireId === null) return res.status(404).json({ success: false, message: 'Prestataire introuvable' });
       const photoId = parseInt(req.params.photoId, 10);
-      await repo.setCover(prestataireId, photoId);
+      if (!(await repo.setCover(prestataireId, photoId))) {
+        return res.status(404).json({ success: false, message: 'Photo introuvable (supprimée ?) ou vidéo : la couverture doit être une photo.' });
+      }
       if (req.body?.inFeed !== undefined) await repo.setInFeed(prestataireId, photoId, readInFeed(req.body, true));
       return res.status(200).json({ success: true });
     } catch (err) {
@@ -331,7 +333,9 @@ export class PhotosController {
       if (prestataireId === null) {
         return res.status(404).json({ success: false, message: 'Profil introuvable' });
       }
-      await repo.setCover(prestataireId, photoId);
+      if (!(await repo.setCover(prestataireId, photoId))) {
+        return res.status(404).json({ success: false, message: 'Cette photo n\'existe plus ou est une vidéo : choisissez une autre photo pour la couverture.' });
+      }
       if (req.body?.inFeed !== undefined) await repo.setInFeed(prestataireId, photoId, readInFeed(req.body, true));
       return res.status(200).json({ success: true });
     } catch (err) {
