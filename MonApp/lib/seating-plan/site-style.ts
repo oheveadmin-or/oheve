@@ -40,7 +40,7 @@ export type SiteLike = {
 };
 
 export type SiteDecor =
-  | { kind: 'frame'; set: 'eucalyptus' | 'papillons' }
+  | { kind: 'frame'; set: 'eucalyptus' | 'papillons' | 'pivoines' }
   | { kind: 'curtain' }
   | { kind: 'pattern'; image: string }
   | { kind: 'stripes' }
@@ -136,6 +136,7 @@ type DecorDefaults = { paper: string; ink: string; foil: string; soft: string; s
 const INVITATION_DEFAULTS: Record<string, DecorDefaults> = {
   'invitation-animee': { paper: '#FFF9F2', ink: '#6F5B46', foil: '#A88D70', soft: '#C9B79F', script: "'Great Vibes', cursive", title: "'Bodoni Moda', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
   'invitation-eucalyptus': { paper: '#F6F1E6', ink: '#6A5536', foil: '#B38B3E', soft: '#93A88C', script: "'Pinyon Script', cursive", title: "'Playfair Display', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
+  'invitation-pivoines': { paper: '#F4EBE4', ink: '#4E1820', foil: '#7B2232', soft: '#B8955A', script: "'Pinyon Script', cursive", title: "'Playfair Display', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
   'invitation-papillons': { paper: '#2A1236', ink: '#F7EEF6', foil: '#E0B66A', soft: '#B78FD0', script: "'Pinyon Script', cursive", title: "'Playfair Display', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
   'invitation-tefillin': { paper: '#2A0B12', ink: '#EED9D2', foil: '#C79C92', soft: '#6E2E38', script: "'Bodoni Moda', Georgia, serif", title: "'Bodoni Moda', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
 };
@@ -146,6 +147,7 @@ const STYLE_LABELS: Record<string, string> = {
   'invitation-animee': 'Invitation animée',
   'invitation-eucalyptus': 'Arche eucalyptus',
   'invitation-papillons': 'Papillons dorés',
+  'invitation-pivoines': 'Pivoines bordeaux',
   'invitation-tefillin': 'Tefillin',
   'voile-ivoire': 'Voile Ivoire',
   'vintage-blue': 'Vintage Bleu',
@@ -156,6 +158,7 @@ const STYLE_LABELS: Record<string, string> = {
 function decorFor(style: string, theme: SiteThemeLike): SiteDecor {
   if (style === 'invitation-eucalyptus') return { kind: 'frame', set: 'eucalyptus' };
   if (style === 'invitation-papillons') return { kind: 'frame', set: 'papillons' };
+  if (style === 'invitation-pivoines') return { kind: 'frame', set: 'pivoines' };
   if (style === 'voile-ivoire') return { kind: 'curtain' };
   if (style === 'vintage-blue') {
     const img = theme.floralPattern ? `${SITE_ASSET_BASE}${theme.floralPattern.startsWith('/') ? '' : '/'}${theme.floralPattern}` : `${SITE_ASSET_BASE}/vintage-floral-bg.png`;
@@ -168,6 +171,9 @@ function decorFor(style: string, theme: SiteThemeLike): SiteDecor {
 function imagesFor(decor: SiteDecor): Record<string, string> {
   if (decor.kind === 'frame') {
     const d = `${SITE_ASSET_BASE}/invitation-${decor.set}`;
+    // Pivoines : le bouquet du bas est un calque à part sur le site ; ici
+    // (page A4, même proportion que le faire-part) une seule image complète.
+    if (decor.set === 'pivoines') return { full: `${d}/full.jpg` };
     return { top: `${d}/top.jpg`, middle: `${d}/middle.jpg`, bottom: `${d}/bottom.jpg` };
   }
   if (decor.kind === 'curtain') return { bg: `${SITE_ASSET_BASE}/ivory-curtain-bg.png` };
@@ -219,7 +225,7 @@ export function buildSiteStyle(site: SiteLike, eventLabel: string | null): SiteS
 
 // Dimensions natives des visuels du faire-part (1000 px de large).
 const FRAME_H: Record<'eucalyptus' | 'papillons', { top: number; middle: number; bottom: number; bg: string }> = {
-  eucalyptus: { top: 820, middle: 48, bottom: 580, bg: '#F3EEE2' },
+  eucalyptus: { top: 580, middle: 48, bottom: 820, bg: '#F3EEE2' },
   papillons: { top: 710, middle: 220, bottom: 690, bg: '#230E2F' },
 };
 
@@ -233,8 +239,10 @@ export function siteDecorCss(s: SiteStyle): string {
   css += `.sd-abs{position:absolute;left:0;width:${PAGE_W}px;}`;
   // Calligraphie trop petite = lettres confondues (« David » lu « Davia ») : corps plus grand.
   css += `.sd-page .pn-couple.script{font-size:38px;line-height:1.1;}`;
-  if (s.decor.kind === 'frame') {
-    const h = FRAME_H[s.decor.set];
+  if (s.decor.kind === 'frame' && s.decor.set === 'pivoines') {
+    css += `${PG}{background:#F4EBE4 ${cssUrl(s.images.full)} center/100% 100% no-repeat;}`;
+  } else if (s.decor.kind === 'frame') {
+    const h = FRAME_H[s.decor.set as 'eucalyptus' | 'papillons'];
     const top = Math.round(h.top * k), bottom = Math.round(h.bottom * k);
     css += `${PG}{background:${h.bg};}`;
     css += `.sd-top{top:0;height:${top}px;background:${cssUrl(s.images.top)} center top/100% 100% no-repeat;z-index:1;}`;
@@ -257,6 +265,7 @@ export function siteDecorCss(s: SiteStyle): string {
 /** Calque décor d'une page A4 (sous le contenu). */
 function decorLayer(s: SiteStyle): string {
   const d = s.decor;
+  if (d.kind === 'frame' && d.set === 'pivoines') return '';
   if (d.kind === 'frame') {
     return `<div class="sd-abs sd-mid"></div><div class="sd-abs sd-top"></div><div class="sd-abs sd-bot"></div>`;
   }
@@ -292,6 +301,8 @@ function insetFor(s: SiteStyle): [number, number, number, number] {
   const d = s.decor;
   // L'étoile de David de l'arche occupe y ≈ 125–225 : le texte commence dessous.
   if (d.kind === 'frame' && d.set === 'eucalyptus') return [234, 112, 84, 112];
+  // Pivoine du haut jusqu'à y ≈ 235, bouquet du bas à gauche dès y ≈ 650.
+  if (d.kind === 'frame' && d.set === 'pivoines') return [246, 104, 170, 104];
   if (d.kind === 'frame') return [120, 108, 116, 108];
   if (d.kind === 'curtain') return [118, 120, 92, 120];
   if (d.kind === 'pattern') return [84, 80, 76, 80];

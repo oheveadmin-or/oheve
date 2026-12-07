@@ -48,7 +48,9 @@ export type ThemeStyle =
   /** Invitation animée, décor Bat Mitsva : fond violet, cadre de paillettes d'or et papillons */
   | 'invitation-papillons'
   /** Invitation animée, décor Brit Mila : papier ivoire, arche dorée, étoile de David et eucalyptus */
-  | 'invitation-eucalyptus';
+  | 'invitation-eucalyptus'
+  /** Invitation animée, décor mariage / Bat Mitsva : papier rosé, arche dorée et pivoines bordeaux */
+  | 'invitation-pivoines';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

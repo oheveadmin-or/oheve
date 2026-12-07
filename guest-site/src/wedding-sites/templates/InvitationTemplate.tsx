@@ -667,7 +667,7 @@ export function InvitationTemplate({ site }: WeddingTemplateProps) {
 
       {/* Fleur ivoire immobile derrière toutes les pages */}
       <div className="ia-bloom-layer" aria-hidden>
-        {tk.decor === 'papillons' || tk.decor === 'eucalyptus' ? (
+        {tk.decor === 'papillons' || tk.decor === 'eucalyptus' || tk.decor === 'pivoines' ? (
           <FrameArt set={tk.decor} className="ia-pp" />
         ) : tk.dark ? (
           <TefillinArt uid="page" className="ia-art" />
@@ -927,6 +927,18 @@ const INVITATION_CSS = `
 .ia-decor-eucalyptus .ia-names { color: var(--ia-foil) !important; }
 .ia-decor-eucalyptus .ia-band, .ia-decor-eucalyptus .ia-contacts { border-radius: 10px; padding-inline: 10px; }
 .ia-decor-papillons .ia-band, .ia-decor-papillons .ia-contacts { border-radius: 10px; padding-inline: 10px; }
+
+/* ── Décor pivoines (mariage, Bat Mitsva) : le texte reste dans l'arche (~68 % du cadre),
+   la 1re page commence sous la pivoine du haut (≈ 38 % de la largeur du cadre) ── */
+.ia-decor-pivoines .ia-page { width: min(560px, 68%, calc(0.714 * 0.68 * var(--ia-vh, 100svh))); }
+.ia-decor-pivoines .ia-page-body { padding-inline: 4px; }
+/* Texte bordeaux qui défile sur des fleurs bordeaux : halo couleur papier pour rester lisible */
+.ia-decor-pivoines .ia-page, .ia-decor-pivoines .ia-rsvp, .ia-decor-pivoines .ia-delegated { text-shadow: 0 0 1px var(--ia-paper), 0 0 3px var(--ia-paper), 0 0 6px var(--ia-paper), 0 0 12px var(--ia-paper); }
+.ia-decor-pivoines .ia-page :is(.ia-band, .ia-band *, button, button *, input, textarea, select) { text-shadow: none; }
+.ia-decor-pivoines .ia-page:first-child { padding-top: max(3.2rem, min(38%, calc(0.714 * 0.38 * var(--ia-vh, 100svh)))); }
+.ia-decor-pivoines .ia-title { letter-spacing: 0.1em; padding-inline-start: 0.1em; color: var(--ia-foil); }
+.ia-decor-pivoines .ia-names { color: var(--ia-foil) !important; }
+.ia-decor-pivoines .ia-band, .ia-decor-pivoines .ia-contacts { border-radius: 10px; padding-inline: 10px; }
 .ia-decor-papillons .ia-names { color: var(--ia-foil) !important; text-shadow: 0 2px 18px rgba(0,0,0,0.55); }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { ThemePreset } from '../data/weddingThemes';
 import { STYLE_PRESETS } from '../data/weddingThemes';
 import { isAnimatedInvitation } from '../themes/InvitationTheme';
+import { isWeddingEvent } from '../utils/eventType';
 import { TefillinArt } from '../templates/invitationParts';
 
 type Props = {
@@ -285,8 +286,8 @@ function AnimatedInvitationCard({ preset, selected, onClick }: { preset: ThemePr
           <span style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
             <TefillinArt uid="picker" top style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
           </span>
-        ) : preset.id === 'invitation-papillons' || preset.id === 'invitation-eucalyptus' ? (
-          <span style={{ position: 'relative', flex: 1, overflow: 'hidden', background: preset.id === 'invitation-papillons' ? '#230E2F' : '#F3EEE2' }}>
+        ) : preset.id === 'invitation-papillons' || preset.id === 'invitation-eucalyptus' || preset.id === 'invitation-pivoines' ? (
+          <span style={{ position: 'relative', flex: 1, overflow: 'hidden', background: preset.id === 'invitation-papillons' ? '#230E2F' : preset.id === 'invitation-pivoines' ? '#F4EBE4' : '#F3EEE2' }}>
             <img src={`/${preset.id}/top.jpg`} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }} />
           </span>
         ) : (
@@ -304,6 +305,8 @@ function AnimatedInvitationCard({ preset, selected, onClick }: { preset: ThemePr
             ? "Le même déroulé que l'Invitation animée, sur un fond violet encadré de paillettes d'or et de papillons."
             : preset.id === 'invitation-eucalyptus'
             ? "Le même déroulé que l'Invitation animée, sur un papier ivoire avec une arche dorée, l'étoile de David et de l'eucalyptus."
+            : preset.id === 'invitation-pivoines'
+            ? "Le même déroulé que l'Invitation animée, sur un papier rosé avec une arche dorée et des bouquets de pivoines bordeaux."
             : "Carte au nom de l'invité qui s'ouvre en enveloppe, une page par événement et la réponse intégrée."}
         </span>
         <span style={{ fontSize: '0.68rem', color: '#9a8f83', lineHeight: 1.4 }}>
@@ -336,6 +339,8 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
     // Décor eucalyptus (arche dorée) : mariage, Bat Mitsva et Brit Mila, juste
     // en dessous de l'Invitation animée (pas pour une Bar Mitsva : tefillin)
     .concat(eventType !== 'bar_mitsva' || currentStyleId === 'invitation-eucalyptus' ? ['invitation-eucalyptus'] : [])
+    // Décor pivoines bordeaux : mariage et Bat Mitsva
+    .concat(isWeddingEvent(eventType) || eventType === 'bat_mitsva' || currentStyleId === 'invitation-pivoines' ? ['invitation-pivoines'] : [])
     .map((id) => STYLE_PRESETS.find((p) => p.id === id))
     .filter((p): p is ThemePreset => Boolean(p));
   const animated = animatedList[0];

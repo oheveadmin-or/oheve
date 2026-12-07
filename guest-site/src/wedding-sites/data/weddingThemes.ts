@@ -148,6 +148,25 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'invitation-pivoines',
+    label: '✦ Invitation animée · Pivoines bordeaux',
+    description: 'Le même déroulé que l’Invitation animée, sur un papier rosé avec une arche dorée et des bouquets de pivoines bordeaux',
+    theme: {
+      style: 'invitation-pivoines',
+      backgroundColor: '#F4EBE4',
+      textColor: '#4E1820',
+      primaryColor: '#7B2232',
+      secondaryColor: '#B8955A',
+      mutedTextColor: '#7A4F52',
+      fontFamily: "'Cormorant Garamond', Georgia, serif",
+      titleFontFamily: "'Playfair Display', 'Bodoni Moda', Georgia, serif",
+      scriptFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 4,
+    },
+  },
+  {
     id: 'provence',
     label: 'Provence',
     description: 'Beige, ocre, vert olivier, serif doux',
@@ -685,6 +704,8 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'invitation-papillons',
   // Décor Brit Mila : proposé seulement aux sites de Brit Mila (cf. ThemePicker)
   'invitation-eucalyptus',
+  // Décor mariage / Bat Mitsva : arche dorée et pivoines bordeaux (cf. ThemePicker)
+  'invitation-pivoines',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

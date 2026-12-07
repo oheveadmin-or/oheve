@@ -298,9 +298,9 @@ export function TefillinArt({ uid, className, style, top = false }: { uid: strin
   );
 }
 
-/* ── Décors à image : papillons (Bat Mitsva), eucalyptus (Brit Mila) ───── */
+/* ── Décors à image : papillons (Bat Mitsva), eucalyptus (Brit Mila), pivoines ── */
 
-export type FrameArtSet = 'papillons' | 'eucalyptus';
+export type FrameArtSet = 'papillons' | 'eucalyptus' | 'pivoines';
 
 /**
  * Fond des décors à image. L'illustration (portrait ≈ 5:7) est découpée en
@@ -310,6 +310,9 @@ export type FrameArtSet = 'papillons' | 'eucalyptus';
  * proportions et se centre.
  *  - papillons : bande de paillettes en miroir, raccords fondus (mask-image)
  *  - eucalyptus : filets de l'arche et tiges prolongés tout droits, raccord net
+ *  - pivoines : filets prolongés tout droits ; le bouquet du bas à gauche, qui
+ *    monte trop haut pour une coupe nette, est un calque transparent ancré en bas
+ *    (bouquet.webp) posé par-dessus
  */
 /**
  * Longueur (en caractères) du plus long morceau de prénom qui ne peut pas être
@@ -337,13 +340,14 @@ export function FrameArt({ set, className, style }: { set: FrameArtSet; classNam
         <img className="pp-top" src={`${dir}/top.jpg`} alt="" decoding="async" />
         <div className="pp-mid" style={{ backgroundImage: `url('${dir}/middle.jpg')` }} />
         <img className="pp-bottom" src={`${dir}/bottom.jpg`} alt="" decoding="async" />
+        {set === 'pivoines' ? <img className="pp-over" src={`${dir}/bouquet.webp`} alt="" decoding="async" /> : null}
       </div>
-      {set === 'eucalyptus' ? <GoldDust /> : null}
+      {set === 'eucalyptus' || set === 'pivoines' ? <GoldDust /> : null}
     </div>
   );
 }
 
-/** Paillettes d'or qui montent et scintillent doucement (décor eucalyptus) */
+/** Paillettes d'or qui montent et scintillent doucement (décors eucalyptus et pivoines) */
 const DUST: [number, number, number, number][] = [
   // [left %, taille px, durée s, délai s]
   [12, 3, 13, 0], [22, 2, 16, -6], [31, 4, 14, -3], [44, 2, 18, -9], [53, 3, 15, -1],
@@ -421,6 +425,7 @@ export const INVITATION_PARTS_CSS = `
 /* isolation : le z-index des images reste dans le cadre (sinon elles couvrent le texte) */
 .pp-art { isolation: isolate; container-type: size; display: flex; justify-content: center; overflow: hidden; pointer-events: none; background: #230E2F; }
 .pp-art.pp-eucalyptus { background: #F3EEE2; }
+.pp-art.pp-pivoines { background: #F4EBE4; }
 .pp-frame { width: min(100cqw, 71.4cqh); height: 100%; display: flex; flex-direction: column;
   /* Bords fondus dans le fond uni : invisible sur un écran large où le cadre est centré */
   -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent); }
@@ -428,7 +433,10 @@ export const INVITATION_PARTS_CSS = `
 .pp-papillons .pp-top { margin-bottom: -6%; -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent); mask-image: linear-gradient(to bottom, #000 90%, transparent); }
 .pp-papillons .pp-bottom { margin-top: -6%; -webkit-mask-image: linear-gradient(to top, #000 90%, transparent); mask-image: linear-gradient(to top, #000 90%, transparent); }
 .pp-mid { flex: 1 1 auto; min-height: 0; background-position: center top; background-size: 100% auto; background-repeat: no-repeat round; }
-.pp-eucalyptus .pp-frame { -webkit-mask-image: none; mask-image: none; }
+.pp-eucalyptus .pp-frame, .pp-pivoines .pp-frame { -webkit-mask-image: none; mask-image: none; }
+.pp-pivoines .pp-frame { position: relative; }
+/* Bouquet du bas : 700 px sur 1000 de large, ancré en bas à gauche */
+.pp-over { position: absolute; left: 0; bottom: 0; width: 70%; height: auto; z-index: 2; user-select: none; -webkit-user-drag: none; }
 .pp-dust { position: absolute; inset: 0; overflow: hidden; z-index: 2; }
 .pp-dust > span {
   position: absolute; bottom: -8px; border-radius: 50%;

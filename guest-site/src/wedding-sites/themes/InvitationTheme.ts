@@ -43,19 +43,21 @@ export function shade(hex: string, k: number): string {
  * Les deux décors du modèle « Invitation animée » : ivoire (fleur, mariage) et
  * tefillin (Bar Mitsva : fond bordeaux, boîtiers et lanières de cuir) et
  * papillons (Bat Mitsva : fond violet, cadre de paillettes d'or et papillons) et
- * eucalyptus (Brit Mila : papier ivoire, arche dorée, étoile de David, feuillage).
+ * eucalyptus (Brit Mila : papier ivoire, arche dorée, étoile de David, feuillage) et
+ * pivoines (mariage, Bat Mitsva : papier rosé, arche dorée, bouquets de pivoines bordeaux).
  * Même déroulé, mêmes composants ; seuls le fond et les couleurs changent.
  */
 export function isAnimatedInvitation(style?: ThemeStyle | string | null): boolean {
-  return style === 'invitation-animee' || style === 'invitation-tefillin' || style === 'invitation-papillons' || style === 'invitation-eucalyptus';
+  return style === 'invitation-animee' || style === 'invitation-tefillin' || style === 'invitation-papillons' || style === 'invitation-eucalyptus' || style === 'invitation-pivoines';
 }
 
-export type InvitationDecor = 'ivoire' | 'tefillin' | 'papillons' | 'eucalyptus';
+export type InvitationDecor = 'ivoire' | 'tefillin' | 'papillons' | 'eucalyptus' | 'pivoines';
 
 export function invitationDecor(theme: WeddingTheme): InvitationDecor {
   if (theme.style === 'invitation-tefillin') return 'tefillin';
   if (theme.style === 'invitation-papillons') return 'papillons';
   if (theme.style === 'invitation-eucalyptus') return 'eucalyptus';
+  if (theme.style === 'invitation-pivoines') return 'pivoines';
   return 'ivoire';
 }
 
@@ -65,6 +67,20 @@ const EUCALYPTUS = {
   ink: '#6A5536',
   foil: '#B38B3E',
   soft: '#93A88C',
+  fonts: {
+    script: "'Pinyon Script', 'Great Vibes', cursive",
+    body: "'Cormorant Garamond', Georgia, serif",
+    label: "'Montserrat', 'DM Sans', sans-serif",
+    monogram: "'Playfair Display', 'Bodoni Moda', Georgia, serif",
+  },
+};
+
+/** Décor mariage / Bat Mitsva : papier rosé, bordeaux et or (faire-part aux pivoines) */
+const PIVOINES = {
+  paper: '#F4EBE4',
+  ink: '#4E1820',
+  foil: '#7B2232',
+  soft: '#B8955A',
   fonts: {
     script: "'Pinyon Script', 'Great Vibes', cursive",
     body: "'Cormorant Garamond', Georgia, serif",
@@ -117,7 +133,7 @@ export function invitationEffects(theme: WeddingTheme): Required<InvitationEffec
 export function invitationTokens(theme: WeddingTheme) {
   const decor = invitationDecor(theme);
   const dark = decor === 'tefillin' || decor === 'papillons';
-  const D = decor === 'papillons' ? PAPILLONS : decor === 'eucalyptus' ? EUCALYPTUS : dark ? TEFILLIN : DEFAULTS;
+  const D = decor === 'papillons' ? PAPILLONS : decor === 'eucalyptus' ? EUCALYPTUS : decor === 'pivoines' ? PIVOINES : dark ? TEFILLIN : DEFAULTS;
   const ink = theme.textColor || D.ink;
   const foil = theme.primaryColor || D.foil;
   const paper = theme.backgroundColor || D.paper;
@@ -155,11 +171,11 @@ export function invitationTokens(theme: WeddingTheme) {
     },
     decor,
     dark,
-    /** Décor à image (papillons, eucalyptus) : cf. FrameArt */
-    framed: decor === 'papillons' || decor === 'eucalyptus',
+    /** Décor à image (papillons, eucalyptus, pivoines) : cf. FrameArt */
+    framed: decor === 'papillons' || decor === 'eucalyptus' || decor === 'pivoines',
     /** Filet losangé à la place du monogramme (le décor porte déjà son motif) ;
-     *  l'arche eucalyptus garde le logo des mariés en haut, sous l'étoile */
-    ruleMark: decor !== 'ivoire' && decor !== 'eucalyptus',
+     *  les arches eucalyptus et pivoines gardent le logo des mariés en haut */
+    ruleMark: decor !== 'ivoire' && decor !== 'eucalyptus' && decor !== 'pivoines',
     fonts: {
       script: theme.scriptFontFamily || D.fonts.script,
       body: theme.fontFamily || D.fonts.body,

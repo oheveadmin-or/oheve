@@ -211,7 +211,7 @@ function wizardStep(idx: number, eventType: SiteEventType) {
 
 /** Couleurs de l'événement (Bar Mitsva bleu nuit, Bat Mitsva pêche, Brit Mila bleu ciel) */
 function withEventPalette(theme: WeddingTheme, ev: SiteEventType): WeddingTheme {
-  if (theme.style === 'invitation-tefillin' || theme.style === 'invitation-papillons' || theme.style === 'invitation-eucalyptus') return theme;
+  if (theme.style === 'invitation-tefillin' || theme.style === 'invitation-papillons' || theme.style === 'invitation-eucalyptus' || theme.style === 'invitation-pivoines') return theme;
   const name = eventDefaultPaletteName(ev);
   const combo = name ? COLOR_COMBINATIONS.find((c) => c.name === name) : undefined;
   return combo ? applyColorCombination(theme, combo) : theme;
@@ -2177,6 +2177,8 @@ export function WeddingSiteBuilder() {
             const invitationPreset = STYLE_PRESETS.find((p) => p.id === (eventType === 'bar_mitsva' ? 'invitation-tefillin' : eventType === 'bat_mitsva' ? 'invitation-papillons' : eventType === 'brit_mila' ? 'invitation-eucalyptus' : 'invitation-animee'));
             // Arche dorée + eucalyptus : proposée aussi au mariage et à la Bat Mitsva
             const eucalyptusPreset = STYLE_PRESETS.find((p) => p.id === 'invitation-eucalyptus');
+            // Arche dorée + pivoines bordeaux : mariage et Bat Mitsva
+            const pivoinesPreset = STYLE_PRESETS.find((p) => p.id === 'invitation-pivoines');
             const isInvitation = isAnimatedInvitation(theme.style);
             const fx = invitationEffects(theme);
             const setFx = (key: keyof InvitationEffects, on: boolean) =>
@@ -2242,6 +2244,15 @@ export function WeddingSiteBuilder() {
                           style={{ ...inviteGhostBtn, display: 'block', marginTop: '0.6rem' }}
                         >
                           ✦ Version arche dorée et eucalyptus
+                        </button>
+                      ) : null}
+                      {pivoinesPreset && (wedding || eventType === 'bat_mitsva') ? (
+                        <button
+                          type="button"
+                          onClick={() => chooseStylePreset(pivoinesPreset)}
+                          style={{ ...inviteGhostBtn, display: 'block', marginTop: '0.6rem' }}
+                        >
+                          ✦ Version pivoines bordeaux
                         </button>
                       ) : null}
                     </div>

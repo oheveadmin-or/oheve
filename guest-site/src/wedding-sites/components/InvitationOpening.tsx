@@ -217,7 +217,7 @@ export function InvitationOpening({ site, contained = false, guestName, onDone }
       }}
     >
       <style>{OPENING_CSS + INVITATION_PARTS_CSS}</style>
-      {tk.decor === 'papillons' || tk.decor === 'eucalyptus' ? (
+      {tk.decor === 'papillons' || tk.decor === 'eucalyptus' || tk.decor === 'pivoines' ? (
         <FrameArt set={tk.decor} className="io-art" />
       ) : tk.dark ? (
         <TefillinArt uid="opening" className={`io-art${showIntro ? ' is-intro' : ''}`} />
@@ -525,8 +525,15 @@ const OPENING_CSS = `
 .io-decor-eucalyptus .io-names { color: var(--ia-foil); --io-room: min(100cqw - 32px, min(100cqw, 71.4cqh) * 0.66); }
 .io-decor-papillons .io-names { --io-room: min(100cqw - 32px, min(100cqw, 71.4cqh) * 0.72); }
 .io-decor-eucalyptus .io-hint { color: var(--ia-ink) !important; opacity: 0.8; }
+/* ── Décor pivoines (mariage, Bat Mitsva) : titre et prénoms bordeaux, sous la pivoine
+   du haut (~38 % de la largeur du cadre) et au-dessus du bouquet du bas ── */
+.io-decor-pivoines .io-intro { padding-inline: max(16px, calc((100cqw - min(100cqw, 71.4cqh) * 0.66) / 2)); text-shadow: 0 0 12px var(--ia-paper), 0 0 4px var(--ia-paper);
+  padding-top: max(16px, calc(min(100cqw, 71.4cqh) * 0.38)); padding-bottom: max(16px, calc(min(100cqw, 71.4cqh) * 0.3)); justify-content: safe center; }
+.io-decor-pivoines .io-kicker { font-family: 'Playfair Display', Georgia, serif; text-transform: none; letter-spacing: 0.03em; color: var(--ia-foil); font-size: min(8.4cqw, 4.6cqh, 2.2rem); }
+.io-decor-pivoines .io-names { color: var(--ia-foil); --io-room: min(100cqw - 32px, min(100cqw, 71.4cqh) * 0.66); }
+.io-decor-pivoines .io-hint { color: var(--ia-ink) !important; opacity: 0.8; }
 /* Phrase « Touchez… » : sur deux lignes au besoin, sans déborder sur le décor */
-.io-decor-eucalyptus .io-hint, .io-decor-papillons .io-hint { letter-spacing: 0.18em; max-width: 72cqw; margin-inline: auto; text-align: center; line-height: 1.7; }
+.io-decor-eucalyptus .io-hint, .io-decor-papillons .io-hint, .io-decor-pivoines .io-hint { letter-spacing: 0.18em; max-width: 72cqw; margin-inline: auto; text-align: center; line-height: 1.7; }
 .io-decor-papillons .io-hint { color: var(--ia-ink) !important; opacity: 0.85; }
 
 /* Hébreu : la flèche suit le sens de lecture, et pas d'espacement entre les lettres */
