@@ -163,6 +163,24 @@ export default function MessagesScreen() {
         </View>
       </View>
 
+      {/* Assistant Oheve : toujours en 1er, pour reprendre l'historique */}
+      {canStartConversation && (
+        <Pressable
+          style={({ pressed }) => [styles.communityRow, pressed && { opacity: 0.85 }]}
+          onPress={() => router.push('/(app)/assistant' as never)}
+          accessibilityLabel="Ouvrir l'Assistant Oheve"
+        >
+          <View style={styles.communityIcon}>
+            <Ionicons name="sparkles" size={19} color="#fff" />
+          </View>
+          <View style={styles.convInfo}>
+            <ThemedText style={styles.convName} numberOfLines={1}>Assistant Oheve</ThemedText>
+            <ThemedText style={styles.communitySub} numberOfLines={1}>Posez toutes vos questions, 24h/24</ThemedText>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#9a9c93" />
+        </Pressable>
+      )}
+
       {/* Communauté Oheve : salon commun des mariés, épinglé en tête */}
       {canSeeCommunity && (
         <Pressable

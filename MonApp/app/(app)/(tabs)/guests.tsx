@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as XLSX from 'xlsx';
 
 import { ScreenLayout } from '@/components/screen-layout';
+import { AiHelpButton } from '@/components/ai-help-button';
 import { ThemedText } from '@/components/themed-text';
 import { KeyboardDoneBar, keyboardDoneProps } from '@/components/ui/keyboard-done-bar';
 import { API_ENDPOINTS as ENDPOINTS } from '@/constants/config';
@@ -592,6 +593,7 @@ export default function GuestsScreen() {
         <View style={styles.header}>
           <ThemedText style={styles.title}>Invités</ThemedText>
           <ThemedText style={styles.subtitle}>Gérez vos invités et suivez leurs confirmations.</ThemedText>
+          <AiHelpButton screen="invites" style={{ alignSelf: 'flex-start', marginTop: 8 }} />
         </View>
 
         {/* Summary card */}

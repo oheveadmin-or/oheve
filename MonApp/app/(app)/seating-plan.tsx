@@ -31,6 +31,7 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-nativ
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AiHelpButton } from '@/components/ai-help-button';
 import { ThemedText } from '@/components/themed-text';
 import { KeyboardDoneBar, keyboardDoneProps } from '@/components/ui/keyboard-done-bar';
 
@@ -645,6 +646,7 @@ function SeatingPlanContent() {
         </Pressable>
         <ThemedText style={styles.title}>Placement de table</ThemedText>
         <View style={styles.headerBtns}>
+          <AiHelpButton screen="plan_de_table" compact />
           <Pressable style={styles.pdfBtn} onPress={() => setShowRoomModal(true)} hitSlop={8}>
             <Ionicons name="resize-outline" size={17} color="#929B83" />
           </Pressable>

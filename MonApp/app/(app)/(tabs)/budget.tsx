@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PremiumGate } from '@/components/premium-gate';
 import { ScreenLayout } from '@/components/screen-layout';
+import { AiHelpButton } from '@/components/ai-help-button';
 import { ThemedText } from '@/components/themed-text';
 import { KeyboardDoneBar, keyboardDoneProps } from '@/components/ui/keyboard-done-bar';
 import { C, RADIUS } from '@/constants/OheveTheme';
@@ -129,6 +130,7 @@ function BudgetContent() {
           <ThemedText style={styles.overline}>{overline}</ThemedText>
           <ThemedText style={styles.title}>Budget</ThemedText>
         </View>
+        <AiHelpButton screen="budget" />
       </View>
 
       <ScrollView

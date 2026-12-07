@@ -492,6 +492,35 @@ export const communityApi = {
     del(`${API_ENDPOINTS.community}/admin/bans/${userId}`, accessToken),
 };
 
+// ── Shopping mariage (catalogue admin + liste du couple) ──────────────────────
+export const shoppingApi = {
+  /** { items, custom } : catalogue avec mon statut + mes articles perso. */
+  list: (accessToken: string) => get(API_ENDPOINTS.shopping, accessToken),
+  setStatus: (accessToken: string, itemId: number, status: 'wanted' | 'bought' | null) =>
+    request(`${API_ENDPOINTS.shopping}/items/${itemId}/status`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    }),
+  addCustom: (accessToken: string, data: { category: string; title: string; url?: string }) =>
+    post(`${API_ENDPOINTS.shopping}/custom`, data, accessToken),
+  updateCustom: (accessToken: string, id: number, data: { title?: string; url?: string; bought?: boolean; category?: string }) =>
+    patch(`${API_ENDPOINTS.shopping}/custom/${id}`, data, accessToken),
+  deleteCustom: (accessToken: string, id: number) =>
+    del(`${API_ENDPOINTS.shopping}/custom/${id}`, accessToken),
+
+  // Administration
+  adminList: (accessToken: string) => get(`${API_ENDPOINTS.shopping}/admin/items`, accessToken),
+  adminCreate: (accessToken: string, data: Record<string, unknown>) =>
+    post(`${API_ENDPOINTS.shopping}/admin/items`, data, accessToken),
+  adminUpdate: (accessToken: string, id: number, data: Record<string, unknown>) =>
+    patch(`${API_ENDPOINTS.shopping}/admin/items/${id}`, data, accessToken),
+  adminDelete: (accessToken: string, id: number) =>
+    del(`${API_ENDPOINTS.shopping}/admin/items/${id}`, accessToken),
+  adminUploadImage: (accessToken: string, fileUri: string) =>
+    uploadFile(`${API_ENDPOINTS.shopping}/admin/image`, accessToken, fileUri, 'file'),
+};
+
 export const adminApi = {
   /** Lignes des exports Excel (tous les onglets si `sheets` est vide). */
   getExport: (accessToken: string, sheets?: string[]) =>

@@ -36,6 +36,7 @@ import { API_ENDPOINTS } from '@/constants/config';
 import { getCoupleDisplayName, getCoupleInitials } from '@/lib/couple-utils';
 import { isWedding } from '@/lib/event-type';
 import { usePremiumPrice } from '@/lib/iap';
+import { requestWelcomeTour } from '@/lib/welcome-tour';
 import { categoryLabel } from '@/lib/presta-categories';
 import { exportFichePdf, type FicheProfile } from '@/lib/presta-fiche-pdf';
 
@@ -811,6 +812,19 @@ function ClientProfile() {
           <ThemedText style={styles.itemText}>Notifications</ThemedText>
           <Ionicons name="chevron-forward" size={16} color={C.textLight} />
         </Pressable>
+        {role === 'client' && (
+          <Pressable
+            style={styles.itemCard}
+            onPress={() => {
+              requestWelcomeTour();
+              router.navigate('/(app)/(tabs)' as never);
+            }}
+          >
+            <Ionicons name="compass-outline" size={18} color={C.moka} />
+            <ThemedText style={styles.itemText}>Revoir le guide</ThemedText>
+            <Ionicons name="chevron-forward" size={16} color={C.textLight} />
+          </Pressable>
+        )}
 
         <View style={styles.divider} />
 

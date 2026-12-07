@@ -139,10 +139,12 @@ export default function AppLayout() {
       <Stack.Screen name="acte-mariage" />
       <Stack.Screen name="public-site/create" />
       <Stack.Screen name="seating-plan" />
+      <Stack.Screen name="assistant" />
       <Stack.Screen name="profile" />
       <Stack.Screen name="settings" />
       <Stack.Screen name="messages/[id]" />
       <Stack.Screen name="community" />
+      <Stack.Screen name="shopping" />
       <Stack.Screen name="admin" />
       <Stack.Screen name="prestataire/setup" />
       <Stack.Screen name="prestataire/subscribe" />

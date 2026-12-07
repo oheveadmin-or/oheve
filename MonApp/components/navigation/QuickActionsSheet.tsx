@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { C } from '@/constants/OheveTheme';
 import { useAuth } from '@/contexts/auth-context';
-import { siteTexts } from '@/lib/event-type';
+import { isWedding, siteTexts } from '@/lib/event-type';
 
 type QuickActionsSheetProps = {
   visible: boolean;
@@ -27,10 +27,18 @@ export function QuickActionsSheet({ visible, onClose }: QuickActionsSheetProps) 
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   // « Site Mariage » → « Site Bar Mitsva » etc. selon l'événement du compte
-  const base = ACTIONS.map((a) => (a.route === '/(app)/wedding-card' ? { ...a, label: siteTexts(user?.event_type).screenTitle } : a));
-  const actions = user?.role === 'admin'
-    ? [{ label: 'Panneau Admin', icon: 'shield-checkmark-outline' as const, route: '/(app)/admin' }, ...base]
+  const renamed = ACTIONS.map((a) => (a.route === '/(app)/wedding-card' ? { ...a, label: siteTexts(user?.event_type).screenTitle } : a));
+  // Shopping mariage : UNIQUEMENT pour les mariages (pas Bar/Bat Mitsva, Brit Mila…).
+  const base: { label: string; icon: string; route: string }[] = isWedding(user?.event_type) || user?.role === 'admin'
+    ? [...renamed, { label: 'Shopping mariage', icon: 'bag-handle-outline', route: '/(app)/shopping' }]
+    : [...renamed];
+  // L'assistant en 1re ligne (familles et admin ; les prestataires auront leur version plus tard).
+  const withAssistant = user?.role === 'client' || user?.role === 'admin'
+    ? [{ label: "Demander à l'assistant", icon: 'sparkles-outline' as const, route: '/(app)/assistant' }, ...base]
     : base;
+  const actions = user?.role === 'admin'
+    ? [{ label: 'Panneau Admin', icon: 'shield-checkmark-outline' as const, route: '/(app)/admin' }, ...withAssistant]
+    : withAssistant;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
@@ -56,7 +64,7 @@ export function QuickActionsSheet({ visible, onClose }: QuickActionsSheetProps) 
             >
               <View style={styles.itemLeft}>
                 <View style={styles.iconDot}>
-                  <Ionicons name={action.icon} size={16} color={C.sauge} />
+                  <Ionicons name={action.icon as 'add'} size={16} color={C.sauge} />
                 </View>
                 <ThemedText style={styles.itemLabel}>{action.label}</ThemedText>
               </View>

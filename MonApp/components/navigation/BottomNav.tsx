@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { C, RADIUS } from '@/constants/OheveTheme';
 import { useAuth } from '@/contexts/auth-context';
+import { tourTargetRef } from '@/lib/welcome-tour';
 import { FloatingActionButton } from './FloatingActionButton';
 import { QuickActionsSheet } from './QuickActionsSheet';
 
@@ -54,6 +55,9 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
     return (
       <Pressable
         key={tab.key}
+        // Onglet Explore des familles : éclairé par le guide de bienvenue.
+        ref={!isPrestataire && tab.key === 'explore' ? tourTargetRef('explore') : undefined}
+        collapsable={false}
         style={styles.item}
         onPress={() => onTabPress(tab.key)}
         accessibilityRole="button"

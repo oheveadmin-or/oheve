@@ -5,7 +5,7 @@ import { VideoThumbnail } from '@/components/video-thumbnail';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler';
@@ -33,6 +33,11 @@ import {
   type ProviderContact,
 } from '@/lib/providers-store';
 import { useHomeDashboardStore } from '@/stores/use-home-dashboard-store';
+import { homeSuggestions } from '@/lib/assistant-suggestions';
+import { WelcomeTour } from '@/components/welcome-tour';
+import {
+  consumeWelcomeTourRequest, markWelcomeTourSeen, shouldShowWelcomeTour, subscribeWelcomeTour, tourTargetRef,
+} from '@/lib/welcome-tour';
 import { MADRICHIM_HATAN, MADRICHOT_KALA, MIKVES } from '@/data/officiants';
 import { getTotalSpent, getTotalBudget, subscribeBudget } from '@/lib/budget-store';
 
@@ -377,6 +382,38 @@ export default function DashboardScreen() {
     };
     fetchWeather();
   }, [user?.date_mariage, user?.wedding_city]);
+
+  // ── Guide de bienvenue : une seule fois par compte (familles), ou relancé
+  // depuis Profil › « Revoir le guide ».
+  const isClient = user?.role === 'client';
+  const [isFocused, setIsFocused] = useState(false);
+  useFocusEffect(useCallback(() => {
+    setIsFocused(true);
+    return () => setIsFocused(false);
+  }, []));
+  const [tourVisible, setTourVisible] = useState(false);
+  const [tourRequests, setTourRequests] = useState(0);
+  const tourChecked = useRef(false);
+  useEffect(() => subscribeWelcomeTour(() => setTourRequests((n) => n + 1)), []);
+  useEffect(() => {
+    if (isClient && isFocused && !loading && consumeWelcomeTourRequest()) setTourVisible(true);
+  }, [isClient, isFocused, loading, tourRequests]);
+  useEffect(() => {
+    if (!isClient || loading || !user?.accessToken || user?.id == null || tourChecked.current) return;
+    tourChecked.current = true;
+    let alive = true;
+    // Petit délai : l'Accueil et la barre du bas finissent leur mise en page.
+    const t = setTimeout(async () => {
+      const show = await shouldShowWelcomeTour(user.id, user.accessToken).catch(() => false);
+      if (alive && show) setTourVisible(true);
+    }, 700);
+    return () => { alive = false; clearTimeout(t); };
+  }, [isClient, loading, user?.accessToken, user?.id]);
+  const finishTour = useCallback((askFirst: boolean) => {
+    setTourVisible(false);
+    if (user?.accessToken && user?.id != null) markWelcomeTourSeen(user.id, user.accessToken).catch(() => {});
+    if (askFirst) router.push('/(app)/assistant' as never);
+  }, [user?.accessToken, user?.id]);
 
   if (user?.role === 'prestataire') return <PrestataireHome />;
 
@@ -942,6 +979,32 @@ export default function DashboardScreen() {
           </View>
         </AnimatedView>
 
+        {/* Assistant Oheve : entrée principale, visible tout de suite comme une barre de recherche */}
+        <View style={styles.askWrap}>
+          <Pressable
+            ref={tourTargetRef('ask')}
+            collapsable={false}
+            style={({ pressed }) => [styles.askBar, pressed && { opacity: 0.85 }]}
+            onPress={() => router.push('/(app)/assistant' as never)}
+            accessibilityRole="search"
+            accessibilityLabel="Demande à Oheve"
+          >
+            <Ionicons name="sparkles" size={17} color={C.saugeDark} />
+            <ThemedText style={styles.askPlaceholder} numberOfLines={1}>Demande à Oheve…</ThemedText>
+          </Pressable>
+          <View style={styles.askChips}>
+            {homeSuggestions(user).map((q) => (
+              <Pressable
+                key={q}
+                style={({ pressed }) => [styles.askChip, pressed && { opacity: 0.8 }]}
+                onPress={() => router.push({ pathname: '/(app)/assistant', params: { q } } as never)}
+              >
+                <ThemedText style={styles.askChipTxt} numberOfLines={1}>{q}</ThemedText>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
         {loading ? (
           <View style={styles.loadingWrap}>
             <AnimatedPlaceholder />
@@ -966,6 +1029,9 @@ export default function DashboardScreen() {
           />
         )}
       </ScreenLayout>
+      {isClient && (
+        <WelcomeTour visible={tourVisible} user={user} onFinish={finishTour} />
+      )}
     </GestureHandlerRootView>
   );
 }
@@ -993,6 +1059,16 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     backgroundColor: C.beige,
   },
+  askWrap: { gap: 8, marginBottom: 6 },
+  askBar: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    height: 46, borderRadius: 23, paddingHorizontal: 16,
+    backgroundColor: C.card, borderWidth: 1, borderColor: C.taupe,
+  },
+  askPlaceholder: { flex: 1, fontSize: 15, color: C.textLight },
+  askChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  askChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: C.saugePale, maxWidth: '100%' },
+  askChipTxt: { fontSize: 13, color: C.saugeDark, fontWeight: '600' },
   loadingWrap: { gap: 12, paddingTop: 8 },
   skeletonCard: {
     borderRadius: RADIUS.lg, backgroundColor: C.beige,

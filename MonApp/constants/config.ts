@@ -230,6 +230,13 @@ export const API_ENDPOINTS = {
   planningScope: (scope: string) => `${API_BASE_URL}/api/planning/${scope}`,
   // Communauté Oheve (salon commun des mariés)
   community: `${API_BASE_URL}/api/community`,
+  // Assistant Oheve (bot IA) — réponses en streaming
+  aiChat: `${API_BASE_URL}/api/ai/chat`,
+  aiHistory: `${API_BASE_URL}/api/ai/history`,
+  aiAction: (messageId: number) => `${API_BASE_URL}/api/ai/messages/${messageId}/action`,
+  // Guide de bienvenue déjà vu (mémorisé sur le compte)
+  aiTour: `${API_BASE_URL}/api/ai/tour`,
+  shopping: `${API_BASE_URL}/api/shopping`,
   // Invités (synchro serveur entre appareils d'un même compte)
   guests: `${API_BASE_URL}/api/guests`,
   guestsBulk: `${API_BASE_URL}/api/guests/bulk`,

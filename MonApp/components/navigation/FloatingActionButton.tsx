@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { C } from '@/constants/OheveTheme';
+import { tourTargetRef } from '@/lib/welcome-tour';
 
 type FloatingActionButtonProps = {
   onPress: () => void;
@@ -12,6 +13,8 @@ export function FloatingActionButton({ onPress }: FloatingActionButtonProps) {
   return (
     <View style={styles.wrapper}>
       <Pressable
+        ref={tourTargetRef('plus')}
+        collapsable={false}
         style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
         onPress={() => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);

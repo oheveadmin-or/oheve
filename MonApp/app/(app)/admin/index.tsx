@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EXPORT_CHOICES, exportAdminExcel } from '@/components/admin/admin-export';
 import { AdminCredentials } from '@/components/admin/admin-credentials';
 import { AdminEvents } from '@/components/admin/admin-events';
+import { AdminShopping } from '@/components/admin/admin-shopping';
 import { CommunityModeration } from '@/components/admin/community-moderation';
 import {
   CreatePrestataireModal, GRANT_DURATIONS, generatePassword, grantUntil,
@@ -24,7 +25,7 @@ import { EVENT_TYPES, eventConfig } from '@/lib/event-type';
 import { categoryLabel } from '@/lib/presta-categories';
 import { askCoverInFeed } from '@/lib/ask-cover-in-feed';
 
-type Tab = 'dashboard' | 'evenements' | 'users' | 'prestataires' | 'identifiants' | 'boutiques' | 'contenus' | 'reservations' | 'payments' | 'communaute';
+type Tab = 'dashboard' | 'evenements' | 'users' | 'prestataires' | 'identifiants' | 'boutiques' | 'contenus' | 'reservations' | 'payments' | 'communaute' | 'shopping';
 
 type Stats = {
   total_users: number;
@@ -64,6 +65,7 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'reservations', label: 'Réservations', icon: 'calendar-outline' },
   { key: 'payments', label: 'Paiements', icon: 'card-outline' },
   { key: 'communaute', label: 'Communauté', icon: 'chatbubbles-outline' },
+  { key: 'shopping', label: 'Shopping', icon: 'bag-handle-outline' },
 ];
 
 /** Onglet de la liste → export Excel correspondant. */
@@ -673,6 +675,7 @@ export default function AdminDashboard() {
                 ListEmptyComponent={<ThemedText style={styles.empty}>Aucune réservation</ThemedText>} />
             )}
             {tab === 'communaute' && token && <CommunityModeration token={token} />}
+            {tab === 'shopping' && token && <AdminShopping token={token} />}
             {tab === 'evenements' && token && <AdminEvents token={token} />}
             {tab === 'identifiants' && token && <AdminCredentials token={token} />}
             {tab === 'payments' && (
