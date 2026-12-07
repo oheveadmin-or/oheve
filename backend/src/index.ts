@@ -12,8 +12,10 @@ import { logger } from './utils/logger';
 initSentry();
 
 import { adminRoutes } from './admin';
+import { aiRoutes } from './ai';
 import { calendarRoutes } from './calendar';
 import { communityRoutes } from './community';
+import { shoppingRoutes } from './shopping';
 import { demandePrestataireRoutes, demandesRoutes, startRelancesScheduler } from './demandes';
 import { startReminderScheduler } from './calendar/reminder';
 import { connexionInscriptionRoutes } from './connexion-inscription';
@@ -175,6 +177,8 @@ app.use('/api/calendar', calendarRoutes);
 app.use('/api/guests', guestsRoutes);
 app.use('/api/planning', planningRoutes);
 app.use('/api/community', communityRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/shopping', shoppingRoutes);
 
 // Sentry error handler doit être après les routes (cast pour compatibilité types)
 if (typeof Sentry.expressErrorHandler === 'function') {

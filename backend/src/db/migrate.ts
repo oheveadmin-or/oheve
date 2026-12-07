@@ -1,6 +1,8 @@
 import { CREATE_USER_AVATARS, migrateDiskAvatarsToDb } from '../avatars/avatarStore';
 import { CREATE_STORED_FILES } from '../utils/persistent-uploads';
 import { ensureCommunitySchema } from '../community/repository';
+import { ensureAiSchema } from '../ai/repository';
+import { ensureShoppingSchema } from '../shopping/repository';
 import { ensureDemandesSchema } from '../demandes/schema';
 import { pool } from '../config/database';
 import { ensureProspectSchema } from '../admin/importProspects';
@@ -624,11 +626,17 @@ export async function runMigrations(): Promise<void> {
     // ── Communauté Oheve (salon commun des mariés) ─────────────────────────────
     await ensureCommunitySchema().catch((err) => console.error('❌ Communauté:', (err as Error).message));
 
+    // ── Shopping mariage (catalogue admin + liste de chaque couple) ────────────
+    await ensureShoppingSchema().catch((err) => console.error('❌ Shopping:', (err as Error).message));
+
     // ── Demandes aux prestataires (4 offertes puis abonnement / déblocage) ─────
     await ensureDemandesSchema(pool).catch((err) => console.error('❌ Demandes:', (err as Error).message));
 
     // ── Plusieurs établissements sous un même compte prestataire ──────────────
     await ensureEstablishmentsSchema().catch((err) => console.error('❌ Établissements:', (err as Error).message));
+
+    // ── Assistant Oheve (historique des conversations avec le bot IA) ─────────
+    await ensureAiSchema().catch((err) => console.error('❌ Assistant IA:', (err as Error).message));
 
     // ── Filet de sécurité RLS : TOUTE table du schéma public doit avoir le RLS
     // activé. Le backend (rôle postgres, bypass RLS) n'est pas impacté ; sans

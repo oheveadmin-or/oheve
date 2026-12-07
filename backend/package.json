@@ -17,6 +17,7 @@
     "delete:photoless-prospects": "tsx src/db/delete-photoless-prospects.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@apple/app-store-server-library": "^3.1.0",
     "@sentry/node": "^10.59.0",
     "@types/multer": "^2.1.0",
