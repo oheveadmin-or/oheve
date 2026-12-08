@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
-import { ThumbImage } from '@/components/thumb-image';
+import { ThumbImage, thumbUrlFor } from '@/components/thumb-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
@@ -529,7 +529,17 @@ function ReelCardBase({
           style={StyleSheet.absoluteFill}
         />
       ) : post.mediaUri ? (
-        <Image source={{ uri: post.mediaUri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        // Photo HD ; la miniature (déjà en cache depuis la grille) s'affiche
+        // tout de suite → plus d'écran noir pendant le chargement au défilement.
+        <Image
+          source={{ uri: post.mediaUri }}
+          placeholder={thumbUrlFor(post.mediaUri) ? { uri: thumbUrlFor(post.mediaUri)! } : undefined}
+          placeholderContentFit="cover"
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={120}
+        />
       ) : (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: post.bgColor, alignItems: 'center', justifyContent: 'center' }]}>
           <Ionicons name={catDef(post.category).icon} size={80} color="#929B83" />
@@ -540,7 +550,7 @@ function ReelCardBase({
       <Svg style={reelStyles.shadeTop} width="100%" height="100%" preserveAspectRatio="none" pointerEvents="none">
         <Defs>
           <SvgLinearGradient id="reelTop" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#000" stopOpacity="0.5" />
+            <Stop offset="0" stopColor="#000" stopOpacity="0.3" />
             <Stop offset="1" stopColor="#000" stopOpacity="0" />
           </SvgLinearGradient>
         </Defs>
@@ -550,7 +560,8 @@ function ReelCardBase({
         <Defs>
           <SvgLinearGradient id="reelBot" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor="#000" stopOpacity="0" />
-            <Stop offset="1" stopColor="#000" stopOpacity="0.68" />
+            <Stop offset="0.45" stopColor="#000" stopOpacity="0.08" />
+            <Stop offset="1" stopColor="#000" stopOpacity="0.5" />
           </SvgLinearGradient>
         </Defs>
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#reelBot)" />
@@ -637,8 +648,8 @@ const REEL_BOTTOM = 22;
 const reelStyles = StyleSheet.create({
   card: { position: 'relative', backgroundColor: '#000', overflow: 'hidden' },
   bigEmoji: { fontSize: 96 },
-  shadeTop: { position: 'absolute', top: 0, left: 0, right: 0, height: 170, width: '100%' },
-  shadeBottom: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 300, width: '100%' },
+  shadeTop: { position: 'absolute', top: 0, left: 0, right: 0, height: 130, width: '100%' },
+  shadeBottom: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 240, width: '100%' },
   iconShadow: TXT_SHADOW,
   catBadge: {
     position: 'absolute', left: 16,

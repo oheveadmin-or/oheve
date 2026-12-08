@@ -11,7 +11,7 @@ import { useState } from 'react';
 export function thumbUrlFor(uri?: string | null): string | null {
   if (!uri || !/^https?:\/\//.test(uri) || !uri.includes('/uploads/photos/')) return null;
   const clean = uri.split('?')[0];
-  if (/_thumb\.jpg$/i.test(clean) || !/\.(jpe?g|png|webp)$/i.test(clean)) return null;
+  if (/_thumb\.jpg$/i.test(clean) || !/\.(jpe?g|png|webp|avif)$/i.test(clean)) return null;
   return clean.replace(/\.[^./]+$/, '_thumb.jpg');
 }
 
