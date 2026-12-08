@@ -38,6 +38,10 @@ export const SHOPPING_SCHEMA = [
      PRIMARY KEY (user_id, item_id)
    )`,
   `CREATE INDEX IF NOT EXISTS idx_shopping_user_items_item ON shopping_user_items(item_id)`,
+  // Favoris (cœur), indépendants de « Ma liste » : une ligne peut être favori
+  // sans statut (status NULL), ou dans la liste sans être favori.
+  `ALTER TABLE shopping_user_items ADD COLUMN IF NOT EXISTS favorite BOOLEAN NOT NULL DEFAULT FALSE`,
+  `ALTER TABLE shopping_user_items ALTER COLUMN status DROP NOT NULL`,
   // Articles ajoutés par le couple lui-même (hors catalogue).
   `CREATE TABLE IF NOT EXISTS shopping_custom_items (
      id         SERIAL PRIMARY KEY,
@@ -69,6 +73,8 @@ export interface ShoppingItem {
   sort_order: number;
   created_at: string;
   my_status?: ItemStatus | null;
+  my_favorite?: boolean;
+  favorite_count?: number;
   wanted_count?: number;
   bought_count?: number;
 }
@@ -106,7 +112,7 @@ export class ShoppingRepository {
   /** Catalogue visible par les couples (articles actifs) + statut du couple. */
   async listForUser(userId: number): Promise<ShoppingItem[]> {
     const r = await pool.query(
-      `SELECT ${ITEM_COLS}, s.status AS my_status
+      `SELECT ${ITEM_COLS}, s.status AS my_status, COALESCE(s.favorite, FALSE) AS my_favorite
          FROM shopping_items i
          LEFT JOIN shopping_user_items s ON s.item_id = i.id AND s.user_id = $1
         WHERE i.is_active
@@ -121,7 +127,8 @@ export class ShoppingRepository {
     const r = await pool.query(
       `SELECT ${ITEM_COLS},
               COUNT(s.*) FILTER (WHERE s.status = 'wanted')::int AS wanted_count,
-              COUNT(s.*) FILTER (WHERE s.status = 'bought')::int AS bought_count
+              COUNT(s.*) FILTER (WHERE s.status = 'bought')::int AS bought_count,
+              COUNT(s.*) FILTER (WHERE s.favorite)::int AS favorite_count
          FROM shopping_items i
          LEFT JOIN shopping_user_items s ON s.item_id = i.id
         GROUP BY i.id
@@ -136,14 +143,28 @@ export class ShoppingRepository {
   }
 
   async setStatus(userId: number, itemId: number, status: ItemStatus | null): Promise<void> {
-    if (!status) {
-      await pool.query('DELETE FROM shopping_user_items WHERE user_id=$1 AND item_id=$2', [userId, itemId]);
-      return;
-    }
     await pool.query(
       `INSERT INTO shopping_user_items (user_id, item_id, status) VALUES ($1,$2,$3)
        ON CONFLICT (user_id, item_id) DO UPDATE SET status = EXCLUDED.status, updated_at = NOW()`,
       [userId, itemId, status],
+    );
+    await this.cleanup(userId, itemId);
+  }
+
+  async setFavorite(userId: number, itemId: number, favorite: boolean): Promise<void> {
+    await pool.query(
+      `INSERT INTO shopping_user_items (user_id, item_id, status, favorite) VALUES ($1,$2,NULL,$3)
+       ON CONFLICT (user_id, item_id) DO UPDATE SET favorite = EXCLUDED.favorite, updated_at = NOW()`,
+      [userId, itemId, favorite],
+    );
+    await this.cleanup(userId, itemId);
+  }
+
+  /** Ni dans la liste ni favori : la ligne ne sert plus. */
+  private async cleanup(userId: number, itemId: number): Promise<void> {
+    await pool.query(
+      'DELETE FROM shopping_user_items WHERE user_id=$1 AND item_id=$2 AND status IS NULL AND NOT favorite',
+      [userId, itemId],
     );
   }
 

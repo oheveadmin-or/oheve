@@ -223,6 +223,22 @@ shoppingRoutes.put('/items/:id/status', async (req, res) => {
   }
 });
 
+shoppingRoutes.put('/items/:id/favorite', async (req, res) => {
+  const id = parseId(req.params.id);
+  const favorite = req.body?.favorite === true;
+  if (!id) return res.status(400).json({ success: false, message: 'Article invalide' });
+  try {
+    if (favorite && !(await repo.activeItemExists(id))) {
+      return res.status(404).json({ success: false, message: 'Cet article n\'est plus disponible' });
+    }
+    await repo.setFavorite(req.auth!.sub, id, favorite);
+    return res.json({ success: true, data: { id, favorite } });
+  } catch (err) {
+    console.error('[shopping] favorite:', err);
+    return res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
 shoppingRoutes.post('/custom', async (req, res) => {
   const title = cleanText(req.body?.title, 160);
   const url = normalizeUrl(req.body?.url);
