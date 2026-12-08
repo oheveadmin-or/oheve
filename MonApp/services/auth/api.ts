@@ -502,6 +502,12 @@ export const shoppingApi = {
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
     }),
+  setFavorite: (accessToken: string, itemId: number, favorite: boolean) =>
+    request(`${API_ENDPOINTS.shopping}/items/${itemId}/favorite`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ favorite }),
+    }),
   addCustom: (accessToken: string, data: { category: string; title: string; url?: string }) =>
     post(`${API_ENDPOINTS.shopping}/custom`, data, accessToken),
   updateCustom: (accessToken: string, id: number, data: { title?: string; url?: string; bought?: boolean; category?: string }) =>

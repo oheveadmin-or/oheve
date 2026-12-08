@@ -151,7 +151,8 @@ export function AdminShopping({ token }: { token: string }) {
               </ThemedText>
               <View style={styles.statsRow}>
                 {!item.is_active && <ThemedText style={styles.hidden}>Masqué</ThemedText>}
-                <ThemedText style={styles.stat}>♡ {item.wanted_count ?? 0} en liste</ThemedText>
+                <ThemedText style={styles.stat}>♥ {item.favorite_count ?? 0} favoris</ThemedText>
+                <ThemedText style={styles.stat}>+ {item.wanted_count ?? 0} en liste</ThemedText>
                 <ThemedText style={styles.stat}>✓ {item.bought_count ?? 0} achetés</ThemedText>
               </View>
             </View>

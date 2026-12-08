@@ -6,10 +6,11 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActionSheetIOS, ActivityIndicator, Alert, AppState, FlatList, KeyboardAvoidingView,
+  ActionSheetIOS, ActivityIndicator, Alert, AppState, FlatList, 
   Modal, Platform, Pressable, StyleSheet, TextInput, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardOverlap } from '@/lib/use-keyboard-overlap';
 
 import { FeedVideo } from '@/components/feed-video';
 import { ThemedText } from '@/components/themed-text';
@@ -115,6 +116,7 @@ function confirmAction(title: string, message: string, confirmLabel: string, onC
 
 export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
+  const { attach: kbAttach, overlap: kbOverlap, open: kbOpen } = useKeyboardOverlap();
   const { user } = useAuth();
   const token = user?.accessToken;
   const isAdmin = user?.role === 'admin';
@@ -546,11 +548,8 @@ export default function CommunityScreen() {
         </View>
       ) : null}
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={insets.top + 64}
-      >
+      {/* Le clavier pousse la barre de saisie juste au-dessus de lui, sans vide. */}
+      <View ref={kbAttach} style={{ flex: 1, paddingBottom: kbOverlap }}>
         {loading ? (
           <View style={styles.center}><ActivityIndicator color={C.sauge} size="large" /></View>
         ) : rows.length === 0 && !loadError ? (
@@ -610,7 +609,7 @@ export default function CommunityScreen() {
           </View>
         )}
 
-        <View style={[styles.inputBar, { paddingBottom: insets.bottom + 8 }]}>
+        <View style={[styles.inputBar, { paddingBottom: kbOpen ? 8 : insets.bottom + 8 }]}>
           <Pressable
             style={styles.attachBtn}
             onPress={() => { pickMedia().catch(() => notify('Impossible d\'ouvrir vos photos')); }}
@@ -639,7 +638,7 @@ export default function CommunityScreen() {
             {sending ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="send" size={18} color="#fff" />}
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </View>
 
       {/* Photo / vidéo en plein écran */}
       <Modal visible={!!viewer} transparent animationType="fade" onRequestClose={() => setViewer(null)}>

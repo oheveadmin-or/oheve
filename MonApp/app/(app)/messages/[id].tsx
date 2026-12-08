@@ -13,6 +13,7 @@ import {
   ScrollView, StyleSheet, TextInput, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardOverlap } from '@/lib/use-keyboard-overlap';
 
 import { BookingModal, ProposeAppointmentModal } from '@/components/booking-modal';
 import { ThemedText } from '@/components/themed-text';
@@ -646,6 +647,7 @@ function AttachmentBubble({ url, name, mimeType, isMe }: {
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const { attach: kbAttach, overlap: kbOverlap, open: kbOpen } = useKeyboardOverlap();
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [otherName, setOtherName] = useState('Conversation');
@@ -942,11 +944,7 @@ export default function ChatScreen() {
       {loading ? (
         <View style={styles.center}><ActivityIndicator color="#929B83" size="large" /></View>
       ) : (
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={insets.top + 64}
-        >
+        <View ref={kbAttach} style={{ flex: 1, paddingBottom: kbOverlap }}>
           <FlatList
             ref={flatRef}
             data={messages}
@@ -1009,7 +1007,7 @@ export default function ChatScreen() {
           />
 
           {/* Input */}
-          <View style={[styles.inputBar, { paddingBottom: insets.bottom + 8 }]}>
+          <View style={[styles.inputBar, { paddingBottom: kbOpen ? 8 : insets.bottom + 8 }]}>
             <Pressable
               style={[styles.attachBtn, uploading && { opacity: 0.5 }]}
               onPress={showAttachmentPicker}
@@ -1040,7 +1038,7 @@ export default function ChatScreen() {
                 : <Ionicons name="send" size={18} color="#fff" />}
             </Pressable>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       )}
     </View>
   );

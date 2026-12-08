@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable,
+  ActivityIndicator, Alert, FlatList, Platform, Pressable,
   ScrollView, StyleSheet, TextInput, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +26,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { addExpense } from '@/lib/budget-store';
 import { assistantSuggestions } from '@/lib/assistant-suggestions';
 import { isWedding } from '@/lib/event-type';
+import { useKeyboardOverlap } from '@/lib/use-keyboard-overlap';
 import { addGuests, loadGuests } from '@/lib/guests-store';
 import { categoryLabel } from '@/lib/presta-categories';
 import { getTodoTasks, loadTodoTasks, setTodoTasks } from '@/lib/todo-store';
@@ -218,6 +219,7 @@ async function applyAction(action: ProposedAction): Promise<string> {
 
 export default function AssistantScreen() {
   const insets = useSafeAreaInsets();
+  const { attach: kbAttach, overlap: kbOverlap, open: kbOpen } = useKeyboardOverlap();
   const { user, refreshAccessToken } = useAuth();
   const params = useLocalSearchParams<{ q?: string; screen?: string }>();
   const screen = typeof params.screen === 'string' ? params.screen : null;
@@ -459,11 +461,8 @@ export default function AssistantScreen() {
         )}
       </View>
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={insets.top + 64}
-      >
+      {/* Le clavier pousse la barre de saisie juste au-dessus de lui, sans vide. */}
+      <View ref={kbAttach} style={{ flex: 1, paddingBottom: kbOverlap }}>
         {loading ? (
           <View style={styles.center}><ActivityIndicator color={C.sauge} size="large" /></View>
         ) : loadError && rows.length === 0 ? (
@@ -514,7 +513,7 @@ export default function AssistantScreen() {
           </ScrollView>
         )}
 
-        <View style={[styles.inputBar, { paddingBottom: insets.bottom + 6 }]}>
+        <View style={[styles.inputBar, { paddingBottom: kbOpen ? 8 : insets.bottom + 6 }]}>
           <View style={styles.inputRow}>
             <TextInput
               style={styles.input}
@@ -549,7 +548,7 @@ export default function AssistantScreen() {
             L&apos;assistant peut se tromper. Pour la halakha, demandez à votre rav.
           </ThemedText>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
 }

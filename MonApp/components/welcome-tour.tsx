@@ -41,7 +41,8 @@ const STEPS: { target: TourTargetId; shape: 'circle' | 'pill' | 'rounded' }[] = 
 ];
 
 const PAD = 8;
-const SHADE = 'rgba(52,54,48,0.72)';
+// Voile léger : l'écran de l'appli reste bien visible derrière.
+const SHADE = 'rgba(52,54,48,0.5)';
 
 function holePath(r: TourRect, shape: 'circle' | 'pill' | 'rounded', W: number, H: number): { d: string; cx: number; cy: number; rad: number; box: TourRect } {
   const cx = r.x + r.width / 2;
@@ -117,7 +118,10 @@ export function WelcomeTour({ visible, user, onFinish }: Props) {
     const groom = user?.groom_name?.trim();
     const names = wedding && bride && groom ? `${bride} & ${groom}` : (wedding ? bride : null) || user?.prenom?.trim() || '';
     return (
-      <Modal visible={visible} animationType="fade" statusBarTranslucent onRequestClose={skip}>
+      // Toujours la MÊME modale transparente (étapes 1 à 4) : sur iOS, une
+      // modale ouverte opaque le reste même si on la passe ensuite en
+      // transparent → tout l'écran restait noir derrière le projecteur.
+      <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={skip}>
         <View style={[styles.welcome, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 20 }]}>
           <Pressable onPress={skip} hitSlop={12} style={styles.skipTop} accessibilityLabel="Passer le guide">
             <ThemedText style={styles.skipTxt}>Passer</ThemedText>

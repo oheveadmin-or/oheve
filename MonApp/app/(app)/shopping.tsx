@@ -4,8 +4,8 @@ import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform,
-  Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View,
+  ActivityIndicator, Alert, Linking, Platform,
+  Pressable, RefreshControl, ScrollView, StyleSheet, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -21,11 +21,15 @@ import {
 import { shoppingApi } from '@/services/auth/api';
 
 // ── Shopping mariage ──────────────────────────────────────────────────────────
-// « Sélection » : articles choisis par l'équipe Oheve, rangés par catégorie.
-// « Ma liste » : ce que le couple a marqué « Il me le faut » + ses articles
-// perso → ce qu'il lui manque encore, et ce qui est déjà acheté.
+// « Sélection » : articles (photo, prix, lien) publiés par l'équipe Oheve
+//   depuis le compte admin, rangés par catégorie.
+// « Favoris » : les articles marqués d'un cœur.
+// « Ma liste » : ce que le couple a ajouté à sa liste → ce qu'il lui manque
+//   encore, et ce qui est déjà acheté.
+// Les couples n'ajoutent pas de liens eux-mêmes ; les anciens articles perso
+// restent affichés (et supprimables) pour ceux qui en avaient.
 
-type View_ = 'catalogue' | 'liste';
+type View_ = 'catalogue' | 'favoris' | 'liste';
 type Filter = 'all' | ShoppingCategory;
 
 function notify(title: string, message?: string) {
@@ -53,8 +57,8 @@ async function openLink(url: string) {
 
 /** Une ligne de « Ma liste » : article du catalogue ou article perso. */
 type ListRow =
-  | { kind: 'item'; key: string; category: ShoppingCategory; title: string; url: string; bought: boolean; item: ShoppingItem }
-  | { kind: 'custom'; key: string; category: ShoppingCategory; title: string; url: string; bought: boolean; custom: ShoppingCustomItem };
+  | { kind: 'item'; key: string; category: ShoppingCategory; title: string; url: string; image: string | null; bought: boolean; item: ShoppingItem }
+  | { kind: 'custom'; key: string; category: ShoppingCategory; title: string; url: string; image: null; bought: boolean; custom: ShoppingCustomItem };
 
 export default function ShoppingScreen() {
   const insets = useSafeAreaInsets();
@@ -70,7 +74,6 @@ export default function ShoppingScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
   const [showBought, setShowBought] = useState(false);
 
   const load = useCallback(async () => {
@@ -89,14 +92,28 @@ export default function ShoppingScreen() {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  // ── Statut d'un article du catalogue (mise à jour immédiate, annulée si erreur)
+  // ── Mises à jour immédiates, annulées si le serveur refuse ──────────────────
+  const patchItem = (id: number, patch: Partial<ShoppingItem>) =>
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+
   const setStatus = async (item: ShoppingItem, status: ShoppingStatus | null) => {
     if (!token) return;
     const before = item.my_status ?? null;
-    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, my_status: status } : i)));
+    patchItem(item.id, { my_status: status });
     const res = await shoppingApi.setStatus(token, item.id, status);
     if (!res?.success) {
-      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, my_status: before } : i)));
+      patchItem(item.id, { my_status: before });
+      notify('Modification impossible', res?.message ?? 'Réessayez dans un instant.');
+    }
+  };
+
+  const toggleFavorite = async (item: ShoppingItem) => {
+    if (!token) return;
+    const next = !item.my_favorite;
+    patchItem(item.id, { my_favorite: next });
+    const res = await shoppingApi.setFavorite(token, item.id, next);
+    if (!res?.success) {
+      patchItem(item.id, { my_favorite: !next });
       notify('Modification impossible', res?.message ?? 'Réessayez dans un instant.');
     }
   };
@@ -128,12 +145,14 @@ export default function ShoppingScreen() {
     return m;
   }, [items]);
 
+  const favorites = useMemo(() => items.filter((i) => i.my_favorite), [items]);
+
   const listRows: ListRow[] = useMemo(() => [
     ...items.filter((i) => i.my_status).map((i): ListRow => ({
-      kind: 'item', key: `i${i.id}`, category: i.category, title: i.title, url: i.url, bought: i.my_status === 'bought', item: i,
+      kind: 'item', key: `i${i.id}`, category: i.category, title: i.title, url: i.url, image: i.image_url, bought: i.my_status === 'bought', item: i,
     })),
     ...custom.map((c): ListRow => ({
-      kind: 'custom', key: `c${c.id}`, category: c.category, title: c.title, url: c.url, bought: c.bought, custom: c,
+      kind: 'custom', key: `c${c.id}`, category: c.category, title: c.title, url: c.url, image: null, bought: c.bought, custom: c,
     })),
   ], [items, custom]);
 
@@ -153,16 +172,12 @@ export default function ShoppingScreen() {
       </View>
       <View style={styles.headerCenter}>
         <ThemedText style={styles.headerTitle} numberOfLines={1}>Shopping mariage</ThemedText>
-        <ThemedText style={styles.headerSub} numberOfLines={1}>La sélection Oheve · votre liste d&apos;achats</ThemedText>
+        <ThemedText style={styles.headerSub} numberOfLines={1}>La sélection Oheve · favoris · votre liste</ThemedText>
       </View>
       {isAdmin && (
-        <Pressable onPress={() => router.push('/(app)/admin?tab=shopping' as never)} hitSlop={10} accessibilityLabel="Gérer le catalogue">
-          <Ionicons name="create-outline" size={22} color={C.saugeDark} />
-        </Pressable>
-      )}
-      {allowed && (
-        <Pressable style={styles.plusBtn} onPress={() => setAddOpen(true)} hitSlop={8} accessibilityLabel="Ajouter un lien à ma liste">
-          <Ionicons name="add" size={22} color="#fff" />
+        <Pressable style={styles.adminBtn} onPress={() => router.push('/(app)/admin?tab=shopping' as never)} hitSlop={8} accessibilityLabel="Gérer les articles">
+          <Ionicons name="create-outline" size={16} color="#fff" />
+          <ThemedText style={styles.adminBtnTxt}>Gérer</ThemedText>
         </Pressable>
       )}
     </View>
@@ -181,59 +196,61 @@ export default function ShoppingScreen() {
     );
   }
 
-  // ── Carte d'un article du catalogue ─────────────────────────────────────────
+  // ── Carte d'un article (grande photo, cœur, « Ajouter à ma liste ») ─────────
   const renderItem = (item: ShoppingItem) => {
     const cat = shoppingCategory(item.category);
     const host = linkHost(item.url);
-    const wanted = item.my_status === 'wanted';
+    const inList = !!item.my_status;
     const isBought = item.my_status === 'bought';
+    const fav = !!item.my_favorite;
     return (
       <View key={item.id} style={styles.card}>
-        <Pressable style={styles.cardTop} onPress={() => openLink(item.url)} disabled={!item.url}>
+        <Pressable onPress={() => openLink(item.url)} disabled={!item.url} accessibilityLabel={`Voir ${item.title}`}>
           {item.image_url ? (
-            <Image source={{ uri: item.image_url }} style={styles.cardImg} contentFit="cover" transition={150} />
+            <Image source={{ uri: item.image_url }} style={styles.cardImg} contentFit="cover" transition={150} cachePolicy="memory-disk" />
           ) : (
             <View style={[styles.cardImg, styles.cardImgEmpty]}>
               <ThemedText style={styles.cardImgEmoji}>{cat.emoji}</ThemedText>
             </View>
           )}
-          <View style={styles.cardBody}>
-            <ThemedText style={styles.cardTitle} numberOfLines={2}>{item.title}</ThemedText>
-            {(!!item.price_label || !!host) && (
-              <View style={styles.metaRow}>
-                {!!item.price_label && <ThemedText style={styles.price} numberOfLines={1}>{item.price_label}</ThemedText>}
-                {!!host && <ThemedText style={styles.host} numberOfLines={1}>{host}</ThemedText>}
-              </View>
-            )}
-            {!!item.description && <ThemedText style={styles.cardDesc} numberOfLines={3}>{item.description}</ThemedText>}
-          </View>
         </Pressable>
-        <View style={styles.cardActions}>
-          <Pressable
-            style={[styles.pill, wanted && styles.pillWanted]}
-            onPress={() => setStatus(item, wanted ? null : 'wanted')}
-            accessibilityLabel={wanted ? 'Retirer de ma liste' : 'Il me le faut'}
-          >
-            <Ionicons name={wanted ? 'heart' : 'heart-outline'} size={15} color={wanted ? '#fff' : C.saugeDark} />
-            <ThemedText style={[styles.pillTxt, wanted && styles.pillTxtOn]} numberOfLines={1}>
-              {wanted ? 'Dans ma liste' : 'Il me le faut'}
-            </ThemedText>
-          </Pressable>
-          <Pressable
-            style={[styles.pill, isBought && styles.pillBought]}
-            onPress={() => setStatus(item, isBought ? null : 'bought')}
-            accessibilityLabel={isBought ? 'Marquer comme non acheté' : 'Déjà acheté'}
-          >
-            <Ionicons name={isBought ? 'checkmark-circle' : 'checkmark-circle-outline'} size={15} color={isBought ? '#fff' : C.saugeDark} />
-            <ThemedText style={[styles.pillTxt, isBought && styles.pillTxtOn]} numberOfLines={1}>
-              {isBought ? 'Acheté' : 'Déjà acheté'}
-            </ThemedText>
-          </Pressable>
-          {!!item.url && (
-            <Pressable style={styles.linkBtn} onPress={() => openLink(item.url)} accessibilityLabel="Voir l'article">
-              <Ionicons name="open-outline" size={16} color="#fff" />
-            </Pressable>
+        <Pressable
+          style={[styles.heartBtn, fav && styles.heartBtnOn]}
+          onPress={() => toggleFavorite(item)}
+          hitSlop={8}
+          accessibilityLabel={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+        >
+          <Ionicons name={fav ? 'heart' : 'heart-outline'} size={21} color={fav ? '#fff' : C.textDark} />
+        </Pressable>
+
+        <View style={styles.cardBody}>
+          <ThemedText style={styles.cardTitle} numberOfLines={2}>{item.title}</ThemedText>
+          {(!!item.price_label || !!host) && (
+            <View style={styles.metaRow}>
+              {!!item.price_label && <ThemedText style={styles.price} numberOfLines={1}>{item.price_label}</ThemedText>}
+              {!!host && <ThemedText style={styles.host} numberOfLines={1}>{host}</ThemedText>}
+            </View>
           )}
+          {!!item.description && <ThemedText style={styles.cardDesc} numberOfLines={3}>{item.description}</ThemedText>}
+
+          <View style={styles.cardActions}>
+            <Pressable
+              style={[styles.pill, inList && (isBought ? styles.pillBought : styles.pillWanted)]}
+              onPress={() => setStatus(item, inList ? null : 'wanted')}
+              accessibilityLabel={inList ? 'Retirer de ma liste' : 'Ajouter à ma liste'}
+            >
+              <Ionicons name={inList ? 'checkmark-circle' : 'add-circle-outline'} size={17} color={inList ? '#fff' : C.saugeDark} />
+              <ThemedText style={[styles.pillTxt, inList && styles.pillTxtOn]} numberOfLines={1}>
+                {isBought ? 'Acheté' : inList ? 'Dans ma liste' : 'Ajouter à ma liste'}
+              </ThemedText>
+            </Pressable>
+            {!!item.url && (
+              <Pressable style={styles.linkBtn} onPress={() => openLink(item.url)} accessibilityLabel="Voir l'article sur le site">
+                <ThemedText style={styles.linkBtnTxt}>Voir</ThemedText>
+                <Ionicons name="open-outline" size={15} color="#fff" />
+              </Pressable>
+            )}
+          </View>
         </View>
       </View>
     );
@@ -261,12 +278,10 @@ export default function ShoppingScreen() {
           <ThemedText style={styles.stateEmoji}>🛍️</ThemedText>
           <ThemedText style={styles.stateTitle}>La sélection arrive bientôt</ThemedText>
           <ThemedText style={styles.stateSub}>
-            L&apos;équipe Oheve prépare ses meilleurs liens. En attendant, notez ce qu&apos;il vous faut dans « Ma liste ».
+            {isAdmin
+              ? 'Ajoutez les premiers articles (photo, prix, lien) depuis « Gérer ».'
+              : 'L’équipe Oheve prépare ses meilleurs liens. Revenez très vite !'}
           </ThemedText>
-          <Pressable style={styles.primaryBtn} onPress={() => { setView('liste'); setAddOpen(true); }}>
-            <Ionicons name="add" size={18} color="#fff" />
-            <ThemedText style={styles.primaryTxt}>Ajouter un article à ma liste</ThemedText>
-          </Pressable>
         </View>
       ) : (
         visibleCats.map((c) => {
@@ -291,6 +306,20 @@ export default function ShoppingScreen() {
     </>
   );
 
+  // ── Vue « Favoris » ─────────────────────────────────────────────────────────
+  const favoris = favorites.length === 0 ? (
+    <View style={styles.emptyBox}>
+      <Ionicons name="heart-outline" size={40} color={C.sauge} />
+      <ThemedText style={styles.stateTitle}>Pas encore de favori</ThemedText>
+      <ThemedText style={styles.stateSub}>Touchez le cœur sur un article de la sélection pour le retrouver ici.</ThemedText>
+      <Pressable style={styles.primaryBtn} onPress={() => setView('catalogue')}>
+        <ThemedText style={styles.primaryTxt}>Voir la sélection</ThemedText>
+      </Pressable>
+    </View>
+  ) : (
+    <View style={styles.section}>{favorites.map(renderItem)}</View>
+  );
+
   // ── Vue « Ma liste » ────────────────────────────────────────────────────────
   const renderRow = (row: ListRow) => {
     const cat = shoppingCategory(row.category);
@@ -302,12 +331,16 @@ export default function ShoppingScreen() {
         <Pressable onPress={toggle} hitSlop={8} accessibilityLabel={row.bought ? 'Marquer comme à acheter' : 'Marquer comme acheté'}>
           <Ionicons name={row.bought ? 'checkbox' : 'square-outline'} size={24} color={row.bought ? C.saugeDark : C.textLight} />
         </Pressable>
+        {row.image ? (
+          <Image source={{ uri: row.image }} style={[styles.rowImg, row.bought && { opacity: 0.5 }]} contentFit="cover" cachePolicy="memory-disk" />
+        ) : (
+          <View style={[styles.rowImg, styles.cardImgEmpty]}><ThemedText style={{ fontSize: 22 }}>{cat.emoji}</ThemedText></View>
+        )}
         <Pressable style={styles.rowBody} onPress={toggle}>
           <ThemedText style={[styles.rowTitle, row.bought && styles.rowTitleDone]} numberOfLines={2}>{row.title}</ThemedText>
           <ThemedText style={styles.rowMeta} numberOfLines={1}>
-            {cat.emoji} {cat.label}
+            {cat.label}
             {row.kind === 'item' && row.item.price_label ? ` · ${row.item.price_label}` : ''}
-            {row.kind === 'custom' ? ' · ajouté par vous' : ''}
           </ThemedText>
         </Pressable>
         {!!row.url && (
@@ -336,8 +369,8 @@ export default function ShoppingScreen() {
             </ThemedText>
             <ThemedText style={styles.progressSub}>
               {total === 0
-                ? 'Touchez « Il me le faut » dans la sélection ou ajoutez vos propres articles.'
-                : `${bought.length} sur ${total} déjà acheté${bought.length > 1 ? 's' : ''}`}
+                ? 'Touchez « Ajouter à ma liste » sous un article de la sélection.'
+                : `${bought.length} sur ${total} déjà acheté${bought.length > 1 ? 's' : ''} · cochez ce que vous avez acheté`}
             </ThemedText>
           </View>
           {total > 0 && <ThemedText style={styles.progressPct}>{Math.round(progress * 100)} %</ThemedText>}
@@ -349,10 +382,11 @@ export default function ShoppingScreen() {
         )}
       </View>
 
-      <Pressable style={[styles.primaryBtn, { alignSelf: 'stretch', marginHorizontal: 16 }]} onPress={() => setAddOpen(true)}>
-        <Ionicons name="add" size={18} color="#fff" />
-        <ThemedText style={styles.primaryTxt}>Ajouter un article perso</ThemedText>
-      </Pressable>
+      {total === 0 && (
+        <Pressable style={styles.primaryBtn} onPress={() => setView('catalogue')}>
+          <ThemedText style={styles.primaryTxt}>Voir la sélection</ThemedText>
+        </Pressable>
+      )}
 
       {missing.length > 0 && (
         <View style={styles.section}>
@@ -378,12 +412,18 @@ export default function ShoppingScreen() {
     </>
   );
 
+  const tabs: [View_, string][] = [
+    ['catalogue', 'Sélection'],
+    ['favoris', `Favoris${favorites.length ? ` · ${favorites.length}` : ''}`],
+    ['liste', `Ma liste${missing.length ? ` · ${missing.length}` : ''}`],
+  ];
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       {header}
 
       <View style={styles.segment}>
-        {([['catalogue', 'Sélection Oheve'], ['liste', `Ma liste${missing.length ? ` · ${missing.length}` : ''}`]] as const).map(([k, label]) => (
+        {tabs.map(([k, label]) => (
           <Pressable key={k} style={[styles.segBtn, view === k && styles.segBtnOn]} onPress={() => setView(k)}>
             <ThemedText style={[styles.segTxt, view === k && styles.segTxtOn]} numberOfLines={1}>{label}</ThemedText>
           </Pressable>
@@ -402,104 +442,10 @@ export default function ShoppingScreen() {
               <ErrorBanner message={error} onRetry={() => { setLoading(true); setError(null); load(); }} />
             </View>
           ) : null}
-          {view === 'catalogue' ? catalogue : myList}
+          {view === 'catalogue' ? catalogue : view === 'favoris' ? favoris : myList}
         </ScrollView>
       )}
-
-      <AddCustomModal
-        visible={addOpen}
-        defaultCategory={filter === 'all' ? 'accessoires_jour_j' : filter}
-        onClose={() => setAddOpen(false)}
-        onSubmit={async (data) => {
-          if (!token) return false;
-          const res = await shoppingApi.addCustom(token, data);
-          if (res?.success && res.data) {
-            setCustom((prev) => [...prev, res.data as ShoppingCustomItem]);
-            setView('liste');
-            return true;
-          }
-          notify('Ajout impossible', res?.message ?? 'Réessayez dans un instant.');
-          return false;
-        }}
-      />
     </View>
-  );
-}
-
-// ── Fenêtre « Ajouter un article perso » ──────────────────────────────────────
-function AddCustomModal({ visible, defaultCategory, onClose, onSubmit }: {
-  visible: boolean;
-  defaultCategory: ShoppingCategory;
-  onClose: () => void;
-  onSubmit: (data: { category: ShoppingCategory; title: string; url: string }) => Promise<boolean>;
-}) {
-  const insets = useSafeAreaInsets();
-  const [title, setTitle] = useState('');
-  const [url, setUrl] = useState('');
-  const [category, setCategory] = useState<ShoppingCategory>(defaultCategory);
-  const [saving, setSaving] = useState(false);
-
-  const reset = () => { setTitle(''); setUrl(''); setCategory(defaultCategory); };
-
-  const submit = async () => {
-    if (!title.trim() || saving) return;
-    setSaving(true);
-    const ok = await onSubmit({ category, title: title.trim(), url: url.trim() });
-    setSaving(false);
-    if (ok) { reset(); onClose(); }
-  };
-
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onShow={() => setCategory(defaultCategory)} statusBarTranslucent>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable style={styles.overlay} onPress={onClose}>
-          <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]} onPress={(e) => e.stopPropagation()}>
-            <View style={styles.handle} />
-            <ThemedText style={styles.sheetTitle}>Ajouter à ma liste</ThemedText>
-
-            <ThemedText style={styles.label}>Article</ThemedText>
-            <TextInput
-              style={styles.input}
-              value={title}
-              onChangeText={setTitle}
-              placeholder="Ex. Chaussures plates pour la soirée"
-              placeholderTextColor={C.textLight}
-              maxLength={160}
-              returnKeyType="done"
-            />
-
-            <ThemedText style={styles.label}>Catégorie</ThemedText>
-            <View style={styles.catWrap}>
-              {SHOPPING_CATEGORIES.map((c) => (
-                <Pressable key={c.key} style={[styles.chip, category === c.key && styles.chipOn]} onPress={() => setCategory(c.key)}>
-                  <ThemedText style={[styles.chipTxt, category === c.key && styles.chipTxtOn]}>{c.emoji} {c.label}</ThemedText>
-                </Pressable>
-              ))}
-            </View>
-
-            <ThemedText style={styles.label}>Lien (facultatif)</ThemedText>
-            <TextInput
-              style={styles.input}
-              value={url}
-              onChangeText={setUrl}
-              placeholder="https://…"
-              placeholderTextColor={C.textLight}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-            />
-
-            <Pressable
-              style={[styles.primaryBtn, { alignSelf: 'stretch', marginTop: 16 }, (!title.trim() || saving) && { opacity: 0.5 }]}
-              onPress={submit}
-              disabled={!title.trim() || saving}
-            >
-              {saving ? <ActivityIndicator color="#fff" /> : <ThemedText style={styles.primaryTxt}>Ajouter</ThemedText>}
-            </Pressable>
-          </Pressable>
-        </Pressable>
-      </KeyboardAvoidingView>
-    </Modal>
   );
 }
 
@@ -514,7 +460,8 @@ const styles = StyleSheet.create({
   headerCenter: { flex: 1, minWidth: 0 },
   headerTitle: { fontSize: 16, fontWeight: '700', color: C.textDark },
   headerSub: { fontSize: 12, color: C.textLight },
-  plusBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.saugeDark, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  adminBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 34, borderRadius: 17, backgroundColor: C.saugeDark, flexShrink: 0 },
+  adminBtnTxt: { color: '#fff', fontSize: 13, fontWeight: '700' },
 
   segment: { flexDirection: 'row', margin: 16, marginBottom: 4, padding: 4, borderRadius: 14, backgroundColor: C.beige },
   segBtn: { flex: 1, paddingVertical: 9, borderRadius: 11, alignItems: 'center' },
@@ -537,29 +484,35 @@ const styles = StyleSheet.create({
   emptyCat: { fontSize: 13, color: C.textLight, fontStyle: 'italic', paddingVertical: 8 },
 
   card: {
-    backgroundColor: '#fff', borderRadius: 16, padding: 12, gap: 10,
+    backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden',
     shadowColor: C.shadow, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2,
   },
-  cardTop: { flexDirection: 'row', gap: 12 },
-  cardImg: { width: 92, height: 92, borderRadius: 12, backgroundColor: C.saugePale, flexShrink: 0 },
+  cardImg: { width: '100%', aspectRatio: 4 / 3, backgroundColor: C.saugePale },
   cardImgEmpty: { alignItems: 'center', justifyContent: 'center' },
-  cardImgEmoji: { fontSize: 34 },
-  cardBody: { flex: 1, minWidth: 0, gap: 4 },
+  cardImgEmoji: { fontSize: 48 },
+  heartBtn: {
+    position: 'absolute', top: 12, right: 12, width: 42, height: 42, borderRadius: 21,
+    backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3,
+  },
+  heartBtnOn: { backgroundColor: '#C4566B' },
+  cardBody: { padding: 14, gap: 5 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: C.textDark },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   price: { fontSize: 14, fontWeight: '700', color: C.saugeDark },
   host: { fontSize: 12, color: C.textLight, flexShrink: 1 },
   cardDesc: { fontSize: 13, color: C.textMid },
-  cardActions: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  cardActions: { flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 8 },
   pill: {
     flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
-    paddingVertical: 9, paddingHorizontal: 6, borderRadius: 999, backgroundColor: C.saugePale,
+    height: 40, paddingHorizontal: 8, borderRadius: 20, backgroundColor: C.saugePale,
   },
-  pillWanted: { backgroundColor: C.warning },
+  pillWanted: { backgroundColor: C.sauge },
   pillBought: { backgroundColor: C.saugeDark },
   pillTxt: { fontSize: 13, fontWeight: '600', color: C.saugeDark, flexShrink: 1 },
   pillTxtOn: { color: '#fff' },
-  linkBtn: { width: 40, height: 38, borderRadius: 19, backgroundColor: C.textDark, alignItems: 'center', justifyContent: 'center' },
+  linkBtn: { flexDirection: 'row', gap: 5, paddingHorizontal: 16, height: 40, borderRadius: 20, backgroundColor: C.textDark, alignItems: 'center', justifyContent: 'center' },
+  linkBtnTxt: { color: '#fff', fontSize: 14, fontWeight: '700' },
 
   progressCard: { margin: 16, marginBottom: 12, padding: 16, borderRadius: 18, backgroundColor: '#fff', gap: 12,
     shadowColor: C.shadow, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
@@ -576,6 +529,7 @@ const styles = StyleSheet.create({
   groupCard: { backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.taupe },
   rowBody: { flex: 1, minWidth: 0 },
+  rowImg: { width: 52, height: 52, borderRadius: 10, backgroundColor: C.saugePale, flexShrink: 0 },
   rowTitle: { fontSize: 15, color: C.textDark, fontWeight: '500' },
   rowTitleDone: { color: C.textLight, textDecorationLine: 'line-through' },
   rowMeta: { fontSize: 12, color: C.textLight, marginTop: 2 },
@@ -593,11 +547,4 @@ const styles = StyleSheet.create({
   },
   primaryTxt: { color: '#fff', fontSize: 15, fontWeight: '700' },
 
-  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(52,54,48,0.35)' },
-  sheet: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 18 },
-  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: C.taupe, alignSelf: 'center', marginVertical: 10 },
-  sheetTitle: { fontSize: 22, fontFamily: 'OheveSerif-Medium', color: C.textDark, marginBottom: 4 },
-  label: { fontSize: 13, fontWeight: '600', color: C.textMid, marginTop: 12, marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: C.taupe, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, color: C.textDark, backgroundColor: C.ivoire },
-  catWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

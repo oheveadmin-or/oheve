@@ -1,7 +1,8 @@
 /**
  * Shopping mariage : catalogue d'articles à acheter choisi par l'équipe Oheve
- * (admin) + liste de chaque couple (« Il me le faut » / « Acheté » + articles
- * perso). Réservé aux comptes mariage. Les clés doivent rester identiques à
+ * (admin, avec photo) ; chaque couple met des articles en favoris (cœur) et/ou
+ * dans « Ma liste » (à acheter / acheté). Les couples n'ajoutent pas de liens
+ * eux-mêmes (les anciens articles perso restent affichés). Réservé aux comptes mariage. Les clés doivent rester identiques à
  * SHOPPING_CATEGORIES côté serveur (backend/src/shopping/repository.ts).
  */
 export type ShoppingCategory = 'evjf' | 'robes_soiree' | 'cocktail_henne' | 'deco' | 'accessoires_jour_j';
@@ -32,6 +33,8 @@ export type ShoppingItem = {
   sort_order: number;
   created_at: string;
   my_status?: ShoppingStatus | null;
+  my_favorite?: boolean;
+  favorite_count?: number;
   wanted_count?: number;
   bought_count?: number;
 };
