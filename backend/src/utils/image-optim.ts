@@ -125,7 +125,7 @@ export const optimizePhotoUpload = () => optimizeUploadedImage(PHOTO_HD_DIM, PHO
 // disque. Non sauvegardée en base : après un redéploiement elle est simplement
 // refabriquée (≈50 ms), sans alourdir la base.
 const THUMB_RE = /^photos\/([^/]+)_thumb\.jpg$/;
-const THUMB_SOURCE_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.JPEG', '.PNG', '.WEBP'];
+const THUMB_SOURCE_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.JPG', '.JPEG', '.PNG', '.WEBP', '.AVIF'];
 const thumbJobs = new Map<string, Promise<void>>();
 
 async function buildThumb(base: string, dest: string): Promise<void> {
