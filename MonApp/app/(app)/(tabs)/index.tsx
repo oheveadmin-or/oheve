@@ -412,7 +412,9 @@ export default function DashboardScreen() {
   const finishTour = useCallback((askFirst: boolean) => {
     setTourVisible(false);
     if (user?.accessToken && user?.id != null) markWelcomeTourSeen(user.id, user.accessToken).catch(() => {});
-    if (askFirst) router.push('/(app)/assistant' as never);
+    // On laisse la modale du guide se fermer avant d'ouvrir l'assistant :
+    // ouvrir un écran pendant la fermeture d'une modale iOS peut figer l'écran.
+    if (askFirst) setTimeout(() => router.push('/(app)/assistant' as never), 350);
   }, [user?.accessToken, user?.id]);
 
   if (user?.role === 'prestataire') return <PrestataireHome />;

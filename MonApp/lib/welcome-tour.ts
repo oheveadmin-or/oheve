@@ -28,16 +28,24 @@ export function tourTargetRef(id: TourTargetId) {
   };
 }
 
-/** Position de la cible dans la fenêtre (null si elle n'est pas affichée). */
-export function measureTourTarget(id: TourTargetId): Promise<TourRect | null> {
+/**
+ * Position de la cible dans la fenêtre (null si elle n'est pas affichée).
+ * ⚠️ measureInWindow peut ne JAMAIS rappeler (vue démontée ou pas encore
+ * posée). Sans délai maximum, le guide restait une couche invisible au-dessus
+ * de l'Accueil : plus moyen de faire défiler ni de toucher quoi que ce soit.
+ */
+export function measureTourTarget(id: TourTargetId, timeoutMs = 600): Promise<TourRect | null> {
   const node = targets.get(id);
   if (!node) return Promise.resolve(null);
   return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), timeoutMs);
     try {
       node.measureInWindow((x, y, width, height) => {
+        clearTimeout(timer);
         resolve(width > 0 && height > 0 ? { x, y, width, height } : null);
       });
     } catch {
+      clearTimeout(timer);
       resolve(null);
     }
   });

@@ -13,13 +13,16 @@ import { ThemedText } from '@/components/themed-text';
 import { showActionSheet } from '@/components/ui/action-sheet';
 import { C } from '@/constants/OheveTheme';
 import {
-  linkHost, SHOPPING_CATEGORIES, shoppingCategory, type ShoppingCategory, type ShoppingItem,
+  linkHost, SHOPPING_CATEGORIES, shoppingCategory,
+  type ShoppingCategory, type ShoppingCategoryInfo, type ShoppingItem,
 } from '@/lib/shopping';
 import { shoppingApi } from '@/services/auth/api';
 
 // ── Admin → Shopping mariage ──────────────────────────────────────────────────
 // Catalogue d'articles proposés aux mariés : lien, photo, prix, catégorie.
-// En haut : combien d'articles par catégorie (pour voir ce qu'il manque).
+// En haut : les catégories (ajout, nom, emoji, ordre, masquage) et combien
+// d'articles chacune contient (pour voir ce qu'il manque). Les catégories
+// visibles apparaissent telles quelles chez les mariés.
 // Sur chaque article : combien de couples l'ont mis dans leur liste / acheté.
 
 const MIN_PER_CATEGORY = 3;
@@ -50,11 +53,14 @@ export function AdminShopping({ token }: { token: string }) {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | ShoppingCategory>('all');
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [cats, setCats] = useState<ShoppingCategoryInfo[]>(SHOPPING_CATEGORIES);
+  const [catDraft, setCatDraft] = useState<CatDraft | null>(null);
 
   const load = useCallback(async () => {
-    const res = await shoppingApi.adminList(token);
+    const [res, catRes] = await Promise.all([shoppingApi.adminList(token), shoppingApi.adminCategories(token)]);
     if (res?.success && Array.isArray(res.data)) { setItems(res.data); setError(null); }
     else setError(res?.message ?? 'Chargement impossible');
+    if (catRes?.success && Array.isArray(catRes.data)) setCats(catRes.data);
     setLoading(false);
   }, [token]);
 
@@ -62,6 +68,58 @@ export function AdminShopping({ token }: { token: string }) {
 
   const activeCount = (cat: ShoppingCategory) => items.filter((i) => i.category === cat && i.is_active).length;
   const shown = items.filter((i) => filter === 'all' || i.category === filter);
+
+  // ── Catégories ──────────────────────────────────────────────────────────────
+  const moveCategory = async (key: string, dir: -1 | 1) => {
+    const order = cats.map((c) => c.key);
+    const i = order.indexOf(key);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    // Ordre affiché tout de suite, puis enregistré (10, 20, 30…).
+    setCats((prev) => order.map((k, n) => ({ ...prev.find((c) => c.key === k)!, sort_order: (n + 1) * 10 })));
+    const results = await Promise.all(order.map((k, n) => {
+      const cur = cats.find((c) => c.key === k);
+      return cur?.sort_order === (n + 1) * 10 ? Promise.resolve({ success: true }) : shoppingApi.adminUpdateCategory(token, k, { sort_order: (n + 1) * 10 });
+    }));
+    if (results.some((r) => !r?.success)) notify('Erreur', 'Le nouvel ordre n\'a pas pu être enregistré.');
+    load();
+  };
+
+  const toggleCategory = async (c: ShoppingCategoryInfo) => {
+    const res = await shoppingApi.adminUpdateCategory(token, c.key, { is_active: c.is_active === false });
+    if (!res?.success) notify('Erreur', res?.message ?? 'Action impossible');
+    load();
+  };
+
+  const removeCategory = (c: ShoppingCategoryInfo) => {
+    if ((c.item_count ?? 0) > 0) {
+      notify('Catégorie non vide', `« ${c.label} » contient ${c.item_count} article${(c.item_count ?? 0) > 1 ? 's' : ''}. Déplacez-les dans une autre catégorie ou supprimez-les d'abord, ou bien masquez la catégorie.`);
+      return;
+    }
+    const doIt = async () => {
+      const res = await shoppingApi.adminDeleteCategory(token, c.key);
+      if (!res?.success) notify('Erreur', res?.message ?? 'Suppression impossible');
+      if (filter === c.key) setFilter('all');
+      load();
+    };
+    if (Platform.OS === 'web') { if (window.confirm(`Supprimer la catégorie « ${c.label} » ?`)) doIt(); return; }
+    Alert.alert(`Supprimer « ${c.label} » ?`, 'Elle disparaîtra de l\'appli des mariés.', [
+      { text: 'Annuler', style: 'cancel' },
+      { text: 'Supprimer', style: 'destructive', onPress: doIt },
+    ]);
+  };
+
+  const openCategoryActions = (c: ShoppingCategoryInfo, index: number) => {
+    showActionSheet(`${c.emoji} ${c.label}`, undefined, [
+      { text: 'Modifier', onPress: () => setCatDraft({ key: c.key, label: c.label, emoji: c.emoji, hint: c.hint }) },
+      ...(index > 0 ? [{ text: 'Monter', onPress: () => moveCategory(c.key, -1) }] : []),
+      ...(index < cats.length - 1 ? [{ text: 'Descendre', onPress: () => moveCategory(c.key, 1) }] : []),
+      { text: c.is_active === false ? 'Rendre visible aux mariés' : 'Masquer aux mariés', onPress: () => toggleCategory(c) },
+      { text: 'Supprimer', style: 'destructive' as const, onPress: () => removeCategory(c) },
+      { text: 'Annuler', style: 'cancel' as const },
+    ]);
+  };
 
   const toggleActive = async (item: ShoppingItem) => {
     const res = await shoppingApi.adminUpdate(token, item.id, { is_active: !item.is_active });
@@ -100,26 +158,37 @@ export function AdminShopping({ token }: { token: string }) {
     <View style={{ gap: 12 }}>
       {error ? <ThemedText style={styles.error}>{error}</ThemedText> : null}
 
-      {/* Couverture du catalogue : ce qu'il manque encore */}
+      {/* Catégories : visibles chez les mariés, avec ce qu'il manque encore */}
       <View style={styles.coverCard}>
-        <ThemedText style={styles.coverTitle}>Couverture du catalogue</ThemedText>
-        {SHOPPING_CATEGORIES.map((c) => {
+        <ThemedText style={styles.coverTitle}>Catégories</ThemedText>
+        <ThemedText style={styles.meta}>Affichées dans cet ordre chez les mariés. Touchez ⋯ pour modifier, déplacer ou masquer.</ThemedText>
+        {cats.map((c, index) => {
           const n = activeCount(c.key);
           const low = n < MIN_PER_CATEGORY;
+          const off = c.is_active === false;
           return (
-            <Pressable key={c.key} style={styles.coverRow} onPress={() => setFilter(c.key)}>
-              <ThemedText style={styles.coverLabel} numberOfLines={1}>{c.emoji} {c.label}</ThemedText>
+            <View key={c.key} style={[styles.coverRow, off && { opacity: 0.5 }]}>
+              <Pressable style={{ flex: 1, minWidth: 0 }} onPress={() => setFilter(c.key)}>
+                <ThemedText style={styles.coverLabel} numberOfLines={1}>{c.emoji} {c.label}{off ? ' · masquée' : ''}</ThemedText>
+              </Pressable>
               <View style={[styles.coverBadge, low ? styles.coverBadgeLow : styles.coverBadgeOk]}>
                 <ThemedText style={[styles.coverBadgeTxt, low && { color: '#9a4a4a' }]}>
                   {n === 0 ? 'Vide' : `${n} article${n > 1 ? 's' : ''}`}{low && n > 0 ? ' · à compléter' : ''}
                 </ThemedText>
               </View>
-            </Pressable>
+              <Pressable onPress={() => openCategoryActions(c, index)} hitSlop={10} accessibilityLabel={`Options de la catégorie ${c.label}`}>
+                <Ionicons name="ellipsis-horizontal" size={20} color={C.textMid} />
+              </Pressable>
+            </View>
           );
         })}
+        <Pressable style={styles.addCatBtn} onPress={() => setCatDraft({ label: '', emoji: '', hint: '' })}>
+          <Ionicons name="add" size={18} color={C.saugeDark} />
+          <ThemedText style={styles.addCatTxt}>Nouvelle catégorie</ThemedText>
+        </Pressable>
       </View>
 
-      <Pressable style={styles.createBtn} onPress={() => setDraft(emptyDraft(filter === 'all' ? 'evjf' : filter))}>
+      <Pressable style={styles.createBtn} onPress={() => setDraft(emptyDraft(filter === 'all' ? (cats[0]?.key ?? 'evjf') : filter))}>
         <Ionicons name="add-circle-outline" size={18} color="#fff" />
         <ThemedText style={styles.createTxt}>Ajouter un article</ThemedText>
       </Pressable>
@@ -128,7 +197,7 @@ export function AdminShopping({ token }: { token: string }) {
         <Pressable style={[styles.chip, filter === 'all' && styles.chipOn]} onPress={() => setFilter('all')}>
           <ThemedText style={[styles.chipTxt, filter === 'all' && styles.chipTxtOn]}>Tout · {items.length}</ThemedText>
         </Pressable>
-        {SHOPPING_CATEGORIES.map((c) => (
+        {cats.map((c) => (
           <Pressable key={c.key} style={[styles.chip, filter === c.key && styles.chipOn]} onPress={() => setFilter(c.key)}>
             <ThemedText style={[styles.chipTxt, filter === c.key && styles.chipTxtOn]}>{c.emoji} {c.label}</ThemedText>
           </Pressable>
@@ -138,7 +207,7 @@ export function AdminShopping({ token }: { token: string }) {
       {shown.length === 0 ? (
         <ThemedText style={styles.empty}>Aucun article ici pour l&apos;instant.</ThemedText>
       ) : shown.map((item) => {
-        const cat = shoppingCategory(item.category);
+        const cat = shoppingCategory(item.category, cats);
         return (
           <Pressable key={item.id} style={[styles.card, !item.is_active && { opacity: 0.55 }]} onPress={() => openActions(item)}>
             {item.image_url
@@ -161,8 +230,16 @@ export function AdminShopping({ token }: { token: string }) {
         );
       })}
 
+      <CategoryEditor
+        token={token}
+        draft={catDraft}
+        onClose={() => setCatDraft(null)}
+        onSaved={() => { setCatDraft(null); load(); }}
+      />
+
       <ItemEditor
         token={token}
+        cats={cats}
         draft={draft}
         onClose={() => setDraft(null)}
         onSaved={() => { setDraft(null); load(); }}
@@ -172,8 +249,9 @@ export function AdminShopping({ token }: { token: string }) {
 }
 
 // ── Fenêtre d'ajout / modification ────────────────────────────────────────────
-function ItemEditor({ token, draft, onClose, onSaved }: {
+function ItemEditor({ token, cats, draft, onClose, onSaved }: {
   token: string;
+  cats: ShoppingCategoryInfo[];
   draft: Draft | null;
   onClose: () => void;
   onSaved: () => void;
@@ -241,9 +319,9 @@ function ItemEditor({ token, draft, onClose, onSaved }: {
               <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>
                 <ThemedText style={styles.label}>Catégorie</ThemedText>
                 <View style={styles.wrap}>
-                  {SHOPPING_CATEGORIES.map((c) => (
+                  {cats.map((c) => (
                     <Pressable key={c.key} style={[styles.chip, d.category === c.key && styles.chipOn]} onPress={() => set('category', c.key)}>
-                      <ThemedText style={[styles.chipTxt, d.category === c.key && styles.chipTxtOn]}>{c.emoji} {c.label}</ThemedText>
+                      <ThemedText style={[styles.chipTxt, d.category === c.key && styles.chipTxtOn]}>{c.emoji} {c.label}{c.is_active === false ? ' (masquée)' : ''}</ThemedText>
                     </Pressable>
                   ))}
                 </View>
@@ -269,7 +347,7 @@ function ItemEditor({ token, draft, onClose, onSaved }: {
                 <View style={styles.photoRow}>
                   {d.image_url
                     ? <Image source={{ uri: d.image_url }} style={styles.photo} contentFit="cover" />
-                    : <View style={[styles.photo, styles.thumbEmpty]}><ThemedText style={{ fontSize: 28 }}>{shoppingCategory(d.category).emoji}</ThemedText></View>}
+                    : <View style={[styles.photo, styles.thumbEmpty]}><ThemedText style={{ fontSize: 28 }}>{shoppingCategory(d.category, cats).emoji}</ThemedText></View>}
                   <View style={{ flex: 1, gap: 8 }}>
                     <Pressable style={styles.secondaryBtn} onPress={pickPhoto} disabled={uploading}>
                       {uploading ? <ActivityIndicator color={C.saugeDark} /> : (
@@ -304,12 +382,88 @@ function ItemEditor({ token, draft, onClose, onSaved }: {
   );
 }
 
+// ── Fenêtre d'ajout / modification d'une catégorie ────────────────────────────
+type CatDraft = { key?: string; label: string; emoji: string; hint: string };
+
+function CategoryEditor({ token, draft, onClose, onSaved }: {
+  token: string;
+  draft: CatDraft | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  const [d, setD] = useState<CatDraft | null>(draft);
+  const [lastDraft, setLastDraft] = useState<CatDraft | null>(draft);
+  const [saving, setSaving] = useState(false);
+  if (draft !== lastDraft) { setLastDraft(draft); setD(draft); }
+
+  const set = <K extends keyof CatDraft>(k: K, v: CatDraft[K]) => setD((cur) => (cur ? { ...cur, [k]: v } : cur));
+
+  const save = async () => {
+    if (!d || saving) return;
+    if (!d.label.trim()) { notify('Nom manquant', 'Donnez un nom à la catégorie.'); return; }
+    setSaving(true);
+    const body = { label: d.label.trim(), emoji: d.emoji.trim() || '🛍️', hint: d.hint.trim() };
+    const res = d.key ? await shoppingApi.adminUpdateCategory(token, d.key, body) : await shoppingApi.adminCreateCategory(token, body);
+    setSaving(false);
+    if (res?.success) onSaved();
+    else notify('Enregistrement impossible', res?.message ?? 'Réessayez.');
+  };
+
+  return (
+    <Modal visible={!!draft} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={styles.overlay}>
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 12, maxHeight: '92%' }]}>
+            <View style={styles.sheetHead}>
+              <ThemedText style={styles.sheetTitle}>{d?.key ? 'Modifier la catégorie' : 'Nouvelle catégorie'}</ThemedText>
+              <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Fermer">
+                <Ionicons name="close" size={24} color={C.textMid} />
+              </Pressable>
+            </View>
+            {d && (
+              <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <View style={{ width: 76 }}>
+                    <ThemedText style={styles.label}>Emoji</ThemedText>
+                    <TextInput style={[styles.input, { textAlign: 'center', fontSize: 22 }]} value={d.emoji}
+                      onChangeText={(v) => set('emoji', v)} maxLength={8} placeholder="🛍️" placeholderTextColor={C.textLight} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <ThemedText style={styles.label}>Nom *</ThemedText>
+                    <TextInput style={styles.input} value={d.label} onChangeText={(v) => set('label', v)} maxLength={40}
+                      placeholder="Ex. Chabbat Hatan" placeholderTextColor={C.textLight} autoFocus={!d.key} />
+                  </View>
+                </View>
+
+                <ThemedText style={styles.label}>Phrase affichée sous le titre</ThemedText>
+                <TextInput style={[styles.input, { minHeight: 64, textAlignVertical: 'top' }]} value={d.hint}
+                  onChangeText={(v) => set('hint', v)} multiline maxLength={160}
+                  placeholder="Ex. Tenues, cadeaux et déco pour le Chabbat" placeholderTextColor={C.textLight} />
+
+                <Pressable style={[styles.createBtn, { marginTop: 16 }, saving && { opacity: 0.6 }]} onPress={save} disabled={saving}>
+                  {saving ? <ActivityIndicator color="#fff" /> : <ThemedText style={styles.createTxt}>{d.key ? 'Enregistrer' : 'Créer la catégorie'}</ThemedText>}
+                </Pressable>
+              </ScrollView>
+            )}
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
 const styles = StyleSheet.create({
   error: { color: '#9a4a4a', fontSize: 13 },
   coverCard: { backgroundColor: '#fff', borderRadius: 14, padding: 14, gap: 8 },
   coverTitle: { fontSize: 15, fontWeight: '700', color: C.textDark, marginBottom: 2 },
   coverRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  coverLabel: { fontSize: 14, color: C.textDark, flex: 1 },
+  coverLabel: { fontSize: 14, color: C.textDark },
+  addCatBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 4,
+    borderWidth: 1, borderStyle: 'dashed', borderColor: C.sauge, borderRadius: 12, paddingVertical: 10,
+  },
+  addCatTxt: { color: C.saugeDark, fontWeight: '700', fontSize: 14 },
   coverBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
   coverBadgeOk: { backgroundColor: C.saugePale },
   coverBadgeLow: { backgroundColor: '#F5E8E8' },

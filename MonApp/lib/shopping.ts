@@ -2,12 +2,25 @@
  * Shopping mariage : catalogue d'articles à acheter choisi par l'équipe Oheve
  * (admin, avec photo) ; chaque couple met des articles en favoris (cœur) et/ou
  * dans « Ma liste » (à acheter / acheté). Les couples n'ajoutent pas de liens
- * eux-mêmes (les anciens articles perso restent affichés). Réservé aux comptes mariage. Les clés doivent rester identiques à
- * SHOPPING_CATEGORIES côté serveur (backend/src/shopping/repository.ts).
+ * eux-mêmes (les anciens articles perso restent affichés). Réservé aux comptes mariage.
+ * Les catégories sont gérées par l'admin (ajout, nom, emoji, masquage).
  */
-export type ShoppingCategory = 'evjf' | 'robes_soiree' | 'cocktail_henne' | 'deco' | 'accessoires_jour_j';
+/** Clé d'une catégorie (créées par l'admin : table shopping_categories). */
+export type ShoppingCategory = string;
 
-export const SHOPPING_CATEGORIES: { key: ShoppingCategory; label: string; emoji: string; hint: string }[] = [
+export type ShoppingCategoryInfo = {
+  key: ShoppingCategory;
+  label: string;
+  emoji: string;
+  hint: string;
+  sort_order?: number;
+  is_active?: boolean;
+  /** Admin seulement : nombre d'articles rangés dedans. */
+  item_count?: number;
+};
+
+/** Catégories d'origine : affichées tant que le serveur n'a pas répondu. */
+export const SHOPPING_CATEGORIES: ShoppingCategoryInfo[] = [
   { key: 'evjf', label: 'EVJF', emoji: '🥂', hint: 'Tenues, déco et jeux pour l\'enterrement de vie de jeune fille' },
   { key: 'robes_soiree', label: 'Robes de soirée', emoji: '👗', hint: 'Pour la mariée, les mamans et les sœurs' },
   { key: 'cocktail_henne', label: 'Cocktail & Henné', emoji: '🌿', hint: 'Tenues, plateaux, déco et cadeaux du henné' },
@@ -15,8 +28,11 @@ export const SHOPPING_CATEGORIES: { key: ShoppingCategory; label: string; emoji:
   { key: 'accessoires_jour_j', label: 'Accessoires Jour J', emoji: '💍', hint: 'Voile, chaussures, bijoux, kit d\'urgence…' },
 ];
 
-export function shoppingCategory(key: string) {
-  return SHOPPING_CATEGORIES.find((c) => c.key === key) ?? SHOPPING_CATEGORIES[0];
+/** Infos d'une catégorie ; repli lisible si elle n'existe plus. */
+export function shoppingCategory(key: string, cats: ShoppingCategoryInfo[] = SHOPPING_CATEGORIES): ShoppingCategoryInfo {
+  return cats.find((c) => c.key === key)
+    ?? SHOPPING_CATEGORIES.find((c) => c.key === key)
+    ?? { key, label: 'Autres', emoji: '🛍️', hint: '' };
 }
 
 export type ShoppingStatus = 'wanted' | 'bought';

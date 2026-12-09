@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PremiumGate } from '@/components/premium-gate';
 import { ThemedText } from '@/components/themed-text';
 import { ErrorBanner } from '@/components/ui/error-banner';
 import { C } from '@/constants/OheveTheme';
@@ -16,7 +17,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { isWedding } from '@/lib/event-type';
 import {
   linkHost, SHOPPING_CATEGORIES, shoppingCategory,
-  type ShoppingCategory, type ShoppingCustomItem, type ShoppingItem, type ShoppingStatus,
+  type ShoppingCategory, type ShoppingCategoryInfo, type ShoppingCustomItem, type ShoppingItem, type ShoppingStatus,
 } from '@/lib/shopping';
 import { shoppingApi } from '@/services/auth/api';
 
@@ -60,7 +61,12 @@ type ListRow =
   | { kind: 'item'; key: string; category: ShoppingCategory; title: string; url: string; image: string | null; bought: boolean; item: ShoppingItem }
   | { kind: 'custom'; key: string; category: ShoppingCategory; title: string; url: string; image: null; bought: boolean; custom: ShoppingCustomItem };
 
+// Réservé aux comptes Premium (comme le Plan de table et le Budget).
 export default function ShoppingScreen() {
+  return <PremiumGate feature="Shopping mariage" icon="bag-handle-outline"><ShoppingContent /></PremiumGate>;
+}
+
+function ShoppingContent() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const token = user?.accessToken;
@@ -71,6 +77,8 @@ export default function ShoppingScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [items, setItems] = useState<ShoppingItem[]>([]);
   const [custom, setCustom] = useState<ShoppingCustomItem[]>([]);
+  // Catégories choisies par l'équipe (admin) ; celles d'origine en attendant.
+  const [categories, setCategories] = useState<ShoppingCategoryInfo[]>(SHOPPING_CATEGORIES);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +90,7 @@ export default function ShoppingScreen() {
     if (res?.success && res.data) {
       setItems(Array.isArray(res.data.items) ? res.data.items : []);
       setCustom(Array.isArray(res.data.custom) ? res.data.custom : []);
+      if (Array.isArray(res.data.categories)) setCategories(res.data.categories);
       setError(null);
     } else {
       setError(res?.message ?? 'Chargement impossible');
@@ -146,6 +155,11 @@ export default function ShoppingScreen() {
   }, [items]);
 
   const favorites = useMemo(() => items.filter((i) => i.my_favorite), [items]);
+  // Sélection = articles des catégories visibles (pas ceux d'une catégorie masquée).
+  const catalogueCount = useMemo(
+    () => items.filter((i) => categories.some((c) => c.key === i.category)).length,
+    [items, categories],
+  );
 
   const listRows: ListRow[] = useMemo(() => [
     ...items.filter((i) => i.my_status).map((i): ListRow => ({
@@ -198,7 +212,7 @@ export default function ShoppingScreen() {
 
   // ── Carte d'un article (grande photo, cœur, « Ajouter à ma liste ») ─────────
   const renderItem = (item: ShoppingItem) => {
-    const cat = shoppingCategory(item.category);
+    const cat = shoppingCategory(item.category, categories);
     const host = linkHost(item.url);
     const inList = !!item.my_status;
     const isBought = item.my_status === 'bought';
@@ -257,23 +271,25 @@ export default function ShoppingScreen() {
   };
 
   // ── Vue « Sélection » ───────────────────────────────────────────────────────
-  const visibleCats = filter === 'all' ? SHOPPING_CATEGORIES : SHOPPING_CATEGORIES.filter((c) => c.key === filter);
+  // Filtre sur une catégorie que l'admin vient de masquer : on revient à « Tout ».
+  const activeFilter: Filter = filter !== 'all' && !categories.some((c) => c.key === filter) ? 'all' : filter;
+  const visibleCats = activeFilter === 'all' ? categories : categories.filter((c) => c.key === activeFilter);
   const catalogue = (
     <>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll} contentContainerStyle={styles.chips}>
-        <Pressable style={[styles.chip, filter === 'all' && styles.chipOn]} onPress={() => setFilter('all')}>
-          <ThemedText style={[styles.chipTxt, filter === 'all' && styles.chipTxtOn]}>Tout · {items.length}</ThemedText>
+        <Pressable style={[styles.chip, activeFilter === 'all' && styles.chipOn]} onPress={() => setFilter('all')}>
+          <ThemedText style={[styles.chipTxt, activeFilter === 'all' && styles.chipTxtOn]}>Tout · {catalogueCount}</ThemedText>
         </Pressable>
-        {SHOPPING_CATEGORIES.map((c) => (
-          <Pressable key={c.key} style={[styles.chip, filter === c.key && styles.chipOn]} onPress={() => setFilter(c.key)}>
-            <ThemedText style={[styles.chipTxt, filter === c.key && styles.chipTxtOn]}>
+        {categories.map((c) => (
+          <Pressable key={c.key} style={[styles.chip, activeFilter === c.key && styles.chipOn]} onPress={() => setFilter(c.key)}>
+            <ThemedText style={[styles.chipTxt, activeFilter === c.key && styles.chipTxtOn]}>
               {c.emoji} {c.label}{counts[c.key] ? ` · ${counts[c.key]}` : ''}
             </ThemedText>
           </Pressable>
         ))}
       </ScrollView>
 
-      {items.length === 0 ? (
+      {catalogueCount === 0 ? (
         <View style={styles.emptyBox}>
           <ThemedText style={styles.stateEmoji}>🛍️</ThemedText>
           <ThemedText style={styles.stateTitle}>La sélection arrive bientôt</ThemedText>
@@ -286,7 +302,7 @@ export default function ShoppingScreen() {
       ) : (
         visibleCats.map((c) => {
           const list = items.filter((i) => i.category === c.key);
-          if (filter === 'all' && list.length === 0) return null;
+          if (activeFilter === 'all' && list.length === 0) return null;
           return (
             <View key={c.key} style={styles.section}>
               <View style={styles.sectionHead}>
@@ -322,7 +338,7 @@ export default function ShoppingScreen() {
 
   // ── Vue « Ma liste » ────────────────────────────────────────────────────────
   const renderRow = (row: ListRow) => {
-    const cat = shoppingCategory(row.category);
+    const cat = shoppingCategory(row.category, categories);
     const toggle = () => (row.kind === 'item'
       ? setStatus(row.item, row.bought ? 'wanted' : 'bought')
       : toggleCustomBought(row.custom));
@@ -355,9 +371,15 @@ export default function ShoppingScreen() {
     );
   };
 
-  const groupByCategory = (rows: ListRow[]) => SHOPPING_CATEGORIES
-    .map((c) => ({ cat: c, rows: rows.filter((r) => r.category === c.key) }))
-    .filter((g) => g.rows.length > 0);
+  // Groupes dans l'ordre des catégories ; une catégorie masquée depuis garde
+  // quand même ses articles visibles dans « Ma liste ».
+  const groupByCategory = (rows: ListRow[]) => {
+    const keys = [...categories.map((c) => c.key), ...rows.map((r) => r.category)]
+      .filter((k, i, all) => all.indexOf(k) === i);
+    return keys
+      .map((k) => ({ cat: shoppingCategory(k, categories), rows: rows.filter((r) => r.category === k) }))
+      .filter((g) => g.rows.length > 0);
+  };
 
   const myList = (
     <>

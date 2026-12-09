@@ -34,7 +34,12 @@ export function PremiumGate({ feature, icon, children }: Props) {
     <View style={[s.root, { paddingTop: insets.top, paddingBottom: insets.bottom + 20 }]}>
       {/* Header minimal */}
       <View style={s.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
+        <Pressable
+          // Budget est un onglet : rien derrière → retour à l'Accueil.
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(app)/(tabs)' as never))}
+          hitSlop={12}
+          accessibilityLabel="Retour"
+        >
           <Ionicons name="arrow-back" size={22} color={C.sauge} />
         </Pressable>
         <ThemedText style={s.headerTitle}>{feature}</ThemedText>
@@ -69,6 +74,8 @@ export function PremiumGate({ feature, icon, children }: Props) {
             'Faire-part numérique',
             'RSVP intelligent',
             'Contribution mariage sécurisée',
+            'Budget complet',
+            'Shopping mariage : la sélection Oheve',
             'Et bien plus…',
           ].map((f, i) => (
             <View key={i} style={s.row}>

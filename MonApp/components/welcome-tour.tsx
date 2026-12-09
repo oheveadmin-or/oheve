@@ -112,6 +112,10 @@ export function WelcomeTour({ visible, user, onFinish }: Props) {
   const skip = () => onFinish(false);
   const next = () => setStep((s) => Math.min(s + 1, 3));
 
+  // Guide fermé : AUCUNE modale montée. Une modale iOS gardée montée (même
+  // invisible) pouvait laisser une couche qui bloque le défilement de l'Accueil.
+  if (!visible) return null;
+
   // ── Écran 1 : bienvenue ──
   if (step === 0) {
     const bride = user?.bride_name?.trim();
@@ -174,6 +178,8 @@ export function WelcomeTour({ visible, user, onFinish }: Props) {
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={skip}>
       <View style={StyleSheet.absoluteFill}>
+        {/* Pendant la mesure (quelques ms) : voile simple, jamais d'écran vide. */}
+        {!measured && <View style={[StyleSheet.absoluteFill, { backgroundColor: SHADE }]} />}
         {measured && (
           <Svg width={W} height={H} style={StyleSheet.absoluteFill} pointerEvents="none">
             {hole ? (

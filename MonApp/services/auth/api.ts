@@ -525,6 +525,14 @@ export const shoppingApi = {
     del(`${API_ENDPOINTS.shopping}/admin/items/${id}`, accessToken),
   adminUploadImage: (accessToken: string, fileUri: string) =>
     uploadFile(`${API_ENDPOINTS.shopping}/admin/image`, accessToken, fileUri, 'file'),
+  // Catégories (créées par l'équipe, visibles côté couples)
+  adminCategories: (accessToken: string) => get(`${API_ENDPOINTS.shopping}/admin/categories`, accessToken),
+  adminCreateCategory: (accessToken: string, data: { label: string; emoji?: string; hint?: string }) =>
+    post(`${API_ENDPOINTS.shopping}/admin/categories`, data, accessToken),
+  adminUpdateCategory: (accessToken: string, key: string, data: Record<string, unknown>) =>
+    patch(`${API_ENDPOINTS.shopping}/admin/categories/${encodeURIComponent(key)}`, data, accessToken),
+  adminDeleteCategory: (accessToken: string, key: string) =>
+    del(`${API_ENDPOINTS.shopping}/admin/categories/${encodeURIComponent(key)}`, accessToken),
 };
 
 export const adminApi = {

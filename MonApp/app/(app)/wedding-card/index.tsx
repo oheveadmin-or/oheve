@@ -20,6 +20,8 @@ import { ThemedText } from '@/components/themed-text';
 import { C, RADIUS } from '@/constants/OheveTheme';
 import { API_ENDPOINTS } from '@/constants/config';
 import { useAuth } from '@/contexts/auth-context';
+import { usePremiumAccess } from '@/hooks/use-premium-access';
+import { usePremiumPrice } from '@/lib/iap';
 import { eventConfig, isWedding, siteNames, sitePublicBase, siteTexts } from '@/lib/event-type';
 
 type MySite = {
@@ -60,6 +62,10 @@ export default function SiteMariageScreen() {
   const secondPlaceholder = wedding ? 'Ex. David' : `Ex. ${cfg.names.secondPlaceholder}`;
   const firstOptional = !!cfg.names.firstOptional && !wedding;
 
+  // Sans Premium : le faire-part se prépare, mais les invités ne peuvent pas
+  // l'ouvrir (bloqué serveur) → petit rappel en haut de l'écran.
+  const { hasPremiumAccess } = usePremiumAccess();
+  const premiumPrice = usePremiumPrice();
   const [mySite, setMySite] = useState<MySite | null>(null);
   const [loading, setLoading] = useState(true);
   // Échec du chargement du site existant (réseau, serveur) : on n'affiche PAS
@@ -214,6 +220,26 @@ export default function SiteMariageScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {!hasPremiumAccess && !loading && (
+            <Pressable
+              style={styles.premiumNote}
+              onPress={() => router.push('/(app)/premium' as never)}
+              accessibilityRole="button"
+              accessibilityLabel="Découvrir Oheve Premium"
+            >
+              <View style={styles.premiumNoteIcon}>
+                <Ionicons name="lock-closed" size={14} color="#fff" />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <ThemedText style={styles.premiumNoteTitle}>Vous êtes sans Premium</ThemedText>
+                <ThemedText style={styles.premiumNoteTxt}>
+                  Vous pouvez préparer votre faire-part gratuitement, mais vos invités ne pourront l’ouvrir qu’une fois Oheve Premium activé ({premiumPrice}, paiement unique).
+                </ThemedText>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={C.saugeDark} />
+            </Pressable>
+          )}
+
           {loading ? (
             <View style={styles.center}>
               <ActivityIndicator size="large" color={C.sauge} />
@@ -365,6 +391,17 @@ export default function SiteMariageScreen() {
 }
 
 const styles = StyleSheet.create({
+  premiumNote: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: C.saugePale, borderRadius: 14, padding: 12, marginBottom: 14,
+    borderWidth: 1, borderColor: 'rgba(116,126,104,0.25)',
+  },
+  premiumNoteIcon: {
+    width: 28, height: 28, borderRadius: 14, backgroundColor: C.saugeDark,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  premiumNoteTitle: { fontSize: 14, fontWeight: '700', color: C.textDark },
+  premiumNoteTxt: { fontSize: 12.5, color: C.textMid, lineHeight: 18, marginTop: 2 },
   root: { flex: 1, backgroundColor: C.background },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
