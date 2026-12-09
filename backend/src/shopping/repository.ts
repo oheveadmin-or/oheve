@@ -6,11 +6,37 @@ import { pool } from '../config/database';
 // faut » / « Acheté » et peut ajouter ses propres articles : l'onglet « Ma
 // liste » montre ce qu'il lui manque encore. Réservé aux comptes mariage.
 
-export const SHOPPING_CATEGORIES = ['evjf', 'robes_soiree', 'cocktail_henne', 'deco', 'accessoires_jour_j'] as const;
-export type ShoppingCategory = typeof SHOPPING_CATEGORIES[number];
+// Catégories : table shopping_categories, gérée par l'admin (ajout, nom,
+// emoji, ordre, masquage). Les 5 d'origine sont créées au démarrage.
+export const DEFAULT_SHOPPING_CATEGORIES: { key: string; label: string; emoji: string; hint: string }[] = [
+  { key: 'evjf', label: 'EVJF', emoji: '🥂', hint: 'Tenues, déco et jeux pour l\'enterrement de vie de jeune fille' },
+  { key: 'robes_soiree', label: 'Robes de soirée', emoji: '👗', hint: 'Pour la mariée, les mamans et les sœurs' },
+  { key: 'cocktail_henne', label: 'Cocktail & Henné', emoji: '🌿', hint: 'Tenues, plateaux, déco et cadeaux du henné' },
+  { key: 'deco', label: 'Déco à acheter', emoji: '💐', hint: 'Centres de table, bougies, panneaux, ballons…' },
+  { key: 'accessoires_jour_j', label: 'Accessoires Jour J', emoji: '💍', hint: 'Voile, chaussures, bijoux, kit d\'urgence…' },
+];
+export type ShoppingCategory = string;
 
-export function isShoppingCategory(v: unknown): v is ShoppingCategory {
-  return (SHOPPING_CATEGORIES as readonly string[]).includes(String(v));
+export interface CategoryRow {
+  key: string;
+  label: string;
+  emoji: string;
+  hint: string;
+  sort_order: number;
+  is_active: boolean;
+  item_count?: number;
+}
+
+/** « Robes de soirée » → « robes_de_soiree » (clé technique d'une catégorie). */
+export function categoryKeyFromLabel(label: string): string {
+  const k = label
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 32);
+  return k || 'categorie';
 }
 
 export const SHOPPING_SCHEMA = [
@@ -53,10 +79,32 @@ export const SHOPPING_SCHEMA = [
      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
    )`,
   `CREATE INDEX IF NOT EXISTS idx_shopping_custom_user ON shopping_custom_items(user_id)`,
+  // Catégories gérées par l'admin.
+  `CREATE TABLE IF NOT EXISTS shopping_categories (
+     key        VARCHAR(40) PRIMARY KEY,
+     label      TEXT NOT NULL,
+     emoji      TEXT NOT NULL DEFAULT '🛍️',
+     hint       TEXT NOT NULL DEFAULT '',
+     sort_order INTEGER NOT NULL DEFAULT 0,
+     is_active  BOOLEAN NOT NULL DEFAULT TRUE,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   )`,
 ];
 
 export async function ensureShoppingSchema(): Promise<void> {
   for (const sql of SHOPPING_SCHEMA) await pool.query(sql);
+  // Les 5 catégories d'origine (une catégorie supprimée par l'admin n'est pas
+  // recréée : seulement si la table est encore vide).
+  const n = await pool.query('SELECT COUNT(*)::int AS n FROM shopping_categories');
+  if (n.rows[0].n === 0) {
+    for (const [i, c] of DEFAULT_SHOPPING_CATEGORIES.entries()) {
+      await pool.query(
+        `INSERT INTO shopping_categories (key, label, emoji, hint, sort_order) VALUES ($1,$2,$3,$4,$5)
+         ON CONFLICT (key) DO NOTHING`,
+        [c.key, c.label, c.emoji, c.hint, (i + 1) * 10],
+      );
+    }
+  }
 }
 
 export type ItemStatus = 'wanted' | 'bought';
@@ -102,6 +150,70 @@ export type ItemInput = {
 const ITEM_COLS = 'i.id, i.category, i.title, i.description, i.price_label, i.url, i.image_url, i.is_active, i.sort_order, i.created_at';
 
 export class ShoppingRepository {
+  // ── Catégories ──────────────────────────────────────────────────────────────
+  /** Catégories visibles par les couples, dans l'ordre choisi par l'admin. */
+  async listCategories(): Promise<CategoryRow[]> {
+    const r = await pool.query(
+      `SELECT key, label, emoji, hint, sort_order, is_active FROM shopping_categories
+        WHERE is_active ORDER BY sort_order ASC, created_at ASC`,
+    );
+    return r.rows;
+  }
+
+  /** Toutes les catégories (masquées comprises) + nombre d'articles. */
+  async listCategoriesForAdmin(): Promise<CategoryRow[]> {
+    const r = await pool.query(
+      `SELECT c.key, c.label, c.emoji, c.hint, c.sort_order, c.is_active,
+              (SELECT COUNT(*)::int FROM shopping_items i WHERE i.category = c.key) AS item_count
+         FROM shopping_categories c
+        ORDER BY c.sort_order ASC, c.created_at ASC`,
+    );
+    return r.rows;
+  }
+
+  async categoryExists(key: unknown): Promise<boolean> {
+    if (typeof key !== 'string' || !key) return false;
+    const r = await pool.query('SELECT 1 FROM shopping_categories WHERE key=$1', [key]);
+    return r.rowCount! > 0;
+  }
+
+  /** Nouvelle catégorie, placée en dernier ; clé unique dérivée du nom. */
+  async createCategory(data: { label: string; emoji: string; hint: string }): Promise<CategoryRow> {
+    const base = categoryKeyFromLabel(data.label);
+    let key = base;
+    for (let n = 2; await this.categoryExists(key); n++) key = `${base}_${n}`;
+    const r = await pool.query(
+      `INSERT INTO shopping_categories (key, label, emoji, hint, sort_order)
+       VALUES ($1,$2,$3,$4,(SELECT COALESCE(MAX(sort_order),0) + 10 FROM shopping_categories))
+       RETURNING key, label, emoji, hint, sort_order, is_active`,
+      [key, data.label, data.emoji, data.hint],
+    );
+    return { ...r.rows[0], item_count: 0 };
+  }
+
+  async updateCategory(key: string, data: { label?: string; emoji?: string; hint?: string; is_active?: boolean; sort_order?: number }): Promise<CategoryRow | null> {
+    const r = await pool.query(
+      `UPDATE shopping_categories SET
+          label      = COALESCE($2, label),
+          emoji      = COALESCE($3, emoji),
+          hint       = COALESCE($4, hint),
+          is_active  = COALESCE($5, is_active),
+          sort_order = COALESCE($6, sort_order)
+        WHERE key=$1
+        RETURNING key, label, emoji, hint, sort_order, is_active`,
+      [key, data.label ?? null, data.emoji ?? null, data.hint ?? null, data.is_active ?? null, data.sort_order ?? null],
+    );
+    return r.rows[0] ?? null;
+  }
+
+  /** Supprime une catégorie VIDE. 'not_empty' si des articles y sont encore. */
+  async deleteCategory(key: string): Promise<'ok' | 'not_found' | 'not_empty'> {
+    const used = await pool.query('SELECT COUNT(*)::int AS n FROM shopping_items WHERE category=$1', [key]);
+    if (used.rows[0].n > 0) return 'not_empty';
+    const r = await pool.query('DELETE FROM shopping_categories WHERE key=$1', [key]);
+    return r.rowCount! > 0 ? 'ok' : 'not_found';
+  }
+
   async isWeddingAccount(id: number): Promise<boolean> {
     const r = await pool.query(`SELECT to_jsonb(u) ->> 'event_type' AS event_type FROM users u WHERE id=$1`, [id]);
     if (!r.rows[0]) return false;

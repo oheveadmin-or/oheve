@@ -8,7 +8,7 @@ import { requireAuth } from '../middleware/requireAuth';
 import { optimizeUploadedImage } from '../utils/image-optim';
 import { persistUploadedFile } from '../utils/persistent-uploads';
 import {
-  ItemInput, ItemStatus, isShoppingCategory, ShoppingCategory, ShoppingRepository,
+  ItemInput, ItemStatus, ShoppingCategory, ShoppingRepository,
 } from './repository';
 
 export { ensureShoppingSchema } from './repository';
@@ -82,11 +82,11 @@ function handleImageUpload(req: Request, res: Response, next: NextFunction) {
 }
 
 /** Champs d'un article envoyés par l'admin. `partial` = modification. */
-function readItemInput(body: Record<string, unknown>, partial: boolean): { data?: Partial<ItemInput>; error?: string } {
+async function readItemInput(body: Record<string, unknown>, partial: boolean): Promise<{ data?: Partial<ItemInput>; error?: string }> {
   const data: Partial<ItemInput> = {};
   if (!partial || body.category !== undefined) {
-    if (!isShoppingCategory(body.category)) return { error: 'Catégorie invalide' };
-    data.category = body.category;
+    if (!(await repo.categoryExists(body.category))) return { error: 'Catégorie invalide' };
+    data.category = body.category as string;
   }
   if (!partial || body.title !== undefined) {
     const title = cleanText(body.title, 160);
@@ -127,7 +127,12 @@ admin.get('/items', async (_req, res) => {
 });
 
 admin.post('/items', async (req, res) => {
-  const { data, error } = readItemInput(req.body ?? {}, false);
+  let input: Awaited<ReturnType<typeof readItemInput>>;
+  try { input = await readItemInput(req.body ?? {}, false); } catch (err) {
+    console.error('[shopping] create input:', err);
+    return res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+  const { data, error } = input;
   if (error || !data) return res.status(400).json({ success: false, message: error });
   try {
     const item = await repo.createItem(data as ItemInput, req.auth!.sub);
@@ -141,7 +146,12 @@ admin.post('/items', async (req, res) => {
 admin.patch('/items/:id', async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) return res.status(400).json({ success: false, message: 'Article invalide' });
-  const { data, error } = readItemInput(req.body ?? {}, true);
+  let input: Awaited<ReturnType<typeof readItemInput>>;
+  try { input = await readItemInput(req.body ?? {}, true); } catch (err) {
+    console.error('[shopping] update input:', err);
+    return res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+  const { data, error } = input;
   if (error || !data) return res.status(400).json({ success: false, message: error });
   try {
     const item = await repo.updateItem(id, data);
@@ -160,6 +170,72 @@ admin.delete('/items/:id', async (req, res) => {
     return ok ? res.json({ success: true }) : res.status(404).json({ success: false, message: 'Article introuvable' });
   } catch (err) {
     console.error('[shopping] delete:', err);
+    return res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// ── Catégories (admin) ────────────────────────────────────────────────────────
+function readCategoryInput(body: Record<string, unknown>, partial: boolean): { data?: { label?: string; emoji?: string; hint?: string; is_active?: boolean; sort_order?: number }; error?: string } {
+  const data: { label?: string; emoji?: string; hint?: string; is_active?: boolean; sort_order?: number } = {};
+  if (!partial || body.label !== undefined) {
+    const label = cleanText(body.label, 40);
+    if (!label) return { error: 'Donnez un nom à la catégorie' };
+    data.label = label;
+  }
+  if (!partial || body.emoji !== undefined) data.emoji = cleanText(body.emoji, 16) || '🛍️';
+  if (!partial || body.hint !== undefined) data.hint = cleanText(body.hint, 160);
+  if (body.is_active !== undefined) data.is_active = body.is_active === true;
+  if (body.sort_order !== undefined) {
+    const n = Number(body.sort_order);
+    if (Number.isFinite(n)) data.sort_order = Math.max(-100000, Math.min(100000, Math.round(n)));
+  }
+  return { data };
+}
+
+admin.get('/categories', async (_req, res) => {
+  try {
+    res.json({ success: true, data: await repo.listCategoriesForAdmin() });
+  } catch (err) {
+    console.error('[shopping] admin categories:', err);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+admin.post('/categories', async (req, res) => {
+  const { data, error } = readCategoryInput(req.body ?? {}, false);
+  if (error || !data) return res.status(400).json({ success: false, message: error });
+  try {
+    const cat = await repo.createCategory({ label: data.label!, emoji: data.emoji!, hint: data.hint ?? '' });
+    return res.status(201).json({ success: true, data: cat });
+  } catch (err) {
+    console.error('[shopping] category create:', err);
+    return res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+admin.patch('/categories/:key', async (req, res) => {
+  const key = String(req.params.key ?? '').slice(0, 40);
+  const { data, error } = readCategoryInput(req.body ?? {}, true);
+  if (error || !data) return res.status(400).json({ success: false, message: error });
+  try {
+    const cat = await repo.updateCategory(key, data);
+    return cat ? res.json({ success: true, data: cat }) : res.status(404).json({ success: false, message: 'Catégorie introuvable' });
+  } catch (err) {
+    console.error('[shopping] category update:', err);
+    return res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+admin.delete('/categories/:key', async (req, res) => {
+  const key = String(req.params.key ?? '').slice(0, 40);
+  try {
+    const r = await repo.deleteCategory(key);
+    if (r === 'not_empty') {
+      return res.status(409).json({ success: false, message: 'Cette catégorie contient encore des articles : déplacez-les ou supprimez-les d\'abord (ou masquez la catégorie).' });
+    }
+    return r === 'ok' ? res.json({ success: true }) : res.status(404).json({ success: false, message: 'Catégorie introuvable' });
+  } catch (err) {
+    console.error('[shopping] category delete:', err);
     return res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
@@ -197,8 +273,12 @@ shoppingRoutes.use(requireAuth, requireWeddingCouple);
 shoppingRoutes.get('/', async (req, res) => {
   try {
     const me = req.auth!.sub;
-    const [items, custom] = await Promise.all([repo.listForUser(me), repo.listCustom(me)]);
-    res.json({ success: true, data: { items, custom } });
+    const [items, custom, categories] = await Promise.all([repo.listForUser(me), repo.listCustom(me), repo.listCategories()]);
+    // Catégorie masquée : ses articles sortent de la sélection, mais restent
+    // dans les favoris et « Ma liste » des couples qui les y avaient mis.
+    const visible = new Set(categories.map((c) => c.key));
+    const shown = items.filter((i) => visible.has(i.category) || i.my_status || i.my_favorite);
+    res.json({ success: true, data: { items: shown, custom, categories } });
   } catch (err) {
     console.error('[shopping] list:', err);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -243,9 +323,9 @@ shoppingRoutes.post('/custom', async (req, res) => {
   const title = cleanText(req.body?.title, 160);
   const url = normalizeUrl(req.body?.url);
   if (!title) return res.status(400).json({ success: false, message: 'Donnez un nom à l\'article' });
-  if (!isShoppingCategory(req.body?.category)) return res.status(400).json({ success: false, message: 'Choisissez une catégorie' });
   if (url === null) return res.status(400).json({ success: false, message: 'Lien invalide : collez une adresse web (https://…)' });
   try {
+    if (!(await repo.categoryExists(req.body?.category))) return res.status(400).json({ success: false, message: 'Choisissez une catégorie' });
     if (await repo.countCustom(req.auth!.sub) >= MAX_CUSTOM) {
       return res.status(400).json({ success: false, message: `Vous avez atteint ${MAX_CUSTOM} articles perso` });
     }
@@ -273,11 +353,11 @@ shoppingRoutes.patch('/custom/:id', async (req, res) => {
     patch.url = u;
   }
   if (body.bought !== undefined) patch.bought = body.bought === true;
-  if (body.category !== undefined) {
-    if (!isShoppingCategory(body.category)) return res.status(400).json({ success: false, message: 'Catégorie invalide' });
-    patch.category = body.category;
-  }
   try {
+    if (body.category !== undefined) {
+      if (!(await repo.categoryExists(body.category))) return res.status(400).json({ success: false, message: 'Catégorie invalide' });
+      patch.category = body.category;
+    }
     const item = await repo.updateCustom(req.auth!.sub, id, patch);
     return item ? res.json({ success: true, data: item }) : res.status(404).json({ success: false, message: 'Article introuvable' });
   } catch (err) {
