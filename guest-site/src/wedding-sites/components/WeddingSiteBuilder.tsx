@@ -41,6 +41,7 @@ import { eventBasePath, eventTypeFromPath, useCanonicalEventPath } from '../util
 import { EventIcon, mainIconKind } from './EventIcon';
 import { getPatternStyle } from '../templates/PatternOverlay';
 import { getFamilyColumns } from '../templates/templateParts';
+import { hebrewLogoText } from '../templates/invitationParts';
 import { mergeDateAndTimeToIso } from '../utils/date';
 import { eventDateTextToIso, frenchLongDate, hebrewDateFromIso, isoToEventDateText } from '../utils/hebrewDate';
 import { jewishRsvpId } from '../utils/inviteFilter';
@@ -211,7 +212,7 @@ function wizardStep(idx: number, eventType: SiteEventType) {
 
 /** Couleurs de l'événement (Bar Mitsva bleu nuit, Bat Mitsva pêche, Brit Mila bleu ciel) */
 function withEventPalette(theme: WeddingTheme, ev: SiteEventType): WeddingTheme {
-  if (theme.style === 'invitation-tefillin' || theme.style === 'invitation-papillons' || theme.style === 'invitation-eucalyptus' || theme.style === 'invitation-pivoines') return theme;
+  if (theme.style === 'invitation-tefillin' || theme.style === 'invitation-papillons' || theme.style === 'invitation-eucalyptus' || theme.style === 'invitation-pivoines' || theme.style === 'invitation-jardin') return theme;
   const name = eventDefaultPaletteName(ev);
   const combo = name ? COLOR_COMBINATIONS.find((c) => c.name === name) : undefined;
   return combo ? applyColorCombination(theme, combo) : theme;
@@ -2179,6 +2180,8 @@ export function WeddingSiteBuilder() {
             const eucalyptusPreset = STYLE_PRESETS.find((p) => p.id === 'invitation-eucalyptus');
             // Arche dorée + pivoines bordeaux : mariage et Bat Mitsva
             const pivoinesPreset = STYLE_PRESETS.find((p) => p.id === 'invitation-pivoines');
+            // Bordure florale bleue et rose + logo hébreu : mariage et Bat Mitsva
+            const jardinPreset = STYLE_PRESETS.find((p) => p.id === 'invitation-jardin');
             const isInvitation = isAnimatedInvitation(theme.style);
             const fx = invitationEffects(theme);
             const setFx = (key: keyof InvitationEffects, on: boolean) =>
@@ -2255,9 +2258,39 @@ export function WeddingSiteBuilder() {
                           ✦ Version pivoines bordeaux
                         </button>
                       ) : null}
+                      {jardinPreset && (wedding || eventType === 'bat_mitsva') ? (
+                        <button
+                          type="button"
+                          onClick={() => chooseStylePreset(jardinPreset)}
+                          style={{ ...inviteGhostBtn, display: 'block', marginTop: '0.6rem' }}
+                        >
+                          ✦ Version jardin bleu (logo hébreu)
+                        </button>
+                      ) : null}
                     </div>
                   )}
                 </section>
+
+                {theme.style === 'invitation-jardin' && (
+                  <section style={block}>
+                    <h2 style={h2}>Le logo en hébreu</h2>
+                    <label style={lab}>
+                      Lettres du logo (en haut et en filigrane derrière le texte)
+                      <input
+                        style={{ ...inp, fontFamily: "'Frank Ruhl Libre', serif", fontSize: '1.3rem' }}
+                        dir="rtl"
+                        lang="he"
+                        maxLength={4}
+                        placeholder={hebrewLogoText({ content: { ...content, hebrewMonogram: '' } } as never)}
+                        value={content.hebrewMonogram ?? ''}
+                        onChange={(e) => setContent((c) => ({ ...c, hebrewMonogram: e.target.value }))}
+                      />
+                    </label>
+                    <p style={{ fontSize: '0.78rem', color: '#7e8178', margin: '0.4rem 0 0', lineHeight: 1.45 }}>
+                      Laissé vide : les initiales de vos prénoms en hébreu (étape {wedding ? 'Mariés' : 'prénom'}), sinon « אש ».
+                    </p>
+                  </section>
+                )}
 
                 {isInvitation && (
                   <>

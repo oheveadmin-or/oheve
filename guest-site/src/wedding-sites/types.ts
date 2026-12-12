@@ -50,7 +50,9 @@ export type ThemeStyle =
   /** Invitation animée, décor Brit Mila : papier ivoire, arche dorée, étoile de David et eucalyptus */
   | 'invitation-eucalyptus'
   /** Invitation animée, décor mariage / Bat Mitsva : papier rosé, arche dorée et pivoines bordeaux */
-  | 'invitation-pivoines';
+  | 'invitation-pivoines'
+  /** Invitation animée, décor mariage / Bat Mitsva : bordure florale bleue et rose, logo hébreu en filigrane */
+  | 'invitation-jardin';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
@@ -390,6 +392,8 @@ export type WeddingSiteContent = {
   /** Prénoms en hébreu, affichés sous les prénoms calligraphiés */
   brideNameHe?: string;
   groomNameHe?: string;
+  /** Logo en lettres hébraïques (décor Jardin) : « אש »… ; vide = initiales des prénoms hébreux */
+  hebrewMonogram?: string;
   /** Contacts pour les questions des invités (WhatsApp) */
   contacts?: GuestContact[];
 };

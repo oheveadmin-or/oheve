@@ -137,6 +137,7 @@ const INVITATION_DEFAULTS: Record<string, DecorDefaults> = {
   'invitation-animee': { paper: '#FFF9F2', ink: '#6F5B46', foil: '#A88D70', soft: '#C9B79F', script: "'Great Vibes', cursive", title: "'Bodoni Moda', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
   'invitation-eucalyptus': { paper: '#F6F1E6', ink: '#6A5536', foil: '#B38B3E', soft: '#93A88C', script: "'Pinyon Script', cursive", title: "'Playfair Display', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
   'invitation-pivoines': { paper: '#F4EBE4', ink: '#4E1820', foil: '#7B2232', soft: '#B8955A', script: "'Pinyon Script', cursive", title: "'Playfair Display', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
+  'invitation-jardin': { paper: '#F6F2E9', ink: '#22324A', foil: '#2F4A73', soft: '#C98A6B', script: "'Pinyon Script', cursive", title: "'Playfair Display', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
   'invitation-papillons': { paper: '#2A1236', ink: '#F7EEF6', foil: '#E0B66A', soft: '#B78FD0', script: "'Pinyon Script', cursive", title: "'Playfair Display', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
   'invitation-tefillin': { paper: '#2A0B12', ink: '#EED9D2', foil: '#C79C92', soft: '#6E2E38', script: "'Bodoni Moda', Georgia, serif", title: "'Bodoni Moda', Georgia, serif", body: "'Cormorant Garamond', Georgia, serif" },
 };
@@ -148,6 +149,7 @@ const STYLE_LABELS: Record<string, string> = {
   'invitation-eucalyptus': 'Arche eucalyptus',
   'invitation-papillons': 'Papillons dorés',
   'invitation-pivoines': 'Pivoines bordeaux',
+  'invitation-jardin': 'Jardin bleu',
   'invitation-tefillin': 'Tefillin',
   'voile-ivoire': 'Voile Ivoire',
   'vintage-blue': 'Vintage Bleu',

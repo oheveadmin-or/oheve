@@ -41,7 +41,7 @@ import {
   renderOptionalSections,
 } from './templateParts';
 import type { InvitationStyle } from './templateParts';
-import { coupleNames, GoldMonogram, INVITATION_PARTS_CSS, FrameArt, IvoryBloom, longestNameUnit, prefersReducedMotion, TefillinArt } from './invitationParts';
+import { coupleNames, GoldMonogram, INVITATION_PARTS_CSS, FrameArt, GardenFrame, hebrewLogoText, IvoryBloom, longestNameUnit, prefersReducedMotion, TefillinArt } from './invitationParts';
 
 /* ────────────────────────────────────────────────────────────────────────── */
 /*  Textes de l'interface                                                      */
@@ -669,6 +669,8 @@ export function InvitationTemplate({ site }: WeddingTemplateProps) {
       <div className="ia-bloom-layer" aria-hidden>
         {tk.decor === 'papillons' || tk.decor === 'eucalyptus' || tk.decor === 'pivoines' ? (
           <FrameArt set={tk.decor} className="ia-pp" />
+        ) : tk.decor === 'jardin' ? (
+          <GardenFrame tk={tk} logo={hebrewLogoText(site)} className="ia-gf" />
         ) : tk.dark ? (
           <TefillinArt uid="page" className="ia-art" />
         ) : (
@@ -912,6 +914,18 @@ const INVITATION_CSS = `
 
 /* ── Décor papillons (Bat Mitsva) : cadre d'or fixe, prénom doré ─────── */
 .ia-pp { width: 100%; height: 100%; }
+/* ── Décor jardin (mariage, Bat Mitsva) : colonne encadrée d'une bordure florale,
+   le texte reste à l'intérieur des trois cadres (~50 px de chaque côté) ── */
+.ia-gf { width: min(100%, 680px); height: 100%; }
+.ia-decor-jardin .ia-page { width: min(540px, calc(100% - 124px)); }
+/* Le rameau du haut resterait sous « בס״ד » : seul celui du bas accompagne les pages */
+.ia-gf .gf-sprig-tl { display: none; }
+.ia-gf .gf-sprig-br { opacity: 0.6; }
+.ia-decor-jardin .ia-page-body { padding-inline: 2px; }
+.ia-decor-jardin .ia-page:first-child { padding-top: 4.6rem; }
+.ia-decor-jardin .ia-title { letter-spacing: 0.14em; padding-inline-start: 0.14em; color: var(--ia-foil); }
+.ia-decor-jardin .ia-band, .ia-decor-jardin .ia-contacts { border-radius: 10px; padding-inline: 10px; }
+.ia-decor-jardin .ia-sign { padding-bottom: 5rem; }
 /* Le texte reste dans le rond : ~72 % de la largeur du cadre (lui-même
    min(100 %, 71,4 % de la hauteur d'écran), cf. FrameArt) */
 .ia-decor-papillons .ia-page { width: min(560px, 72%, calc(0.714 * 0.72 * var(--ia-vh, 100svh))); }

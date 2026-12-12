@@ -167,6 +167,25 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'invitation-jardin',
+    label: '✦ Invitation animée · Jardin bleu',
+    description: 'Le même déroulé que l’Invitation animée, dans une bordure de fleurs bleues et roses, avec votre logo en lettres hébraïques',
+    theme: {
+      style: 'invitation-jardin',
+      backgroundColor: '#F6F2E9',
+      textColor: '#22324A',
+      primaryColor: '#2F4A73',
+      secondaryColor: '#C98A6B',
+      mutedTextColor: '#55617A',
+      fontFamily: "'Cormorant Garamond', Georgia, serif",
+      titleFontFamily: "'Playfair Display', 'Bodoni Moda', Georgia, serif",
+      scriptFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 4,
+    },
+  },
+  {
     id: 'provence',
     label: 'Provence',
     description: 'Beige, ocre, vert olivier, serif doux',
@@ -706,6 +725,8 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'invitation-eucalyptus',
   // Décor mariage / Bat Mitsva : arche dorée et pivoines bordeaux (cf. ThemePicker)
   'invitation-pivoines',
+  // Décor mariage / Bat Mitsva : bordure florale bleue et rose, logo hébreu (cf. ThemePicker)
+  'invitation-jardin',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

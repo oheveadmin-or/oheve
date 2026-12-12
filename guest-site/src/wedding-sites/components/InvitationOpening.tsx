@@ -23,6 +23,8 @@ import {
   coupleNames,
   Countdown,
   GoldMonogram,
+  GardenFrame,
+  hebrewLogoText,
   initialsOf,
   INVITATION_PARTS_CSS,
   IvoryBloom,
@@ -219,6 +221,8 @@ export function InvitationOpening({ site, contained = false, guestName, onDone }
       <style>{OPENING_CSS + INVITATION_PARTS_CSS}</style>
       {tk.decor === 'papillons' || tk.decor === 'eucalyptus' || tk.decor === 'pivoines' ? (
         <FrameArt set={tk.decor} className="io-art" />
+      ) : tk.decor === 'jardin' ? (
+        <GardenFrame tk={tk} logo={hebrewLogoText(site)} className="io-art" />
       ) : tk.dark ? (
         <TefillinArt uid="opening" className={`io-art${showIntro ? ' is-intro' : ''}`} />
       ) : (
@@ -533,6 +537,9 @@ const OPENING_CSS = `
 .io-decor-pivoines .io-names { color: var(--ia-foil); --io-room: min(100cqw - 32px, min(100cqw, 71.4cqh) * 0.66); }
 .io-decor-pivoines .io-hint { color: var(--ia-ink) !important; opacity: 0.8; }
 /* Phrase « Touchez… » : sur deux lignes au besoin, sans déborder sur le décor */
+.io-decor-jardin .io-intro { padding-inline: max(64px, calc((100cqw - 520px) / 2)); }
+.io-decor-jardin .io-kicker { color: var(--ia-foil); }
+.io-decor-jardin .io-names { color: var(--ia-ink); --io-room: min(100cqw - 128px, 520px); }
 .io-decor-eucalyptus .io-hint, .io-decor-papillons .io-hint, .io-decor-pivoines .io-hint { letter-spacing: 0.18em; max-width: 72cqw; margin-inline: auto; text-align: center; line-height: 1.7; }
 .io-decor-papillons .io-hint { color: var(--ia-ink) !important; opacity: 0.85; }
 

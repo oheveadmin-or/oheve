@@ -44,20 +44,22 @@ export function shade(hex: string, k: number): string {
  * tefillin (Bar Mitsva : fond bordeaux, boîtiers et lanières de cuir) et
  * papillons (Bat Mitsva : fond violet, cadre de paillettes d'or et papillons) et
  * eucalyptus (Brit Mila : papier ivoire, arche dorée, étoile de David, feuillage) et
- * pivoines (mariage, Bat Mitsva : papier rosé, arche dorée, bouquets de pivoines bordeaux).
+ * pivoines (mariage, Bat Mitsva : papier rosé, arche dorée, bouquets de pivoines bordeaux) et
+ * jardin (mariage, Bat Mitsva : bordure florale bleue et rose dessinée, logo hébreu en filigrane).
  * Même déroulé, mêmes composants ; seuls le fond et les couleurs changent.
  */
 export function isAnimatedInvitation(style?: ThemeStyle | string | null): boolean {
-  return style === 'invitation-animee' || style === 'invitation-tefillin' || style === 'invitation-papillons' || style === 'invitation-eucalyptus' || style === 'invitation-pivoines';
+  return style === 'invitation-animee' || style === 'invitation-tefillin' || style === 'invitation-papillons' || style === 'invitation-eucalyptus' || style === 'invitation-pivoines' || style === 'invitation-jardin';
 }
 
-export type InvitationDecor = 'ivoire' | 'tefillin' | 'papillons' | 'eucalyptus' | 'pivoines';
+export type InvitationDecor = 'ivoire' | 'tefillin' | 'papillons' | 'eucalyptus' | 'pivoines' | 'jardin';
 
 export function invitationDecor(theme: WeddingTheme): InvitationDecor {
   if (theme.style === 'invitation-tefillin') return 'tefillin';
   if (theme.style === 'invitation-papillons') return 'papillons';
   if (theme.style === 'invitation-eucalyptus') return 'eucalyptus';
   if (theme.style === 'invitation-pivoines') return 'pivoines';
+  if (theme.style === 'invitation-jardin') return 'jardin';
   return 'ivoire';
 }
 
@@ -81,6 +83,20 @@ const PIVOINES = {
   ink: '#4E1820',
   foil: '#7B2232',
   soft: '#B8955A',
+  fonts: {
+    script: "'Pinyon Script', 'Great Vibes', cursive",
+    body: "'Cormorant Garamond', Georgia, serif",
+    label: "'Montserrat', 'DM Sans', sans-serif",
+    monogram: "'Playfair Display', 'Bodoni Moda', Georgia, serif",
+  },
+};
+
+/** Décor mariage / Bat Mitsva : papier ivoire, bleu encre, fleurs bleues et roses (bordure jardin) */
+const JARDIN = {
+  paper: '#F6F2E9',
+  ink: '#22324A',
+  foil: '#2F4A73',
+  soft: '#C98A6B',
   fonts: {
     script: "'Pinyon Script', 'Great Vibes', cursive",
     body: "'Cormorant Garamond', Georgia, serif",
@@ -133,7 +149,7 @@ export function invitationEffects(theme: WeddingTheme): Required<InvitationEffec
 export function invitationTokens(theme: WeddingTheme) {
   const decor = invitationDecor(theme);
   const dark = decor === 'tefillin' || decor === 'papillons';
-  const D = decor === 'papillons' ? PAPILLONS : decor === 'eucalyptus' ? EUCALYPTUS : decor === 'pivoines' ? PIVOINES : dark ? TEFILLIN : DEFAULTS;
+  const D = decor === 'papillons' ? PAPILLONS : decor === 'eucalyptus' ? EUCALYPTUS : decor === 'pivoines' ? PIVOINES : decor === 'jardin' ? JARDIN : dark ? TEFILLIN : DEFAULTS;
   const ink = theme.textColor || D.ink;
   const foil = theme.primaryColor || D.foil;
   const paper = theme.backgroundColor || D.paper;
@@ -175,7 +191,7 @@ export function invitationTokens(theme: WeddingTheme) {
     framed: decor === 'papillons' || decor === 'eucalyptus' || decor === 'pivoines',
     /** Filet losangé à la place du monogramme (le décor porte déjà son motif) ;
      *  les arches eucalyptus et pivoines gardent le logo des mariés en haut */
-    ruleMark: decor !== 'ivoire' && decor !== 'eucalyptus' && decor !== 'pivoines',
+    ruleMark: decor !== 'ivoire' && decor !== 'eucalyptus' && decor !== 'pivoines' && decor !== 'jardin',
     fonts: {
       script: theme.scriptFontFamily || D.fonts.script,
       body: theme.fontFamily || D.fonts.body,

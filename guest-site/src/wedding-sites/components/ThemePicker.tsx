@@ -6,9 +6,10 @@
 import { useState } from 'react';
 import type { ThemePreset } from '../data/weddingThemes';
 import { STYLE_PRESETS } from '../data/weddingThemes';
-import { isAnimatedInvitation } from '../themes/InvitationTheme';
+import { invitationTokens, isAnimatedInvitation } from '../themes/InvitationTheme';
 import { isWeddingEvent } from '../utils/eventType';
-import { TefillinArt } from '../templates/invitationParts';
+import { GardenFrame, INVITATION_PARTS_CSS, TefillinArt } from '../templates/invitationParts';
+import type { WeddingTheme } from '../types';
 
 type Props = {
   onSelect: (preset: ThemePreset) => void;
@@ -286,6 +287,11 @@ function AnimatedInvitationCard({ preset, selected, onClick }: { preset: ThemePr
           <span style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
             <TefillinArt uid="picker" top style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
           </span>
+        ) : preset.id === 'invitation-jardin' ? (
+          <span style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
+            <style>{INVITATION_PARTS_CSS}</style>
+            <GardenFrame tk={invitationTokens(preset.theme as WeddingTheme)} logo="אש" style={{ position: 'absolute', inset: 0 }} />
+          </span>
         ) : preset.id === 'invitation-papillons' || preset.id === 'invitation-eucalyptus' || preset.id === 'invitation-pivoines' ? (
           <span style={{ position: 'relative', flex: 1, overflow: 'hidden', background: preset.id === 'invitation-papillons' ? '#230E2F' : preset.id === 'invitation-pivoines' ? '#F4EBE4' : '#F3EEE2' }}>
             <img src={`/${preset.id}/top.jpg`} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }} />
@@ -305,6 +311,8 @@ function AnimatedInvitationCard({ preset, selected, onClick }: { preset: ThemePr
             ? "Le même déroulé que l'Invitation animée, sur un fond violet encadré de paillettes d'or et de papillons."
             : preset.id === 'invitation-eucalyptus'
             ? "Le même déroulé que l'Invitation animée, sur un papier ivoire avec une arche dorée, l'étoile de David et de l'eucalyptus."
+            : preset.id === 'invitation-jardin'
+            ? "Le même déroulé que l'Invitation animée, dans une bordure de fleurs bleues et roses, avec votre logo en lettres hébraïques (אש) en haut et en filigrane."
             : preset.id === 'invitation-pivoines'
             ? "Le même déroulé que l'Invitation animée, sur un papier rosé avec une arche dorée et des bouquets de pivoines bordeaux."
             : "Carte au nom de l'invité qui s'ouvre en enveloppe, une page par événement et la réponse intégrée."}
@@ -341,6 +349,8 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
     .concat(eventType !== 'bar_mitsva' || currentStyleId === 'invitation-eucalyptus' ? ['invitation-eucalyptus'] : [])
     // Décor pivoines bordeaux : mariage et Bat Mitsva
     .concat(isWeddingEvent(eventType) || eventType === 'bat_mitsva' || currentStyleId === 'invitation-pivoines' ? ['invitation-pivoines'] : [])
+    // Décor jardin bleu (logo hébreu) : mariage et Bat Mitsva
+    .concat(isWeddingEvent(eventType) || eventType === 'bat_mitsva' || currentStyleId === 'invitation-jardin' ? ['invitation-jardin'] : [])
     .map((id) => STYLE_PRESETS.find((p) => p.id === id))
     .filter((p): p is ThemePreset => Boolean(p));
   const animated = animatedList[0];

@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 
 import type { WeddingSite } from '../types';
 import type { InvitationTokens } from '../themes/InvitationTheme';
+import { shade, withAlpha } from '../themes/InvitationTheme';
 
 /* ── Utilitaires ─────────────────────────────────────────────────────────── */
 
@@ -364,6 +365,164 @@ function GoldDust() {
   );
 }
 
+
+/* ── Décor jardin (mariage, Bat Mitsva) : bordure florale dessinée + logo hébreu ── */
+
+/** Lettres du logo hébreu : celles choisies, sinon les initiales des prénoms
+ *  hébreux (marié puis mariée, lus de droite à gauche), sinon « אש ». */
+export function hebrewLogoText(site: WeddingSite): string {
+  const chosen = site.content?.hebrewMonogram?.trim();
+  if (chosen) return chosen.slice(0, 4);
+  const initials = [site.content?.groomNameHe, site.content?.brideNameHe]
+    .map((n) => (n ?? '').trim().replace(/^משפחת\s+/u, '').charAt(0))
+    .filter((c) => /\p{L}/u.test(c))
+    .join('');
+  return initials || 'אש';
+}
+
+const svgUri = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+type GardenColors = { paper: string; line: string; flower: string; pink: string; leaf: string; gold: string };
+
+/** Motif d'une case de 48 × 48 (frise horizontale) : fleur bleue au centre,
+ *  feuilles de part et d'autre, demi-boutons roses aux bords (raccord parfait). */
+function gardenEdge(c: GardenColors): string {
+  const petals = [0, 72, 144, 216, 288]
+    .map((a) => `<ellipse cx="24" cy="17.2" rx="4" ry="6.6" fill="${c.flower}" transform="rotate(${a} 24 24)"/>`)
+    .join('');
+  const leaf = (x: number, y: number, a: number) => `<ellipse cx="${x}" cy="${y}" rx="5.4" ry="2.1" fill="${c.leaf}" transform="rotate(${a} ${x} ${y})"/>`;
+  return (
+    `<line x1="0" y1="2.5" x2="48" y2="2.5" stroke="${c.line}" stroke-width="1.3"/>` +
+    `<line x1="0" y1="45.5" x2="48" y2="45.5" stroke="${c.line}" stroke-width="1.3"/>` +
+    `<line x1="0" y1="5.6" x2="48" y2="5.6" stroke="${c.line}" stroke-width="0.5"/>` +
+    `<line x1="0" y1="42.4" x2="48" y2="42.4" stroke="${c.line}" stroke-width="0.5"/>` +
+    leaf(11.5, 20.5, -28) + leaf(11.5, 27.5, 28) + leaf(36.5, 20.5, 28) + leaf(36.5, 27.5, -28) +
+    `<line x1="5" y1="24" x2="43" y2="24" stroke="${c.leaf}" stroke-width="0.8"/>` +
+    petals +
+    `<circle cx="24" cy="24" r="2.9" fill="${c.gold}"/><circle cx="24" cy="24" r="1.1" fill="${c.paper}"/>` +
+    `<circle cx="0" cy="24" r="4.6" fill="${c.pink}"/><circle cx="48" cy="24" r="4.6" fill="${c.pink}"/>` +
+    `<circle cx="0" cy="24" r="1.4" fill="${c.gold}"/><circle cx="48" cy="24" r="1.4" fill="${c.gold}"/>` +
+    `<circle cx="24" cy="10.5" r="1" fill="${c.gold}"/><circle cx="24" cy="37.5" r="1" fill="${c.gold}"/>`
+  );
+}
+
+/** Rosace des coins : pétales roses, cœur bleu, filets qui rejoignent les frises */
+function gardenCorner(c: GardenColors): string {
+  const big = [0, 45, 90, 135, 180, 225, 270, 315]
+    .map((a) => `<ellipse cx="24" cy="14.6" rx="4.2" ry="8" fill="${c.pink}" transform="rotate(${a} 24 24)"/>`)
+    .join('');
+  const small = [22, 94, 166, 238, 310]
+    .map((a) => `<ellipse cx="24" cy="19" rx="2.6" ry="4.4" fill="${c.flower}" transform="rotate(${a} 24 24)"/>`)
+    .join('');
+  return (
+    `<rect x="2.5" y="2.5" width="43" height="43" fill="none" stroke="${c.line}" stroke-width="1.3"/>` +
+    `<rect x="5.6" y="5.6" width="36.8" height="36.8" fill="none" stroke="${c.line}" stroke-width="0.5"/>` +
+    big + small + `<circle cx="24" cy="24" r="3" fill="${c.gold}"/>`
+  );
+}
+
+/** Border-image 3 × 3 cases : coins, frises horizontales, frises verticales (tournées) */
+function borderSvg(T: number, edge: string, corner: string, paper: string): string {
+  const cell = (x: number, y: number, body: string, rot = 0) =>
+    `<g transform="translate(${x} ${y})${rot ? ` rotate(${rot} ${T / 2} ${T / 2})` : ''}"><rect width="${T}" height="${T}" fill="${paper}"/>${body}</g>`;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${3 * T}" height="${3 * T}" viewBox="0 0 ${3 * T} ${3 * T}">` +
+    cell(0, 0, corner) + cell(2 * T, 0, corner) + cell(0, 2 * T, corner) + cell(2 * T, 2 * T, corner) +
+    cell(T, 0, edge) + cell(T, 2 * T, edge) + cell(0, T, edge, 90) + cell(2 * T, T, edge, 90) +
+    `</svg>`
+  );
+}
+
+/** Frise fine de croisillons (12 × 12) */
+function latticeEdge(c: GardenColors): string {
+  return (
+    `<line x1="0" y1="1" x2="12" y2="1" stroke="${c.line}" stroke-width="0.7"/>` +
+    `<line x1="0" y1="11" x2="12" y2="11" stroke="${c.line}" stroke-width="0.7"/>` +
+    `<path d="M0 1 L12 11 M0 11 L12 1" stroke="${c.line}" stroke-width="0.55" fill="none" opacity="0.75"/>` +
+    `<circle cx="6" cy="6" r="1.5" fill="${c.pink}"/><circle cx="0" cy="6" r="0.9" fill="${c.gold}"/><circle cx="12" cy="6" r="0.9" fill="${c.gold}"/>`
+  );
+}
+function latticeCorner(c: GardenColors): string {
+  return (
+    `<rect x="1" y="1" width="10" height="10" fill="none" stroke="${c.line}" stroke-width="0.7"/>` +
+    `<circle cx="6" cy="6" r="2.2" fill="${c.flower}"/><circle cx="6" cy="6" r="0.9" fill="${c.gold}"/>`
+  );
+}
+
+/** Rameau des coins intérieurs : tige, feuilles, une fleur bleue et un bouton rose */
+function GardenSprig({ c, className }: { c: GardenColors; className: string }) {
+  const leaf = (x: number, y: number, a: number) => <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="7" ry="2.6" fill={c.leaf} transform={`rotate(${a} ${x} ${y})`} />;
+  return (
+    <svg aria-hidden className={`gf-sprig ${className}`} viewBox="0 0 120 120" fill="none">
+      <path d="M6 6 C 30 40, 52 62, 104 112" stroke={c.leaf} strokeWidth="1.3" />
+      <path d="M6 6 C 40 22, 70 30, 112 34" stroke={c.leaf} strokeWidth="1" opacity="0.8" />
+      {[leaf(24, 34, 55), leaf(40, 46, 30), leaf(56, 66, 60), leaf(74, 80, 35), leaf(36, 22, 10), leaf(62, 30, -8), leaf(86, 34, 12)]}
+      {[0, 72, 144, 216, 288].map((a) => (
+        <ellipse key={a} cx="92" cy="92" rx="4.6" ry="8" fill={c.flower} transform={`rotate(${a} 92 100)`} />
+      ))}
+      <circle cx="92" cy="100" r="3.4" fill={c.gold} />
+      <circle cx="104" cy="34" r="5.6" fill={c.pink} />
+      <circle cx="104" cy="34" r="1.8" fill={c.gold} />
+      <circle cx="18" cy="12" r="2.4" fill={c.pink} />
+    </svg>
+  );
+}
+
+export function gardenColors(tk: InvitationTokens): GardenColors {
+  return {
+    paper: tk.colors.paper,
+    line: tk.colors.foil,
+    flower: shade(tk.colors.foil, 0.28),
+    pink: '#DDA0A4',
+    leaf: '#7D9270',
+    gold: '#C9A45C',
+  };
+}
+
+/**
+ * Fond du décor jardin : trois cadres (frise florale, croisillons, filet),
+ * rameaux dans les coins intérieurs et le logo hébreu en filigrane au centre.
+ * Tout est dessiné (SVG en border-image) : s'adapte à n'importe quelle taille.
+ */
+export function GardenFrame({ tk, logo, className, style }: { tk: InvitationTokens; logo: string; className?: string; style?: CSSProperties }) {
+  const c = gardenColors(tk);
+  const vars = {
+    '--gf-b1': svgUri(borderSvg(48, gardenEdge(c), gardenCorner(c), c.paper)),
+    '--gf-b2': svgUri(borderSvg(12, latticeEdge(c), latticeCorner(c), c.paper)),
+    '--gf-line': withAlpha(c.line, 0.55),
+    '--gf-mark': c.line,
+    ...style,
+  } as CSSProperties;
+  return (
+    <div aria-hidden className={`gf-art ${className ?? ''}`} style={{ background: c.paper, ...vars }}>
+      <div className="gf-frame">
+        <span className="gf-mark" dir="rtl" lang="he">{logo}</span>
+        <span className="gf-b1" />
+        <span className="gf-b2" />
+        <span className="gf-b3" />
+        <GardenSprig c={c} className="gf-sprig-tl" />
+        <GardenSprig c={c} className="gf-sprig-br" />
+      </div>
+    </div>
+  );
+}
+
+/** Logo hébreu en aquarelle terre cuite (lettres entrelacées) */
+export function HebrewLogo({ site, tk, size, className, style }: { site: WeddingSite; tk: InvitationTokens; size: string; className?: string; style?: CSSProperties }) {
+  const soft = tk.colors.soft;
+  return (
+    <div aria-hidden className={`gf-logo ${className ?? ''}`} dir="rtl" lang="he" style={{ fontSize: `calc(${size} * 1.15)`, ...style }}>
+      <span
+        style={{
+          backgroundImage: `linear-gradient(165deg, ${shade(soft, 0.35)} 0%, ${soft} 38%, ${shade(soft, -0.28)} 62%, ${shade(soft, 0.1)} 82%, ${shade(soft, -0.4)} 100%)`,
+        }}
+      >
+        {hebrewLogoText(site)}
+      </span>
+    </div>
+  );
+}
+
 /* ── Monogramme doré ─────────────────────────────────────────────────────── */
 
 /**
@@ -371,6 +530,8 @@ function GoldDust() {
  * en capitales didones entrelacées, en dégradé feuille d'or avec un reflet.
  */
 export function GoldMonogram({ site, tk, size, className, style }: { site: WeddingSite; tk: InvitationTokens; size: string; className?: string; style?: CSSProperties }) {
+  // Décor jardin : le logo en lettres hébraïques remplace le monogramme
+  if (tk.decor === 'jardin') return <HebrewLogo site={site} tk={tk} size={size} className={className} style={style} />;
   const svg = site.content?.monogramSvg;
   if (svg) {
     return (
@@ -421,6 +582,29 @@ export const INVITATION_PARTS_CSS = `
 .tf-drift { animation: tf-drift 9s ease-in-out infinite alternate; transform-box: view-box; }
 .tf-drift-b { animation-duration: 11s; animation-delay: -4s; }
 @keyframes tf-drift { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
+/* Décor jardin : cf. GardenFrame */
+.gf-art { isolation: isolate; container-type: size; position: relative; overflow: hidden; pointer-events: none; }
+.gf-frame { position: absolute; inset: 0; --gf-w1: 26px; --gf-w2: 9px; }
+.gf-b1, .gf-b2, .gf-b3 { position: absolute; box-sizing: border-box; }
+.gf-b1 { inset: 4px; border: var(--gf-w1) solid transparent; border-image: var(--gf-b1) 48 round; }
+.gf-b2 { inset: calc(4px + var(--gf-w1) + 3px); border: var(--gf-w2) solid transparent; border-image: var(--gf-b2) 12 round; }
+.gf-b3 { inset: calc(4px + var(--gf-w1) + 3px + var(--gf-w2) + 4px); border: 1px solid var(--gf-line); }
+.gf-sprig { position: absolute; width: min(90px, 22cqw); height: auto; opacity: 0.9; }
+.gf-sprig-tl { top: calc(4px + var(--gf-w1) + 3px + var(--gf-w2) + 8px); left: calc(4px + var(--gf-w1) + 3px + var(--gf-w2) + 8px); }
+.gf-sprig-br { bottom: calc(4px + var(--gf-w1) + 3px + var(--gf-w2) + 8px); right: calc(4px + var(--gf-w1) + 3px + var(--gf-w2) + 8px); transform: rotate(180deg); }
+.gf-mark {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%);
+  font-family: 'Frank Ruhl Libre', 'David Libre', serif; font-weight: 700; line-height: 1; white-space: nowrap;
+  font-size: min(62cqw, 44cqh); letter-spacing: -0.12em; color: var(--gf-mark); opacity: 0.055;
+}
+@container (min-width: 700px) { .gf-frame { --gf-w1: 36px; --gf-w2: 11px; } .gf-sprig { width: 130px; } }
+.gf-logo { display: flex; justify-content: center; line-height: 1; }
+.gf-logo > span {
+  font-family: 'Frank Ruhl Libre', 'David Libre', serif; font-weight: 700; letter-spacing: -0.1em; padding: 0.08em 0.3em 0.12em 0.4em;
+  color: transparent; -webkit-background-clip: text; background-clip: text; text-shadow: none;
+  transform: rotate(-6deg) skewX(-6deg); display: inline-block;
+  filter: drop-shadow(0 1px 0.5px rgba(120, 60, 30, 0.18));
+}
 /* Décors à image : cf. FrameArt */
 /* isolation : le z-index des images reste dans le cadre (sinon elles couvrent le texte) */
 .pp-art { isolation: isolate; container-type: size; display: flex; justify-content: center; overflow: hidden; pointer-events: none; background: #230E2F; }
