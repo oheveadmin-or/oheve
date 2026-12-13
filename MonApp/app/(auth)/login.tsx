@@ -151,7 +151,7 @@ export default function LoginScreen() {
 
           <ThemedText style={[styles.title, { fontSize: titleSize }]}>Connexion</ThemedText>
           <ThemedText style={styles.subtitle}>
-            Retrouvez votre espace mariage.
+            Retrouvez votre espace Oheve.
           </ThemedText>
 
           {/* Apple — caché dans Expo Go */}
@@ -231,7 +231,7 @@ export default function LoginScreen() {
           <Pressable style={styles.switchLink} onPress={() => router.push('/(auth)/register')}>
             <ThemedText style={styles.switchText}>
               Pas encore de compte ?{' '}
-              <ThemedText style={styles.switchLinkText}>Créer mon mariage</ThemedText>
+              <ThemedText style={styles.switchLinkText}>Créer mon événement</ThemedText>
             </ThemedText>
           </Pressable>
         </ScrollView>

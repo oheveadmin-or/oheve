@@ -1,8 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '@/constants/OheveTheme';
 import { ScreenLayout } from '@/components/screen-layout';
 import { ThemedText } from '@/components/themed-text';
-import { getTodoTasks, loadTodoTasks, setTodoTasks, type TodoTask } from '@/lib/todo-store';
+import { getTodoTasks, isTodoLoaded, loadTodoTasks, setTodoTasks, subscribeTodo, type TodoTask } from '@/lib/todo-store';
 import { useAuth } from '@/contexts/auth-context';
 import { eventConfig } from '@/lib/event-type';
 
@@ -31,12 +34,24 @@ export default function TodoScreen() {
   const [tasks, setTasks] = useState<TodoTask[]>(() => getTodoTasks());
   const [modalVisible, setModalVisible] = useState(false);
 
-  // Charge les tâches persistées dès le montage
+  const [ready, setReady] = useState(() => isTodoLoaded() || getTodoTasks().length > 0);
+
+  // L'écran suit le store : l'onglet reste monté, et la liste peut changer
+  // ailleurs (assistant, accueil, autre téléphone, changement de compte).
   useEffect(() => {
-    loadTodoTasks().then((loaded) => setTasks(loaded));
+    const sync = () => {
+      const list = getTodoTasks();
+      setTasks(list);
+      setReady(isTodoLoaded() || list.length > 0);
+    };
+    const unsubscribe = subscribeTodo(sync);
+    loadTodoTasks().then(sync);
+    return unsubscribe;
   }, []);
   const [newTaskTitle, setNewTaskTitle] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>(firstCategory);
+  // null = 1re catégorie de l'événement (le compte peut se charger après l'écran).
+  const [pickedCategory, setSelectedCategory] = useState<string | null>(null);
+  const selectedCategory = pickedCategory ?? firstCategory;
   const [customCategory, setCustomCategory] = useState('');
   const [customCategories, setCustomCategories] = useState<string[]>([]);
   const [selectedTab, setSelectedTab] = useState<TaskStatus>('todo');
@@ -74,16 +89,22 @@ export default function TodoScreen() {
   const grouped = useMemo(() => {
     const allCats = Array.from(new Set([...BASE_CATEGORIES, ...customCategories, ...tasks.map((t) => t.category)]));
     return allCats
-      .map((cat) => ({ cat, items: filteredTasks.filter((t) => (t.category ?? 'Autre') === cat) }))
+      .map((cat) => {
+        const all = tasks.filter((t) => (t.category ?? 'Autre') === cat);
+        return {
+          cat,
+          items: filteredTasks.filter((t) => (t.category ?? 'Autre') === cat),
+          // Avancement de toute la catégorie, pas seulement de l'onglet ouvert
+          // (sinon « À faire » affichait toujours 0/x).
+          doneCount: all.filter((t) => statusOf(t) === 'done').length,
+          total: all.length,
+        };
+      })
       .filter((g) => g.items.length > 0);
   }, [filteredTasks, customCategories, tasks]);
 
   const setTaskStatus = (id: string, status: TaskStatus) => {
-    setTasks((prev) => {
-      const next = prev.map((t) => t.id !== id ? t : { ...t, done: status === 'done', status });
-      setTodoTasks(next);
-      return next;
-    });
+    setTodoTasks(getTodoTasks().map((t) => t.id !== id ? t : { ...t, done: status === 'done', status }));
   };
 
   const toggleTaskDone = (id: string) => {
@@ -103,7 +124,7 @@ export default function TodoScreen() {
     Alert.alert('Supprimer', 'Supprimer cette tâche ?', [
       { text: 'Annuler', style: 'cancel' },
       { text: 'Supprimer', style: 'destructive', onPress: () => {
-        setTasks((prev) => { const next = prev.filter((t) => t.id !== id); setTodoTasks(next); return next; });
+        setTodoTasks(getTodoTasks().filter((t) => t.id !== id));
       }},
     ]);
   };
@@ -112,8 +133,8 @@ export default function TodoScreen() {
     const title = newTaskTitle.trim();
     if (!title) { Alert.alert('Titre requis', 'Écris un titre avant d\'ajouter.'); return; }
     const nextTask: TodoTask = { id: String(Date.now()), title, category: selectedCategory || 'Autre', done: false, status: 'todo', dueDate };
-    setTasks((prev) => { const next = [nextTask, ...prev]; setTodoTasks(next); return next; });
-    setNewTaskTitle(''); setSelectedCategory(firstCategory); setCustomCategory(''); setDueDate(undefined);
+    setTodoTasks([nextTask, ...getTodoTasks()]);
+    setNewTaskTitle(''); setSelectedCategory(null); setCustomCategory(''); setDueDate(undefined);
     setModalVisible(false); setSelectedTab('todo');
   };
 
@@ -158,19 +179,19 @@ export default function TodoScreen() {
         {/* Grouped list */}
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={[styles.listContent, { paddingBottom: 120 + insets.bottom }]}
+          contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         >
-          {grouped.length === 0 && (
+          {!ready && <ActivityIndicator color={C.sauge} style={{ marginTop: 60 }} />}
+          {ready && grouped.length === 0 && (
             <View style={styles.emptyState}>
               <Ionicons name="checkmark-circle-outline" size={44} color={C.taupe} />
               <ThemedText style={styles.emptyText}>Aucune tâche dans cet onglet</ThemedText>
             </View>
           )}
 
-          {grouped.map(({ cat, items }) => {
+          {grouped.map(({ cat, items, doneCount, total }) => {
             const collapsed = !!collapsedCats[cat];
-            const doneCount = items.filter((t) => statusOf(t) === 'done').length;
             const icon = CAT_ICONS[cat] ?? '📌';
 
             return (
@@ -182,7 +203,7 @@ export default function TodoScreen() {
                     <ThemedText style={styles.catTitle}>{cat}</ThemedText>
                     <View style={styles.catBadge}>
                       <ThemedText style={styles.catBadgeText}>
-                        {selectedTab === 'done' ? items.length : `${doneCount}/${items.length}`}
+                        {doneCount}/{total}
                       </ThemedText>
                     </View>
                   </View>
@@ -243,7 +264,7 @@ export default function TodoScreen() {
         </ScrollView>
 
         {/* Add button */}
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <View style={styles.footer}>
           <Pressable
             style={({ pressed }) => [styles.primaryBtn, pressed && { opacity: 0.88 }]}
             onPress={() => setModalVisible(true)}
@@ -255,9 +276,13 @@ export default function TodoScreen() {
 
       {/* Add modal */}
       <Modal visible={modalVisible} transparent animationType="fade" onRequestClose={() => setModalVisible(false)}>
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setModalVisible(false)} />
-          <ScrollView style={styles.modalCard} onStartShouldSetResponder={() => true}>
+          <ScrollView
+            style={styles.modalCard}
+            contentContainerStyle={{ paddingBottom: 16 + insets.bottom }}
+            keyboardShouldPersistTaps="handled"
+          >
             <ThemedText style={styles.modalTitle}>Ajouter une tâche</ThemedText>
 
             <TextInput
@@ -356,7 +381,7 @@ export default function TodoScreen() {
               </Pressable>
             </View>
           </ScrollView>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </ScreenLayout>
   );
@@ -377,7 +402,7 @@ const styles = StyleSheet.create({
   statusCount: { fontSize: 12, fontWeight: '700', color: C.textLight },
   statusCountActive: { color: '#ffffffcc' },
 
-  listContent: { gap: 12 },
+  listContent: { gap: 12, paddingBottom: 16 },
 
   catSection: {
     backgroundColor: C.card,
@@ -428,7 +453,8 @@ const styles = StyleSheet.create({
   emptyState: { paddingVertical: 60, alignItems: 'center', gap: 12 },
   emptyText: { color: C.textLight, fontSize: 15 },
 
-  footer: { position: 'absolute', left: 16, right: 16, bottom: 0, paddingTop: 10 },
+  // Sous la liste (et non par-dessus) : plus de tâches cachées derrière le bouton.
+  footer: { paddingTop: 10, paddingBottom: 18 },
   primaryBtn: { backgroundColor: C.sauge, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
   primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 
@@ -436,6 +462,8 @@ const styles = StyleSheet.create({
   modalCard: {
     backgroundColor: C.card, borderTopLeftRadius: 22, borderTopRightRadius: 22,
     borderWidth: 1, borderColor: C.border, padding: 16,
+    // Hauteur du contenu (un ScrollView remplit tout l'écran par défaut).
+    flexGrow: 0, maxHeight: '88%',
   },
   modalTitle: { fontSize: 20, fontFamily: 'OheveSerif-Medium', color: C.textDark, marginBottom: 12 },
   input: {

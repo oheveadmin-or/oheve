@@ -1,7 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import { eventConfig, isWedding } from './event-type';
-import { bootstrapScope, pushScope, readCache } from './planning-sync';
+import { EVENT_TYPES, eventConfig, isWedding, type EventType } from './event-type';
+import { bootstrapScope, hasPlanningAccount, pushScope, readCache, readLegacyCache } from './planning-sync';
 
 export type TodoTask = {
   id: string;
@@ -132,11 +130,64 @@ export function defaultTasksFor(eventType?: string | null): TodoTask[] {
   return list.map((t) => ({ ...t }));
 }
 
-const todoStore: { tasks: TodoTask[] } = {
-  tasks: [...DEFAULT_TASKS],
-};
+/** « mikve-3 » → « mikve » ; les tâches ajoutées à la main n'ont pas ce format. */
+function defaultPrefix(id: string): string | null {
+  const m = /^([a-z]+(?:-[a-z]+)*)-\d+$/.exec(id);
+  return m ? m[1] : null;
+}
+
+/**
+ * Remet la to-do en accord avec l'événement du compte : une Bar Mitsva ne doit
+ * jamais afficher Mairie, Mikvé ou Houppa (et inversement).
+ *  - les tâches de départ d'un AUTRE événement sont retirées ;
+ *  - les tâches de départ du bon événement les remplacent, en reprenant
+ *    l'avancement des tâches de même nom (Traiteur, Photographe…) ;
+ *  - les tâches ajoutées à la main sont toujours gardées.
+ * Renvoie la même référence si rien n'est à corriger.
+ */
+export function adaptTasksToEvent(tasks: TodoTask[], eventType?: string | null): TodoTask[] {
+  // Événement inconnu : on ne touche à rien plutôt que de supposer « mariage ».
+  if (!eventType || !(EVENT_TYPES as string[]).includes(eventType)) return tasks;
+  const own = defaultTasksFor(eventType);
+  const ownPrefixes = new Set(own.map((t) => defaultPrefix(t.id)));
+  const foreignPrefixes = new Set(
+    EVENT_TYPES.filter((e: EventType) => e !== eventType)
+      .flatMap((e) => defaultTasksFor(e).map((t) => defaultPrefix(t.id)))
+      .filter((p) => !ownPrefixes.has(p)),
+  );
+  const isForeign = (t: TodoTask) => {
+    const p = defaultPrefix(t.id);
+    return p !== null && foreignPrefixes.has(p);
+  };
+  const foreign = tasks.filter(isForeign);
+  if (foreign.length === 0) return tasks;
+
+  const kept = tasks.filter((t) => !isForeign(t));
+  // La bonne liste est déjà là (mélange des deux) : on retire seulement l'autre.
+  if (kept.some((t) => ownPrefixes.has(defaultPrefix(t.id)))) return kept;
+
+  const advanced = new Map<string, TodoTask>();
+  for (const t of foreign) {
+    if (t.done || t.status === 'in_progress' || t.dueDate) advanced.set(t.title.trim().toLowerCase(), t);
+  }
+  return [
+    ...own.map((t) => {
+      const prev = advanced.get(t.title.trim().toLowerCase());
+      return prev ? { ...t, done: prev.done, status: prev.status, dueDate: prev.dueDate } : t;
+    }),
+    ...kept,
+  ];
+}
+
+const todoStore: { tasks: TodoTask[] } = { tasks: [] };
 
 let _loaded = false;
+let _loading: Promise<TodoTask[]> | null = null;
+/** Change à chaque compte : un chargement lancé pour l'ancien est ignoré. */
+let _generation = 0;
+/** Nombre d'actions de l'utilisateur : le chargement ne doit pas les écraser. */
+let _edits = 0;
+let _eventType: string | null | undefined;
 const _subs = new Set<() => void>();
 
 /** Notifie les écrans (la progression de l'accueil doit suivre le serveur). */
@@ -180,37 +231,72 @@ export function mergeTasks(local: TodoTask[], serveur: TodoTask[]): TodoTask[] {
   ];
 }
 
-/** Recharge depuis le serveur au prochain `loadTodoTasks()` (changement de compte). */
-export function invalidateTodoTasks(): void {
+/** Changement de compte : on oublie tout ce qui venait du précédent. */
+export function resetTodoStore(): void {
+  _generation += 1;
   _loaded = false;
+  _loading = null;
+  _eventType = undefined;
+  todoStore.tasks = [];
+  _notify();
 }
 
-export async function loadTodoTasks(): Promise<TodoTask[]> {
-  if (_loaded) return todoStore.tasks;
+/** Événement du compte ; s'il change (ou s'il arrive tard), la liste suit. */
+export function setTodoEvent(eventType?: string | null): void {
+  _eventType = eventType;
+  if (!_loaded) return;
+  const adapted = adaptTasksToEvent(todoStore.tasks, eventType);
+  if (adapted !== todoStore.tasks) setTodoTasks(adapted);
+}
+
+export function isTodoLoaded(): boolean {
+  return _loaded;
+}
+
+export function loadTodoTasks(): Promise<TodoTask[]> {
+  if (_loaded || !hasPlanningAccount()) return Promise.resolve(todoStore.tasks);
+  if (!_loading) _loading = _load();
+  return _loading;
+}
+
+async function _load(): Promise<TodoTask[]> {
+  const generation = _generation;
+  const editsAtStart = _edits;
+  const stale = () => generation !== _generation;
 
   // 1. Cache du compte (nouveau format), sinon ancien stockage local du
   //    téléphone — ce qui reprend les tâches déjà cochées avant la synchro.
   const cache = await readCache<TodoTask[]>('todo');
-  if (cache && Array.isArray(cache) && cache.length > 0) {
-    todoStore.tasks = cache;
-  } else {
-    try {
-      const raw = await AsyncStorage.getItem(STORAGE_KEY);
-      if (raw) todoStore.tasks = JSON.parse(raw) as TodoTask[];
-    } catch {
-      // on garde les tâches par défaut
-    }
+  const local = Array.isArray(cache) ? cache : await readLegacyCache<TodoTask[]>('todo', STORAGE_KEY);
+  if (stale()) return todoStore.tasks;
+  const known = Array.isArray(local);
+  if (known && _edits === editsAtStart) {
+    todoStore.tasks = adaptTasksToEvent(local, _eventType);
+    _notify();
   }
 
   // 2. Serveur : source de vérité partagée entre les appareils du compte.
+  //    Rien sur ce téléphone → pas de fusion : fusionner la liste de départ
+  //    ferait revenir les tâches supprimées sur l'autre appareil.
+  let list = known ? local : defaultTasksFor(_eventType);
   try {
-    todoStore.tasks = await bootstrapScope<TodoTask[]>('todo', todoStore.tasks, mergeTasks);
+    list = await bootstrapScope<TodoTask[]>('todo', list, known ? mergeTasks : undefined);
   } catch {
     // hors-ligne : on reste sur le cache
   }
+  if (stale()) return todoStore.tasks;
 
   _loaded = true;
-  _notify();
+  _loading = null;
+  if (_edits === editsAtStart) {
+    const adapted = adaptTasksToEvent(Array.isArray(list) ? list : [], _eventType);
+    // Liste d'un autre événement réparée : on enregistre aussi côté serveur.
+    if (adapted !== list) setTodoTasks(adapted);
+    else {
+      todoStore.tasks = list;
+      _notify();
+    }
+  }
   return todoStore.tasks;
 }
 
@@ -220,8 +306,7 @@ export function getTodoTasks(): TodoTask[] {
 
 export function setTodoTasks(next: TodoTask[]): void {
   todoStore.tasks = next;
-  // Cache hérité conservé : une version antérieure de l'app lit encore cette clé.
-  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+  _edits += 1;
   pushScope<TodoTask[]>('todo', next, (serveur) => {
     // L'autre appareil a écrit entre-temps : on s'aligne sur sa version.
     todoStore.tasks = serveur;

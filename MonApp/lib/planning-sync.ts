@@ -49,8 +49,37 @@ export function configurePlanningSync(token: string | null, userId?: number | nu
   if (uid !== _userId) {
     _userId = uid;
     for (const key of Object.keys(_revisions)) delete _revisions[key];
+    // Écritures encore en attente : elles partiraient avec le jeton du nouveau
+    // compte et écraseraient ses données. Elles restent dans le cache de l'ancien.
+    for (const key of Object.keys(_timers)) {
+      const timer = _timers[key];
+      if (timer) clearTimeout(timer);
+      delete _timers[key];
+    }
+    for (const key of Object.keys(_pending)) delete _pending[key];
   }
   _token = token;
+}
+
+/** Un compte est-il déclaré ? (sinon, ne rien charger : on lirait le cache de personne) */
+export function hasPlanningAccount(): boolean {
+  return _userId != null;
+}
+
+/**
+ * Ancien stockage du téléphone, d'avant la synchro par compte. Il n'est repris
+ * que si AUCUN compte n'a encore de cache sur ce téléphone : sinon il appartient
+ * à un autre compte et ses données fuiraient dans celui qui vient d'ouvrir.
+ */
+export async function readLegacyCache<T>(scope: PlanningScope, legacyKey: string): Promise<T | null> {
+  try {
+    const keys = await AsyncStorage.getAllKeys();
+    if (keys.some((k) => k.startsWith(`@oheve:planning:${scope}:`))) return null;
+    const raw = await AsyncStorage.getItem(legacyKey);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function isPlanningSyncReady(): boolean {
@@ -101,10 +130,12 @@ function writeCache<T>(scope: PlanningScope, data: T): void {
  * `undefined` = serveur injoignable, on garde le local sans rien écraser.
  */
 export async function pullScope<T>(scope: PlanningScope): Promise<T | null | undefined> {
+  const uid = _userId;
   const res = await authFetch(API_ENDPOINTS.planningScope(scope), { method: 'GET' });
   if (!res?.ok) return undefined;
   try {
     const json = await res.json();
+    if (uid !== _userId) return undefined; // compte changé pendant la lecture
     if (!json?.success) return undefined;
     if (!json.data) {
       _revisions[scope] = 0;
@@ -148,11 +179,13 @@ async function flushScope<T>(
 ): Promise<void> {
   const data = _pending[scope] as T;
   if (data === undefined) return;
+  const uid = _userId;
   const res = await authFetch(API_ENDPOINTS.planningScope(scope), {
     method: 'PUT',
     body: JSON.stringify({ data, revision: _revisions[scope] ?? 0 }),
   });
   if (!res) return; // hors-ligne : la valeur reste en cache, repartira plus tard
+  if (uid !== _userId) return; // compte changé pendant l'envoi
 
   if (res.status === 409) {
     // Notre révision est périmée (l'autre appareil a écrit, ou l'app n'avait pas

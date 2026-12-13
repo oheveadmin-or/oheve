@@ -12,14 +12,14 @@ type Role = 'client' | 'prestataire' | 'boutique';
 
 const BOUTIQUE_SOON_TITLE = 'Coming soon';
 const BOUTIQUE_SOON_TEXT =
-  "Les comptes Boutique arrivent très bientôt sur Oheve. En attendant, choisissez Marié·e ou Prestataire.";
+  "Les comptes Boutique arrivent très bientôt sur Oheve. En attendant, choisissez Particulier ou Prestataire.";
 
 const ROLES: { id: Role; icon: string; title: string; subtitle: string; color: string; soon?: boolean }[] = [
   {
     id: 'client',
     icon: 'heart-outline',
-    title: 'Marié·e',
-    subtitle: 'Planifiez votre mariage de A à Z',
+    title: 'Particulier',
+    subtitle: 'Mariage, Bar/Bat Mitsva, Brit Mila, Halaké : organisez tout de A à Z',
     color: C.sauge,
   },
   {

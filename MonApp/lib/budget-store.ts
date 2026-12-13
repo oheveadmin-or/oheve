@@ -1,12 +1,11 @@
 /**
- * Budget Store — source de vérité pour le budget mariage.
- * Toutes les catégories du mariage juif, synchronisées depuis l'onboarding
+ * Budget Store — source de vérité du budget (mariage, Bar/Bat Mitsva, Brit
+ * Mila, Halaké). Les catégories suivent l'événement du compte, synchronisées depuis l'onboarding
  * et les paiements prestataires.
  */
 import { createContext, createElement, useContext, useEffect, useReducer, type ReactNode } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import { bootstrapScope, pushScope, readCache } from './planning-sync';
+import { budgetRatios, eventConfig, EVENT_TYPES, isWedding, selectedProviders } from './event-type';
+import { bootstrapScope, hasPlanningAccount, pushScope, readCache, readLegacyCache } from './planning-sync';
 
 const BUDGET_STORAGE_KEY = '@oheve_budget_v1';
 
@@ -110,6 +109,68 @@ const listeners = new Set<Listener>();
 let version = 0;
 let totalBudget = 0;
 let categories: BudgetCategory[] = DEFAULT_CATEGORIES.map(c => ({ ...c, entries: [] }));
+let _eventType: string | null | undefined;
+let _needed: string[] | null | undefined;
+/** Change à chaque compte : un chargement lancé pour l'ancien est ignoré. */
+let _generation = 0;
+/** Budget du compte lu (cache ou serveur) : avant, rien à corriger ni à envoyer. */
+let _ready = false;
+
+/** Événement connu et autre que mariage (inconnu = on ne touche à rien). */
+function isOtherEvent(): boolean {
+  return !!_eventType && (EVENT_TYPES as string[]).includes(_eventType) && !isWedding(_eventType);
+}
+
+/** Catégories de départ du compte : celles de son événement. */
+function startingCategories(): BudgetCategory[] {
+  const defs = isOtherEvent() ? selectedProviders(_eventType, _needed) : DEFAULT_CATEGORIES;
+  return defs.map(d => ({ key: d.key, label: d.label, icon: d.icon, planned: 0, entries: [] }));
+}
+
+/**
+ * Accorde les catégories à l'événement du compte : « Rabbin / Cérémonie »
+ * devient « Mohel » pour une Brit Mila, et les catégories du mariage qui n'ont
+ * pas lieu d'être (DJ, coiffure…) disparaissent. Une catégorie qui contient une
+ * dépense n'est jamais retirée, et le budget total ne bouge pas : la part des
+ * catégories retirées est répartie sur les autres.
+ * Renvoie la même référence si rien n'est à corriger.
+ */
+export function adaptCategories(
+  cats: BudgetCategory[],
+  eventType?: string | null,
+  needed?: string[] | null,
+): BudgetCategory[] {
+  if (!eventType || !(EVENT_TYPES as string[]).includes(eventType) || isWedding(eventType)) return cats;
+  const all = eventConfig(eventType).providers;
+  const historic = new Set([...DEFAULT_CATEGORIES, ...EXTRA_CATEGORIES].map(c => c.key));
+  const misplaced = (c: BudgetCategory) =>
+    historic.has(c.key) && !all.some(p => p.key === c.key) && (c.entries?.length ?? 0) === 0;
+
+  const removed = cats.filter(misplaced);
+  let changed = removed.length > 0;
+  let next = cats.filter(c => !misplaced(c)).map(c => {
+    const def = all.find(p => p.key === c.key);
+    if (!def || (def.label === c.label && def.icon === c.icon)) return c;
+    changed = true;
+    return { ...c, label: def.label, icon: def.icon };
+  });
+  if (removed.length > 0) {
+    const missing = selectedProviders(eventType, needed).filter(p => !next.some(c => c.key === p.key));
+    next = [...next, ...missing.map(p => ({ key: p.key, label: p.label, icon: p.icon, planned: 0, entries: [] }))];
+    const freed = removed.reduce((sum, c) => sum + c.planned, 0);
+    const targets = all.filter(p => next.some(c => c.key === p.key));
+    if (freed > 0 && targets.length > 0) {
+      const ratios = budgetRatios(targets);
+      let left = freed;
+      targets.forEach((p, i) => {
+        const part = i === targets.length - 1 ? left : Math.round(freed * ratios[p.key]);
+        left -= part;
+        next = next.map(c => (c.key === p.key ? { ...c, planned: c.planned + part } : c));
+      });
+    }
+  }
+  return changed ? next : cats;
+}
 
 function sumSpent(cats: BudgetCategory[]) {
   return cats.reduce((sum, c) => sum + c.entries.reduce((s, e) => s + e.amount, 0), 0);
@@ -143,17 +204,6 @@ function buildSnapshot(): BudgetState {
 
 let snapshot: BudgetState = buildSnapshot();
 
-function hasAnyEntries(): boolean {
-  return categories.some(c => c.entries.length > 0);
-}
-
-function ensurePlannedFromGlobal(total: number) {
-  categories = categories.map(c => ({
-    ...c,
-    planned: c.planned > 0 ? c.planned : Math.round(total * (GLOBAL_RATIOS[c.key] ?? 0)),
-  }));
-}
-
 function notifyListeners() {
   version += 1;
   snapshot = buildSnapshot();
@@ -163,8 +213,6 @@ function notifyListeners() {
 function saveBudget() {
   notifyListeners();
   const doc: BudgetDoc = { totalBudget, categories };
-  // Cache hérité gardé : une version antérieure de l'app lit encore cette clé.
-  AsyncStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(doc)).catch(() => {});
   // Le budget suit le compte, pas le téléphone : les deux conjoints voient
   // les mêmes dépenses et le même total.
   pushScope<BudgetDoc>('budget', doc, applyServerBudget);
@@ -227,44 +275,81 @@ export function useBudget(): number {
 }
 
 // ── Persistance ───────────────────────────────────────────────────────────────
-export async function loadPersistedBudget(): Promise<boolean> {
-  const versionAtStart = version;
-  const hadEntries = hasAnyEntries();
-  let charge = false;
-  try {
-    // Cache du compte d'abord, sinon l'ancien stockage propre au téléphone.
-    const cache = await readCache<BudgetDoc>('budget');
-    const raw = cache ? null : await AsyncStorage.getItem(BUDGET_STORAGE_KEY);
-    const data = cache ?? (raw ? (JSON.parse(raw) as BudgetDoc) : null);
+/** Changement de compte : on oublie tout ce qui venait du précédent. */
+export function resetBudgetStore(): void {
+  _generation += 1;
+  _ready = false;
+  _eventType = undefined;
+  _needed = undefined;
+  totalBudget = 0;
+  categories = startingCategories();
+  notifyListeners();
+}
 
-    if (data && versionAtStart === version) {
-      const persistedHasEntries = Array.isArray(data.categories)
-        && data.categories.some(c => c.entries?.length > 0);
-      // Ne pas écraser des dépenses en mémoire avec une sauvegarde vide / périmée
-      if (!(hadEntries && !persistedHasEntries)) {
-        if (typeof data.totalBudget === 'number') totalBudget = data.totalBudget;
-        if (Array.isArray(data.categories)) categories = data.categories;
-        notifyListeners();
-      }
-      charge = true;
+/** Événement du compte ; s'il change (ou s'il arrive tard), les catégories suivent. */
+export function setBudgetEvent(eventType?: string | null, needed?: string[] | null): void {
+  const sameEvent = _eventType === eventType;
+  _eventType = eventType;
+  _needed = needed;
+  if (!_ready) {
+    if (!sameEvent) {
+      categories = startingCategories();
+      notifyListeners();
     }
-  } catch {
-    // cache illisible : on continue vers le serveur
+    return;
+  }
+  const adapted = adaptCategories(categories, eventType, needed);
+  if (adapted !== categories) {
+    categories = adapted;
+    saveBudget();
+  }
+}
+
+export async function loadPersistedBudget(): Promise<boolean> {
+  if (!hasPlanningAccount()) return false;
+  const generation = _generation;
+  const stale = () => generation !== _generation;
+  const versionAtStart = version;
+  let charge = false;
+
+  // Cache du compte d'abord, sinon l'ancien stockage propre au téléphone.
+  const local = await readCache<BudgetDoc>('budget')
+    ?? await readLegacyCache<BudgetDoc>('budget', BUDGET_STORAGE_KEY);
+  if (stale()) return false;
+  if (local && versionAtStart === version) {
+    if (typeof local.totalBudget === 'number') totalBudget = local.totalBudget;
+    if (Array.isArray(local.categories)) categories = adaptCategories(local.categories, _eventType, _needed);
+    notifyListeners();
+    charge = true;
   }
 
-  // Serveur : source de vérité partagée entre les appareils du compte.
+  // Serveur : source de vérité partagée entre les appareils du compte. Rien sur
+  // ce téléphone → pas de fusion : fusionner les catégories de départ ferait
+  // revenir celles que le compte n'utilise pas.
+  const versionBeforeServer = version;
   try {
     const doc = await bootstrapScope<BudgetDoc>(
       'budget',
       { totalBudget, categories },
-      mergeBudget,
+      local ? mergeBudget : undefined,
     );
-    if (doc && (doc.totalBudget !== totalBudget || doc.categories !== categories)) {
+    if (stale()) return false;
+    // Dépense saisie pendant le chargement : elle est déjà partie au serveur.
+    if (doc && version === versionBeforeServer
+      && (doc.totalBudget !== totalBudget || doc.categories !== categories)) {
       applyServerBudget(doc);
     }
     charge = true;
   } catch {
     // hors-ligne : on reste sur le cache
+  }
+  if (stale()) return false;
+
+  _ready = true;
+  const adapted = adaptCategories(categories, _eventType, _needed);
+  if (adapted !== categories) {
+    categories = adapted;
+    saveBudget();
   }
   return charge;
 }
@@ -278,7 +363,12 @@ export function syncBudgetTotal(total: number) {
   if (plannedSum > 0) return;
 
   if (totalBudget === 0) {
-    initBudget({ total, mode: 'global' });
+    if (isOtherEvent()) {
+      const defs = selectedProviders(_eventType, _needed);
+      initBudget({ total, mode: 'global', categoryDefs: defs, ratios: budgetRatios(defs) });
+    } else {
+      initBudget({ total, mode: 'global' });
+    }
     return;
   }
 
@@ -366,7 +456,8 @@ export function addExpense(params: {
   if (idx === -1) {
     // Catégorie décochée à l'onboarding (ex. DJ pour une Brit Mila) : on la
     // recrée plutôt que de perdre silencieusement la dépense.
-    const known = DEFAULT_CATEGORIES.find(c => c.key === params.categoryKey)
+    const known = (isOtherEvent() ? eventConfig(_eventType).providers.find(c => c.key === params.categoryKey) : undefined)
+      ?? DEFAULT_CATEGORIES.find(c => c.key === params.categoryKey)
       ?? EXTRA_CATEGORIES.find(c => c.key === params.categoryKey);
     categories = [...categories, {
       key: params.categoryKey,

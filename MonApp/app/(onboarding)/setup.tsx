@@ -20,9 +20,10 @@ import { useAuth } from '@/contexts/auth-context';
 import { GeoResult, searchCity } from '@/services/geo';
 import { apiService } from '@/services/api';
 import { authApi, prestatairesApi } from '@/services/auth/api';
-import { initBudget } from '@/lib/budget-store';
+import { activateAccount } from '@/lib/account-data';
+import { initBudget, loadPersistedBudget } from '@/lib/budget-store';
 import { budgetRatios, EVENT_TYPES, eventConfig, normalizeEventType, type EventType } from '@/lib/event-type';
-import { defaultTasksFor, loadTodoTasks, setTodoTasks } from '@/lib/todo-store';
+import { loadTodoTasks } from '@/lib/todo-store';
 
 // ── Palette Oheve ─────────────────────────────────────────────────────────────
 const C = {
@@ -376,6 +377,11 @@ export default function OnboardingSetupScreen() {
         if (!res?.success) throw new Error(res?.message ?? "Impossible d'enregistrer le type d'événement");
       }
 
+      // Déclare le compte et son événement AVANT d'écrire budget et to-do :
+      // sinon ils partaient dans le compte ouvert juste avant sur ce téléphone.
+      activateAccount({ ...user, event_type: eventType, needed_providers: neededProviders });
+      await loadPersistedBudget().catch(() => false);
+
       await apiService.mettreAJourDateMariage({ email, date_mariage: dateStr }, token);
 
       if (budgetMode === 'global') {
@@ -403,13 +409,9 @@ export default function OnboardingSetupScreen() {
         wedding_venue: venueName,
       }, token);
 
-      // To-do de départ propre à l'événement (la liste mariage est celle par
-      // défaut). On ne remplace que si rien n'a encore été commencé.
-      if (!isWeddingEv) {
-        const current = await loadTodoTasks();
-        const started = current.some(t => t.done || t.status === 'in_progress');
-        if (!started) setTodoTasks(defaultTasksFor(eventType));
-      }
+      // To-do de départ propre à l'événement (remplace celle d'un autre
+      // événement, garde les tâches ajoutées à la main).
+      await loadTodoTasks();
 
       await updateUser({
         ...profileUpdate,

@@ -12,7 +12,7 @@ import { isWedding, siteTexts } from './event-type';
  * Variables : {invité} (nom de l'invité), {lien} (lien du site), {mariés}.
  */
 
-function makeTemplate(celebrate: string, about: string): string {
+function makeTemplate(celebrate: string, about: string, signature = '{mariés}'): string {
   return `{invité},
 
 C'est avec beaucoup de joie que nous avons le plaisir de vous inviter à ${celebrate}.
@@ -26,7 +26,7 @@ Vous trouverez toutes les informations concernant ${about} en cliquant sur le li
 Nous vous remercions de bien vouloir nous confirmer votre présence.
 Nous avons hâte de partager ce moment de bonheur avec vous.
 
-{mariés} 🤍`;
+${signature} 🤍`;
 }
 
 export const DEFAULT_INVITATION_TEMPLATE = makeTemplate('célébrer notre mariage', 'le mariage');
@@ -35,15 +35,20 @@ export const DEFAULT_INVITATION_TEMPLATE = makeTemplate('célébrer notre mariag
 export function defaultInvitationTemplate(eventType?: string | null): string {
   if (isWedding(eventType)) return DEFAULT_INVITATION_TEMPLATE;
   const t = siteTexts(eventType);
-  return makeTemplate(t.celebrate, t.about);
+  return makeTemplate(t.celebrate, t.about, '{famille}');
 }
 
 const TEMPLATE_KEY = '@oheve:invitation_message_v1';
 
+/** Un message par événement : celui du mariage ne doit pas partir pour une Bar Mitsva. */
+function templateKey(eventType?: string | null): string {
+  return isWedding(eventType) ? TEMPLATE_KEY : `${TEMPLATE_KEY}:${eventType}`;
+}
+
 export async function loadInvitationTemplate(eventType?: string | null): Promise<string> {
   const fallback = defaultInvitationTemplate(eventType);
   try {
-    const saved = await AsyncStorage.getItem(TEMPLATE_KEY);
+    const saved = await AsyncStorage.getItem(templateKey(eventType));
     return saved?.trim() ? saved : fallback;
   } catch {
     return fallback;
@@ -52,8 +57,8 @@ export async function loadInvitationTemplate(eventType?: string | null): Promise
 
 export async function saveInvitationTemplate(template: string, eventType?: string | null): Promise<void> {
   try {
-    if (!template.trim() || template === defaultInvitationTemplate(eventType)) await AsyncStorage.removeItem(TEMPLATE_KEY);
-    else await AsyncStorage.setItem(TEMPLATE_KEY, template);
+    if (!template.trim() || template === defaultInvitationTemplate(eventType)) await AsyncStorage.removeItem(templateKey(eventType));
+    else await AsyncStorage.setItem(templateKey(eventType), template);
   } catch { /* stockage indisponible : le message par défaut reste utilisé */ }
 }
 
@@ -70,7 +75,7 @@ export function buildInvitationMessage(
   return text
     .replace(/\{invit[ée]\}/gi, guest)
     .replace(/\{lien\}/gi, vars.link)
-    .replace(/\{mari[ée]s\}/gi, (vars.coupleName ?? '').trim())
+    .replace(/\{(?:mari[ée]s|famille)\}/gi, (vars.coupleName ?? '').trim())
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }

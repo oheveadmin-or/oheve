@@ -4,6 +4,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, u
 import { AppState } from 'react-native';
 
 import { API_BASE_URL, API_ENDPOINTS } from '@/constants/config';
+import { deactivateAccount } from '@/lib/account-data';
 
 export type UserRole = 'client' | 'prestataire' | 'boutique' | 'admin';
 export type SubscriptionPlan = 'basic' | 'plus';
@@ -128,6 +129,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Toujours la session la plus récente (lue par l'intercepteur fetch global).
   const userRef = useRef<AuthUser | null>(null);
   useEffect(() => { userRef.current = user; }, [user]);
+  // Déconnexion (volontaire ou session expirée) : la to-do et le budget de ce
+  // compte ne doivent pas rester en mémoire pour le suivant.
+  useEffect(() => { if (!loading && !user) deactivateAccount(); }, [loading, user]);
   // Un seul refresh à la fois : le serveur fait tourner le refresh token, deux
   // appels concurrents avec le même token → le second est rejeté (401) et
   // déconnectait l'utilisateur.

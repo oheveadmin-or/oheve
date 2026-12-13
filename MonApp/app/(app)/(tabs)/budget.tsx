@@ -24,7 +24,7 @@ import { ThemedText } from '@/components/themed-text';
 import { KeyboardDoneBar, keyboardDoneProps } from '@/components/ui/keyboard-done-bar';
 import { C, RADIUS } from '@/constants/OheveTheme';
 import { useAuth } from '@/contexts/auth-context';
-import { eventConfig, isWedding } from '@/lib/event-type';
+import { myEventLabel } from '@/lib/event-type';
 import {
   addExpense,
   removeExpense,
@@ -63,7 +63,7 @@ export default function BudgetScreen() {
 function BudgetContent() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const overline = isWedding(user?.event_type) ? 'Mon mariage' : `Ma ${eventConfig(user?.event_type).label}`;
+  const overline = myEventLabel(user?.event_type);
 
   const {
     categories,
@@ -73,6 +73,8 @@ function BudgetContent() {
     totalSoldes: totalSolde,
   } = useBudgetState();
   const totalPaid   = totalAcomp + totalSolde;
+  // « Dépense » = argent déjà sorti aussi : à compter dans ce qu'il reste à payer.
+  const totalOther  = Math.max(0, totalSpent - totalPaid);
 
   const [showDetail,    setShowDetail]    = useState(false);
   const [selectedKey,   setSelectedKey]   = useState<string | null>(null);
@@ -97,7 +99,7 @@ function BudgetContent() {
   const selected = categories.find(c => c.key === selectedKey);
 
   const handleAdd = () => {
-    const amount = Number(newAmount.replace(',', '.'));
+    const amount = Number(newAmount.replace(/\s/g, '').replace(',', '.'));
     if (!amount || amount <= 0) { Alert.alert('Montant invalide'); return; }
     addExpense({ categoryKey: newCatKey, amount, type: newType, note: newNote || undefined });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -106,7 +108,7 @@ function BudgetContent() {
   };
 
   const handleEditPlanned = () => {
-    const amount = Number(editPlanned.replace(',', '.'));
+    const amount = Number(editPlanned.replace(/\s/g, '').replace(',', '.'));
     if (isNaN(amount) || amount < 0) { Alert.alert('Montant invalide'); return; }
     updatePlanned(editKey, amount);
     setShowEditModal(false);
@@ -123,7 +125,7 @@ function BudgetContent() {
     <ScreenLayout edges={['top', 'left', 'right']} style={{ backgroundColor: C.ivoire }}>
       {/* Header */}
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={styles.backBtn}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(app)/(tabs)' as never))} hitSlop={12} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color={C.textDark} />
         </Pressable>
         <View style={{ flex: 1 }}>
@@ -223,7 +225,7 @@ function BudgetContent() {
 
             {totalBudget > 0 && (
               <ThemedText style={styles.remainingPay}>
-                Reste à payer : {euro(Math.max(0, totalBudget - totalPaid))}
+                Reste à payer : {euro(Math.max(0, totalBudget - totalSpent))}
               </ThemedText>
             )}
           </View>
@@ -398,7 +400,8 @@ function BudgetContent() {
                   setShowDetail(false);
                   setNewCatKey(selected.key);
                   setNewType('acompte');
-                  setShowAddModal(true);
+                  // iOS n'ouvre pas une fenêtre tant que la précédente se ferme.
+                  setTimeout(() => setShowAddModal(true), 350);
                 }}>
                   <ThemedText style={styles.addBtnTxt}>+ Ajouter un paiement</ThemedText>
                 </Pressable>
@@ -420,16 +423,23 @@ function BudgetContent() {
                       <ThemedText style={styles.globalRecapLabel}>Total soldes finaux</ThemedText>
                       <ThemedText style={styles.globalRecapVal}>{euro(totalSolde)}</ThemedText>
                     </View>
+                    {totalOther > 0 && (
+                      <View style={styles.globalRecapRow}>
+                        <View style={[styles.legendDot, { backgroundColor: C.textMid, width: 10, height: 10 }]} />
+                        <ThemedText style={styles.globalRecapLabel}>Autres dépenses</ThemedText>
+                        <ThemedText style={styles.globalRecapVal}>{euro(totalOther)}</ThemedText>
+                      </View>
+                    )}
                     <View style={[styles.globalRecapRow, { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8, marginTop: 4 }]}>
                       <Ionicons name="checkmark-circle" size={12} color={C.sauge} />
                       <ThemedText style={[styles.globalRecapLabel, { fontWeight: '700' }]}>Total versé</ThemedText>
-                      <ThemedText style={[styles.globalRecapVal, { fontWeight: '800', color: C.sauge }]}>{euro(totalPaid)}</ThemedText>
+                      <ThemedText style={[styles.globalRecapVal, { fontWeight: '800', color: C.sauge }]}>{euro(totalSpent)}</ThemedText>
                     </View>
                     {totalBudget > 0 && (
                       <View style={styles.globalRecapRow}>
                         <Ionicons name="time-outline" size={12} color={C.textMid} />
                         <ThemedText style={styles.globalRecapLabel}>Reste à payer</ThemedText>
-                        <ThemedText style={[styles.globalRecapVal, { color: '#C0503A' }]}>{euro(Math.max(0, totalBudget - totalPaid))}</ThemedText>
+                        <ThemedText style={[styles.globalRecapVal, { color: '#C0503A' }]}>{euro(Math.max(0, totalBudget - totalSpent))}</ThemedText>
                       </View>
                     )}
                   </View>

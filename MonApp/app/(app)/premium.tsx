@@ -13,35 +13,28 @@ import { ThemedText } from '@/components/themed-text';
 import { IAP_SKUS } from '@/constants/config';
 import { C } from '@/constants/OheveTheme';
 import { useAuth } from '@/contexts/auth-context';
+import { isWedding, PREMIUM_VALUE_TOTAL, premiumTexts, premiumValueItems } from '@/lib/event-type';
 import {
   describeIapError, getIapSdk, iapAvailable, IAP_UNAVAILABLE_MESSAGE,
   loadIapProduct, PREMIUM_FALLBACK_PRICE, rememberPremiumPrice, STORE_NAME, STORE_NAME_CAP, storePurchaseRequest, type IapProductState,
 } from '@/lib/iap';
 import { iapApi, premiumApi } from '@/services/auth/api';
 
-const FEATURES = [
-  { icon: 'globe-outline', label: 'Site de mariage personnalisé' },
+const featuresFor = (eventType?: string | null) => [
+  { icon: 'globe-outline', label: `${premiumTexts(eventType).siteLabel} personnalisé` },
   { icon: 'mail-outline', label: 'Faire-part numérique premium' },
   { icon: 'checkmark-circle-outline', label: 'RSVP intelligent' },
   { icon: 'people-outline', label: 'Gestion invités illimitée' },
   { icon: 'grid-outline', label: 'Plan de table interactif' },
-  { icon: 'shield-checkmark-outline', label: 'Contribution mariage sécurisée' },
+  { icon: 'shield-checkmark-outline', label: premiumTexts(eventType).contribution },
   { icon: 'bed-outline', label: 'Hébergements & infos pratiques' },
   { icon: 'images-outline', label: 'Galerie photos' },
   { icon: 'qr-code-outline', label: 'QR Code invités' },
-  { icon: 'gift-outline', label: 'Liste de mariage' },
-  { icon: 'star-outline', label: 'Support mariage juif (Houppa, Chabbat Hatan…)' },
+  { icon: 'gift-outline', label: isWedding(eventType) ? 'Liste de mariage' : 'Liste de cadeaux' },
+  { icon: 'star-outline', label: premiumTexts(eventType).support },
   { icon: 'link-outline', label: 'Liens Google Maps & Waze' },
   { icon: 'chatbubble-outline', label: 'Messages aux invités' },
   { icon: 'infinite-outline', label: 'Invités illimités' },
-];
-
-const VALUE_ITEMS = [
-  { label: 'Site de mariage', price: '29 €' },
-  { label: 'Faire-part numérique', price: '19 €' },
-  { label: 'Plan de table', price: '19 €' },
-  { label: 'RSVP', price: '15 €' },
-  { label: 'Contribution sécurisée', price: '15 €' },
 ];
 
 // ── UI partagée (identique quel que soit le moyen de paiement) ───────────────
@@ -64,6 +57,8 @@ function PremiumBody({
   storeState = 'ready', onRetryStore,
 }: PremiumBodyProps) {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const texts = premiumTexts(user?.event_type);
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
@@ -83,7 +78,7 @@ function PremiumBody({
           <View style={s.badge}>
             <ThemedText style={s.badgeTxt}>OHEVE PREMIUM</ThemedText>
           </View>
-          <ThemedText style={s.heroTitle}>Tout ce dont vous avez besoin pour votre mariage</ThemedText>
+          <ThemedText style={s.heroTitle}>{texts.headline}</ThemedText>
           <ThemedText style={s.heroSub}>Une seule formule. Aucun abonnement. Aucun coût caché.</ThemedText>
         </View>
 
@@ -106,7 +101,7 @@ function PremiumBody({
         <View style={s.section}>
           <ThemedText style={s.sectionTitle}>Inclus dans Oheve Premium</ThemedText>
           <View style={s.featuresList}>
-            {FEATURES.map((f, i) => (
+            {featuresFor(user?.event_type).map((f, i) => (
               <View key={i} style={s.featureRow}>
                 <View style={s.featureIcon}>
                   <Ionicons name={f.icon as 'home'} size={16} color={C.sauge} />
@@ -120,7 +115,7 @@ function PremiumBody({
         {/* Valeur réelle */}
         <View style={s.valueBox}>
           <ThemedText style={s.valueTitle}>Valeur réelle des fonctionnalités</ThemedText>
-          {VALUE_ITEMS.map((v, i) => (
+          {premiumValueItems(user?.event_type).map((v, i) => (
             <View key={i} style={s.valueRow}>
               <ThemedText style={s.valueLabel}>{v.label}</ThemedText>
               <ThemedText style={s.valuePrice}>{v.price}</ThemedText>
@@ -129,7 +124,7 @@ function PremiumBody({
           <View style={s.valueDivider} />
           <View style={s.valueRow}>
             <ThemedText style={s.totalLabel}>Total séparé</ThemedText>
-            <ThemedText style={s.totalStrike}>97 €</ThemedText>
+            <ThemedText style={s.totalStrike}>{PREMIUM_VALUE_TOTAL}</ThemedText>
           </View>
           <View style={s.valueRow}>
             <ThemedText style={s.todayLabel}>Avec Oheve</ThemedText>
@@ -150,7 +145,7 @@ function PremiumBody({
               ) : (
                 <>
                   <Ionicons name="heart" size={20} color="#fff" />
-                  <ThemedText style={s.ctaTxt}>Créer mon mariage</ThemedText>
+                  <ThemedText style={s.ctaTxt}>{texts.cta}</ThemedText>
                 </>
               )}
             </Pressable>
@@ -547,6 +542,6 @@ const s = StyleSheet.create({
   restoreTxt: { fontSize: 14, fontWeight: '600', color: C.sauge, textDecorationLine: 'underline' },
 
   trustRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  trustTxt: { fontSize: 12, color: C.textLight, textAlign: 'center', flex: 1 },
+  trustTxt: { fontSize: 12, color: C.textLight, textAlign: 'center', flexShrink: 1 },
 
 });

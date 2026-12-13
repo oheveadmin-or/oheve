@@ -13,6 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import { KeyboardDoneBar, keyboardDoneProps } from '@/components/ui/keyboard-done-bar';
 import { useAuth } from '@/contexts/auth-context';
 import { API_ENDPOINTS } from '@/constants/config';
+import { eventConfig, isWedding } from '@/lib/event-type';
 
 function parseDateMariage(dateStr?: string | null) {
   if (!dateStr) return { day: '', month: '', year: '' };
@@ -27,10 +28,12 @@ export default function PersonalInfoScreen() {
   const { scrollToDate } = useLocalSearchParams<{ scrollToDate?: string }>();
 
   const isClient = user?.role === 'client';
+  const wedding = isWedding(user?.event_type);
+  const ev = eventConfig(user?.event_type);
   const [prenom, setPrenom] = useState(user?.prenom ?? '');
   const [nom, setNom] = useState(user?.nom ?? '');
-  const [brideName, setBrideName] = useState(user?.bride_name ?? user?.prenom ?? '');
-  const [groomName, setGroomName] = useState(user?.groom_name ?? user?.nom ?? '');
+  const [brideName, setBrideName] = useState(user?.bride_name ?? (wedding ? user?.prenom : '') ?? '');
+  const [groomName, setGroomName] = useState(user?.groom_name ?? (wedding ? user?.nom : '') ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -100,8 +103,13 @@ export default function PersonalInfoScreen() {
 
   const handleSave = async () => {
     if (isClient) {
-      if (!brideName.trim() || !groomName.trim()) {
-        Alert.alert('Champs requis', 'Les prénoms des deux mariés sont obligatoires');
+      // Brit Mila : le prénom du bébé est souvent révélé le jour J.
+      if ((!brideName.trim() && !ev.names.firstOptional) || !groomName.trim()) {
+        Alert.alert('Champs requis', wedding
+          ? 'Les prénoms des deux mariés sont obligatoires'
+          : ev.names.firstOptional
+            ? 'Le nom de famille est obligatoire'
+            : `« ${ev.names.first} » et « ${ev.names.second} » sont obligatoires`);
         return;
       }
     } else if (!prenom.trim() || !nom.trim()) {
@@ -121,8 +129,7 @@ export default function PersonalInfoScreen() {
             ? {
                 bride_name: brideName.trim(),
                 groom_name: groomName.trim(),
-                prenom: brideName.trim(),
-                nom: groomName.trim(),
+                ...(wedding ? { prenom: brideName.trim(), nom: groomName.trim() } : {}),
                 phone: phone.trim() || null,
                 date_mariage: (dateDay && dateMonth && dateYear)
                   ? `${dateYear.padStart(4, '0')}-${dateMonth.padStart(2, '0')}-${dateDay.padStart(2, '0')}`
@@ -207,23 +214,23 @@ export default function PersonalInfoScreen() {
 
           {isClient ? (
             <>
-              <ThemedText style={styles.sectionTitle}>Les futurs mariés</ThemedText>
-              <ThemedText style={styles.label}>Prénom mariée</ThemedText>
+              <ThemedText style={styles.sectionTitle}>{wedding ? 'Les futurs mariés' : ev.label}</ThemedText>
+              <ThemedText style={styles.label}>{ev.names.first}</ThemedText>
               <TextInput
                 style={styles.input}
                 value={brideName}
                 onChangeText={setBrideName}
-                placeholder="Ex: Odaya"
+                placeholder={`Ex : ${ev.names.firstPlaceholder}`}
                 placeholderTextColor="#9A9C93"
                 autoCapitalize="words"
                 returnKeyType="next"
               />
-              <ThemedText style={styles.label}>Prénom marié</ThemedText>
+              <ThemedText style={styles.label}>{ev.names.second}</ThemedText>
               <TextInput
                 style={styles.input}
                 value={groomName}
                 onChangeText={setGroomName}
-                placeholder="Ex: Aaron"
+                placeholder={`Ex : ${ev.names.secondPlaceholder}`}
                 placeholderTextColor="#9A9C93"
                 autoCapitalize="words"
                 returnKeyType="next"
@@ -268,7 +275,7 @@ export default function PersonalInfoScreen() {
 
           {isClient && (
             <View onLayout={(e) => { dateSectionY.current = e.nativeEvent.layout.y; }}>
-              <ThemedText style={styles.label}>Date de mariage 💍</ThemedText>
+              <ThemedText style={styles.label}>{wedding ? 'Date de mariage 💍' : `Date ${ev.ofThe} ${ev.emoji}`}</ThemedText>
               <View style={styles.dateRow}>
                 <View style={styles.dateFieldWrap}>
                   <TextInput

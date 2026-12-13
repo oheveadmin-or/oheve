@@ -44,7 +44,7 @@ export default function NotificationsScreen() {
             </ThemedText>
             {!loading && (
               <ThemedText style={s.emptySub}>
-                Vos rappels de rendez-vous et les nouveautés de votre mariage apparaîtront ici.
+                Vos rappels de rendez-vous et les nouveautés de votre événement apparaîtront ici.
               </ThemedText>
             )}
           </View>

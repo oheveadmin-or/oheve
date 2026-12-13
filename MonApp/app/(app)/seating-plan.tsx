@@ -4,6 +4,8 @@ import { PaywallModal } from '@/components/paywall-modal';
 import { PremiumGate } from '@/components/premium-gate';
 import { SeatingPlanExportModal } from '@/components/seating-plan/ExportModal';
 import { useAuth } from '@/contexts/auth-context';
+import { getCoupleDisplayName } from '@/lib/couple-utils';
+import { eventConfig, isWedding, siteNames, withDe } from '@/lib/event-type';
 import { usePremiumAccess } from '@/hooks/use-premium-access';
 import {
   configureGuestsSync as configureSharedGuests,
@@ -601,9 +603,12 @@ function SeatingPlanContent() {
     .reduce((s, g) => s + g.guestCount, 0);
   const totalPeople = guests.reduce((s, g) => s + g.guestCount, 0);
 
+  const weddingEv = isWedding(user?.event_type);
+  const coupleName = getCoupleDisplayName(user);
   const weddingMeta: WeddingMeta = {
-    coupleName: user ? `${user.prenom} ${user.nom}`.trim() || 'Les mariés' : 'Les mariés',
-    weddingTitle: user ? `Mariage de ${user.prenom} ${user.nom}`.trim() : 'Notre mariage',
+    coupleName: weddingEv ? coupleName ?? 'Les mariés' : siteNames(user?.event_type, user?.bride_name, user?.groom_name).title,
+    weddingTitle: weddingEv ? (coupleName ? `Mariage ${withDe(coupleName)}` : 'Notre mariage') : coupleName ?? '',
+    ...(weddingEv ? {} : { eventLabel: eventConfig(user?.event_type).label }),
     date: user?.date_mariage
       ? new Date(user.date_mariage).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
       : '',

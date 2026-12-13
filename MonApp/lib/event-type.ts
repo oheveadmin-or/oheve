@@ -366,13 +366,18 @@ export function budgetRatios(providers: ProviderNeed[]): Record<string, number> 
   return Object.fromEntries(providers.map(p => [p.key, p.ratio / sum]));
 }
 
+/** « de Nathan », mais « d'Eytan » (élision devant une voyelle). */
+export function withDe(name: string): string {
+  return /^[aeiouyàâäéèêëîïôöùûü]/i.test(name.trim()) ? `d'${name}` : `de ${name}`;
+}
+
 /** « Bar Mitsva de Nathan » / « Brit Mila — famille Cohen ». */
 export function eventDisplayName(user?: { event_type?: string | null; bride_name?: string; groom_name?: string } | null): string | null {
   if (!user || isWedding(user.event_type)) return null;
   const cfg = eventConfig(user.event_type);
   const child = user.bride_name?.trim();
   const family = user.groom_name?.trim();
-  if (child) return `${cfg.label} de ${child}`;
+  if (child) return `${cfg.label} ${withDe(child)}`;
   if (family) return `${cfg.label} · famille ${family}`;
   return cfg.label;
 }
@@ -446,4 +451,120 @@ export function siteNames(
   const family = b ? `Famille ${b}` : '';
   const label = eventConfig(eventType).label;
   return { title: a || family || label, signature: family || a || label };
+}
+
+// ── Oheve Premium (paywall, écran d'achat) ───────────────────────────────────
+// Le produit et son prix sont les mêmes pour tous les événements ; ce qui change,
+// c'est ce qu'on promet : pas de « Site de mariage » ni de Shopping mariage
+// (réservé aux mariages) à une famille qui prépare une Bar Mitsva.
+type PremiumTexts = {
+  /** Titre : « Tout ce dont vous avez besoin pour votre mariage » */
+  headline: string;
+  /** Bouton d'achat : « Créer mon mariage » */
+  cta: string;
+  siteLabel: string;
+  /** Dernière ligne « métier » de la liste des fonctionnalités */
+  support: string;
+  contribution: string;
+};
+
+const PREMIUM_TEXTS: Record<EventType, PremiumTexts> = {
+  mariage: {
+    headline: 'Tout ce dont vous avez besoin pour votre mariage',
+    cta: 'Créer mon mariage',
+    siteLabel: 'Site de mariage',
+    support: 'Support mariage juif (Houppa, Chabbat Hatan…)',
+    contribution: 'Contribution mariage sécurisée',
+  },
+  bar_mitsva: {
+    headline: 'Tout ce dont vous avez besoin pour la Bar Mitsva',
+    cta: 'Créer ma Bar Mitsva',
+    siteLabel: 'Site de Bar Mitsva',
+    support: 'Programme Bar Mitsva (Téfilines, Chabbat, soirée…)',
+    contribution: 'Contribution Bar Mitsva sécurisée',
+  },
+  bat_mitsva: {
+    headline: 'Tout ce dont vous avez besoin pour la Bat Mitsva',
+    cta: 'Créer ma Bat Mitsva',
+    siteLabel: 'Site de Bat Mitsva',
+    support: 'Programme Bat Mitsva (Chabbat, soirée…)',
+    contribution: 'Contribution Bat Mitsva sécurisée',
+  },
+  brit_mila: {
+    headline: 'Tout ce dont vous avez besoin pour la Brit Mila',
+    cta: 'Créer ma Brit Mila',
+    siteLabel: 'Site de Brit Mila',
+    support: 'Programme Brit Mila (cérémonie, séouda…)',
+    contribution: 'Contribution Brit Mila sécurisée',
+  },
+  halake: {
+    headline: 'Tout ce dont vous avez besoin pour la coupe de cheveux',
+    cta: 'Créer ma Halaké',
+    siteLabel: 'Site de Halaké',
+    support: 'Programme Halaké (cérémonie, réception…)',
+    contribution: 'Contribution Halaké sécurisée',
+  },
+};
+
+export function premiumTexts(v?: string | null): PremiumTexts {
+  return PREMIUM_TEXTS[normalizeEventType(v)];
+}
+
+/** Détail « valeur réelle » affiché au-dessus du prix Premium (total : 97 €). */
+export function premiumValueItems(v?: string | null): { label: string; price: string }[] {
+  return [
+    { label: premiumTexts(v).siteLabel, price: '29 €' },
+    { label: 'Faire-part numérique', price: '19 €' },
+    { label: 'Plan de table', price: '19 €' },
+    { label: 'RSVP', price: '15 €' },
+    { label: 'Contribution sécurisée', price: '15 €' },
+  ];
+}
+export const PREMIUM_VALUE_TOTAL = '97 €';
+
+/** « Mon mariage » / « Ma Bar Mitsva » / « Ma Halaké » (surtitre du Budget). */
+export function myEventLabel(v?: string | null): string {
+  const e = normalizeEventType(v);
+  if (e === 'mariage') return 'Mon mariage';
+  return e === 'halake' ? 'Ma Halaké' : `Ma ${CONFIG[e].label}`;
+}
+
+// ── Programme (écran Invités) ────────────────────────────────────────────────
+// Mêmes identifiants « jewish-<type> » que le site invités
+// (guest-site/src/wedding-sites/utils/eventType.ts) : « houppa » est le type
+// interne de l'événement principal, quelle que soit la fête.
+export type ProgramEvent = { id: string; label: string; emoji: string };
+
+const PROGRAM: Record<EventType, ProgramEvent[]> = {
+  mariage: [
+    { id: 'jewish-henne', label: 'Henné', emoji: '🌸' },
+    { id: 'jewish-mairie', label: 'Mairie', emoji: '🏛️' },
+    { id: 'jewish-houppa', label: 'Houppa', emoji: '💍' },
+    { id: 'jewish-chabbat-hatan', label: 'Chabbat Hatan', emoji: '🕌' },
+    { id: 'jewish-brunch', label: 'Brunch', emoji: '☕' },
+    { id: 'jewish-sheva', label: 'Sheva Berakhot', emoji: '✡️' },
+  ],
+  bar_mitsva: [
+    { id: 'jewish-montee-torah', label: 'Mise des Téfilines', emoji: '📜' },
+    { id: 'jewish-chabbat', label: 'Chabbat Bar Mitsva', emoji: '🕯️' },
+    { id: 'jewish-houppa', label: 'Soirée de Bar Mitsva', emoji: '🎉' },
+    { id: 'jewish-brunch', label: 'Brunch', emoji: '☕' },
+  ],
+  bat_mitsva: [
+    { id: 'jewish-chabbat', label: 'Chabbat Bat Mitsva', emoji: '🕯️' },
+    { id: 'jewish-houppa', label: 'Soirée de Bat Mitsva', emoji: '🎉' },
+    { id: 'jewish-brunch', label: 'Brunch', emoji: '☕' },
+  ],
+  brit_mila: [
+    { id: 'jewish-veille', label: 'Veille (Brit Itshak)', emoji: '🕯️' },
+    { id: 'jewish-houppa', label: 'Brit Mila & séouda', emoji: '✡️' },
+  ],
+  halake: [
+    { id: 'jewish-houppa', label: 'Halaké & réception', emoji: '✂️' },
+    { id: 'jewish-brunch', label: 'Brunch', emoji: '☕' },
+  ],
+};
+
+export function programEvents(v?: string | null): ProgramEvent[] {
+  return PROGRAM[normalizeEventType(v)];
 }

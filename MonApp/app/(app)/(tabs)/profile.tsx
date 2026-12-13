@@ -34,7 +34,7 @@ import { isTooLong, TOO_LONG_MESSAGE, VIDEO_PICK_OPTIONS } from '@/lib/video-pic
 import { prestatairesApi, messagingApi, authApi, uploadFile } from '@/services/auth/api';
 import { API_ENDPOINTS } from '@/constants/config';
 import { getCoupleDisplayName, getCoupleInitials } from '@/lib/couple-utils';
-import { isWedding } from '@/lib/event-type';
+import { eventConfig, isWedding } from '@/lib/event-type';
 import { usePremiumPrice } from '@/lib/iap';
 import { requestWelcomeTour } from '@/lib/welcome-tour';
 import { categoryLabel } from '@/lib/presta-categories';
@@ -749,11 +749,13 @@ function ClientProfile() {
           <View style={styles.profileInfo}>
             <ThemedText style={styles.name}>{displayName}</ThemedText>
             {coupleName && (
-              <ThemedText style={styles.coupleSub}>Votre couple 💍</ThemedText>
+              <ThemedText style={styles.coupleSub}>{isWedding(user?.event_type)
+                ? 'Votre couple 💍'
+                : `${user?.groom_name?.trim() ? `Famille ${user.groom_name.trim()}` : eventConfig(user?.event_type).label} ${eventConfig(user?.event_type).emoji}`}</ThemedText>
             )}
             <ThemedText style={styles.email}>{user?.email ?? '-'}</ThemedText>
             <View style={[styles.roleBadge, { backgroundColor: roleColor + '22' }]}>
-              <ThemedText style={[styles.roleBadgeTxt, { color: roleColor }]}>{ROLE_LABELS[role]}</ThemedText>
+              <ThemedText style={[styles.roleBadgeTxt, { color: roleColor }]}>{role === 'client' && !isWedding(user?.event_type) ? 'Organisateur' : ROLE_LABELS[role]}</ThemedText>
             </View>
           </View>
         </View>

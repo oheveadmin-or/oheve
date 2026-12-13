@@ -15,7 +15,7 @@ import { ThemedText } from '@/components/themed-text';
 import { KeyboardDoneBar, keyboardDoneProps } from '@/components/ui/keyboard-done-bar';
 import { API_ENDPOINTS as ENDPOINTS } from '@/constants/config';
 import { useAuth } from '@/contexts/auth-context';
-import { eventConfig, isWedding, siteNames, sitePublicBase } from '@/lib/event-type';
+import { eventConfig, isWedding, programEvents, siteNames, sitePublicBase } from '@/lib/event-type';
 import {
   addGuest as storeAddGuest,
   addGuests as storeAddGuests,
@@ -37,25 +37,13 @@ import {
 
 type GuestFilter = 'all' | GuestStatus;
 
-const KNOWN_EVENTS: { id: string; label: string; emoji: string }[] = [
-  { id: 'jewish-henne',         label: 'Henné',          emoji: '🌸' },
-  { id: 'jewish-mairie',        label: 'Mairie',          emoji: '🏛️' },
-  { id: 'jewish-houppa',        label: 'Houppa',          emoji: '💍' },
-  { id: 'jewish-chabbat-hatan', label: 'Chabbat Hatan',   emoji: '🕌' },
-  { id: 'jewish-brunch',        label: 'Brunch',          emoji: '☕' },
-  { id: 'jewish-sheva',         label: 'Sheva Berakhot',  emoji: '✡️' },
-];
-
-function eventLabel(id: string): string {
-  return KNOWN_EVENTS.find((e) => e.id === id)?.label ?? id;
-}
-function eventEmoji(id: string): string {
-  return KNOWN_EVENTS.find((e) => e.id === id)?.emoji ?? '📅';
-}
-
 export default function GuestsScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  // Événements du programme selon la fête (Téfilines, Brit Mila… pas Henné).
+  const knownEvents = useMemo(() => programEvents(user?.event_type), [user?.event_type]);
+  const eventLabel = (id: string) => knownEvents.find((e) => e.id === id)?.label ?? id;
+  const eventEmoji = (id: string) => knownEvents.find((e) => e.id === id)?.emoji ?? '📅';
   const [guests, setGuestsState] = useState<Guest[]>([]);
 
   // Le store est la source de vérité : synchronisé avec le serveur (partagé
@@ -84,13 +72,13 @@ export default function GuestsScreen() {
       }
       if (g.manualEventId) seen.add(g.manualEventId);
     });
-    const ordered = KNOWN_EVENTS.filter((e) => seen.has(e.id));
-    // also include any unknown event IDs not in KNOWN_EVENTS
+    const ordered = knownEvents.filter((e) => seen.has(e.id));
+    // also include any unknown event IDs not in knownEvents
     [...seen].forEach((id) => {
-      if (!KNOWN_EVENTS.some((e) => e.id === id)) ordered.push({ id, label: id, emoji: '📅' });
+      if (!knownEvents.some((e) => e.id === id)) ordered.push({ id, label: id, emoji: '📅' });
     });
     return ordered;
-  }, [guests]);
+  }, [guests, knownEvents]);
 
   const guestsByEvent = useMemo(() => {
     if (eventFilter === 'all') return guests;
@@ -825,7 +813,7 @@ export default function GuestsScreen() {
               <View style={styles.modalCard}>
                 <ThemedText style={styles.modalTitle}>Message d’invitation</ThemedText>
                 <ThemedText style={styles.inviteLinksHint}>
-                  {'{invité}'} = nom de l’invité · {'{lien}'} = lien de votre site · {'{mariés}'} = votre signature
+                  {'{invité}'} = nom de l’invité · {'{lien}'} = lien de votre site · {isWedding(user?.event_type) ? '{mariés}' : '{famille}'} = votre signature
                 </ThemedText>
                 <TextInput
                   style={[styles.modalInput, styles.templateInput]}
@@ -885,7 +873,7 @@ export default function GuestsScreen() {
                   >
                     <ThemedText style={[styles.eventPickerChipText, manualEventId === '' && styles.eventPickerChipTextActive]}>Tous</ThemedText>
                   </Pressable>
-                  {KNOWN_EVENTS.map((ev) => (
+                  {knownEvents.map((ev) => (
                     <Pressable
                       key={ev.id}
                       style={[styles.eventPickerChip, manualEventId === ev.id && styles.eventPickerChipActive]}

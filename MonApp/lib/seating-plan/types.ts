@@ -22,6 +22,8 @@ export type Guest = {
 export type WeddingMeta = {
   coupleName: string;
   weddingTitle: string;
+  /** « Bar Mitsva », « Brit Mila »… Absent = Mariage. */
+  eventLabel?: string;
   date: string;
   location: string;
 };

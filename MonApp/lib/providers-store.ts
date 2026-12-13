@@ -2,9 +2,7 @@
  * Stockage des prestataires ajoutés par l'utilisateur.
  * Persiste via AsyncStorage pour survivre aux rechargements de l'app.
  */
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import { bootstrapScope, pushScope, readCache } from './planning-sync';
+import { bootstrapScope, hasPlanningAccount, pushScope, readCache, readLegacyCache } from './planning-sync';
 
 export type ProviderContact = {
   id: string;
@@ -27,6 +25,8 @@ const store = new Map<string, ProviderContact>();
 const myProvidersStore = new Map<string, ProviderContact>();
 
 let _homeLoaded = false;
+/** Change à chaque compte : un chargement lancé pour l'ancien est ignoré. */
+let _generation = 0;
 
 /**
  * Première rencontre entre cet appareil et le compte : union par identifiant,
@@ -49,16 +49,16 @@ function _applyList(providers: ProviderContact[]): void {
 }
 
 export async function loadHomeProviders(): Promise<void> {
-  if (_homeLoaded) return;
+  if (_homeLoaded || !hasPlanningAccount()) return;
+  const generation = _generation;
   try {
     // Cache du compte, sinon l'ancien stockage propre au téléphone.
     const cache = await readCache<ProviderContact[]>('providers');
-    if (cache && Array.isArray(cache)) {
-      _applyList(cache);
-    } else {
-      const raw = await AsyncStorage.getItem(HOME_PROVIDERS_KEY);
-      if (raw) _applyList(JSON.parse(raw) as ProviderContact[]);
-    }
+    const list = Array.isArray(cache)
+      ? cache
+      : await readLegacyCache<ProviderContact[]>('providers', HOME_PROVIDERS_KEY);
+    if (generation !== _generation) return;
+    if (Array.isArray(list)) _applyList(list);
   } catch {
     // Keep empty store on error
   }
@@ -70,6 +70,7 @@ export async function loadHomeProviders(): Promise<void> {
       Array.from(myProvidersStore.values()),
       mergeProviders,
     );
+    if (generation !== _generation) return;
     if (Array.isArray(liste)) _applyList(liste);
   } catch {
     // hors-ligne : on reste sur le cache
@@ -77,15 +78,15 @@ export async function loadHomeProviders(): Promise<void> {
   _homeLoaded = true;
 }
 
-/** Recharge depuis le serveur au prochain `loadHomeProviders()`. */
-export function invalidateHomeProviders(): void {
+/** Changement de compte : on oublie les prestataires du précédent. */
+export function resetHomeProviders(): void {
+  _generation += 1;
   _homeLoaded = false;
+  myProvidersStore.clear();
 }
 
 function _persistHomeProviders(): void {
   const providers = Array.from(myProvidersStore.values());
-  // Cache hérité gardé : une version antérieure de l'app lit encore cette clé.
-  AsyncStorage.setItem(HOME_PROVIDERS_KEY, JSON.stringify(providers)).catch(() => {});
   pushScope<ProviderContact[]>('providers', providers, (serveur) => {
     if (Array.isArray(serveur)) _applyList(serveur);
   });

@@ -9,9 +9,9 @@ import { mustPayBeforeAccess } from '@/lib/presta-paywall';
 import { messagingApi } from '@/services/auth/api';
 import { loadPersistedBudget, syncBudgetTotal, BudgetProvider } from '@/lib/budget-store';
 import { configureGuestsSync, loadGuests } from '@/lib/guests-store';
-import { configurePlanningSync } from '@/lib/planning-sync';
-import { invalidateTodoTasks, loadTodoTasks } from '@/lib/todo-store';
-import { invalidateHomeProviders, loadHomeProviders } from '@/lib/providers-store';
+import { activateAccount, isActiveAccount } from '@/lib/account-data';
+import { loadTodoTasks } from '@/lib/todo-store';
+import { loadHomeProviders } from '@/lib/providers-store';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -66,18 +66,15 @@ export default function AppLayout() {
   const budgetLoadedRef = useRef(false);
   useEffect(() => {
     if (!user?.id) return;
-    configurePlanningSync(user.accessToken ?? null, user.id);
+    // Remet à zéro to-do/budget/prestataires si le compte a changé.
+    activateAccount(user);
     if (accountRef.current !== user.id) {
-      // Changement de compte sur ce téléphone : on repart des données du
-      // nouveau compte au lieu de garder celles du précédent.
       accountRef.current = user.id;
       budgetLoadedRef.current = false;
-      invalidateTodoTasks();
-      invalidateHomeProviders();
     }
     loadTodoTasks().catch(() => {});
     loadHomeProviders().catch(() => {});
-  }, [user?.id, user?.accessToken]);
+  }, [user?.id, user?.accessToken, user?.event_type, user?.needed_providers]);
 
   useEffect(() => {
     if (!user) return;
@@ -85,7 +82,7 @@ export default function AppLayout() {
     // comparaisons/affichages en aval manipulent une chaîne.
     const profileBudget = Number(user.budget_global ?? user.budget_total ?? 0) || 0;
     const applyTotal = () => {
-      if (profileBudget <= 0) return;
+      if (profileBudget <= 0 || !isActiveAccount(user.id)) return;
       syncBudgetTotal(profileBudget);
     };
     if (!budgetLoadedRef.current) {

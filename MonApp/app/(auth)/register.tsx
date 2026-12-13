@@ -30,7 +30,7 @@ const ROLES: { key: UserRole; label: string; icon: string; desc: string; soon?: 
 
 const BOUTIQUE_SOON_TITLE = 'Coming soon';
 const BOUTIQUE_SOON_TEXT =
-  "Les comptes Boutique arrivent très bientôt sur Oheve. En attendant, créez un compte Marié·e ou Prestataire.";
+  "Les comptes Boutique arrivent très bientôt sur Oheve. En attendant, créez un compte Particulier ou Prestataire.";
 
 export default function RegisterScreen() {
   const offer = usePrestaOffer();

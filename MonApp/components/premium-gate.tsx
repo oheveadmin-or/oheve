@@ -4,7 +4,9 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C } from '@/constants/OheveTheme';
+import { useAuth } from '@/contexts/auth-context';
 import { usePremiumAccess } from '@/hooks/use-premium-access';
+import { isWedding, PREMIUM_VALUE_TOTAL, premiumTexts, premiumValueItems } from '@/lib/event-type';
 import { usePremiumPrice } from '@/lib/iap';
 import { PurchaseLegal } from './purchase-legal';
 import { ThemedText } from './themed-text';
@@ -15,18 +17,12 @@ type Props = {
   children: React.ReactNode;
 };
 
-const VALUE_ITEMS = [
-  { label: 'Site de mariage', price: '29 €' },
-  { label: 'Faire-part numérique', price: '19 €' },
-  { label: 'Plan de table', price: '19 €' },
-  { label: 'RSVP', price: '15 €' },
-  { label: 'Contribution sécurisée', price: '15 €' },
-];
-
 export function PremiumGate({ feature, icon, children }: Props) {
   const { hasPremiumAccess } = usePremiumAccess();
   const insets = useSafeAreaInsets();
   const price = usePremiumPrice();
+  const { user } = useAuth();
+  const texts = premiumTexts(user?.event_type);
 
   if (hasPremiumAccess) return <>{children}</>;
 
@@ -68,14 +64,15 @@ export function PremiumGate({ feature, icon, children }: Props) {
         <View style={s.includesBox}>
           <ThemedText style={s.includesTitle}>Oheve Premium inclut</ThemedText>
           {[
-            'Site de mariage personnalisé',
+            `${texts.siteLabel} personnalisé`,
             'Liste des invités illimitée',
             'Plan de table interactif',
             'Faire-part numérique',
             'RSVP intelligent',
-            'Contribution mariage sécurisée',
+            texts.contribution,
             'Budget complet',
-            'Shopping mariage : la sélection Oheve',
+            // Shopping : réservé aux mariages, ne pas le promettre aux autres.
+            ...(isWedding(user?.event_type) ? ['Shopping mariage : la sélection Oheve'] : []),
             'Et bien plus…',
           ].map((f, i) => (
             <View key={i} style={s.row}>
@@ -87,7 +84,7 @@ export function PremiumGate({ feature, icon, children }: Props) {
 
         {/* Valeur réelle */}
         <View style={s.valueBox}>
-          {VALUE_ITEMS.map((v, i) => (
+          {premiumValueItems(user?.event_type).map((v, i) => (
             <View key={i} style={s.valueRow}>
               <ThemedText style={s.valueLabel}>{v.label}</ThemedText>
               <ThemedText style={s.valuePrice}>{v.price}</ThemedText>
@@ -96,7 +93,7 @@ export function PremiumGate({ feature, icon, children }: Props) {
           <View style={s.valueDivider} />
           <View style={s.valueRow}>
             <ThemedText style={s.totalStrikeLabel}>Total séparé</ThemedText>
-            <ThemedText style={s.totalStrike}>97 €</ThemedText>
+            <ThemedText style={s.totalStrike}>{PREMIUM_VALUE_TOTAL}</ThemedText>
           </View>
           <View style={s.valueRow}>
             <ThemedText style={s.todayLabel}>Oheve Premium</ThemedText>
@@ -107,7 +104,7 @@ export function PremiumGate({ feature, icon, children }: Props) {
         {/* CTA */}
         <Pressable style={s.cta} onPress={() => router.push('/(app)/premium' as never)}>
           <Ionicons name="heart" size={18} color="#fff" />
-          <ThemedText style={s.ctaTxt}>Créer mon mariage · {price}</ThemedText>
+          <ThemedText style={s.ctaTxt}>{texts.cta} · {price}</ThemedText>
         </Pressable>
 
         <View style={s.trustRow}>
@@ -177,5 +174,5 @@ const s = StyleSheet.create({
   ctaTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
 
   trustRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  trustTxt: { fontSize: 11, color: C.textLight, textAlign: 'center', flex: 1 },
+  trustTxt: { fontSize: 11, color: C.textLight, textAlign: 'center', flexShrink: 1 },
 });

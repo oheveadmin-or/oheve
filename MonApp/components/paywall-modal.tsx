@@ -2,7 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { C, RADIUS } from '@/constants/OheveTheme';
+import { C } from '@/constants/OheveTheme';
+import { useAuth } from '@/contexts/auth-context';
+import { isWedding, PREMIUM_VALUE_TOTAL, premiumTexts, premiumValueItems } from '@/lib/event-type';
 import { usePremiumPrice } from '@/lib/iap';
 import { PurchaseLegal } from './purchase-legal';
 import { ThemedText } from './themed-text';
@@ -12,30 +14,24 @@ type Props = {
   onClose: () => void;
 };
 
-const FEATURES = [
-  'Site de mariage personnalisé',
+const featuresFor = (eventType?: string | null) => [
+  `${premiumTexts(eventType).siteLabel} personnalisé`,
   'Faire-part numérique premium',
   'RSVP intelligent',
   'Gestion invités illimitée',
   'Plan de table interactif',
-  'Contribution mariage sécurisée',
+  premiumTexts(eventType).contribution,
   'Hébergements & infos pratiques',
   'Galerie photos',
   'QR Code invités',
-  'Liste de mariage',
-  'Support mariage juif',
-];
-
-const VALUE_ITEMS = [
-  { label: 'Site de mariage', price: '29 €' },
-  { label: 'Faire-part numérique', price: '19 €' },
-  { label: 'Plan de table', price: '19 €' },
-  { label: 'RSVP', price: '15 €' },
-  { label: 'Contribution sécurisée', price: '15 €' },
+  isWedding(eventType) ? 'Liste de mariage' : 'Liste de cadeaux',
+  premiumTexts(eventType).support,
 ];
 
 export function PaywallModal({ visible, onClose }: Props) {
   const price = usePremiumPrice();
+  const { user } = useAuth();
+  const texts = premiumTexts(user?.event_type);
   const handleBuy = () => {
     onClose();
     router.push('/(app)/premium');
@@ -53,12 +49,12 @@ export function PaywallModal({ visible, onClose }: Props) {
             <ThemedText style={s.badgeTxt}>OHEVE PREMIUM</ThemedText>
           </View>
 
-          <ThemedText style={s.title}>Tout ce dont vous avez besoin pour votre mariage</ThemedText>
+          <ThemedText style={s.title}>{texts.headline}</ThemedText>
           <ThemedText style={s.subtitle}>Une seule formule. Aucun abonnement. Aucun coût caché.</ThemedText>
 
           {/* Features */}
           <View style={s.features}>
-            {FEATURES.map((f, i) => (
+            {featuresFor(user?.event_type).map((f, i) => (
               <View key={i} style={s.featureRow}>
                 <Ionicons name="checkmark-circle" size={16} color={C.sauge} />
                 <ThemedText style={s.featureText}>{f}</ThemedText>
@@ -69,7 +65,7 @@ export function PaywallModal({ visible, onClose }: Props) {
           {/* Valeur réelle */}
           <View style={s.valueBox}>
             <ThemedText style={s.valueTitle}>Valeur réelle</ThemedText>
-            {VALUE_ITEMS.map((v, i) => (
+            {premiumValueItems(user?.event_type).map((v, i) => (
               <View key={i} style={s.valueRow}>
                 <ThemedText style={s.valueLabel}>{v.label}</ThemedText>
                 <ThemedText style={s.valuePrice}>{v.price}</ThemedText>
@@ -78,7 +74,7 @@ export function PaywallModal({ visible, onClose }: Props) {
             <View style={s.valueDivider} />
             <View style={s.valueRow}>
               <ThemedText style={s.valueTotalLabel}>Total</ThemedText>
-              <ThemedText style={s.valueTotalStrike}>97 €</ThemedText>
+              <ThemedText style={s.valueTotalStrike}>{PREMIUM_VALUE_TOTAL}</ThemedText>
             </View>
             <View style={s.valueRow}>
               <ThemedText style={s.valueTodayLabel}>Aujourd'hui</ThemedText>
@@ -89,7 +85,7 @@ export function PaywallModal({ visible, onClose }: Props) {
           {/* CTA */}
           <Pressable style={s.buyBtn} onPress={handleBuy}>
             <Ionicons name="heart" size={18} color="#fff" />
-            <ThemedText style={s.buyBtnTxt}>Créer mon mariage — {price}</ThemedText>
+            <ThemedText style={s.buyBtnTxt}>{texts.cta} — {price}</ThemedText>
           </Pressable>
 
           <Pressable style={s.cancelBtn} onPress={onClose}>
@@ -149,5 +145,5 @@ const s = StyleSheet.create({
   cancelBtn: { alignItems: 'center', paddingVertical: 8 },
   cancelTxt: { fontSize: 14, color: C.textLight },
   secureRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  secureTxt: { fontSize: 11, color: C.textLight, textAlign: 'center', flex: 1 },
+  secureTxt: { fontSize: 11, color: C.textLight, textAlign: 'center', flexShrink: 1 },
 });

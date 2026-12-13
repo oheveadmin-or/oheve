@@ -20,7 +20,7 @@ import { ThemedText } from '@/components/themed-text';
 import { C, RADIUS } from '@/constants/OheveTheme';
 import { API_ENDPOINTS } from '@/constants/config';
 import { useAuth } from '@/contexts/auth-context';
-import { sitePublicBase, siteTexts } from '@/lib/event-type';
+import { isWedding, sitePublicBase, siteTexts, withDe } from '@/lib/event-type';
 import {
   configureGuestsSync,
   getGuests,
@@ -199,7 +199,7 @@ export function InvitationSender({ slug, accessKey, coupleName, signature }: Pro
             </View>
             <View style={styles.previewMeta}>
               <ThemedText style={styles.previewTitle} numberOfLines={1}>{coupleName} — Invitation</ThemedText>
-              <ThemedText style={styles.previewDesc} numberOfLines={1}>Vous êtes invités {texts.invitedTo} {coupleName}.</ThemedText>
+              <ThemedText style={styles.previewDesc} numberOfLines={1}>Vous êtes invités {texts.invitedTo.replace(/ de$/, '')} {withDe(coupleName)}.</ThemedText>
               <ThemedText style={styles.previewDomain}>oheve.pages.dev</ThemedText>
             </View>
           </View>
@@ -295,7 +295,7 @@ export function InvitationSender({ slug, accessKey, coupleName, signature }: Pro
             <View style={styles.modalCard}>
               <ThemedText style={styles.sectionTitle}>Message d’invitation</ThemedText>
               <ThemedText style={styles.hint}>
-                {'{invité}'} = nom de l’invité · {'{lien}'} = lien de votre carte · {'{mariés}'} = votre signature
+                {'{invité}'} = nom de l’invité · {'{lien}'} = lien de votre carte · {isWedding(user?.event_type) ? '{mariés}' : '{famille}'} = votre signature
               </ThemedText>
               <ScrollView style={{ maxHeight: 360 }} keyboardShouldPersistTaps="handled">
                 <TextInput

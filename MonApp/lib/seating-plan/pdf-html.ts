@@ -103,7 +103,7 @@ function coverPage(data: SeatingPlanData): string {
     ${decoBar(180)}
 
     <div style="font-family:${TITLE};font-size:${name ? '46px' : '32px'};font-weight:700;color:${T.textDark};line-height:1.1;margin:22px 0 10px;">
-      ${name ? esc(name) : `<span style="color:${T.saugePale};">Noms des mariés</span>`}
+      ${name ? esc(name) : `<span style="color:${T.saugePale};">${wedding.eventLabel ? esc(wedding.eventLabel) : 'Noms des mariés'}</span>`}
     </div>
 
     ${wedding.date ? `<div style="font-family:${TITLE};font-style:italic;font-size:15px;color:${T.textMid};margin-bottom:4px;">${esc(wedding.date)}</div>` : ''}
@@ -178,7 +178,7 @@ function muralPages(data: SeatingPlanData): string {
     html += `<div class="page" style="padding:12mm 12mm 18mm;background:${T.ivoire};${tall ? 'min-height:297mm' : 'height:297mm;overflow:hidden'};position:relative;">
       ${corners()}
       <div style="text-align:center;margin-bottom:14px;">
-        <div style="font-size:7.5px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:${T.sauge};margin-bottom:8px;">Mariage</div>
+        <div style="font-size:7.5px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:${T.sauge};margin-bottom:8px;">${esc(wedding.eventLabel ?? 'Mariage')}</div>
         <div style="font-family:${TITLE};font-size:36px;font-weight:700;color:${T.textDark};line-height:1.1;">
           ${wedding.coupleName ? esc(wedding.coupleName) : '&nbsp;'}
         </div>
@@ -599,6 +599,7 @@ function panneauxPages(data: SeatingPlanData, _style: PdfCardStyle = 'elegant', 
       seats: t.seats,
       coupleName: wedding.coupleName || '',
       weddingTitle: wedding.weddingTitle || wedding.coupleName || '',
+      ...(wedding.eventLabel ? { eyebrow: `${wedding.eventLabel} de` } : {}),
     };
     return SITE ? renderSitePanel(args, SITE) : renderPanelPage(templateId, args);
   }).join('');
