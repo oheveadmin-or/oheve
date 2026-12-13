@@ -1,123 +1,122 @@
-# Resoumission App Store — Réponse au rejet du 16/07/2026
+# App Store Resubmission — Answer to the 07/16/2026 Rejection
 
-Apple a rejeté la version 1.0.1 pour 3 raisons. **Tout le code est corrigé** (voir §1).
-Il reste des actions manuelles dans App Store Connect + un rebuild EAS (voir §2 à §6).
+Apple rejected version 1.0.1 for 3 reasons. **All the code is fixed** (see §1).
+There are still manual actions in App Store Connect + an EAS rebuild (see §2 to §6).
 
 ---
 
-## 0-sexies. 🎁 Offre de lancement — 6 mois offerts aux 200 premiers prestataires
+## 0-sexies. 🎁 Launch offer — 6 free months for the first 200 vendors
 
-Décidée le 31/08/2026. L'essai de l'abonnement `com.oheve.wedding.presta.sub` passe de
-**3 mois** à **6 mois** pour les **200 premiers** prestataires qui activent leur espace ;
-au-delà, retour à 3 mois.
+Decided on 08/31/2026. The trial of the `com.oheve.wedding.presta.sub` subscription goes from
+**3 months** to **6 months** for the **first 200** vendors who activate their space;
+after that, back to 3 months.
 
-### Ce qui est fait dans le code (rien à faire de plus)
+### What is done in the code (nothing more to do)
 
-| Où | Quoi |
+| Where | What |
 |---|---|
-| [migrate.ts](backend/src/db/migrate.ts) | colonne `users.presta_founder_rank` (rang 1→200, unique) |
-| [prestataire-subscription](backend/src/prestataire-subscription/index.ts) | `FOUNDER_LIMIT=200`, `FOUNDER_TRIAL_DAYS=180`, attribution des places sous verrou **à la souscription réelle** (carte validée, pas à l'ouverture de l'écran), route **`GET /api/prestataire-subscription/offer`** |
-| [iap](backend/src/iap/index.ts) | la place fondateur est consommée aussi quand l'abonnement vient de l'App Store |
-| [presta-offer.ts](MonApp/lib/presta-offer.ts) | hook `usePrestaOffer()` : **aucun écran n'écrit « 6 mois » en dur**, tout vient du serveur |
-| écrans | abonnement, gestion d'abonnement, setup fiche, accueil presta, inscription, CGU |
+| [migrate.ts](backend/src/db/migrate.ts) | `users.presta_founder_rank` column (rank 1→200, unique) |
+| [prestataire-subscription](backend/src/prestataire-subscription/index.ts) | `FOUNDER_LIMIT=200`, `FOUNDER_TRIAL_DAYS=180`, spots assigned under lock **at the actual subscription** (card validated, not when the screen opens), route **`GET /api/prestataire-subscription/offer`** |
+| [iap](backend/src/iap/index.ts) | the founder spot is also used when the subscription comes from the App Store |
+| [presta-offer.ts](MonApp/lib/presta-offer.ts) | `usePrestaOffer()` hook: **no screen hardcodes "6 months"**, everything comes from the server |
+| screens | subscription, subscription management, profile setup, vendor home, sign-up, terms |
 
-Sur **Android / web (Stripe)** la durée est appliquée par le serveur : 180 jours si le
-compte a une place fondateur, 90 sinon. **Rien à configurer.**
+On **Android / web (Stripe)** the duration is applied by the server: 180 days if the
+account has a founder spot, 90 otherwise. **Nothing to configure.**
 
-Sur **iOS**, la durée réellement offerte est celle de **l'offre d'introduction StoreKit** :
-c'est Apple qui l'accorde, elle n'est pas modifiable par compte. Elle doit donc être
-passée à 6 mois dans App Store Connect — et ramenée à 3 mois quand les 200 places sont
-prises, sinon l'App Store continuera d'offrir 6 mois alors que l'app annonce 3.
+On **iOS**, the duration actually offered is the one of the **StoreKit introductory offer**:
+Apple grants it, and it cannot be changed per account. It must therefore be
+set to 6 months in App Store Connect — and set back to 3 months when the 200 spots are
+taken, otherwise the App Store will keep offering 6 months while the app announces 3.
 
-### 🍎 À faire dans App Store Connect — AVANT que le nouveau build soit publié
+### 🍎 To do in App Store Connect — BEFORE the new build is published
 
-| # | Où | Quoi |
+| # | Where | What |
 |---|---|---|
-| 1 | **Monétisation → Abonnements** → groupe → `com.oheve.wedding.presta.sub` → **Offres d'introduction** | L'offre « essai gratuit 3 mois » en cours **n'est pas modifiable** : lui donner une **date de fin** (aujourd'hui), puis **créer une nouvelle offre** qui démarre le lendemain — type **Essai gratuit**, durée **6 mois**, **tous les pays/régions**, clients éligibles **Nouveaux abonnés**. |
-| 2 | Même écran → **Localisations (français)** | Description de l'abonnement : remplacer « 3 mois offerts » par « **6 premiers mois offerts pour les 200 premiers prestataires inscrits, puis 39,99 €/mois** ». Le nom d'affichage ne change pas (« Oheve Prestataire — Abonnement mensuel »). |
-| 3 | Même écran → **Capture d'écran de review** | Si la capture montre « 3 mois offerts », en remettre une prise sur le nouveau build (l'écran affiche maintenant « 6 mois offerts »). |
-| 4 | **Version 1.0.x → Description / Texte promotionnel (FR)** | Toute mention de « 3 mois offerts » → « 6 mois offerts (offre de lancement, 200 premiers prestataires) ». |
-| 5 | **Version → Notes pour la review** | Ajouter : « L'abonnement prestataire bénéficie d'une offre de lancement : 6 mois d'essai gratuit (offre d'introduction StoreKit) pour les 200 premiers prestataires. Les écrans d'achat affichent la durée renvoyée par le serveur. » |
-| 6 | **Nouveau build** | Uploader le build EAS puis l'attacher à la version. |
+| 1 | **Monetization → Subscriptions** → group → `com.oheve.wedding.presta.sub` → **Introductory Offers** | The current "3-month free trial" offer **cannot be edited**: give it an **end date** (today), then **create a new offer** starting the next day — type **Free trial**, duration **6 months**, **all countries/regions**, eligible customers **New subscribers**. |
+| 2 | Same screen → **Localizations (French)** | Subscription description: replace "3 mois offerts" with "**6 premiers mois offerts pour les 200 premiers prestataires inscrits, puis 39,99 €/mois**" (first 6 months free for the first 200 vendors, then €39.99/month). The display name doesn't change ("Oheve Prestataire — Abonnement mensuel"). |
+| 3 | Same screen → **Review screenshot** | If the screenshot shows "3 mois offerts", replace it with one taken on the new build (the screen now shows "6 mois offerts"). |
+| 4 | **Version 1.0.x → Description / Promotional text (FR)** | Any mention of "3 mois offerts" → "6 mois offerts (offre de lancement, 200 premiers prestataires)". |
+| 5 | **Version → Review notes** | Add: "The vendor subscription has a launch offer: a 6-month free trial (StoreKit introductory offer) for the first 200 vendors. The purchase screens show the duration returned by the server." |
+| 6 | **New build** | Upload the EAS build, then attach it to the version. |
 
-⚠️ **Ordre important** : l'offre d'introduction 6 mois (#1) doit être **active** au moment
-où le build est examiné/publié. Si l'app annonce 6 mois et que l'App Store en offre 3,
-c'est un rejet **3.1.2** (informations d'achat trompeuses) quasi assuré.
+⚠️ **Order matters**: the 6-month introductory offer (#1) must be **active** when
+the build is reviewed/published. If the app announces 6 months and the App Store offers 3,
+a **3.1.2** rejection (misleading purchase information) is almost certain.
 
-### Quand les 200 places sont prises
+### When the 200 spots are taken
 
-Le compteur est lisible publiquement (aucune connexion) :
+The counter can be read publicly (no sign-in):
 
 ```bash
 curl -s https://oheve-production.up.railway.app/api/prestataire-subscription/offer
 ```
 
-`founder_remaining` tombe à 0 → l'app repasse d'elle-même à « 3 mois offerts » et masque
-la bannière de lancement. Il reste alors **une seule action manuelle** : dans App Store
-Connect, donner une date de fin à l'offre d'introduction 6 mois et en créer une de
-**3 mois** à la suite (mêmes étapes que #1 ci-dessus).
+`founder_remaining` drops to 0 → the app switches back to "3 mois offerts" by itself and hides
+the launch banner. Only **one manual action** remains: in App Store
+Connect, give the 6-month introductory offer an end date and create a
+**3-month** one right after (same steps as #1 above).
 
 ---
 
-## 0-quinquies. 🔴 REJET du 04/08/2026 (build 21) — 2.1(b) achats introuvables + 2.1 PassKit
+## 0-quinquies. 🔴 REJECTION of 08/04/2026 (build 21) — 2.1(b) purchases not found + 2.1 PassKit
 
-> « we cannot locate the In-App Purchases, such as oheve prestataire, within the app »
-> « The app binary includes the PassKit framework … we were unable to verify any
-> integration of Apple Pay »
-> Testé sur **iPad Air 11-inch (M3)**, version **1.0 (21)**.
+> "we cannot locate the In-App Purchases, such as oheve prestataire, within the app"
+> "The app binary includes the PassKit framework … we were unable to verify any
+> integration of Apple Pay"
+> Tested on **iPad Air 11-inch (M3)**, version **1.0 (21)**.
 
-### Pourquoi le reviewer n'a rien trouvé — **PAS un bug de code**
+### Why the reviewer found nothing — **NOT a code bug**
 
-1. **L'abonnement prestataire est invisible depuis le compte démo.** Le compte
-   `oheveadmin+applereview@gmail.com` est un compte **futurs mariés** : l'écran
-   d'abonnement 39,99 €/mois n'existe que côté **prestataire**. Et le reviewer ne peut pas
-   créer un compte prestataire lui-même : l'inscription exige un **code OTP envoyé par
-   e-mail** ([register.tsx](MonApp/app/(auth)/register.tsx:73)), qu'il ne recevra jamais.
-   → **Il faut fournir un 2e compte démo de rôle « Prestataire », sans abonnement actif.**
-2. **PassKit vient de `@stripe/stripe-react-native`** (dépendance du paiement carte
-   Android/web des prestataires). L'app **n'offre pas Apple Pay** sur iOS ; tout le
-   numérique passe par StoreKit. Il faut le **déclarer dans les Notes de review**.
-3. Un faux bouton « Apple Pay » subsistait dans un écran mort
-   ([payment-methods.tsx](MonApp/app/(app)/payment-methods.tsx)) : **supprimé**.
-4. 🔴 **L'écran d'abonnement était un cul-de-sac.** Après le setup de la fiche, aucun
-   retour, aucun « plus tard » — et si StoreKit ne renvoyait pas l'offre, le bouton
-   d'achat restait grisé : le prestataire (et le reviewer) était piégé. Ajout d'un
-   **« Plus tard »** sur les 3 variantes de l'écran, qui renvoie sur l'accueil
-   prestataire où la bannière non bloquante « Profil non visible → Activer » ramène
-   vers l'abonnement. **→ un rebuild (build 22) est donc nécessaire.**
-5. **L'abonnement était en statut « Refusé » dans ASC** (motif « Other ») : un IAP
-   refusé n'est **pas servi par StoreKit**, même en sandbox → l'app affichait « L'App
-   Store n'a pas pu charger l'offre » et le bouton grisé. C'est très probablement ce
-   que le reviewer a vu. Corrections ASC : capture de review remplacée (l'ancienne
-   montrait le **formulaire carte Stripe**, lecture 3.1.1 immédiate), nom d'affichage
-   et description localisés, remarques de review remplies, puis « Mettre à jour la
-   vérification ».
-6. **Prix corrigé partout : 39 € → 39,99 €** (app, CGU, guest-site, Stripe
-   `PRICE_CENTS` + nouveau `lookup_key`, les prix Stripe étant immuables).
+1. **The vendor subscription is invisible from the demo account.** The
+   `oheveadmin+applereview@gmail.com` account is a **couple** account: the
+   €39.99/month subscription screen only exists on the **vendor** side. And the reviewer cannot
+   create a vendor account themselves: sign-up requires a **one-time code sent by
+   email** ([register.tsx](MonApp/app/(auth)/register.tsx:73)), which they will never receive.
+   → **A 2nd demo account with the "Vendor" role, without an active subscription, must be provided.**
+2. **PassKit comes from `@stripe/stripe-react-native`** (dependency of the vendors' Android/web
+   card payment). The app **does not offer Apple Pay** on iOS; all
+   digital purchases go through StoreKit. This must be **declared in the Review Notes**.
+3. A fake "Apple Pay" button remained in a dead screen
+   ([payment-methods.tsx](MonApp/app/(app)/payment-methods.tsx)): **removed**.
+4. 🔴 **The subscription screen was a dead end.** After the profile setup, there was no
+   way back, no "later" — and if StoreKit didn't return the offer, the purchase button
+   stayed greyed out: the vendor (and the reviewer) was trapped. Added a
+   **"Plus tard" (Later)** on the 3 variants of the screen, which goes back to the vendor
+   home where the non-blocking banner "Profile not visible → Activate" leads back
+   to the subscription. **→ a rebuild (build 22) is therefore required.**
+5. **The subscription had the "Rejected" status in ASC** (reason "Other"): a rejected IAP
+   is **not served by StoreKit**, even in sandbox → the app showed "The App
+   Store could not load the offer" and the greyed-out button. This is most likely what
+   the reviewer saw. ASC fixes: review screenshot replaced (the old one
+   showed the **Stripe card form**, an immediate 3.1.1 reading), localized display name
+   and description, review notes filled in, then "Update review".
+6. **Price fixed everywhere: €39 → €39.99** (app, terms, guest-site, Stripe
+   `PRICE_CENTS` + new `lookup_key`, since Stripe prices are immutable).
 
-### Chemins réels vers les achats (build 21, inchangés)
+### Actual paths to the purchases (build 21, unchanged)
 
-| Produit | Identifiant | Chemin dans l'app |
+| Product | Identifier | Path in the app |
 |---|---|---|
-| Premium futurs mariés (50 €, non consommable) | `com.oheve.wedding.couple.premium` | Compte futurs mariés → onglet **Profil** → carte **Oheve Premium** ([profile.tsx:689](MonApp/app/(app)/(tabs)/profile.tsx:689)) — ou **Plan de table** / **Site de mariage** → paywall → « Débloquer » |
-| Abonnement prestataire (39,99 €/mois, 6 mois offerts — offre de lancement) | `com.oheve.wedding.presta.sub` | Compte **prestataire** → onglet **Profil** → **« Mon abonnement Oheve »** → « S'abonner » ([profile.tsx:551](MonApp/app/(app)/(tabs)/profile.tsx:551)) — ou bannière de l'accueil prestataire |
+| Couple Premium (€50, non-consumable) | `com.oheve.wedding.couple.premium` | Couple account → **Profil** tab → **Oheve Premium** card ([profile.tsx:689](MonApp/app/(app)/(tabs)/profile.tsx:689)) — or **Plan de table** / **Site de mariage** → paywall → "Débloquer" (Unlock) |
+| Vendor subscription (€39.99/month, 6 months free — launch offer) | `com.oheve.wedding.presta.sub` | **Vendor** account → **Profil** tab → **"Mon abonnement Oheve"** → "S'abonner" (Subscribe) ([profile.tsx:551](MonApp/app/(app)/(tabs)/profile.tsx:551)) — or vendor home banner |
 
-Aucune restriction de storefront ni de device. iOS = StoreKit uniquement ; le formulaire
-carte Stripe n'est rendu que si `Platform.OS !== 'ios'`
+No storefront or device restriction. iOS = StoreKit only; the Stripe card
+form is only rendered if `Platform.OS !== 'ios'`
 ([subscribe.tsx:465](MonApp/app/(app)/prestataire/subscribe.tsx:465)).
 
-### À FAIRE avant de répondre ⚠️
+### TO DO before replying ⚠️
 
 | # | Action |
 |---|---|
-| 1 | **Créer le compte démo prestataire** dans l'app (rôle Prestataire, fiche remplie, **sans abonnement actif**) avec une adresse que tu contrôles, ex. `oheveadmin+applepresta@gmail.com`, et noter le mot de passe. |
-| 2 | **Vérifier le contrat « Applications payantes »** (ASC → Entreprise → Contrats) : statut **Actif**. C'était déjà la cause du « SKU not found » en sandbox. |
-| 3 | **Rattacher les 3 éléments IAP à la version 1.0** dans ASC (ils sont en statut « Rejeté » → les re-soumettre **avec** la version, sinon ils restent hors review). |
-| 4 | **Notes de review** : coller les 2 comptes démo + les chemins + la phrase PassKit (§ ci-dessous). |
-| 5 | **Build 22** (`eas build -p ios --profile production` puis `eas submit -p ios --latest`) : il embarque le « Plus tard », la suppression du faux Apple Pay et le prix 39,99 €. |
-| 6 | Répondre dans ASC avec le message anglais ci-dessous. |
+| 1 | **Create the vendor demo account** in the app (Vendor role, profile filled in, **no active subscription**) with an address you control, e.g. `oheveadmin+applepresta@gmail.com`, and note the password. |
+| 2 | **Check the "Paid Applications" agreement** (ASC → Business → Agreements): status **Active**. It was already the cause of "SKU not found" in sandbox. |
+| 3 | **Attach the 3 IAP items to version 1.0** in ASC (they have the "Rejected" status → resubmit them **with** the version, otherwise they stay out of review). |
+| 4 | **Review notes**: paste the 2 demo accounts + the paths + the PassKit sentence (§ below). |
+| 5 | **Build 22** (`eas build -p ios --profile production` then `eas submit -p ios --latest`): it includes the "Plus tard", the removal of the fake Apple Pay and the €39.99 price. |
+| 6 | Reply in ASC with the English message below. |
 
-### Notes de review à coller dans ASC
+### Review notes to paste in ASC
 
 ```
 DEMO ACCOUNTS
@@ -142,7 +141,7 @@ All digital content and subscriptions are sold exclusively through StoreKit
 in-app purchases.
 ```
 
-### Réponse à coller dans ASC (« Répondre à l'équipe de vérification »)
+### Reply to paste in ASC ("Reply to App Review")
 
 ```
 Hello,
@@ -213,76 +212,76 @@ Oday Attia — Oheve
 
 ---
 
-## 0-quater. 🔴 REJET du 29/07/2026 (build 20) — Guideline 3.1.2(c) : infos d'abonnement manquantes
+## 0-quater. 🔴 REJECTION of 07/29/2026 (build 20) — Guideline 3.1.2(c): missing subscription information
 
-> « The following information needs to be included within the app: a functional link to
-> the Terms of Use (EULA) and a functional link to the privacy policy. »
-> Testé sur **iPad Air 11-inch (M3)**, version **1.0 (20)**.
+> "The following information needs to be included within the app: a functional link to
+> the Terms of Use (EULA) and a functional link to the privacy policy."
+> Tested on **iPad Air 11-inch (M3)**, version **1.0 (20)**.
 
-### Pourquoi ce rejet alors que les liens existaient déjà dans le build 20 ?
+### Why this rejection when the links already existed in build 20?
 
-Trois raisons cumulées — les trois sont corrigées :
+Three combined reasons — all three are fixed:
 
-1. **Les liens n'étaient que sur 2 écrans** (`premium.tsx` et `prestataire/subscribe.tsx`),
-   tout en bas, en petit. Le reviewer arrive avec le **compte de démonstration (futurs
-   mariés)** : les écrans qu'il voit en premier — la **modale paywall** (plan de table,
-   site mariage…) et l'écran **PremiumGate** — n'avaient **aucun lien**. C'est le point
-   que le client avait repéré : « ce n'est pas dans le compte client ».
-2. **Il manquait le détail de l'offre.** Apple n'exige pas seulement les 2 liens, mais
-   aussi, sur l'écran d'achat : **le titre de l'offre**, **sa durée** et **son prix**.
-3. **Les liens partaient vers Safari** (`https://oheve.pages.dev/cgu`). Un lien externe
-   peut échouer ou s'ouvrir hors de l'app pendant la review. Ils ouvrent désormais les
-   **écrans internes** de l'app (CGU + confidentialité), qui ne peuvent pas échouer.
+1. **The links were only on 2 screens** (`premium.tsx` and `prestataire/subscribe.tsx`),
+   at the very bottom, in small print. The reviewer arrives with the **demo account (couple)**:
+   the screens they see first — the **paywall modal** (seating plan, wedding website…) and the
+   **PremiumGate** screen — had **no link**. This is the point the client had spotted:
+   "it's not in the customer account".
+2. **The offer details were missing.** Apple doesn't only require the 2 links, but
+   also, on the purchase screen: **the offer title**, **its duration** and **its price**.
+3. **The links opened Safari** (`https://oheve.pages.dev/cgu`). An external link
+   can fail or open outside the app during review. They now open the app's
+   **internal screens** (Terms + Privacy), which cannot fail.
 
-Et surtout : **le point b) du §0 (métadonnées App Store Connect) n'a jamais été fait**.
-Apple redemande explicitement le lien EULA dans la **description** ou le champ **EULA**
-d'App Store Connect. Tant que ce n'est pas fait, le rejet 3.1.2 revient même avec une
-app parfaite. → voir le tableau ci-dessous.
+And above all: **point b) of §0 (App Store Connect metadata) was never done**.
+Apple explicitly asks again for the EULA link in the **description** or the **EULA** field
+of App Store Connect. As long as this isn't done, the 3.1.2 rejection comes back even with a
+perfect app. → see the table below.
 
-### a) Corrections code livrées (fait ✅ — nécessite un rebuild EAS)
+### a) Code fixes delivered (done ✅ — requires an EAS rebuild)
 
-Nouveau composant partagé `MonApp/components/purchase-legal.tsx` qui affiche, en clair :
+New shared component `MonApp/components/purchase-legal.tsx` that clearly shows:
 
-| Ligne | Contenu |
+| Line | Content |
 |---|---|
-| Offre | « Oheve Prestataire — Abonnement mensuel » / « Oheve Premium » |
-| Durée | « 1 mois, renouvelé automatiquement » / « Achat unique » |
-| Prix | « 39,99 € / mois » (prix réel Apple) / « 50 € TTC, une seule fois » |
-| Mention | renouvellement auto, résiliation 24 h avant, Réglages → Abonnements |
-| Liens | **Conditions d'utilisation (EULA)** · **Politique de confidentialité** (écrans internes) |
+| Offer | "Oheve Prestataire — Abonnement mensuel" / "Oheve Premium" |
+| Duration | "1 month, auto-renewing" / "One-time purchase" |
+| Price | "€39.99 / month" (actual Apple price) / "€50 incl. VAT, one time" |
+| Notice | auto-renewal, cancel 24 h before, Settings → Subscriptions |
+| Links | **Terms of Use (EULA)** · **Privacy Policy** (internal screens) |
 
-Ce bloc est maintenant présent sur **tous** les écrans où quelque chose se vend :
+This block is now present on **every** screen where something is sold:
 
-- `components/paywall-modal.tsx` (modale premium des futurs mariés) — **nouveau**
-- `components/premium-gate.tsx` (écran de blocage d'une fonctionnalité) — **nouveau**
-- `app/(app)/premium.tsx` (achat Premium 50 €)
-- `app/(app)/prestataire/subscribe.tsx` (abonnement 39,99 €/mois)
-- `app/(app)/prestataire/manage-subscription.tsx` (« Mon abonnement ») — **nouveau**
-- `app/(app)/subscription.tsx` (formules Boutique) — liens ajoutés + **vente désactivée
-  sur iOS** (elle activait un abonnement sans passer par l'In-App Purchase : rejet
-  3.1.1 assuré si le reviewer tombait dessus)
+- `components/paywall-modal.tsx` (couple premium modal) — **new**
+- `components/premium-gate.tsx` (feature lock screen) — **new**
+- `app/(app)/premium.tsx` (€50 Premium purchase)
+- `app/(app)/prestataire/subscribe.tsx` (€39.99/month subscription)
+- `app/(app)/prestataire/manage-subscription.tsx` ("My subscription") — **new**
+- `app/(app)/subscription.tsx` (Shop plans) — links added + **sale disabled
+  on iOS** (it activated a subscription without going through In-App Purchase: a guaranteed
+  3.1.1 rejection if the reviewer landed on it)
 
-Autres corrections :
+Other fixes:
 
-- **CGU réécrites** (`app/(app)/cgu.tsx` + `guest-site/src/legal/LegalPages.tsx`) : elles
-  disent désormais explicitement qu'elles valent **EULA**, et détaillent prix, durée,
-  renouvellement automatique, résiliation 24 h, essai gratuit perdu, remboursements Apple.
-- **Liens CGU + confidentialité ajoutés dans le menu Paramètres du compte prestataire**
-  (ils n'existaient que dans l'onglet Réglages des futurs mariés).
-- Écrans CGU et Confidentialité : ajout de la **safe area** en haut (titre plus collé au
-  haut de l'écran sur iPad).
+- **Terms rewritten** (`app/(app)/cgu.tsx` + `guest-site/src/legal/LegalPages.tsx`): they
+  now explicitly state that they serve as the **EULA**, and detail price, duration,
+  auto-renewal, cancellation 24 h before, forfeited free trial, Apple refunds.
+- **Terms + privacy links added to the vendor account Settings menu**
+  (they only existed in the couple's Settings tab).
+- Terms and Privacy screens: added the top **safe area** (title too close to the
+  top of the screen on iPad).
 
-### b) App Store Connect — À FAIRE (c'est le point bloquant) ⚠️
+### b) App Store Connect — TO DO (this is the blocking point) ⚠️
 
-| # | Où | Ce qu'il faut faire |
+| # | Where | What to do |
 |---|---|---|
-| 1 | **Informations sur l'app → URL de politique de confidentialité** | `https://oheve.pages.dev/privacy` |
-| 2 | **Informations sur l'app → Contrat de licence utilisateur final (EULA)** | Coller l'URL `https://oheve.pages.dev/cgu` (ou le texte complet des CGU). Si le champ est vide, Apple applique son EULA standard — mais ici il faut le remplir. |
-| 3 | **Version 1.0 (ou 1.0.1) → Description** | Ajouter les 2 liens **en toutes lettres à la fin** (voir le texte à coller ci-dessous). C'est ce que cherche le contrôle d'Apple. |
-| 4 | **Monétisation → Abonnements → `com.oheve.wedding.presta.sub`** | Nom d'affichage FR = **« Oheve Prestataire — Abonnement mensuel »**, durée **1 mois**, prix **39,99 €**, offre d'introduction **6 mois offerts** (voir §0-sexies), description FR remplie, capture d'écran de review. |
-| 5 | **Informations sur la review → Notes** | Coller les identifiants du compte démo + la phrase indiquant où trouver les liens dans l'app (voir ci-dessous). |
+| 1 | **App Information → Privacy Policy URL** | `https://oheve.pages.dev/privacy` |
+| 2 | **App Information → End User License Agreement (EULA)** | Paste the URL `https://oheve.pages.dev/cgu` (or the full text of the terms). If the field is empty, Apple applies its standard EULA — but here it must be filled in. |
+| 3 | **Version 1.0 (or 1.0.1) → Description** | Add the 2 links **written out in full at the end** (see the text to paste below). This is what Apple's check looks for. |
+| 4 | **Monetization → Subscriptions → `com.oheve.wedding.presta.sub`** | FR display name = **"Oheve Prestataire — Abonnement mensuel"**, duration **1 month**, price **€39.99**, introductory offer **6 free months** (see §0-sexies), FR description filled in, review screenshot. |
+| 5 | **Review Information → Notes** | Paste the demo account credentials + the sentence explaining where to find the links in the app (see below). |
 
-**Texte à ajouter à la fin de la description de l'app :**
+**Text to add at the end of the app description (French, as published):**
 
 ```
 Oheve Premium (futurs mariés) : achat unique de 50 €, accès illimité, sans abonnement.
@@ -295,7 +294,9 @@ Conditions d'utilisation (EULA) : https://oheve.pages.dev/cgu
 Politique de confidentialité : https://oheve.pages.dev/privacy
 ```
 
-**Texte à ajouter dans les Notes pour la review :**
+_English translation: "Oheve Premium (couples): one-time purchase of €50, unlimited access, no subscription. Oheve Prestataire: subscription of €39.99/month, 1-month duration automatically renewable, first 6 months free (launch offer, first 200 vendors). Payment is charged to the Apple account when the purchase is confirmed. The subscription renews automatically unless cancelled at least 24 h before the end of the current period, in Settings → your name → Subscriptions. Terms of Use (EULA): https://oheve.pages.dev/cgu — Privacy Policy: https://oheve.pages.dev/privacy"_
+
+**Text to add to the Review Notes:**
 
 ```
 Where to find the required subscription information inside the app:
@@ -308,22 +309,22 @@ Where to find the required subscription information inside the app:
    auto-renewal disclosure and both legal links.
 ```
 
-### c) Enregistrement d'écran demandé par Apple
+### c) Screen recording requested by Apple
 
-Apple écrit : *« reply to this message with a screen recording to confirm »*. Une fois le
-nouveau build accepté en TestFlight, filmer (iPhone : Réglages → Centre de contrôle →
-Enregistrement de l'écran), **30 secondes suffisent** :
+Apple writes: *"reply to this message with a screen recording to confirm"*. Once the
+new build is accepted in TestFlight, record (iPhone: Settings → Control Center →
+Screen Recording), **30 seconds is enough**:
 
-1. Ouvrir l'app, se connecter avec le compte démo.
-2. Ouvrir « Plan de table » (ou « Site de mariage ») → la fiche Premium s'affiche.
-3. **Scroller jusqu'au bloc « DÉTAIL DE L'OFFRE »** : montrer titre, durée, prix.
-4. **Taper « Conditions d'utilisation (EULA) »** → la page s'ouvre → revenir.
-5. **Taper « Politique de confidentialité »** → la page s'ouvre → revenir.
-6. Aller sur l'écran d'abonnement prestataire et refaire les points 3 à 5.
+1. Open the app, sign in with the demo account.
+2. Open "Plan de table" (or "Site de mariage") → the Premium sheet appears.
+3. **Scroll down to the "DÉTAIL DE L'OFFRE" (offer details) block**: show title, duration, price.
+4. **Tap "Conditions d'utilisation (EULA)"** → the page opens → go back.
+5. **Tap "Politique de confidentialité"** → the page opens → go back.
+6. Go to the vendor subscription screen and repeat steps 3 to 5.
 
-Envoyer la vidéo en réponse au message dans App Store Connect (bouton de pièce jointe).
+Send the video as a reply to the message in App Store Connect (attachment button).
 
-### d) Réponse à coller dans App Store Connect
+### d) Reply to paste in App Store Connect
 
 ```
 Hello,
@@ -361,186 +362,184 @@ The Oheve team
 
 ---
 
-## 0-ter. 🔴 REJET du 27/07/2026 (build 19) — Guideline 2.1(b) : « SKU not found » à l'achat
+## 0-ter. 🔴 REJECTION of 07/27/2026 (build 19) — Guideline 2.1(b): "SKU not found" on purchase
 
-> Capture du reviewer : boîte de dialogue **« Achat impossible — SKU not found »**
-> sur l'écran Premium. Même symptôme sur l'abonnement prestataire.
-> Testé sur iPad Air 11-inch (M3), iPadOS 26.5.2.
+> Reviewer screenshot: dialog **"Purchase impossible — SKU not found"**
+> on the Premium screen. Same symptom on the vendor subscription.
+> Tested on iPad Air 11-inch (M3), iPadOS 26.5.2.
 
-### Ce que veut dire exactement « SKU not found »
+### What "SKU not found" means exactly
 
-C'est **StoreKit** (Apple) qui répond à l'app : *« l'identifiant de produit que tu me
-demandes n'existe pas / n'est pas disponible pour ce compte »*. L'app a bien réussi à se
-connecter à l'App Store (sinon on aurait eu « App Store indisponible »), elle a demandé
-`com.oheve.wedding.couple.premium`, et **Apple a renvoyé une liste vide**.
+It is **StoreKit** (Apple) answering the app: *"the product identifier you are asking
+for doesn't exist / isn't available for this account"*. The app did connect to
+the App Store (otherwise we would have had "App Store unavailable"), it requested
+`com.oheve.wedding.couple.premium`, and **Apple returned an empty list**.
 
-Autrement dit : le code appelle correctement StoreKit ; c'est **la fiche produit côté
-App Store Connect qui n'est pas dans un état livrable**. Les 3 causes possibles, par
-ordre de fréquence :
+In other words: the code calls StoreKit correctly; it is **the product page on the
+App Store Connect side that is not in a deliverable state**. The 3 possible causes, by
+order of frequency:
 
-1. **L'accord « Applications payantes » (Paid Apps) n'est pas ACTIF** — Apple le
-   mentionne d'ailleurs dans son message. Tant qu'il est « en attente » (ou que les
-   infos bancaires/fiscales sont incomplètes), **aucun** produit n'est renvoyé, même en
-   sandbox. → C'est la cause n°1 quand les DEUX produits échouent en même temps, ce qui
-   est le cas ici.
-2. **Le produit n'est pas à l'état « Prêt à envoyer »** (statut *Métadonnées manquantes* :
-   pas de prix, pas de localisation FR, ou **pas de capture d'écran de review**).
-   Un produit en « Métadonnées manquantes » n'est PAS renvoyé par StoreKit.
-3. **L'identifiant ne correspond pas au caractère près** à celui du code, ou le produit a
-   été créé sous une autre app / un autre bundle ID.
+1. **The "Paid Applications" agreement is not ACTIVE** — Apple
+   mentions it in its message. As long as it is "pending" (or the
+   bank/tax information is incomplete), **no** product is returned, even in
+   sandbox. → This is cause #1 when BOTH products fail at the same time, which
+   is the case here.
+2. **The product is not in the "Ready to Submit" state** (status *Missing Metadata*:
+   no price, no FR localization, or **no review screenshot**).
+   A product in "Missing Metadata" is NOT returned by StoreKit.
+3. **The identifier doesn't match the code character for character**, or the product was
+   created under another app / another bundle ID.
 
-### Vérification à faire dans App Store Connect (5 min, dans cet ordre)
+### Check to do in App Store Connect (5 min, in this order)
 
-| # | Où | Ce qui doit être vrai |
+| # | Where | What must be true |
 |---|---|---|
-| 1 | **Entreprise → Accords, taxes et opérations bancaires** | Ligne « Applications payantes » = **Actif** (pas « En attente »). Coordonnées **bancaires** + **fiscales** (formulaires US) complétées. |
-| 2 | App Oheve → **Monétisation → Achats intégrés** | Un produit **Non consommable**, ID **exactement** `com.oheve.wedding.couple.premium`, statut **« Prêt à envoyer »**, prix 50 €, localisation FR remplie, **capture d'écran de review** ajoutée. |
-| 3 | App Oheve → **Monétisation → Abonnements** | Groupe créé, abonnement ID **exactement** `com.oheve.wedding.presta.sub`, statut **« Prêt à envoyer »**, durée 1 mois, prix 39,99 €, offre d'introduction *essai gratuit 6 mois* (voir §0-sexies), localisation FR, capture d'écran. |
-| 4 | Page de la **version 1.0 (build 20)** | Section « Achats intégrés et abonnements » → **les 2 produits sont cochés/rattachés à la version**. Le tout premier IAP doit être soumis EN MÊME TEMPS que la version. |
-| 5 | Chaque produit | **Disponibilité** : tous les pays (au minimum la France + les États-Unis, le reviewer teste souvent depuis un compte US). |
+| 1 | **Business → Agreements, Tax, and Banking** | "Paid Applications" line = **Active** (not "Pending"). **Bank** + **tax** details (US forms) completed. |
+| 2 | Oheve app → **Monetization → In-App Purchases** | A **Non-Consumable** product, ID **exactly** `com.oheve.wedding.couple.premium`, status **"Ready to Submit"**, price €50, FR localization filled in, **review screenshot** added. |
+| 3 | Oheve app → **Monetization → Subscriptions** | Group created, subscription ID **exactly** `com.oheve.wedding.presta.sub`, status **"Ready to Submit"**, duration 1 month, price €39.99, introductory offer *6-month free trial* (see §0-sexies), FR localization, screenshot. |
+| 4 | **Version 1.0 (build 20)** page | "In-App Purchases and Subscriptions" section → **both products are checked/attached to the version**. The very first IAP must be submitted AT THE SAME TIME as the version. |
+| 5 | Each product | **Availability**: all countries (at least France + the United States, the reviewer often tests from a US account). |
 
-> ⚠️ Le détail des champs à remplir est en **§2** de ce document.
-> Tant que ces 5 points ne sont pas verts, **aucun build ne peut passer** : le code ne
-> peut pas vendre un produit qu'Apple ne publie pas.
+> ⚠️ The details of the fields to fill in are in **§2** of this document.
+> As long as these 5 points are not green, **no build can pass**: the code
+> cannot sell a product that Apple doesn't publish.
 
-### Corrections code livrées dans le build 20 (fait ✅)
+### Code fixes delivered in build 20 (done ✅)
 
-Le code ne pouvait pas créer le produit à la place d'Apple, mais il ne devait pas non
-plus afficher une erreur technique. Corrigé dans `MonApp/lib/iap.ts`,
-`MonApp/app/(app)/premium.tsx` et `MonApp/app/(app)/prestataire/subscribe.tsx` :
+The code couldn't create the product in Apple's place, but it also shouldn't
+show a technical error. Fixed in `MonApp/lib/iap.ts`,
+`MonApp/app/(app)/premium.tsx` and `MonApp/app/(app)/prestataire/subscribe.tsx`:
 
-- **Chargement du produit avec 4 réessais** (0,7 s → 2,1 s de délai croissant).
-  StoreKit renvoie fréquemment une liste vide au tout premier appel après le lancement
-  de l'app, en particulier en sandbox : c'est très probablement ce qui s'est passé chez
-  le reviewer si la config ASC est bonne.
-- **Le bouton d'achat reste désactivé tant qu'Apple n'a pas renvoyé le produit** : on ne
-  déclenche plus jamais un achat sur un SKU inconnu → l'erreur « SKU not found » ne peut
-  plus apparaître.
-- **Message clair + bouton « Réessayer »** si l'offre ne charge pas, au lieu de la boîte
-  de dialogue technique.
-- **Prix affiché = prix réel Apple** (plus de « 50 € » codé en dur quand le produit n'est
-  pas chargé).
-- **Tous les codes d'erreur StoreKit traduits en français** (`describeIapError`).
+- **Product loading with 4 retries** (0.7 s → 2.1 s increasing delay).
+  StoreKit often returns an empty list on the very first call after the app
+  launches, especially in sandbox: this is most likely what happened to
+  the reviewer if the ASC configuration is correct.
+- **The purchase button stays disabled until Apple has returned the product**: a purchase
+  is never triggered on an unknown SKU anymore → the "SKU not found" error can no
+  longer appear.
+- **Clear message + "Retry" button** if the offer doesn't load, instead of the technical
+  dialog.
+- **Displayed price = actual Apple price** (no more hardcoded "€50" when the product is
+  not loaded).
+- **All StoreKit error codes translated into French** (`describeIapError`).
 
-### Réponse à coller dans App Store Connect
+### Reply to paste in App Store Connect
 
 ```
-Bonjour,
+Hello,
 
-Merci pour votre retour concernant les achats intégrés (Guideline 2.1(b)).
+Thank you for your feedback regarding in-app purchases (Guideline 2.1(b)).
 
-Nous avons identifié et corrigé le problème :
+We have identified and fixed the problem:
 
-1. Configuration : nous avons vérifié et complété la configuration de nos
-   produits dans App Store Connect (accord « Applications payantes »,
-   métadonnées, captures d'écran, prix et disponibilité). Les deux produits
-   — l'achat unique « Oheve Premium » et l'abonnement « Espace Prestataire »
-   — sont désormais à l'état « Prêt à envoyer » et rattachés à cette version.
+1. Configuration: we have checked and completed the configuration of our
+   products in App Store Connect ("Paid Applications" agreement,
+   metadata, screenshots, price and availability). Both products
+   — the one-time purchase "Oheve Premium" and the "Espace Prestataire"
+   subscription — are now "Ready to Submit" and attached to this version.
 
-2. Application : cette nouvelle version charge les produits avec plusieurs
-   tentatives et n'affiche le bouton d'achat qu'une fois le produit renvoyé
-   par StoreKit. En cas d'indisponibilité temporaire de l'App Store, un
-   message clair et un bouton « Réessayer » sont affichés au lieu d'une
-   erreur technique.
+2. App: this new version loads the products with several attempts and
+   only shows the purchase button once the product has been returned
+   by StoreKit. If the App Store is temporarily unavailable, a clear
+   message and a "Retry" button are shown instead of a technical error.
 
-Nous avons testé les deux achats en sandbox : l'achat unique et
-l'abonnement se déroulent correctement, et « Restaurer mes achats »
-fonctionne également.
+We have tested both purchases in sandbox: the one-time purchase and the
+subscription work correctly, and "Restore purchases" also works.
 
-Merci pour votre temps.
+Thank you for your time.
 ```
 
 ---
 
-## 0-bis. ⚠️ DERNIER rejet du 26/07/2026 (build 17) — Guideline 2.1(a) : « erreur de connexion » au login
+## 0-bis. ⚠️ LATEST rejection of 07/26/2026 (build 17) — Guideline 2.1(a): "connection error" at login
 
-> « The login flow prompted a connection error message. »
-> Testé sur **iPad Air 11-inch (M3), iPadOS 26.5.2**, connexion internet active.
+> "The login flow prompted a connection error message."
+> Tested on **iPad Air 11-inch (M3), iPadOS 26.5.2**, active internet connection.
 
-### Diagnostic (fait ✅)
-- Backend Railway vérifié **opérationnel** au moment de l'analyse :
-  `/api/health` → 200, `/api/auth/connexion` → 401 (compte inconnu), `/api/auth/send-otp` → 200.
-- Le **compte démo `oheveadmin+applereview@gmail.com` existe toujours** (réponse
-  `WRONG_PASSWORD` = compte présent → il n'a PAS été supprimé par la vidéo).
-- Conclusion : l'« erreur de connexion » vue par Apple était **transitoire** — très
-  probablement un **cold start Railway** (1re requête après inactivité qui dépasse le
-  délai), ressenti comme une panne réseau. Le seul message possible dans le code venait
-  d'un `fetch` en échec/temporisation.
+### Diagnosis (done ✅)
+- Railway backend checked **operational** at the time of the analysis:
+  `/api/health` → 200, `/api/auth/connexion` → 401 (unknown account), `/api/auth/send-otp` → 200.
+- The **demo account `oheveadmin+applereview@gmail.com` still exists** (response
+  `WRONG_PASSWORD` = account present → it was NOT deleted by the video).
+- Conclusion: the "connection error" seen by Apple was **transient** — most
+  likely a **Railway cold start** (1st request after inactivity exceeding the
+  timeout), perceived as a network failure. The only possible message in the code came
+  from a failed/timed-out `fetch`.
 
-### Corrections code (fait ✅ — inclus dans le build 18)
-Tout le flux d'authentification est désormais **tolérant à un serveur lent** :
-- `services/auth/api.ts` → `request()` **réessaie automatiquement** (jusqu'à 3 tentatives,
-  backoff 0,8 s) sur erreur réseau, temporisation, et passerelle indisponible (502/503/504).
-  → une 1re requête lente n'affiche plus « erreur de connexion ».
-- `warmupServer()` : **réveil du serveur** (ping `/api/health`) dès l'écran d'accueil, pour
-  que la 1re connexion soit rapide même après une longue inactivité.
-- Toutes les requêtes d'auth passent maintenant par `request()` :
-  connexion (déjà OK), inscription (`register.tsx`), OTP (`verify-otp.tsx`),
+### Code fixes (done ✅ — included in build 18)
+The whole authentication flow is now **tolerant of a slow server**:
+- `services/auth/api.ts` → `request()` **retries automatically** (up to 3 attempts,
+  0.8 s backoff) on network error, timeout, and unavailable gateway (502/503/504).
+  → a slow 1st request no longer shows "connection error".
+- `warmupServer()`: **wakes up the server** (ping `/api/health`) from the home screen, so
+  that the 1st sign-in is fast even after a long period of inactivity.
+- All auth requests now go through `request()`:
+  sign-in (already OK), sign-up (`register.tsx`), OTP (`verify-otp.tsx`),
   Google/Apple (`use-social-auth.ts`).
 
-### Action manuelle IMPORTANTE ⚠️
-- **Vérifier que Railway est en « always-on »** (pas de mise en veille du service), sinon
-  le cold start peut se reproduire. Idéalement garder au moins 1 instance active.
-- **Recréer / confirmer le mot de passe du compte démo** `oheveadmin+applereview@gmail.com`
-  et le **coller dans les Notes App Review** (le reviewer en a besoin pour se connecter).
-- **Rebuild + resubmit** (build 18, `autoIncrement` s'en occupe) — voir §6.
+### IMPORTANT manual action ⚠️
+- **Check that Railway is "always-on"** (no service sleep), otherwise
+  the cold start can happen again. Ideally keep at least 1 instance active.
+- **Recreate / confirm the password of the demo account** `oheveadmin+applereview@gmail.com`
+  and **paste it in the App Review Notes** (the reviewer needs it to sign in).
+- **Rebuild + resubmit** (build 18, `autoIncrement` takes care of it) — see §6.
 
-### Réponse à coller dans App Store Connect (« Répondre à l'équipe de vérification »)
+### Reply to paste in App Store Connect ("Reply to App Review")
 
 ```
-Bonjour,
+Hello,
 
-Merci pour votre retour concernant l'erreur de connexion (Guideline 2.1(a)).
+Thank you for your feedback regarding the connection error (Guideline 2.1(a)).
 
-Après investigation, notre serveur était opérationnel ; l'erreur observée était
-transitoire (temps de réponse anormalement long à la première requête après une
-période d'inactivité), ce qui était affiché à tort comme une erreur réseau.
+After investigation, our server was operational; the error observed was
+transient (abnormally long response time on the first request after a
+period of inactivity), which was wrongly displayed as a network error.
 
-Nous avons corrigé ce comportement dans cette nouvelle version :
-- Les requêtes de connexion réessaient automatiquement en cas de réponse lente
-  ou de temporisation, au lieu d'afficher immédiatement une erreur.
-- Le serveur est « réveillé » dès l'écran d'accueil pour que la première
-  connexion soit rapide.
+We have fixed this behavior in this new version:
+- Sign-in requests automatically retry in case of a slow response
+  or a timeout, instead of immediately showing an error.
+- The server is "woken up" from the home screen so that the first
+  sign-in is fast.
 
-Nous avons testé le flux de connexion sur iPad et iPhone : il fonctionne
-correctement.
+We have tested the sign-in flow on iPad and iPhone: it works
+correctly.
 
-Compte de démonstration (email + mot de passe) :
-  E-mail : oheveadmin+applereview@gmail.com
-  Mot de passe : [MOT DE PASSE ICI]
+Demo account (email + password):
+  Email: oheveadmin+applereview@gmail.com
+  Password: [PASSWORD HERE]
 
-Étapes : écran d'accueil → « Connexion » → saisir l'e-mail et le mot de passe
-ci-dessus → « Se connecter ».
+Steps: home screen → "Connexion" → enter the email and password
+above → "Se connecter".
 
-Merci beaucoup pour votre temps.
+Thank you very much for your time.
 ```
 
 ---
 
-## 0. ⚠️ NOUVEAU rejet du 26/07/2026 — Guideline 3.1.2 (liens EULA / abonnement)
+## 0. ⚠️ NEW rejection of 07/26/2026 — Guideline 3.1.2 (EULA / subscription links)
 
-> « The submission offers auto-renewable subscriptions but does not include a
-> functional link to the Terms of Use (EULA) in the app's metadata. »
+> "The submission offers auto-renewable subscriptions but does not include a
+> functional link to the Terms of Use (EULA) in the app's metadata."
 
-Pour un abonnement auto-renouvelable (abonnement prestataire 39,99 €/mois), Apple exige
-des **liens fonctionnels vers les Conditions d'utilisation (EULA) ET la politique de
-confidentialité**, à la fois **dans l'app** (le binaire) **et dans les métadonnées**.
+For an auto-renewable subscription (vendor subscription €39.99/month), Apple requires
+**functional links to the Terms of Use (EULA) AND the privacy
+policy**, both **in the app** (the binary) **and in the metadata**.
 
-### a) Dans l'app — FAIT ✅ (rebuild EAS requis)
-Écran d'abonnement (`prestataire/subscribe.tsx`) et écran Premium (`premium.tsx`) :
-ajout d'un pied de page avec **« Conditions d'utilisation (EULA) »** →
-`https://oheve.pages.dev/cgu` et **« Politique de confidentialité »** →
-`https://oheve.pages.dev/privacy`, plus la mention claire du renouvellement
-automatique. URLs centralisées dans `constants/config.ts` (`LEGAL_URLS`).
+### a) In the app — DONE ✅ (EAS rebuild required)
+Subscription screen (`prestataire/subscribe.tsx`) and Premium screen (`premium.tsx`):
+added a footer with **"Conditions d'utilisation (EULA)"** →
+`https://oheve.pages.dev/cgu` and **"Politique de confidentialité"** →
+`https://oheve.pages.dev/privacy`, plus a clear auto-renewal notice.
+URLs centralized in `constants/config.ts` (`LEGAL_URLS`).
 
-### b) Métadonnées App Store Connect — À FAIRE ⚠️ (c'est le point qu'Apple a bloqué)
+### b) App Store Connect metadata — TO DO ⚠️ (this is the point Apple blocked)
 
-1. **App Store Connect → l'app → Informations sur l'app → Contrat de licence
-   utilisateur final (EULA)** : soit garder l'EULA standard d'Apple, soit coller
-   notre EULA personnalisé (contenu de `https://oheve.pages.dev/cgu`).
-2. **Description de l'app** (section « Description », version en cours) : ajouter en
-   bas les deux liens en toutes lettres — c'est ce que le contrôle automatique
-   d'Apple recherche :
+1. **App Store Connect → the app → App Information → End User License
+   Agreement (EULA)**: either keep Apple's standard EULA, or paste
+   our custom EULA (content of `https://oheve.pages.dev/cgu`).
+2. **App description** ("Description" section, current version): add at the
+   bottom the two links written out in full — this is what Apple's automatic check
+   looks for (French, as published):
 
    ```
    Conditions d'utilisation (EULA) : https://oheve.pages.dev/cgu
@@ -550,127 +549,129 @@ automatique. URLs centralisées dans `constants/config.ts` (`LEGAL_URLS`).
    renouvelle automatiquement sauf annulation au moins 24 h avant la fin de la
    période. Le renouvellement est géré dans Réglages → Abonnements.
    ```
-3. Vérifier aussi le champ **URL de politique de confidentialité** (Informations sur
-   l'app) = `https://oheve.pages.dev/privacy`.
 
-> Note pour la réponse au reviewer : « Nous avons ajouté les liens fonctionnels vers
-> les Conditions d'utilisation (EULA) et la politique de confidentialité, à la fois
-> sur l'écran d'abonnement de l'application et dans la description / le champ EULA
-> d'App Store Connect. »
+   _English translation: "Terms of Use (EULA): https://oheve.pages.dev/cgu — Privacy Policy: https://oheve.pages.dev/privacy. The Espace Prestataire subscription (€39.99/month, 6-month free trial) renews automatically unless cancelled at least 24 h before the end of the period. Renewal is managed in Settings → Subscriptions."_
+3. Also check the **Privacy Policy URL** field (App
+   Information) = `https://oheve.pages.dev/privacy`.
+
+> Note for the reply to the reviewer: "We have added functional links to
+> the Terms of Use (EULA) and the privacy policy, both
+> on the app's subscription screen and in the description / EULA field
+> of App Store Connect."
 
 ---
 
-## 1. Ce qui a été corrigé dans le code (fait ✅)
+## 1. What was fixed in the code (done ✅)
 
-### ❌ Guideline 3.1.1 — Paiements (Stripe interdit pour le numérique sur iOS)
-- **iOS → Apple In-App Purchase** via `expo-iap` :
-  - Premium couple 50 € (paiement unique) → produit **non-consommable** `com.oheve.wedding.couple.premium`
-  - Abonnement prestataire 39,99 €/mois (6 mois offerts) → **abonnement auto-renouvelable** `com.oheve.wedding.presta.sub`
-  - Boutons **« Restaurer mes achats »** ajoutés (exigé par Apple).
-  - Prix affiché = prix localisé renvoyé par l'App Store.
-- **Android / web : Stripe conservé** (rien ne change).
-- **Stripe reste utilisé sur iOS uniquement pour payer les prestataires** (traiteur, DJ, photographe… = services physiques consommés hors de l'app → autorisé par Apple).
-- Backend : nouvel endpoint `POST /api/iap/verify` qui vérifie la signature Apple (JWS,
-  chaîne de certificats officielle) avant d'activer premium / abonnement en BDD.
-  Résiliation d'un abo Apple → depuis Réglages iOS (l'app ouvre la bonne page).
-- Suppression de toute mention « Stripe » dans les écrans premium iOS.
+### ❌ Guideline 3.1.1 — Payments (Stripe not allowed for digital goods on iOS)
+- **iOS → Apple In-App Purchase** through `expo-iap`:
+  - Couple Premium €50 (one-time payment) → **non-consumable** product `com.oheve.wedding.couple.premium`
+  - Vendor subscription €39.99/month (6 months free) → **auto-renewable subscription** `com.oheve.wedding.presta.sub`
+  - **"Restore purchases"** buttons added (required by Apple).
+  - Displayed price = localized price returned by the App Store.
+- **Android / web: Stripe kept** (nothing changes).
+- **Stripe is still used on iOS only to pay vendors** (caterer, DJ, photographer… = physical services consumed outside the app → allowed by Apple).
+- Backend: new endpoint `POST /api/iap/verify` that verifies Apple's signature (JWS,
+  official certificate chain) before activating premium / subscription in the database.
+  Cancelling an Apple subscription → from iOS Settings (the app opens the right page).
+- Removed every mention of "Stripe" from the iOS premium screens.
 
-### ❌ Guideline 5.1.1(v) — Suppression de compte
-Le bouton existait mais **l'écran était inaccessible** (aucun lien ne menait aux
-Paramètres). Maintenant :
-- Profil **couple** : bouton « Supprimer mon compte » (rouge, en bas du profil).
-- Profil **prestataire** : entrée « Supprimer mon compte » dans le menu ⚙️ Paramètres.
-- Profil **boutique** : idem sous « Se déconnecter ».
-- Double confirmation, puis `DELETE /api/auth/me` : suppression **réelle et en cascade**
-  (profil, site de mariage, invités, messages, photos, RSVP…) + résiliation automatique
-  de l'abonnement Stripe s'il existe.
+### ❌ Guideline 5.1.1(v) — Account deletion
+The button existed but **the screen was unreachable** (no link led to
+Settings). Now:
+- **Couple** profile: "Supprimer mon compte" (Delete my account) button (red, at the bottom of the profile).
+- **Vendor** profile: "Supprimer mon compte" entry in the ⚙️ Settings menu.
+- **Shop** profile: same, under "Se déconnecter" (Sign out).
+- Double confirmation, then `DELETE /api/auth/me`: **real, cascading** deletion
+  (profile, wedding website, guests, messages, photos, RSVPs…) + automatic cancellation
+  of the Stripe subscription if there is one.
 
 ### ❌ Guideline 5.1.2 — Tracking
-Vérifié : **l'app ne contient aucun SDK de tracking** (pas de Facebook, Google Ads,
-Firebase Analytics, AppsFlyer…). Aucun code à changer → c'est une erreur de déclaration
-dans App Store Connect (voir §4).
+Checked: **the app contains no tracking SDK** (no Facebook, Google Ads,
+Firebase Analytics, AppsFlyer…). No code to change → it is a declaration error
+in App Store Connect (see §4).
 
 ---
 
-## 2. App Store Connect — créer les 2 achats intégrés (à faire ⚠️)
+## 2. App Store Connect — create the 2 in-app purchases (to do ⚠️)
 
-> Préalable : dans **Accords, taxes et opérations bancaires**, l'accord
-> **« Applications payantes »** doit être signé + coordonnées bancaires et fiscales
-> remplies. Sans ça, les produits IAP ne se chargeront jamais dans l'app.
+> Prerequisite: in **Agreements, Tax, and Banking**, the
+> **"Paid Applications"** agreement must be signed + bank and tax details
+> filled in. Without it, the IAP products will never load in the app.
 
-### a) Premium couple — achat unique
-Mon app Oheve → **Fonctionnalités → Achats intégrés** → ➕ :
-- Type : **Non consommable**
-- Nom de référence : `Oheve Premium`
-- **ID produit : `com.oheve.wedding.couple.premium`** (exactement — le code en dépend)
-- Prix : point de prix **50,00 €**
-- Localisation (français) — Nom affiché : `Oheve Premium` ;
-  Description : `Site de mariage, faire-part, RSVP, plan de table, invités illimités.`
-- Capture d'écran de review : screenshot de l'écran Premium de l'app.
+### a) Couple Premium — one-time purchase
+My Oheve app → **Features → In-App Purchases** → ➕:
+- Type: **Non-Consumable**
+- Reference name: `Oheve Premium`
+- **Product ID: `com.oheve.wedding.couple.premium`** (exactly — the code depends on it)
+- Price: **€50.00** price point
+- Localization (French) — Display name: `Oheve Premium`;
+  Description: `Site de mariage, faire-part, RSVP, plan de table, invités illimités.` (Wedding website, invitations, RSVP, seating plan, unlimited guests.)
+- Review screenshot: screenshot of the app's Premium screen.
 
-### b) Abonnement prestataire — mensuel avec 6 mois offerts
-Mon app Oheve → **Fonctionnalités → Abonnements** → créer un **groupe**
-`Oheve Prestataire` puis dedans ➕ :
-- Nom de référence : `Abonnement Prestataire Oheve`
-- **ID produit : `com.oheve.wedding.presta.sub`** (exactement)
-- Durée : **1 mois** — Prix : **39,99 €**
-- **Offre d'introduction** : type **Essai gratuit**, durée **6 mois** (offre de lancement — voir §0-sexies), pour tous les pays.
-- Localisation (français) — Nom : `Espace Prestataire` ;
-  Description : `Visibilité dans le répertoire, messagerie, portfolio, calendrier.`
+### b) Vendor subscription — monthly with 6 free months
+My Oheve app → **Features → Subscriptions** → create a **group**
+`Oheve Prestataire` then inside it ➕:
+- Reference name: `Abonnement Prestataire Oheve`
+- **Product ID: `com.oheve.wedding.presta.sub`** (exactly)
+- Duration: **1 month** — Price: **€39.99**
+- **Introductory offer**: type **Free trial**, duration **6 months** (launch offer — see §0-sexies), for all countries.
+- Localization (French) — Name: `Espace Prestataire`;
+  Description: `Visibilité dans le répertoire, messagerie, portfolio, calendrier.` (Visibility in the directory, messaging, portfolio, calendar.)
 
-### c) Rattacher les IAP à la version
-Sur la page de la **nouvelle version** de l'app, section « Achats intégrés et
-abonnements » → ajouter les 2 produits. **Le tout premier IAP doit être soumis EN MÊME
-TEMPS que la version de l'app**, sinon il restera « En attente ».
+### c) Attach the IAPs to the version
+On the page of the app's **new version**, "In-App Purchases and
+Subscriptions" section → add the 2 products. **The very first IAP must be submitted AT THE SAME
+TIME as the app version**, otherwise it will stay "Waiting".
 
 ---
 
-## 3. Railway — variables d'environnement backend (à faire ⚠️)
+## 3. Railway — backend environment variables (to do ⚠️)
 
-| Variable | Valeur | Rôle |
+| Variable | Value | Role |
 |---|---|---|
-| `APPLE_APP_ID` | l'« Apple ID » **numérique** de l'app (App Store Connect → Informations sur l'app → Identifiant Apple, ex. `6743…`) | vérification des achats en **production** |
-| `APPLE_BUNDLE_ID` | `com.oheve.wedding` (optionnel, c'est la valeur par défaut) | contrôle anti-fraude |
+| `APPLE_APP_ID` | the app's **numeric** "Apple ID" (App Store Connect → App Information → Apple ID, e.g. `6743…`) | verifying purchases in **production** |
+| `APPLE_BUNDLE_ID` | `com.oheve.wedding` (optional, this is the default value) | anti-fraud check |
 
-Sans `APPLE_APP_ID`, seuls les achats **sandbox** (ceux d'App Review) sont vérifiables —
-il FAUT donc l'ajouter avant la mise en ligne réelle.
-Déploiement : un simple push (Railway rebuild auto) après commit.
-
----
-
-## 4. App Store Connect — corriger la déclaration de tracking (à faire ⚠️)
-
-Mon app Oheve → **Confidentialité de l'app** (App Privacy) → Modifier :
-1. À la question **« Utilisez-vous, vous ou vos partenaires, les données à des fins de
-   suivi (tracking) ? » → répondre NON** pour tous les types de données.
-2. Aucun type de donnée ne doit avoir la case **« Used for Tracking »** cochée.
-3. Types de données à garder déclarés (collectés mais non liés au tracking) :
-   - Coordonnées (e-mail, nom) — liées à l'identité, fonctionnement de l'app
-   - Contenu utilisateur (photos, messages) — fonctionnement de l'app
-   - Identifiants (ID utilisateur) — fonctionnement de l'app
-4. Enregistrer et **publier** la nouvelle fiche de confidentialité.
+Without `APPLE_APP_ID`, only **sandbox** purchases (App Review's) can be verified —
+so it MUST be added before the real launch.
+Deployment: a simple push (Railway rebuilds automatically) after the commit.
 
 ---
 
-## 5. Vidéo de démonstration « suppression de compte » (à faire ⚠️)
+## 4. App Store Connect — fix the tracking declaration (to do ⚠️)
 
-Apple demande un enregistrement **sur un iPhone physique** montrant :
-1. Connexion avec le compte démo (`oheveadmin+applereview@gmail.com`).
-2. Onglet **Profil** → descendre → **« Supprimer mon compte »**.
-3. Les 2 confirmations → message « Compte supprimé » → retour à l'écran de connexion.
-
-Enregistrement : Réglages iPhone → Centre de contrôle → Enregistrement de l'écran.
-Uploader la vidéo (Google Drive en accès public par lien, par ex.) et coller le lien
-dans **App Review Information → Notes** de la nouvelle version.
-
-⚠️ Le compte démo sera supprimé par la vidéo → **recréez-le juste après** (avec mariage,
-invités, site publié) pour que le reviewer puisse s'en servir.
+My Oheve app → **App Privacy** → Edit:
+1. To the question **"Do you or your third-party partners use data for tracking
+   purposes?" → answer NO** for all data types.
+2. No data type should have the **"Used for Tracking"** box checked.
+3. Data types to keep declared (collected but not linked to tracking):
+   - Contact info (email, name) — linked to identity, app functionality
+   - User content (photos, messages) — app functionality
+   - Identifiers (user ID) — app functionality
+4. Save and **publish** the new privacy details.
 
 ---
 
-## 6. Rebuild + soumission (à faire ⚠️)
+## 5. "Account deletion" demo video (to do ⚠️)
 
-Le module natif StoreKit (`expo-iap`) impose un **nouveau build EAS** :
+Apple asks for a recording **on a physical iPhone** showing:
+1. Sign-in with the demo account (`oheveadmin+applereview@gmail.com`).
+2. **Profil** tab → scroll down → **"Supprimer mon compte"**.
+3. The 2 confirmations → "Compte supprimé" (account deleted) message → back to the sign-in screen.
+
+Recording: iPhone Settings → Control Center → Screen Recording.
+Upload the video (e.g. Google Drive with public link access) and paste the link
+in **App Review Information → Notes** of the new version.
+
+⚠️ The demo account will be deleted by the video → **recreate it right after** (with a wedding,
+guests, a published website) so the reviewer can use it.
+
+---
+
+## 6. Rebuild + submission (to do ⚠️)
+
+The native StoreKit module (`expo-iap`) requires a **new EAS build**:
 
 ```bash
 cd MonApp
@@ -678,66 +679,66 @@ eas build --platform ios --profile production
 eas submit --platform ios
 ```
 
-Avant de tester l'achat en TestFlight : créer un **compte Sandbox** (App Store Connect →
-Utilisateurs et accès → Sandbox → Testeurs) et s'y connecter sur l'iPhone
-(Réglages → App Store → Compte sandbox). L'essai 6 mois sandbox dure ~quelques minutes
-(durées accélérées), c'est normal.
+Before testing the purchase in TestFlight: create a **Sandbox account** (App Store Connect →
+Users and Access → Sandbox → Testers) and sign in with it on the iPhone
+(Settings → App Store → Sandbox account). The 6-month sandbox trial lasts ~a few minutes
+(accelerated durations), that's normal.
 
-### Notes pour App Review (à coller dans « Notes » de la version)
+### Notes for App Review (to paste in the version's "Notes")
 
 ```
-Bonjour,
+Hello,
 
-Nous avons corrigé les trois points du précédent rejet :
+We have fixed the three points of the previous rejection:
 
-1. Guideline 3.1.1 : Sur iOS, tous les contenus numériques passent désormais
-   exclusivement par l'achat intégré Apple : « Oheve Premium »
-   (com.oheve.wedding.couple.premium, non consommable) et l'abonnement prestataire
-   (com.oheve.wedding.presta.sub, auto-renouvelable avec 6 mois d'essai
-   gratuit). Un bouton « Restaurer mes achats » est présent. Le paiement Stripe
-   restant dans l'app sert uniquement à régler des prestataires de mariage réels
-   (traiteur, photographe, DJ…) : services physiques rendus hors de
-   l'application, conformément à la guideline 3.1.3(e)/3.1.5.
+1. Guideline 3.1.1: On iOS, all digital content now goes exclusively
+   through Apple in-app purchase: "Oheve Premium"
+   (com.oheve.wedding.couple.premium, non-consumable) and the vendor
+   subscription (com.oheve.wedding.presta.sub, auto-renewable with a 6-month
+   free trial). A "Restore purchases" button is available. The Stripe payment
+   remaining in the app is only used to pay real wedding vendors
+   (caterer, photographer, DJ…): physical services delivered outside the
+   app, in accordance with guideline 3.1.3(e)/3.1.5.
 
-2. Guideline 5.1.1(v) : La suppression de compte est disponible pour tous les
-   rôles : Profil → « Supprimer mon compte » (double confirmation). Elle
-   supprime définitivement le compte et toutes les données associées côté
-   serveur. Vidéo de démonstration : [LIEN VIDÉO ICI]
+2. Guideline 5.1.1(v): Account deletion is available for all
+   roles: Profile → "Supprimer mon compte" (double confirmation). It
+   permanently deletes the account and all associated data on the
+   server side. Demo video: [VIDEO LINK HERE]
 
-3. Guideline 5.1.2 : L'application n'effectue aucun tracking et n'intègre
-   aucun SDK publicitaire ou d'analytics tiers. La fiche de confidentialité
-   App Store Connect a été corrigée en conséquence (aucune donnée « Used for
-   Tracking »).
+3. Guideline 5.1.2: The app does not perform any tracking and does not
+   include any third-party advertising or analytics SDK. The App Store Connect
+   privacy details have been corrected accordingly (no data "Used for
+   Tracking").
 
-Compte de démonstration : oheveadmin+applereview@gmail.com / [MOT DE PASSE]
+Demo account: oheveadmin+applereview@gmail.com / [PASSWORD]
 
-Merci beaucoup !
+Thank you very much!
 ```
 
 ---
 
-## 7. ⚠️ Important pour la sortie ANDROID (à anticiper)
+## 7. ⚠️ Important for the ANDROID release (to anticipate)
 
-**Google Play a la même règle qu'Apple** : les biens numériques (premium, abonnement
-prestataire) doivent passer par **Google Play Billing**, pas par Stripe.
-Aujourd'hui l'app Android utilise encore Stripe → **risque de rejet Google Play**.
+**Google Play has the same rule as Apple**: digital goods (premium, vendor
+subscription) must go through **Google Play Billing**, not Stripe.
+Today the Android app still uses Stripe → **risk of Google Play rejection**.
 
-Bonne nouvelle : `expo-iap` gère aussi Google Play. Avant la soumission Android il faudra :
-1. Créer les produits équivalents dans la **Play Console** (produit intégré +
-   abonnement avec offre 6 mois gratuits).
-2. Activer le flux IAP côté Android dans `premium.tsx` / `subscribe.tsx`
-   (aujourd'hui volontairement limité à iOS).
-3. Ajouter la vérification des achats Google côté backend (`/api/iap/verify`).
+Good news: `expo-iap` also handles Google Play. Before the Android submission you will need to:
+1. Create the equivalent products in the **Play Console** (in-app product +
+   subscription with a 6-month free offer).
+2. Enable the IAP flow on Android in `premium.tsx` / `subscribe.tsx`
+   (currently limited to iOS on purpose).
+3. Add Google purchase verification on the backend (`/api/iap/verify`).
 
-→ Demandez cette adaptation quand la sortie Android sera planifiée — ne soumettez pas
-l'app actuelle telle quelle sur Google Play.
+→ Ask for this adaptation when the Android release is planned — don't submit
+the current app as is on Google Play.
 
 ---
 
-## Récap des fichiers modifiés
+## Summary of modified files
 
-| Zone | Fichiers |
+| Area | Files |
 |---|---|
-| IAP app | `MonApp/lib/iap.ts` (nouveau), `app/(app)/premium.tsx`, `app/(app)/prestataire/subscribe.tsx`, `app/(app)/prestataire/manage-subscription.tsx`, `constants/config.ts`, `services/auth/api.ts`, `app.json` (plugin), `package.json` (expo-iap) |
-| Suppression compte | `app/(app)/(tabs)/profile.tsx`, `app/(boutique)/(tabs)/profile.tsx`, backend `connexion-inscription/controller.ts` (+ résiliation Stripe) |
-| Backend IAP | `backend/src/iap/index.ts` (nouveau), `backend/src/index.ts`, `backend/src/db/migrate.ts` (colonne `premium_apple_transaction_id`), `backend/src/prestataire-subscription/index.ts` (statut/cancel Apple), `backend/package.json` (@apple/app-store-server-library) |
+| App IAP | `MonApp/lib/iap.ts` (new), `app/(app)/premium.tsx`, `app/(app)/prestataire/subscribe.tsx`, `app/(app)/prestataire/manage-subscription.tsx`, `constants/config.ts`, `services/auth/api.ts`, `app.json` (plugin), `package.json` (expo-iap) |
+| Account deletion | `app/(app)/(tabs)/profile.tsx`, `app/(boutique)/(tabs)/profile.tsx`, backend `connexion-inscription/controller.ts` (+ Stripe cancellation) |
+| Backend IAP | `backend/src/iap/index.ts` (new), `backend/src/index.ts`, `backend/src/db/migrate.ts` (`premium_apple_transaction_id` column), `backend/src/prestataire-subscription/index.ts` (Apple status/cancel), `backend/package.json` (@apple/app-store-server-library) |
