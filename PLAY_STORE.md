@@ -1,23 +1,27 @@
-# Google Play Console — Textes prêts à coller (Oheve)
+# Google Play Console — Ready-to-Paste Texts (Oheve)
 
-Adapté depuis [APP_STORE.md](APP_STORE.md) (Apple) pour Google Play. Copie-colle directement.
+Adapted from [APP_STORE.md](APP_STORE.md) (Apple) for Google Play. Copy and paste directly.
+
+> The app targets the French market, so the store texts below are kept **in French** (the language actually published), each followed by an English translation.
 
 ---
 
-## 1. Fiche du store (Store listing)
+## 1. Store listing
 
-**Nom de l'application** (30 car. max)
+**App name** (30 chars max)
 ```
 Oheve : Wedding Planner
 ```
 
-**Description courte** (80 car. max — champ spécifique à Play, n'existe pas sur Apple)
+**Short description** (80 chars max — Play-specific field, doesn't exist on Apple)
 ```
 Organisez votre mariage : invités, budget, site personnalisé, prestataires
 ```
-(73 caractères)
+(73 characters) — _English: "Plan your wedding: guests, budget, personalized website, vendors"_
 
-**Description complète** (4000 car. max)
+**Full description** (4000 chars max)
+
+French (published):
 ```
 Oheve est l'application tout-en-un pour organiser votre mariage, pensée pour les mariages juifs et adaptée à tous les couples.
 
@@ -50,112 +54,146 @@ ET AUSSI
 Téléchargez Oheve et transformez l'organisation de votre mariage en un moment de plaisir.
 ```
 
-**Catégorie de l'application** : Style de vie (Lifestyle)
-**Tags** (5 max, choisis dans la liste proposée par Play) : Mariage / Planification / Organisation / Productivité / Style de vie
+English translation:
+```
+Oheve is the all-in-one app to plan your wedding, designed for Jewish weddings and suited to every couple.
 
-**Coordonnées**
-- Email : ton email de contact (celui que tu veux afficher publiquement)
-- Site web : `https://oheve.pages.dev`
-- Téléphone : facultatif, laisse vide si tu ne veux pas l'afficher
+PLAN WITHOUT STRESS
+• Wedding to-do list with reminders
+• Detailed budget by category, payment tracking
+• Countdown to the big day
 
-**Politique de confidentialité** (obligatoire)
+YOUR GUESTS, FINALLY EASY TO MANAGE
+• Guest list with Excel import
+• Online invitations and RSVP per event (chuppah, henna, Shabbat chatan…)
+• Interactive seating plan with PDF export
+
+YOUR PERSONALIZED WEDDING WEBSITE
+• Create an elegant website to share with your guests in minutes
+• 30+ premium themes: Classic, Luxury, Art Deco, Botanical…
+• Digital invitations, Hebrew verses, music, photo gallery
+• RSVP answers collected automatically in the app
+
+FIND YOUR VENDORS
+• Directory of wedding vendors: caterers, photographers, DJs, venues…
+• Portfolios, reviews and built-in messaging
+• Contact and compare directly from the app
+
+AND ALSO
+• Wedding-day weather, shared calendar, data export
+• Sign in with Google or email
+• Your data is protected (GDPR) and can be deleted at any time
+
+Download Oheve and turn planning your wedding into a pleasure.
+```
+
+**App category**: Lifestyle
+**Tags** (5 max, picked from the list offered by Play): Wedding / Planning / Organization / Productivity / Lifestyle
+
+**Contact details**
+- Email: your contact email (the one you want to show publicly)
+- Website: `https://oheve.pages.dev`
+- Phone: optional, leave empty if you don't want to show it
+
+**Privacy policy** (required)
 ```
 https://oheve.pages.dev/privacy
 ```
 
 ---
 
-## 2. Graphismes requis
+## 2. Required graphics
 
-| Élément | Format | Statut |
+| Item | Format | Status |
 |---|---|---|
-| Icône | 512×512 PNG, sans transparence | à exporter depuis `assets/images/icon.png` (vérifier qu'il est bien en 512×512 sans alpha) |
-| Feature graphic (bannière) | 1024×500 PNG/JPG | **à créer** — dis-moi si tu veux que je t'en génère une |
-| Captures d'écran téléphone | min 2, max 8, ratio ≤ 2:1 | ✅ déjà générées cette session (`android_screenshots/*_android.png`) |
+| Icon | 512×512 PNG, no transparency | export from `assets/images/icon.png` (check it is 512×512 without alpha) |
+| Feature graphic (banner) | 1024×500 PNG/JPG | **to create** |
+| Phone screenshots | min 2, max 8, ratio ≤ 2:1 | ✅ already generated (`android_screenshots/*_android.png`) |
 
 ---
 
-## 3. Classification du contenu (questionnaire IARC)
+## 3. Content rating (IARC questionnaire)
 
-Play Console pose une série de questions par catégorie (violence, contenu sexuel, drogue, jeu d'argent, contenu généré par les utilisateurs…).
+Play Console asks a series of questions by category (violence, sexual content, drugs, gambling, user-generated content…).
 
-Réponds **Non** à tout, SAUF :
-- **« Communication entre utilisateurs / partage de contenu »** → **Oui** (messagerie avec les prestataires, portfolios photo)
-- **« Achats numériques »** → **Oui** (abonnement prestataire, premium couple)
+Answer **No** to everything, EXCEPT:
+- **"Users can interact / share content"** → **Yes** (messaging with vendors, photo portfolios)
+- **"Digital purchases"** → **Yes** (vendor subscription, couple premium)
 
-Résultat attendu : classification **PEGI 3 / Tout public** (l'app n'a aucun contenu sensible).
+Expected result: **PEGI 3 / Everyone** rating (the app has no sensitive content).
 
 ---
 
-## 4. Sécurité des données (Data safety form)
+## 4. Data safety form
 
-C'est le formulaire le plus long — voici les réponses exactes basées sur le code actuel de l'app.
+This is the longest form — here are the exact answers based on the app's current code.
 
-**Collecte et partage de données ?** → Oui
+**Does the app collect or share data?** → Yes
 
-| Catégorie | Type de donnée | Collectée | Partagée | Finalité |
+| Category | Data type | Collected | Shared | Purpose |
 |---|---|---|---|---|
-| Infos personnelles | Nom | Oui | Non | Fonctionnalité de l'app |
-| Infos personnelles | Adresse e-mail | Oui | Non | Fonctionnalité de l'app, authentification |
-| Infos financières | Infos de paiement | Oui | Oui (Stripe, processeur de paiement) | Traitement des paiements |
-| Photos et vidéos | Photos | Oui | Non | Fonctionnalité de l'app (portfolio, site de mariage) |
-| Messages | Messages dans l'app | Oui | Non | Fonctionnalité de l'app (messagerie prestataires) |
-| Identifiants | ID utilisateur | Oui | Non | Fonctionnalité de l'app |
-| Identifiants de l'appareil | Jeton de notification push | Oui | Non | Fonctionnalité de l'app (notifications) |
+| Personal info | Name | Yes | No | App functionality |
+| Personal info | Email address | Yes | No | App functionality, authentication |
+| Financial info | Payment info | Yes | Yes (Stripe, payment processor) | Payment processing |
+| Photos and videos | Photos | Yes | No | App functionality (portfolio, wedding website) |
+| Messages | In-app messages | Yes | No | App functionality (vendor messaging) |
+| Identifiers | User ID | Yes | No | App functionality |
+| Device identifiers | Push notification token | Yes | No | App functionality (notifications) |
 
-**Toutes les données sont-elles chiffrées en transit ?** → Oui (HTTPS partout)
+**Is all data encrypted in transit?** → Yes (HTTPS everywhere)
 
-**Les utilisateurs peuvent-ils demander la suppression de leurs données ?** → Oui (bouton "Supprimer mon compte" dans Paramètres, + email de contact)
+**Can users request deletion of their data?** → Yes ("Delete my account" button in Settings, + contact email)
 
-**Cette app suit-elle les utilisateurs à des fins publicitaires (tracking) ?** → Non (aucun SDK publicitaire, aucun tracker tiers)
-
----
-
-## 5. Public cible et contenu
-
-- **Tranche d'âge cible** : 18 ans et plus (pas d'app pour enfants)
-- **App destinée principalement aux enfants ?** → Non
-- **Contient de la publicité ?** → Non
-- **Achats intégrés ?** → Oui (mentionner "Achats via l'application" — même si c'est Stripe et non Play Billing, Google demande de le déclarer dès qu'il y a un paiement, même web/Stripe)
+**Does this app track users for advertising?** → No (no ad SDK, no third-party tracker)
 
 ---
 
-## 6. Accès à l'application (App access)
+## 5. Target audience and content
 
-Comme pour Apple, Google peut demander un compte de test pour vérifier l'app pendant la review.
+- **Target age group**: 18 and over (not a children's app)
+- **App primarily for children?** → No
+- **Contains ads?** → No
+- **In-app purchases?** → Yes (declare "In-app purchases" — even with Stripe instead of Play Billing, Google asks you to declare it whenever there is a payment, even web/Stripe)
 
-**Compte de démonstration** (réutilise celui d'Apple si déjà créé, sinon à créer) :
+---
+
+## 6. App access
+
+As with Apple, Google may ask for a test account to check the app during review.
+
+**Demo account** (reuse the Apple one if already created, otherwise create it):
 ```
-Email : oheveadmin+applereview@gmail.com
-Mot de passe : (celui défini pour Apple)
+Email: oheveadmin+applereview@gmail.com
+Password: (the one defined for Apple)
 ```
 
-Si tu n'as pas encore créé ce compte, dis-le-moi, on peut préparer un compte pré-rempli (mariage, invités, site publié) comme pour Apple.
+If this account doesn't exist yet, prepare a pre-filled account (wedding, guests, published website) as for Apple.
 
 ---
 
-## 7. Nouveautés de cette version
+## 7. What's new in this version
 
 ```
 Première version d'Oheve sur Android : planification complète de mariage, invités et RSVP, budget, site de mariage personnalisé et annuaire de prestataires.
 ```
+_English: "First version of Oheve on Android: complete wedding planning, guests and RSVP, budget, personalized wedding website and vendor directory."_
 
 ---
 
-## 8. ⚠️ Point de vigilance : paiements Stripe hors Play Billing
+## 8. ⚠️ Watch out: Stripe payments outside Play Billing
 
-Comme pour Apple (règle 3.1.1), Google impose en général **Google Play Billing** pour les achats de contenu numérique (règle "Paiements" de la Play Policy). Le premium couple et l'abonnement prestataire passent aujourd'hui par Stripe, pas par Play Billing.
+As with Apple (rule 3.1.1), Google generally requires **Google Play Billing** for digital content purchases ("Payments" rule of the Play Policy). The couple premium and the vendor subscription currently go through Stripe, not Play Billing.
 
-- Beaucoup d'apps passent quand même en test interne (Google ne bloque pas la review automatiquement comme Apple).
-- Si Google rejette pour ce motif au moment de demander l'accès en production (pas en test interne), il faudra migrer vers Play Billing — c'est un chantier séparé, pas la peine de l'anticiper maintenant.
-- Pour le **test interne**, ce n'est généralement pas un blocage : lance-le, on ajustera si Google le signale.
+- Many apps still get through internal testing (Google does not automatically block the review like Apple does).
+- If Google rejects for this reason when requesting production access (not internal testing), you will need to migrate to Play Billing — that's a separate project, no need to anticipate it now. See [GOOGLE_PLAY_ACHATS.md](GOOGLE_PLAY_ACHATS.md).
+- For **internal testing**, it is usually not a blocker: launch it and adjust if Google flags it.
 
 ---
 
-## 9. Ordre des captures d'écran (déjà générées)
+## 9. Screenshot order (already generated)
 
-1. Accueil (compte à rebours + météo)
-2. To-do list (liste détaillée par catégorie)
-3. Budget (répartition par poste)
+1. Home (countdown + weather)
+2. To-do list (detailed list by category)
+3. Budget (breakdown by category)
 
-D'autres captures possibles si tu veux enrichir la fiche : Invités, Site Mariage, Annuaire prestataires, Plan de table.
+Other possible screenshots to enrich the listing: Guests, Wedding website, Vendor directory, Seating plan.
