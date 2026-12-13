@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 
+import { HOME_TEXTS, useHomeLang } from '@guest/homeI18n';
+import type { EventDemo, EventKey, HomeTexts, Lang } from '@guest/homeI18n';
+
 const SAGE = '#929B83';
 const SAGE_DEEP = '#929B83';
 const SAGE_LIGHT = '#f5f2ed';
@@ -23,81 +26,7 @@ const INSTAGRAM_URL = 'https://www.instagram.com/ohevewedding';
 const WHATSAPP_URL = 'https://wa.me/message/WCD5IA2FYR5KK1';
 const WA_GREEN = '#25D366';
 
-/* ─── ÉVÉNEMENTS ───────────────────────────────────────────────── */
-// Libellés alignés sur MonApp/lib/event-type.ts et wedding-sites/utils/eventType.ts.
-
-type EventKey = 'mariage' | 'bar_mitsva' | 'bat_mitsva' | 'brit_mila' | 'halake';
-
-type EventDemo = {
-  key: EventKey;
-  tab: string;
-  emoji: string;
-  /** « votre mariage » / « la Bar Mitsva » */
-  your: string;
-  /** Nom affiché sur les maquettes et l'aperçu du site */
-  name: string;
-  kicker: string;
-  date: string;
-  countdown: [string, string, string];
-  progress: number;
-  budget: string;
-  chips: [string, string, string];
-  confirmed: string;
-  /** Mention en tête du plan de table */
-  honorTable: string;
-  tables: string;
-  places: string;
-  builder: string;
-  pitch: string;
-};
-
-const EVENTS: EventDemo[] = [
-  {
-    key: 'mariage', tab: 'Mariage', emoji: '💍', your: 'votre mariage',
-    name: 'Yaakov & Léa', kicker: '', date: '17 JUIN 2027 · PARIS',
-    countdown: ['264', '11', '42'], progress: 68, budget: '14 200 €',
-    chips: ['Houppa', 'Henné', 'Chabbat Hatan'], confirmed: '184 confirmés',
-    honorTable: 'MARIÉS', tables: '12 tables', places: '184 places',
-    builder: '/wedding/build',
-    pitch: 'Houppa, henné, chabbat hatan, sheva berakhot : chaque événement a ses invités et ses réponses.',
-  },
-  {
-    key: 'bar_mitsva', tab: 'Bar Mitsva', emoji: '📜', your: 'la Bar Mitsva',
-    name: 'Nathan', kicker: 'BAR MITSVA', date: '12 MARS 2027 · PARIS',
-    countdown: ['127', '06', '18'], progress: 54, budget: '9 800 €',
-    chips: ['Téfilines', 'Chabbat', 'Soirée'], confirmed: '126 confirmés',
-    honorTable: 'NATHAN & FAMILLE', tables: '9 tables', places: '126 places',
-    builder: '/bar-mitsva/build',
-    pitch: 'Mise des téfilines, paracha, Chabbat et soirée : une to-do déjà prête, de la drasha aux bonbons.',
-  },
-  {
-    key: 'bat_mitsva', tab: 'Bat Mitsva', emoji: '🕯️', your: 'la Bat Mitsva',
-    name: 'Rachel', kicker: 'BAT MITSVA', date: '4 MAI 2027 · NICE',
-    countdown: ['180', '09', '05'], progress: 61, budget: '8 500 €',
-    chips: ['Cérémonie', 'Chabbat', 'Soirée'], confirmed: '110 confirmés',
-    honorTable: 'RACHEL & FAMILLE', tables: '8 tables', places: '110 places',
-    builder: '/bat-mitsva/build',
-    pitch: 'Projet de Bat Mitsva, cérémonie, robes et soirée : tout se prépare au même endroit.',
-  },
-  {
-    key: 'brit_mila', tab: 'Brit Mila', emoji: '✡️', your: 'la Brit Mila',
-    name: 'Famille Attias', kicker: 'BRIT MILA', date: '8 JANV. 2027 · LYON',
-    countdown: ['6', '14', '30'], progress: 80, budget: '2 400 €',
-    chips: ['Veille', 'Brit Mila', 'Séouda'], confirmed: '72 confirmés',
-    honorTable: 'FAMILLE ATTIAS', tables: '6 tables', places: '72 places',
-    builder: '/brit-mila/build',
-    pitch: 'Huit jours pour tout organiser : mohel, séouda et invitations partent en quelques minutes.',
-  },
-  {
-    key: 'halake', tab: 'Coupe de cheveux', emoji: '✂️', your: 'la Halaké',
-    name: 'Eliahou', kicker: 'HALAKÉ', date: '23 MAI 2027 · PARIS',
-    countdown: ['58', '04', '12'], progress: 47, budget: '3 100 €',
-    chips: ['1re mèche', 'Péot', 'Réception'], confirmed: '64 confirmés',
-    honorTable: 'ELIAHOU & FAMILLE', tables: '6 tables', places: '64 places',
-    builder: '/halake/build',
-    pitch: 'Première coupe de cheveux à 3 ans : coiffeur, proches qui coupent une mèche, réception et invitations.',
-  },
-];
+/* Textes FR / EN : voir homeI18n.ts */
 
 /* ─── ICONES ────────────────────────────────────────────────────── */
 
@@ -129,7 +58,7 @@ function WhatsAppGlyph({ size = 18, color = '#fff' }: { size?: number; color?: s
 
 /* ─── BOUTONS RÉUTILISABLES ─────────────────────────────────────── */
 
-function WhatsAppButton({ label = 'Nous écrire sur WhatsApp' }: { label?: string }) {
+function WhatsAppButton({ label }: { label: string }) {
   return (
     <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="ohv-btn-wa">
       <WhatsAppGlyph size={18} />
@@ -138,7 +67,7 @@ function WhatsAppButton({ label = 'Nous écrire sur WhatsApp' }: { label?: strin
   );
 }
 
-function AppStoreButton({ compact = false }: { compact?: boolean }) {
+function AppStoreButton({ compact = false, t }: { compact?: boolean; t: HomeTexts }) {
   return (
     <a
       href={APP_STORE_URL}
@@ -151,7 +80,7 @@ function AppStoreButton({ compact = false }: { compact?: boolean }) {
       <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}>
         {!compact && (
           <span style={{ fontSize: '0.62rem', opacity: 0.72, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-            Télécharger sur
+            {t.storeOn}
           </span>
         )}
         <span style={{ fontSize: compact ? '0.84rem' : '1.02rem', fontWeight: 600 }}>App Store</span>
@@ -160,7 +89,7 @@ function AppStoreButton({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function InstagramButton({ label = 'Suivre @ohevewedding' }: { label?: string }) {
+function InstagramButton({ label }: { label: string }) {
   return (
     <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ohv-btn-insta">
       <InstagramGlyph size={17} color="#fff" />
@@ -207,7 +136,7 @@ function Phone({ children, label, lifted = false, delay = 0 }: { children: React
   );
 }
 
-function ScreenHome({ ev }: { ev: EventDemo }) {
+function ScreenHome({ ev, t }: { ev: EventDemo; t: HomeTexts }) {
   return (
     <div style={{ padding: '1.8rem 0.9rem 1rem', height: '100%', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
       <div style={{ textAlign: 'center' }}>
@@ -216,7 +145,7 @@ function ScreenHome({ ev }: { ev: EventDemo }) {
         <div style={{ fontSize: '0.5rem', letterSpacing: '0.12em', color: MOKA_MID, opacity: 0.6 }}>{ev.date}</div>
       </div>
       <div style={{ display: 'flex', gap: '0.3rem', justifyContent: 'center' }}>
-        {[[ev.countdown[0], 'JOURS'], [ev.countdown[1], 'H'], [ev.countdown[2], 'MIN']].map(([v, u]) => (
+        {[[ev.countdown[0], t.screen.days], [ev.countdown[1], t.screen.hours], [ev.countdown[2], t.screen.min]].map(([v, u]) => (
           <div key={u} style={{ flex: 1, background: SAGE_LIGHT, borderRadius: 8, padding: '0.35rem 0', textAlign: 'center' }}>
             <div style={{ fontSize: '0.72rem', fontWeight: 700, color: MOKA }}>{v}</div>
             <div style={{ fontSize: '0.38rem', letterSpacing: '0.1em', color: SAGE_DEEP }}>{u}</div>
@@ -225,13 +154,13 @@ function ScreenHome({ ev }: { ev: EventDemo }) {
       </div>
       <div style={{ background: '#fff', borderRadius: 10, padding: '0.55rem 0.6rem', boxShadow: '0 1px 6px rgba(61,46,31,0.06)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.5rem', color: MOKA_MID, marginBottom: '0.3rem' }}>
-          <span>Organisation</span><span style={{ fontWeight: 700, color: SAGE_DEEP }}>{ev.progress} %</span>
+          <span>{t.screen.organisation}</span><span style={{ fontWeight: 700, color: SAGE_DEEP }}>{ev.progress} %</span>
         </div>
         <div style={{ height: 4, borderRadius: 4, background: SAND }}>
           <div style={{ width: `${ev.progress}%`, height: '100%', borderRadius: 4, background: SAGE }} />
         </div>
       </div>
-      {[['✓', 'To-do list', '12 / 18'], ['€', 'Budget', ev.budget], ['☂', 'Météo du jour J', '24° soleil']].map(([ic, t, v]) => (
+      {[['✓', t.screen.todo, '12 / 18'], ['€', t.screen.budget, ev.budget], ['☂', t.screen.weather, t.screen.weatherValue]].map(([ic, t, v]) => (
         <div key={t} style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', background: '#fff', borderRadius: 10, padding: '0.45rem 0.55rem', boxShadow: '0 1px 6px rgba(61,46,31,0.05)' }}>
           <div style={{ width: 16, height: 16, borderRadius: 5, background: SAGE_LIGHT, color: SAGE_DEEP, fontSize: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{ic}</div>
           <span style={{ flex: 1, fontSize: '0.52rem', color: MOKA }}>{t}</span>
@@ -242,7 +171,7 @@ function ScreenHome({ ev }: { ev: EventDemo }) {
   );
 }
 
-function ScreenGuests({ ev }: { ev: EventDemo }) {
+function ScreenGuests({ ev, t }: { ev: EventDemo; t: HomeTexts }) {
   const guests: [string, string, string][] = [
     ['R', 'Rachel Cohen', 'oui'],
     ['D', 'David Lévy', 'oui'],
@@ -253,7 +182,7 @@ function ScreenGuests({ ev }: { ev: EventDemo }) {
   return (
     <div style={{ padding: '1.8rem 0.9rem 1rem', height: '100%', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <span style={{ fontFamily: "'Fraunces', serif", fontSize: '0.95rem', color: MOKA }}>Invités</span>
+        <span style={{ fontFamily: "'Fraunces', serif", fontSize: '0.95rem', color: MOKA }}>{t.screen.guests}</span>
         <span style={{ fontSize: '0.48rem', color: SAGE_DEEP, fontWeight: 700 }}>{ev.confirmed}</span>
       </div>
       <div style={{ display: 'flex', gap: '0.25rem' }}>
@@ -266,20 +195,20 @@ function ScreenGuests({ ev }: { ev: EventDemo }) {
           <div style={{ width: 17, height: 17, borderRadius: '50%', background: SAGE_LIGHT, color: SAGE_DEEP, fontSize: '0.5rem', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{initial}</div>
           <span style={{ flex: 1, fontSize: '0.52rem', color: MOKA }}>{name}</span>
           <span style={{ fontSize: '0.42rem', fontWeight: 700, padding: '0.12rem 0.34rem', borderRadius: 20, background: state === 'oui' ? SAGE_LIGHT : '#fdf3e3', color: state === 'oui' ? SAGE_DEEP : GOLD }}>
-            {state === 'oui' ? 'Présent' : 'En attente'}
+            {state === 'oui' ? t.screen.present : t.screen.pending}
           </span>
         </div>
       ))}
-      <div style={{ marginTop: 'auto', textAlign: 'center', fontSize: '0.46rem', color: MOKA_MID, opacity: 0.6 }}>Import Excel · Lien RSVP par groupe</div>
+      <div style={{ marginTop: 'auto', textAlign: 'center', fontSize: '0.46rem', color: MOKA_MID, opacity: 0.6 }}>{t.screen.guestsFoot}</div>
     </div>
   );
 }
 
-function ScreenSeating({ ev }: { ev: EventDemo }) {
+function ScreenSeating({ ev, t }: { ev: EventDemo; t: HomeTexts }) {
   return (
     <div style={{ padding: '1.8rem 0.9rem 1rem', height: '100%', display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <span style={{ fontFamily: "'Fraunces', serif", fontSize: '0.95rem', color: MOKA }}>Plan de table</span>
+        <span style={{ fontFamily: "'Fraunces', serif", fontSize: '0.95rem', color: MOKA }}>{t.screen.seating}</span>
         <span style={{ fontSize: '0.46rem', color: SAGE_DEEP, fontWeight: 700 }}>PDF</span>
       </div>
       <div style={{ background: '#fff', borderRadius: 10, padding: '0.5rem', boxShadow: '0 1px 6px rgba(61,46,31,0.05)' }}>
@@ -295,11 +224,11 @@ function ScreenSeating({ ev }: { ev: EventDemo }) {
         </div>
       </div>
       <div style={{ display: 'flex', gap: '0.3rem' }}>
-        {[ev.tables, ev.places, '6 modèles'].map((t) => (
+        {[ev.tables, ev.places, t.screen.models].map((t) => (
           <span key={t} style={{ flex: 1, textAlign: 'center', fontSize: '0.44rem', padding: '0.28rem 0', borderRadius: 7, background: '#fff', color: MOKA_MID, boxShadow: '0 1px 5px rgba(61,46,31,0.05)' }}>{t}</span>
         ))}
       </div>
-      <div style={{ textAlign: 'center', fontSize: '0.46rem', color: MOKA_MID, opacity: 0.6 }}>Panneaux d'accueil & marque-places exportables</div>
+      <div style={{ textAlign: 'center', fontSize: '0.46rem', color: MOKA_MID, opacity: 0.6 }}>{t.screen.seatingFoot}</div>
     </div>
   );
 }
@@ -317,6 +246,11 @@ export default function Home() {
     return () => { meta.remove(); };
   }, []);
 
+  // Langue de la page (FR par défaut, ?lang=en ou sélecteur FR | EN)
+  const [lang, setLang] = useHomeLang();
+  const t = HOME_TEXTS[lang];
+  const EVENTS = t.eventDemos;
+
   // Événement choisi dans le sélecteur : change les maquettes et l'aperçu du site.
   const [evKey, setEvKey] = useState<EventKey>('mariage');
   const ev = EVENTS.find((e) => e.key === evKey) ?? EVENTS[0];
@@ -328,7 +262,8 @@ export default function Home() {
     if (!autoCycle || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => {
       if (window.scrollY > window.innerHeight * 0.6) return;
-      setEvKey((k) => EVENTS[(EVENTS.findIndex((e) => e.key === k) + 1) % EVENTS.length].key);
+      const keys = HOME_TEXTS.fr.eventDemos.map((e) => e.key);
+      setEvKey((k) => keys[(keys.indexOf(k) + 1) % keys.length]);
     }, 3200);
     return () => window.clearInterval(id);
   }, [autoCycle]);
@@ -475,6 +410,9 @@ export default function Home() {
           padding: 0.4rem 0.7rem; border-radius: 50px; transition: background 0.2s ease, color 0.2s ease;
         }
         .ohv-nav-link:hover { background: ${SAGE_LIGHT}; color: ${MOKA}; }
+        .ohv-lang { display: inline-flex; padding: 2px; border-radius: 50px; border: 1px solid rgba(91,70,54,0.14); background: #fff; }
+        .ohv-lang button { border: none; background: transparent; cursor: pointer; padding: 0.3rem 0.6rem; border-radius: 50px; font-family: 'Inter', sans-serif; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.06em; color: ${MOKA_MID}; }
+        .ohv-lang button[aria-pressed="true"] { background: ${SAGE}; color: #fff; }
         .ohv-nav-wa { border-color: rgba(37,211,102,0.35) !important; }
         .ohv-nav-wa:hover { background: #eafaf0 !important; border-color: ${WA_GREEN} !important; }
 
@@ -784,15 +722,20 @@ export default function Home() {
             OHEVE
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <Link to="/presentation" className="ohv-nav-link">Présentation</Link>
-            <a href="#contact" className="ohv-nav-link">Contact</a>
+            <Link to="/presentation" className="ohv-nav-link">{t.nav.presentation}</Link>
+            <a href="#contact" className="ohv-nav-link">{t.nav.contact}</a>
+            <div className="ohv-lang" role="group" aria-label={t.langLabel}>
+              {(["fr", "en"] as Lang[]).map((l) => (
+                <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+              ))}
+            </div>
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="ohv-nav-insta ohv-nav-wa" aria-label="WhatsApp Oheve">
               <WhatsAppGlyph size={17} color={WA_GREEN} />
             </a>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ohv-nav-insta" aria-label="Instagram Oheve">
               <InstagramGlyph size={17} />
             </a>
-            <AppStoreButton compact />
+            <AppStoreButton compact t={t} />
           </div>
           <div className="ohv-progress" aria-hidden="true" />
         </nav>
@@ -811,7 +754,7 @@ export default function Home() {
           <div className="ohv-hero-inner" style={heroInner}>
             <div className="ohv-badge" style={badgeStyle}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: SAGE, display: 'inline-block' }} />
-              Application iPhone · Fêtes juives
+              {t.hero.badge}
             </div>
 
             {/* Grand OHEVE lettre par lettre (repris de /presentation) */}
@@ -823,17 +766,15 @@ export default function Home() {
 
             <h1 className="ohv-title" style={heroTitle}>
               <span key={ev.key} className="ohv-ev-word">{ev.your.charAt(0).toUpperCase() + ev.your.slice(1)},</span><br />
-              <em style={{ fontStyle: 'italic', color: SAGE, fontWeight: 300 }}>dans une seule app.</em>
+              <em style={{ fontStyle: 'italic', color: SAGE, fontWeight: 300 }}>{t.hero.titleEnd}</em>
             </h1>
 
             <p className="ohv-sub" style={heroSub}>
-              Mariage, Bar Mitsva, Bat Mitsva, Brit Mila ou Halaké : Oheve réunit votre to-do list,
-              votre budget, vos invités, votre plan de table, votre site d'invitation et votre
-              annuaire de prestataires. Pensée pour les fêtes juives, ouverte à tous.
+              {t.hero.sub}
             </p>
 
             <div style={{ marginBottom: '1.6rem' }}>
-              <div className="ohv-ev-switch" role="group" aria-label="Choisir un événement">
+              <div className="ohv-ev-switch" role="group" aria-label={t.hero.pickEvent}>
                 {EVENTS.map((e) => (
                   <button key={e.key} type="button" className="ohv-ev-btn" aria-pressed={e.key === evKey} onClick={() => pickEvent(e.key)}>
                     <span aria-hidden="true">{e.emoji}</span>{e.tab}
@@ -843,21 +784,21 @@ export default function Home() {
             </div>
 
             <div className="ohv-meta" style={metaRow}>
-              {['Gratuit', 'iPhone & iPad', '5 événements', 'RSVP en ligne', 'Plan de table PDF'].map((t) => (
+              {t.hero.chips.map((t) => (
                 <span key={t} style={metaChip}>{t}</span>
               ))}
             </div>
 
             <div className="ohv-cta-row" style={{ display: 'flex', gap: '0.9rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '1rem' }}>
-              <AppStoreButton />
-              <WhatsAppButton label="Une question ? WhatsApp" />
-              <a href="#app" className="ohv-btn-ghost">Découvrir l'application</a>
+              <AppStoreButton t={t} />
+              <WhatsAppButton label={t.hero.waQuestion} />
+              <a href="#app" className="ohv-btn-ghost">{t.hero.discoverApp}</a>
             </div>
             <p style={{ fontSize: '0.78rem', color: MOKA_MID, opacity: 0.6 }}>
-              Téléchargement gratuit · Connexion avec Apple, Google ou email
+              {t.hero.note}
             </p>
             <a href="#manifeste" className="ohv-scroll-cue">
-              Découvrir
+              {t.hero.scroll}
               <i />
             </a>
           </div>
@@ -868,7 +809,7 @@ export default function Home() {
           <div className="ohv-marquee-track">
             {[0, 1].map((dup) => (
               <span key={dup} className="ohv-marquee-item">
-                {MARQUEE.map((w) => (<span key={w} style={{ display: 'inline-flex', gap: '1.1rem', alignItems: 'center' }}>{w}<i>✦</i></span>))}
+                {t.marquee.map((w) => (<span key={w} style={{ display: 'inline-flex', gap: '1.1rem', alignItems: 'center' }}>{w}<i>✦</i></span>))}
               </span>
             ))}
           </div>
@@ -877,45 +818,45 @@ export default function Home() {
         {/* ─── MANIFESTE (bloc « La solution » de /presentation) ─── */}
         <section id="manifeste" className="ohv-manifest" style={{ scrollMarginTop: 60 }}>
           <div className="ohv-manifest-text">
-            <Kicker n={1} center={false}>Notre réponse</Kicker>
+            <Kicker n={1} center={false}>{t.manifest.kicker}</Kicker>
             <h2 style={{ ...sectionTitle, textAlign: 'left', justifyContent: 'flex-start' }}>
-              <Split text="Une seule application" />
+              <Split text={t.manifest.title} />
             </h2>
             <div className="ohv-rule" />
             <p data-reveal style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: 'clamp(1.15rem, 2vw, 1.4rem)', lineHeight: 1.55, color: MOKA, maxWidth: '40ch' }}>
-              Oheve réunit tout ce dont vous avez besoin pour préparer les plus beaux jours de votre famille : mariage, Bar Mitsva, Bat Mitsva, Brit Mila ou Halaké (coupe de cheveux).
+              {t.manifest.lead}
             </p>
             <ul className="ohv-stack">
-              {['To-do list & rappels', 'Budget & acomptes', 'Invités, RSVP & plan de table', "Site d'invitation", 'Prestataires sélectionnés'].map((t, i) => (
+              {t.manifest.stack.map((t, i) => (
                 <li key={t} data-reveal style={{ ['--d' as string]: `${i * 0.08}s` }}>
                   <b>{String(i + 1).padStart(2, '0')}</b>{t}
                 </li>
               ))}
             </ul>
             <p data-reveal style={{ fontSize: '1rem', color: MOKA_MID, lineHeight: 1.75, maxWidth: '52ch' }}>
-              Fini <span className="ohv-strike">les tableaux Excel</span>,{' '}
-              <span className="ohv-strike" style={{ ['--d' as string]: '0.6s' }}>les notes dispersées</span> et{' '}
-              <span className="ohv-strike" style={{ ['--d' as string]: '0.8s' }}>les informations perdues entre plusieurs applications</span>.
-              Vous voyez d'un coup d'œil où en est votre fête.
+              {t.manifest.noMore} <span className="ohv-strike">{t.manifest.strike1}</span>,{' '}
+              <span className="ohv-strike" style={{ ['--d' as string]: '0.6s' }}>{t.manifest.strike2}</span> {t.manifest.and}{' '}
+              <span className="ohv-strike" style={{ ['--d' as string]: '0.8s' }}>{t.manifest.strike3}</span>.
+              {' '}{t.manifest.glance}
             </p>
             <p data-reveal style={{ marginTop: '2.2rem', paddingTop: '1.4rem', borderTop: '1px solid rgba(52,54,48,0.16)', fontFamily: "'Fraunces', Georgia, serif", fontSize: 'clamp(1.25rem, 2.6vw, 1.8rem)', lineHeight: 1.3, color: GOLD }}>
-              « Toute la fête. Une seule application. Une préparation sans stress. »
+              {t.manifest.quote}
             </p>
           </div>
           <div className="ohv-manifest-media ohv-curtain">
-            <img src="/presentation/escalier.jpg" alt="Escalier de pierre menant à une arche" loading="lazy" />
+            <img src="/presentation/escalier.jpg" alt={t.manifest.imgAlt} loading="lazy" />
           </div>
         </section>
 
         {/* ─── MAQUETTES ────────────────────────────────────── */}
         <section id="app" style={phoneSection}>
           <div data-reveal style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 3rem' }}>
-            <Kicker n={2}>L'application</Kicker>
-            <h2 style={sectionTitle}><Split text="Toute l'organisation, au même endroit" /></h2>
+            <Kicker n={2}>{t.app.kicker}</Kicker>
+            <h2 style={sectionTitle}><Split text={t.app.title} /></h2>
             <p style={{ ...sectionSub, marginBottom: '1.6rem' }}>
-              De la première to-do au plan de table imprimé, chaque étape se suit depuis votre téléphone.
+              {t.app.sub}
             </p>
-            <div className="ohv-ev-switch" role="group" aria-label="Voir l'application pour un événement">
+            <div className="ohv-ev-switch" role="group" aria-label={t.app.switchLabel}>
               {EVENTS.map((e) => (
                 <button key={e.key} type="button" className="ohv-ev-btn" aria-pressed={e.key === evKey} onClick={() => pickEvent(e.key)}>
                   <span aria-hidden="true">{e.emoji}</span>{e.tab}
@@ -925,11 +866,11 @@ export default function Home() {
           </div>
 
           <div className="ohv-phones ohv-phone-row">
-            <Phone label="Accueil" delay={0}><ScreenHome ev={ev} /></Phone>
-            <Phone label="Invités & RSVP" lifted delay={1.2}><ScreenGuests ev={ev} /></Phone>
-            <Phone label="Plan de table" delay={2.4}><ScreenSeating ev={ev} /></Phone>
+            <Phone label={t.app.phoneHome} delay={0}><ScreenHome ev={ev} t={t} /></Phone>
+            <Phone label={t.app.phoneGuests} lifted delay={1.2}><ScreenGuests ev={ev} t={t} /></Phone>
+            <Phone label={t.app.phoneSeating} delay={2.4}><ScreenSeating ev={ev} t={t} /></Phone>
           </div>
-          <p key={ev.key} className="ohv-ev-fade" style={{ textAlign: 'center', maxWidth: 520, margin: '2rem auto 0', fontSize: '0.92rem', color: MOKA_MID, lineHeight: 1.6 }}>
+          <p key={ev.key + lang} className="ohv-ev-fade" style={{ textAlign: 'center', maxWidth: 520, margin: '2rem auto 0', fontSize: '0.92rem', color: MOKA_MID, lineHeight: 1.6 }}>
             {ev.pitch}
           </p>
         </section>
@@ -944,19 +885,19 @@ export default function Home() {
         {/* ─── ÉVÉNEMENTS ───────────────────────────────────── */}
         <section id="evenements" style={featSection}>
           <div data-reveal>
-          <Kicker n={3}>Une app, quatre fêtes</Kicker>
-          <h2 style={sectionTitle}><Split text="Chaque événement a sa propre organisation" /></h2>
+          <Kicker n={3}>{t.events.kicker}</Kicker>
+          <h2 style={sectionTitle}><Split text={t.events.title} /></h2>
           </div>
           <p data-reveal style={sectionSub}>
-            Choisissez votre événement à l'inscription : to-do, budget, prestataires et site s'adaptent tout seuls.
+            {t.events.sub}
           </p>
           <div className="ohv-ev-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '1.1rem' }}>
-            {EVENT_CARDS.map((c, i) => (
+            {t.eventCards.map((c, i) => (
               <Link key={c.key} to={c.builder} className="ohv-ev-card" data-reveal style={{ ['--d' as string]: `${i * 0.09}s` }}>
                 <span style={{ fontSize: '1.7rem' }} aria-hidden="true">{c.emoji}</span>
                 <h3 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '1.25rem', fontWeight: 600, color: MOKA }}>{c.title}</h3>
                 <p style={{ fontSize: '0.86rem', color: MOKA_MID, lineHeight: 1.6, opacity: 0.85, flex: 1 }}>{c.desc}</p>
-                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: SAGE_DEEP }}>Créer le site →</span>
+                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: SAGE_DEEP }}>{t.events.create}</span>
               </Link>
             ))}
           </div>
@@ -965,13 +906,13 @@ export default function Home() {
         {/* ─── FONCTIONNALITES ──────────────────────────────── */}
         <section id="features" style={featSection}>
           <div data-reveal>
-          <Kicker n={4}>Fonctionnalités</Kicker>
-          <h2 style={sectionTitle}><Split text="Ce que fait Oheve pour vous" /></h2>
+          <Kicker n={4}>{t.features.kicker}</Kicker>
+          <h2 style={sectionTitle}><Split text={t.features.title} /></h2>
           </div>
-          <p data-reveal style={sectionSub}>Six mois d'organisation tiennent dans votre poche — sans tableur, sans papier perdu.</p>
+          <p data-reveal style={sectionSub}>{t.features.sub}</p>
 
           <div className="ohv-feat-grid" style={featGrid}>
-            {FEATURES.map((f, i) => (
+            {t.featureList.map((f, i) => (
               <div key={f.title} className="ohv-feat-card" data-reveal style={{ ['--d' as string]: `${(i % 4) * 0.08}s` }}>
                 <div style={{ fontSize: '1.7rem', marginBottom: '0.8rem' }}>{f.icon}</div>
                 <h3 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '1.2rem', fontWeight: 600, color: MOKA, marginBottom: '0.45rem' }}>{f.title}</h3>
@@ -984,15 +925,13 @@ export default function Home() {
         {/* ─── SITE D'INVITATION ────────────────────────────── */}
         <section style={previewSection}>
           <div data-reveal style={{ maxWidth: 700, margin: '0 auto', textAlign: 'center' }}>
-            <Kicker n={5}>Inclus dans l'app</Kicker>
-            <h2 style={{ ...sectionTitle, marginBottom: '1rem' }}><Split text="Votre site d'invitation, en quelques minutes" /></h2>
+            <Kicker n={5}>{t.site.kicker}</Kicker>
+            <h2 style={{ ...sectionTitle, marginBottom: '1rem' }}><Split text={t.site.title} /></h2>
             <p style={{ ...sectionSub, marginBottom: '1.6rem' }}>
-              Thèmes élégants, faire-part numérique, versets hébraïques, musique et galerie photos.
-              Les phrases du faire-part s'adaptent à l'événement et les réponses de vos invités
-              remontent automatiquement dans l'application.
+              {t.site.sub}
             </p>
             <div style={{ marginBottom: '2rem' }}>
-              <div className="ohv-ev-switch" role="group" aria-label="Aperçu du site pour un événement">
+              <div className="ohv-ev-switch" role="group" aria-label={t.site.switchLabel}>
                 {EVENTS.map((e) => (
                   <button key={e.key} type="button" className="ohv-ev-btn" aria-pressed={e.key === evKey} onClick={() => pickEvent(e.key)}>
                     <span aria-hidden="true">{e.emoji}</span>{e.tab}
@@ -1014,7 +953,7 @@ export default function Home() {
                 <div style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '1.6rem', fontWeight: 300, color: MOKA, marginBottom: '0.3rem' }}>{ev.name}</div>
                 <div style={{ fontSize: '0.8rem', color: MOKA_MID, opacity: 0.7, letterSpacing: '0.08em' }}>{ev.date}</div>
                 <div style={{ margin: '1.2rem auto', display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                  {[`${ev.countdown[0]} J`, `${ev.countdown[1]} H`, `${ev.countdown[2]} M`].map((v) => (
+                  {[`${ev.countdown[0]} ${t.site.countdown[0]}`, `${ev.countdown[1]} ${t.site.countdown[1]}`, `${ev.countdown[2]} ${t.site.countdown[2]}`].map((v) => (
                     <div key={v} style={{ background: '#fff', borderRadius: 10, padding: '0.5rem 0.7rem', fontSize: '0.78rem', fontWeight: 600, color: MOKA, boxShadow: '0 2px 8px rgba(61,46,31,0.07)' }}>{v}</div>
                   ))}
                 </div>
@@ -1023,8 +962,8 @@ export default function Home() {
               </div>
             </div>
             <div style={{ marginTop: '2.2rem', display: 'flex', gap: '0.9rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <AppStoreButton />
-              <Link to={ev.builder} className="ohv-btn-ghost">Essayer le créateur de site</Link>
+              <AppStoreButton t={t} />
+              <Link to={ev.builder} className="ohv-btn-ghost">{t.site.tryBuilder}</Link>
             </div>
           </div>
         </section>
@@ -1035,14 +974,13 @@ export default function Home() {
             <div style={{ flex: 1, textAlign: 'left' }}>
               <div style={{ ...sectionLabel, marginBottom: '0.6rem' }}>INSTAGRAM</div>
               <h2 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '1.9rem', fontWeight: 300, color: MOKA, lineHeight: 1.2, marginBottom: '0.6rem' }}>
-                Inspirations, coulisses<br />
-                <em style={{ fontStyle: 'italic', color: SAGE }}>et vraies fêtes.</em>
+                {t.insta.title1}<br />
+                <em style={{ fontStyle: 'italic', color: SAGE }}>{t.insta.title2}</em>
               </h2>
               <p style={{ fontSize: '0.93rem', color: MOKA_MID, opacity: 0.8, lineHeight: 1.6, marginBottom: '1.6rem' }}>
-                Nouveaux thèmes, idées de décoration et nouveautés de l'app : tout est publié sur
-                notre compte <strong style={{ fontWeight: 600 }}>@ohevewedding</strong>.
+                {t.insta.text1} <strong style={{ fontWeight: 600 }}>@ohevewedding</strong>.
               </p>
-              <InstagramButton />
+              <InstagramButton label={t.instaDefault} />
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', width: 240, flexShrink: 0 }}>
               {['♡', '✧', '❀', '◈', '✡', '❁', '✦', '♢', '❋'].map((g, i) => (
@@ -1061,39 +999,39 @@ export default function Home() {
         {/* ─── PRÉSENTATION + CONTACT WHATSAPP ──────────────── */}
         <section id="contact" style={{ padding: '1rem 1.5rem 4.5rem', scrollMarginTop: 70 }}>
           <div data-reveal style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 2.2rem' }}>
-            <Kicker n={6}>Parlons-en</Kicker>
-            <h2 style={sectionTitle}><Split text={'Prestataire, futur marié ou parent ?'} /></h2>
+            <Kicker n={6}>{t.contact.kicker}</Kicker>
+            <h2 style={sectionTitle}><Split text={t.contact.title} /></h2>
             <p style={{ ...sectionSub, marginBottom: 0 }}>
-              Découvrez la vision d'Oheve en quelques minutes, ou écrivez-nous directement : on vous répond sur WhatsApp.
+              {t.contact.sub}
             </p>
           </div>
           <div className="ohv-contact">
             <Link to="/presentation" className="ohv-pres-card" data-reveal>
               <img src="/presentation/bureau.jpg" alt="" loading="lazy" />
               <span style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.85, marginBottom: '0.5rem' }}>
-                Présentation interactive
+                {t.contact.presKicker}
               </span>
               <span style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '1.9rem', fontWeight: 300, lineHeight: 1.15, marginBottom: '0.6rem' }}>
-                Oheve, le projet<br /><em style={{ fontStyle: 'italic' }}>et sa vision à 5 ans</em>
+                {t.contact.presTitle1}<br /><em style={{ fontStyle: 'italic' }}>{t.contact.presTitle2}</em>
               </span>
               <span style={{ fontSize: '0.9rem', opacity: 0.88, lineHeight: 1.55, marginBottom: '1.1rem', maxWidth: '40ch' }}>
-                Problématique, solution, fonctionnalités et ce que nous apportons aux prestataires.
+                {t.contact.presText}
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', alignSelf: 'flex-start', background: '#fff', color: MOKA, borderRadius: 50, padding: '0.6rem 1.2rem', fontSize: '0.88rem', fontWeight: 600 }}>
-                Voir la présentation <span className="ohv-pres-arrow">→</span>
+                {t.contact.presCta} <span className="ohv-pres-arrow">→</span>
               </span>
             </Link>
             <div className="ohv-wa-card" data-reveal style={{ ['--d' as string]: '0.12s' }}>
               <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#eafaf0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <WhatsAppGlyph size={26} color={WA_GREEN} />
               </div>
-              <h3 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '1.45rem', fontWeight: 400, color: MOKA }}>Écrivez-nous sur WhatsApp</h3>
+              <h3 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '1.45rem', fontWeight: 400, color: MOKA }}>{t.contact.waTitle}</h3>
               <p style={{ fontSize: '0.88rem', color: MOKA_MID, opacity: 0.8, lineHeight: 1.55 }}>
-                Une question sur l'app, un partenariat prestataire, une aide pour votre site&nbsp;: une vraie personne vous répond.
+                {t.contact.waText}
               </p>
-              <img className="ohv-wa-qr" src="/whatsapp-qr.png" alt="QR code WhatsApp Oheve" loading="lazy" width={168} height={168} />
-              <p className="ohv-wa-qr-hint" style={{ fontSize: '0.74rem', color: MOKA_MID, opacity: 0.6 }}>Scannez avec votre téléphone</p>
-              <WhatsAppButton label="Démarrer la discussion" />
+              <img className="ohv-wa-qr" src="/whatsapp-qr.png" alt={t.contact.qrAlt} loading="lazy" width={168} height={168} />
+              <p className="ohv-wa-qr-hint" style={{ fontSize: '0.74rem', color: MOKA_MID, opacity: 0.6 }}>{t.contact.qrHint}</p>
+              <WhatsAppButton label={t.contact.waStart} />
             </div>
           </div>
         </section>
@@ -1105,15 +1043,15 @@ export default function Home() {
               <polygon points="18,2 21,12 31,12 23,19 26,29 18,23 10,29 13,19 5,12 15,12" fill={GOLD} opacity="0.6" />
             </svg>
             <h2 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '2.2rem', fontWeight: 300, color: MOKA, marginBottom: '0.8rem', lineHeight: 1.2 }}>
-              Prêt à organiser<br /><em style={{ fontStyle: 'italic', color: SAGE }}>votre prochaine fête ?</em>
+              {t.cta.title1}<br /><em style={{ fontStyle: 'italic', color: SAGE }}>{t.cta.title2}</em>
             </h2>
             <p style={{ fontSize: '0.95rem', color: MOKA_MID, opacity: 0.75, marginBottom: '2rem', lineHeight: 1.6 }}>
-              Téléchargez Oheve gratuitement et créez votre mariage, Bar Mitsva, Bat Mitsva, Brit Mila ou Halaké en quelques minutes.
+              {t.cta.text}
             </p>
             <div style={{ display: 'flex', gap: '0.9rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <AppStoreButton />
+              <AppStoreButton t={t} />
               <WhatsAppButton label="WhatsApp" />
-              <InstagramButton label="Nous suivre" />
+              <InstagramButton label={t.cta.follow} />
             </div>
           </div>
         </section>
@@ -1127,18 +1065,18 @@ export default function Home() {
             <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" style={footerLink}>App Store</a>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" style={footerLink}>Instagram</a>
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" style={footerLink}>WhatsApp</a>
-            <Link to="/presentation" style={footerLink}>Présentation</Link>
-            <Link to="/privacy" style={footerLink}>Confidentialité</Link>
-            <Link to="/cgu" style={footerLink}>CGU</Link>
-            <Link to="/support" style={footerLink}>Support</Link>
+            <Link to="/presentation" style={footerLink}>{t.footer.presentation}</Link>
+            <Link to="/privacy" style={footerLink}>{t.footer.privacy}</Link>
+            <Link to="/cgu" style={footerLink}>{t.footer.terms}</Link>
+            <Link to="/support" style={footerLink}>{t.footer.support}</Link>
             <a href="https://www.ohevewedding.com" style={footerLink}>www.ohevewedding.com</a>
             <span style={{ fontSize: '0.78rem', color: MOKA_MID, opacity: 0.5 }}>© 2026 Oheve</span>
           </div>
         </footer>
 
-        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="ohv-wa-float" aria-label="Nous écrire sur WhatsApp">
+        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="ohv-wa-float" aria-label={t.floatAria}>
           <WhatsAppGlyph size={26} />
-          <span className="ohv-wa-float-label">Une question ?</span>
+          <span className="ohv-wa-float-label">{t.floatLabel}</span>
         </a>
       </div>
     </>
@@ -1146,8 +1084,6 @@ export default function Home() {
 }
 
 /* ─── DATA ──────────────────────────────────────────────────────── */
-
-const MARQUEE = ['Houppa', 'Henné', 'Mise des téfilines', 'Bat Mitsva', 'Brit Mila', 'RSVP en ligne', 'Plan de table', 'Budget', 'Faire-part animé', 'Chabbat Hatan', 'Séouda', 'Prestataires'];
 
 /** Petites étoiles qui montent doucement dans le haut de page (positions fixes : rendu stable) */
 const SPARKS = [
@@ -1157,72 +1093,6 @@ const SPARKS = [
   { left: '64%', size: '0.55rem', dur: 13, delay: 2 },
   { left: '77%', size: '0.75rem', dur: 10, delay: 5.5 },
   { left: '89%', size: '0.5rem', dur: 15, delay: 9 },
-];
-
-const EVENT_CARDS: { key: EventKey; emoji: string; title: string; desc: string; builder: string }[] = [
-  {
-    key: 'mariage', emoji: '💍', title: 'Mariage', builder: '/wedding/build',
-    desc: 'Houppa, henné, mairie, chabbat hatan, sheva berakhot. To-do complète, budget par poste et plan de table.',
-  },
-  {
-    key: 'bar_mitsva', emoji: '📜', title: 'Bar Mitsva', builder: '/bar-mitsva/build',
-    desc: 'Paracha, drasha, téfilines, Chabbat et soirée. Les prestataires utiles déjà présélectionnés.',
-  },
-  {
-    key: 'bat_mitsva', emoji: '🕯️', title: 'Bat Mitsva', builder: '/bat-mitsva/build',
-    desc: 'Projet de Bat Mitsva, cérémonie, tenues et soirée. Une organisation pensée pour elle.',
-  },
-  {
-    key: 'brit_mila', emoji: '✡️', title: 'Brit Mila', builder: '/brit-mila/build',
-    desc: 'Mohel, veille, séouda : huit jours pour tout préparer, invitations envoyées en quelques minutes.',
-  },
-  {
-    key: 'halake', emoji: '✂️', title: 'Coupe de cheveux', builder: '/halake/build',
-    desc: 'Halaké des 3 ans : coiffeur, première mèche, réception et faire-part digital en quelques minutes.',
-  },
-];
-
-const FEATURES = [
-  {
-    icon: '✅',
-    title: 'To-do list & rappels',
-    desc: "Toutes les tâches de votre événement, déjà prêtes et classées par catégorie. Vous cochez, l'app vous rappelle le reste.",
-  },
-  {
-    icon: '💰',
-    title: 'Budget maîtrisé',
-    desc: 'Budget détaillé par poste, acomptes et paiements suivis, reste à payer calculé en temps réel.',
-  },
-  {
-    icon: '💌',
-    title: 'Invités & RSVP',
-    desc: "Import Excel de votre liste, liens d'invitation par groupe et réponses séparées pour chaque moment de la fête.",
-  },
-  {
-    icon: '🪑',
-    title: 'Plan de table',
-    desc: 'Placez vos invités table par table, puis exportez en PDF : plan, panneaux d\'accueil et marque-places.',
-  },
-  {
-    icon: '🌿',
-    title: "Site d'invitation",
-    desc: 'Un site élégant à partager avec vos invités : thèmes premium, faire-part numérique animé et galerie photos.',
-  },
-  {
-    icon: '✡️',
-    title: 'Pensée pour les fêtes juives',
-    desc: 'Événements traditionnels, versets hébraïques, hébreu de droite à gauche, rabbins, mohels et professeurs.',
-  },
-  {
-    icon: '🤝',
-    title: 'Annuaire de prestataires',
-    desc: 'Traiteurs, photographes, DJ, salles : portfolios, avis et messagerie intégrée pour comparer sans quitter l\'app.',
-  },
-  {
-    icon: '☀️',
-    title: 'Le jour J',
-    desc: 'Planning de la journée, calendrier partagé et météo du grand jour, pour n\'avoir plus qu\'à profiter.',
-  },
 ];
 
 /* ─── STYLES ────────────────────────────────────────────────────── */
