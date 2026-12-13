@@ -1,9 +1,28 @@
 import { useState, useEffect } from 'react';
 
+/* Même langue que la page d'accueil (?lang=en ou sélecteur FR | EN, cf. homeI18n.ts) */
+function readLang(): 'fr' | 'en' {
+  try {
+    const q = new URLSearchParams(window.location.search).get('lang');
+    if (q === 'en' || q === 'fr') return q;
+    return window.localStorage.getItem('ohv-lang') === 'en' ? 'en' : 'fr';
+  } catch {
+    return 'fr';
+  }
+}
+
 const STORAGE_KEY = 'oheve_cookie_consent';
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
+  const [lang, setLang] = useState<'fr' | 'en'>(readLang);
+
+  useEffect(() => {
+    const onLang = () => setLang(readLang());
+    window.addEventListener('ohv-lang', onLang);
+    return () => window.removeEventListener('ohv-lang', onLang);
+  }, []);
+  const en = lang === 'en';
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -25,15 +44,16 @@ export function CookieBanner() {
   return (
     <div style={banner}>
       <p style={text}>
-        Ce site utilise des polices Google Fonts chargées depuis des serveurs Google (transfert hors UE).
-        En acceptant, vous consentez à ce chargement conformément au RGPD.{' '}
+        {en
+          ? 'This site uses Google Fonts loaded from Google servers (transfer outside the EU). By accepting, you consent to this loading in accordance with the GDPR.'
+          : 'Ce site utilise des polices Google Fonts chargées depuis des serveurs Google (transfert hors UE). En acceptant, vous consentez à ce chargement conformément au RGPD.'}{' '}
         <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style={link}>
-          Politique Google
+          {en ? 'Google Privacy Policy' : 'Politique Google'}
         </a>
       </p>
       <div style={buttons}>
-        <button onClick={decline} style={btnSecondary}>Refuser</button>
-        <button onClick={accept} style={btnPrimary}>Accepter</button>
+        <button onClick={decline} style={btnSecondary}>{en ? 'Decline' : 'Refuser'}</button>
+        <button onClick={accept} style={btnPrimary}>{en ? 'Accept' : 'Accepter'}</button>
       </div>
     </div>
   );
