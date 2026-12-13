@@ -1,41 +1,41 @@
 ---
 name: gestion-compte
-description: Concevoir, implémenter ou auditer les parcours de compte Oheve (connexion, session, profil, propriété des sites, accès et suppression). À utiliser dès qu'une tâche concerne l'identité d'un utilisateur ou ses données.
+description: Design, implement or audit Oheve account flows (sign-in, session, profile, site ownership, access and deletion). Use it whenever a task involves a user's identity or their data.
 ---
 
-# Gestion des comptes Oheve
+# Oheve Account Management
 
-Applique les instructions du `CLAUDE.md` à la racine du dépôt. Ce skill aide Claude Code à travailler sur la gestion de compte sans supposer que l'authentification est déjà complète.
+Apply the instructions in the `CLAUDE.md` at the root of the repository. This skill helps Claude Code work on account management without assuming that authentication is already complete.
 
-## Cartographier l'existant
+## Map what exists
 
-Avant de coder, repère et décris brièvement :
+Before coding, find and briefly describe:
 
-1. Le point d'entrée de la session dans l'application mobile et la façon dont le frontend reçoit son token.
-2. Les endpoints backend disponibles, leurs validations et leur source de vérité pour l'identité du propriétaire.
-3. Le stockage et le cycle de vie du token, ainsi que les réponses aux sessions absentes, expirées ou révoquées.
-4. Les ressources appartenant au compte et leurs relations (sites, RSVP, images, abonnements ou achats).
-5. Les écrans et textes existants concernés, y compris français, hébreu et RTL.
+1. The session entry point in the mobile app and how the frontend receives its token.
+2. The available backend endpoints, their validations and their source of truth for the owner's identity.
+3. Token storage and lifecycle, and how missing, expired or revoked sessions are handled.
+4. The resources owned by the account and how they relate (sites, RSVPs, images, subscriptions or purchases).
+5. The existing screens and texts involved, including French, Hebrew and RTL.
 
-Inspecte le code et les migrations réellement présents. Signale clairement les éléments qui ne sont pas vérifiables dans ce dépôt. Ne déduis pas une API de la seule politique de confidentialité ou des CGU.
+Inspect the code and migrations actually present. Clearly flag anything that cannot be verified in this repository. Don't infer an API from the privacy policy or the terms of service alone.
 
-## Définir le comportement avant l'implémentation
+## Define the behavior before implementing
 
-Pour la demande, écris les états et règles utiles : compte connecté ou déconnecté, chargement, erreur réseau, session expirée, accès refusé, succès et reprise après erreur. Vérifie les règles de propriété et la compatibilité avec l'ouverture du builder depuis l'application mobile.
+For the request, write down the relevant states and rules: signed in or signed out, loading, network error, expired session, access denied, success and recovery after an error. Check ownership rules and compatibility with opening the builder from the mobile app.
 
-Si le backend nécessaire n'est pas dans le dépôt ou si son contrat manque, avance sur les parties frontend indépendantes et formule le contrat API minimal attendu. N'introduis pas un stockage client comme solution de sécurité.
+If the required backend is not in the repository or its contract is missing, move forward on the independent frontend parts and write down the minimal expected API contract. Don't introduce client-side storage as a security solution.
 
-## Mettre en œuvre avec sûreté
+## Implement safely
 
-- Valide chaque accès et chaque mutation côté backend, à partir de l'identité authentifiée côté serveur.
-- Évite l'énumération de comptes et les messages qui révèlent si une adresse existe.
-- Pour changer l'adresse e-mail ou un moyen de connexion, prévois la vérification requise et la gestion des sessions existantes.
-- Pour supprimer un compte, applique une confirmation explicite et une suppression cohérente des données associées; traite les échecs partiels sans annoncer un succès trompeur.
-- Pour les sessions expirées, explique l'action à l'utilisateur et conserve les modifications non envoyées lorsque c'est possible et sûr.
-- N'expose aucune donnée d'un autre compte dans les réponses, journaux, erreurs ou aperçus.
-- Garde la clé du site/invitation et le token du propriétaire séparés.
-- N'ajoute pas de fournisseur d'authentification ni de dépendance sans décision ou preuve dans le projet.
+- Validate every access and every mutation on the backend, based on the server-side authenticated identity.
+- Avoid account enumeration and messages that reveal whether an address exists.
+- To change the email address or a sign-in method, plan the required verification and handle existing sessions.
+- To delete an account, require explicit confirmation and consistent deletion of the related data; handle partial failures without reporting a misleading success.
+- For expired sessions, explain the next step to the user and keep unsent changes when it is possible and safe.
+- Never expose another account's data in responses, logs, errors or previews.
+- Keep the site/invitation key and the owner token separate.
+- Don't add an authentication provider or a dependency without a decision or evidence in the project.
 
-## Livrer
+## Deliver
 
-Fais des changements limités au parcours demandé, puis vérifie les flux touchés avec les moyens existants. Rapporte les fichiers concernés, le contrat backend utilisé ou manquant, les vérifications réellement effectuées et les risques ouverts. Ne déploie pas et ne lance pas de migration distante sans demande explicite.
+Keep changes limited to the requested flow, then check the affected flows with the existing tools. Report the files involved, the backend contract used or missing, the checks actually performed and the open risks. Don't deploy or run a remote migration without an explicit request.
