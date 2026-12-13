@@ -1,37 +1,37 @@
-# Instructions pour Claude Code
+# Instructions for Claude Code
 
-## Projet
+## Project
 
-Oheve Guest Site est une application React 18 + TypeScript, construite avec Vite. Elle sert les pages publiques de mariage, le RSVP et le builder de mini-sites. Le backend est appelé via `/api`; le front ne contient pas le serveur d'authentification.
+Oheve Guest Site is a React 18 + TypeScript application built with Vite. It serves the public wedding pages, the RSVP and the mini-site builder. The backend is called through `/api`; the frontend does not contain the authentication server.
 
-## Avant toute modification
+## Before any change
 
-1. Lis les fichiers concernés et suis les flux existants avant de proposer une nouvelle architecture.
-2. Pour les comptes, sessions, propriétaires et autorisations, trace le parcours complet entre l'application mobile, le frontend et l'API. Le token du builder est injecté par `?token=`, puis conservé en `sessionStorage` par `src/wedding-sites/services/weddingSiteService.ts`.
-3. Ne suppose pas que les mentions dans les pages légales décrivent une fonctionnalité déjà implémentée. Vérifie le backend et le schéma avant d'affirmer qu'une opération existe.
-4. Demande une précision seulement si un choix produit ou une donnée manquante bloque réellement le travail. Sinon, avance avec une hypothèse explicite et réversible.
+1. Read the relevant files and follow the existing flows before proposing a new architecture.
+2. For accounts, sessions, owners and permissions, trace the full path between the mobile app, the frontend and the API. The builder token is injected through `?token=`, then kept in `sessionStorage` by `src/wedding-sites/services/weddingSiteService.ts`.
+3. Don't assume that what the legal pages mention describes a feature that is already implemented. Check the backend and the schema before stating that an operation exists.
+4. Ask for clarification only if a product choice or missing data really blocks the work. Otherwise, move forward with an explicit and reversible assumption.
 
-## Conventions techniques
+## Technical conventions
 
-- Utilise TypeScript strict et les alias `@guest/*` vers `src/*`.
-- Garde les composants React cohérents avec les patterns déjà présents dans le dossier concerné.
-- Le site prend en charge le français et l'hébreu; préserve le RTL et les textes localisés lorsque tu touches aux interfaces.
-- Les routes publiques sont dans `src/App.tsx`. Les données des sites et les appels API passent principalement par `src/wedding-sites/services/weddingSiteService.ts`.
-- Le fallback `localStorage` sert au développement sans backend. Ne le présente jamais comme une authentification ou un stockage sûr.
-- N'ajoute pas de dépendance sans nécessité démontrée.
+- Use strict TypeScript and the `@guest/*` aliases pointing to `src/*`.
+- Keep React components consistent with the patterns already used in the relevant folder.
+- The site supports French and Hebrew; preserve RTL and localized texts when you touch the interfaces.
+- Public routes are in `src/App.tsx`. Site data and API calls mainly go through `src/wedding-sites/services/weddingSiteService.ts`.
+- The `localStorage` fallback is for development without a backend. Never present it as authentication or secure storage.
+- Don't add a dependency without a proven need.
 
-## Sécurité des comptes
+## Account security
 
-- L'authentification et l'autorisation doivent être vérifiées côté serveur. Masquer un bouton dans React n'est pas un contrôle d'accès.
-- Ne stocke jamais de mot de passe, secret ou token durable dans `localStorage`. Respecte le mécanisme de session existant et son cycle de vie.
-- Ne fais pas confiance à un `userId`, un slug, un identifiant de site ou un rôle fourni par le client pour déterminer le propriétaire d'une ressource.
-- Toute lecture, modification, exportation ou suppression doit vérifier côté serveur que la ressource appartient bien au compte authentifié.
-- Pour une suppression de compte, considère les dépendances (sites, RSVP, photos, facturation et données liées), l'effacement effectif, les erreurs partielles et la confirmation explicite. N'invente pas de suppression si le backend ne la prend pas en charge.
-- Ne journalise pas de token, mot de passe, donnée personnelle sensible ou contenu de RSVP.
-- Préserve les clés d'accès des invités et les sessions propriétaires comme deux mécanismes distincts.
+- Authentication and authorization must be checked on the server side. Hiding a button in React is not access control.
+- Never store a password, secret or long-lived token in `localStorage`. Respect the existing session mechanism and its lifecycle.
+- Don't trust a `userId`, slug, site ID or role sent by the client to decide who owns a resource.
+- Every read, update, export or deletion must check on the server side that the resource belongs to the authenticated account.
+- For account deletion, consider the dependencies (sites, RSVPs, photos, billing and related data), actual erasure, partial failures and explicit confirmation. Don't invent a deletion if the backend doesn't support it.
+- Don't log tokens, passwords, sensitive personal data or RSVP content.
+- Keep guest access keys and owner sessions as two separate mechanisms.
 
-## Vérification et compte rendu
+## Verification and reporting
 
-- N'exécute pas de déploiement ni de migration distante sans demande explicite.
-- Quand une vérification est demandée, utilise les scripts présents dans `package.json` et rapporte exactement ce qui a réussi ou échoué.
-- À la fin, résume les fichiers modifiés, le comportement obtenu, les vérifications effectuées et les questions restant bloquantes.
+- Don't run a deployment or a remote migration without an explicit request.
+- When verification is requested, use the scripts in `package.json` and report exactly what passed or failed.
+- At the end, summarize the files changed, the resulting behavior, the checks performed and any remaining blocking questions.
