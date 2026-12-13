@@ -1,107 +1,87 @@
-# Achats intégrés Android — Google Play Console
+# Android In-App Purchases — Google Play Console
 
-Sur Android, Google Play impose sa facturation (Play Billing) pour les biens
-numériques vendus dans l'app. Les deux achats d'Oheve passent donc par Google
-Play, comme ils passent par l'App Store sur iPhone :
+On Android, Google Play requires its own billing system (Play Billing) for digital goods sold in the app. Both Oheve purchases therefore go through Google Play, just as they go through the App Store on iPhone:
 
-| Achat | Type Google Play | ID produit (à recopier À L'IDENTIQUE) | Prix |
+| Purchase | Google Play type | Product ID (copy EXACTLY) | Price |
 |---|---|---|---|
-| Oheve Premium (couple) | Produit intégré (achat unique) | `com.oheve.wedding.couple.premium` | 50 € |
-| Abonnement prestataire | Abonnement | `com.oheve.wedding.presta.sub` | 39,99 € / mois |
+| Oheve Premium (couple) | In-app product (one-time purchase) | `com.oheve.wedding.couple.premium` | €50 |
+| Vendor subscription | Subscription | `com.oheve.wedding.presta.sub` | €39.99 / month |
 
-Les ID doivent être exactement ceux-là : ce sont ceux de l'app
-(`MonApp/constants/config.ts`) et du serveur (`backend/src/iap`).
+The IDs must be exactly these: they are the ones used in the app (`MonApp/constants/config.ts`) and on the server (`backend/src/iap`).
 
 ---
 
-## 1. Prérequis
+## 1. Prerequisites
 
-1. **Profil de paiement** : Play Console → *Configuration → Profil de paiement*.
-   Sans lui, on ne peut pas créer de produits payants.
-2. **Une version de l'app avec la facturation envoyée sur Play Console**.
-   Google n'autorise la création des produits qu'après l'envoi d'un build qui
-   contient la librairie Billing (c'est le cas des nouveaux builds : `expo-iap`).
+1. **Payments profile**: Play Console → *Setup → Payments profile*.
+   Without it, you can't create paid products.
+2. **An app version with billing uploaded to Play Console**.
+   Google only allows creating products after a build containing the Billing library has been uploaded (new builds include it: `expo-iap`).
    ```bash
    cd MonApp
    npx eas-cli build -p android --profile production
    ```
-   Puis envoyer le `.aab` dans *Tests → Tests internes → Créer une version*.
+   Then upload the `.aab` in *Testing → Internal testing → Create release*.
 
-## 2. Créer le Premium (achat unique)
+## 2. Create Premium (one-time purchase)
 
-*Monétiser → Produits → Produits intégrés → Créer un produit*
+*Monetize → Products → In-app products → Create product*
 
-- **ID produit** : `com.oheve.wedding.couple.premium`
-- **Nom** : Oheve Premium
-- **Description** : Accès complet : site de mariage, faire-part, RSVP, plan de table…
-- **Prix par défaut** : 50,00 € (Google convertit pour les autres pays)
-- Enregistrer, puis **Activer**.
+- **Product ID**: `com.oheve.wedding.couple.premium`
+- **Name**: Oheve Premium
+- **Description**: Full access: wedding website, invitations, RSVP, seating plan…
+- **Default price**: €50.00 (Google converts it for other countries)
+- Save, then **Activate**.
 
-## 3. Créer l'abonnement prestataire
+## 3. Create the vendor subscription
 
-*Monétiser → Produits → Abonnements → Créer un abonnement*
+*Monetize → Products → Subscriptions → Create subscription*
 
-- **ID produit** : `com.oheve.wedding.presta.sub`
-- **Nom** : Oheve Prestataire
+- **Product ID**: `com.oheve.wedding.presta.sub`
+- **Name**: Oheve Vendor
 
-Dans l'abonnement :
+Inside the subscription:
 
-1. **Ajouter un forfait de base** :
-   - ID : `mensuel`
-   - Type : *Renouvellement automatique*, période de facturation **1 mois**
-   - Prix : **39,99 €**
-   - **Activer** le forfait.
-2. **Ajouter une offre** (les mois offerts) sur ce forfait :
-   - ID : `essai-offert`
-   - Éligibilité : *Nouvel acquéreur*
-   - Phase : **Essai sans frais**, durée **6 mois** (passer à 3 mois quand les
-     200 places de l'offre de lancement sont prises)
-   - **Activer** l'offre.
+1. **Add a base plan**:
+   - ID: `mensuel`
+   - Type: *Auto-renewing*, billing period **1 month**
+   - Price: **€39.99**
+   - **Activate** the plan.
+2. **Add an offer** (free months) on this plan:
+   - ID: `essai-offert`
+   - Eligibility: *New customer acquisition*
+   - Phase: **Free trial**, duration **6 months** (switch to 3 months once the 200 launch-offer spots are taken)
+   - **Activate** the offer.
 
-L'app choisit automatiquement l'offre « essai sans frais » si le client y a
-droit, sinon le forfait de base à 39,99 €.
+The app automatically picks the "free trial" offer if the customer is eligible, otherwise the €39.99 base plan.
 
-## 4. Compte de service (pour que le serveur vérifie les achats)
+## 4. Service account (so the server can verify purchases)
 
-Le serveur vérifie chaque achat auprès de Google avant de débloquer le premium
-ou l'abonnement (sinon n'importe qui pourrait se l'activer).
+The server verifies every purchase with Google before unlocking Premium or the subscription (otherwise anyone could activate it).
 
-1. Google Cloud Console (https://console.cloud.google.com), dans le projet lié
-   à Play Console :
-   - *API et services → Bibliothèque* → activer **Google Play Android Developer API**.
-   - *IAM → Comptes de service → Créer* (ex. `oheve-play-billing`), sans rôle.
-   - Ouvrir le compte → *Clés → Ajouter une clé → JSON* → un fichier `.json` se télécharge.
-2. Play Console → *Utilisateurs et autorisations → Inviter un utilisateur* :
-   - e-mail : celui du compte de service (`…@….iam.gserviceaccount.com`)
-   - autorisations (sur l'app Oheve) : **Afficher les données financières**
-     et **Gérer les commandes et les abonnements**.
-3. Railway → service backend → *Variables* :
-   - `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` = tout le contenu du fichier `.json`
-     (copier-coller tel quel, ou encodé en base64)
-   - `GOOGLE_PLAY_PACKAGE_NAME` = `com.oheve.wedding` (valeur par défaut, facultatif)
+1. Google Cloud Console (https://console.cloud.google.com), in the project linked to Play Console:
+   - *APIs & Services → Library* → enable the **Google Play Android Developer API**.
+   - *IAM → Service accounts → Create* (e.g. `oheve-play-billing`), with no role.
+   - Open the account → *Keys → Add key → JSON* → a `.json` file is downloaded.
+2. Play Console → *Users and permissions → Invite user*:
+   - email: the service account's (`…@….iam.gserviceaccount.com`)
+   - permissions (on the Oheve app): **View financial data** and **Manage orders and subscriptions**.
+3. Railway → backend service → *Variables*:
+   - `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` = the full content of the `.json` file (pasted as is, or base64-encoded)
+   - `GOOGLE_PLAY_PACKAGE_NAME` = `com.oheve.wedding` (default value, optional)
 
-⚠️ Les autorisations d'un nouveau compte de service peuvent mettre jusqu'à
-24 h à être actives côté Google : si la vérification échoue juste après, attendre.
+⚠️ A new service account's permissions can take up to 24 hours to become active on Google's side: if verification fails right after, wait.
 
-## 5. Tester sans payer
+## 5. Test without paying
 
-1. Play Console → *Configuration → Tests de licence* : ajouter les adresses
-   Gmail des testeurs → réponse « RESPOND_NORMALLY ».
-2. *Tests → Tests internes* : ajouter ces mêmes testeurs, leur envoyer le lien
-   d'invitation, installer l'app **depuis le Play Store** (obligatoire : un APK
-   installé à la main ou via BrowserStack ne peut pas acheter).
-3. Dans l'app : Premium → Payer → Google affiche « Carte de test, toujours
-   approuvée ». Rien n'est débité.
-   Les abonnements de test se renouvellent toutes les 5 minutes (au lieu d'1 mois).
+1. Play Console → *Setup → License testing*: add the testers' Gmail addresses → response "RESPOND_NORMALLY".
+2. *Testing → Internal testing*: add the same testers, send them the invitation link, and install the app **from the Play Store** (required: an APK installed manually or through BrowserStack cannot make purchases).
+3. In the app: Premium → Pay → Google shows "Test card, always approves". Nothing is charged.
+   Test subscriptions renew every 5 minutes (instead of every month).
 
-## 6. Ce qu'il faut savoir
+## 6. Good to know
 
-- **Remboursement automatique à 3 jours** : Google rembourse tout achat non
-  « confirmé » (acknowledge). Le serveur le confirme dès qu'il a débloqué l'accès.
-- **Résiliation** : l'abonnement se gère dans Google Play → *Paiements et
-  abonnements → Abonnements* (l'app l'indique au client).
-- **Commission Google** : 15 % (abonnements, et jusqu'à 1 M$ de CA annuel
-  après inscription au programme « 15 % » dans *Configuration → Programme
-  de frais de service*), 30 % sinon.
-- Les anciens builds Android (sans `expo-iap`) gardent le paiement Stripe ;
-  les nouveaux passent tous par Google Play.
+- **Automatic refund after 3 days**: Google refunds any purchase that is not acknowledged. The server acknowledges it as soon as access is unlocked.
+- **Cancellation**: the subscription is managed in Google Play → *Payments & subscriptions → Subscriptions* (the app tells the customer).
+- **Google fee**: 15% (subscriptions, and up to $1M in annual revenue after enrolling in the "15%" program in *Setup → Service fee program*), 30% otherwise.
+- Older Android builds (without `expo-iap`) keep Stripe payments; all new builds go through Google Play.
