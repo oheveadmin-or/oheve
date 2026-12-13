@@ -1,52 +1,56 @@
-# App Store Connect — Textes prêts à coller (Oheve)
+# App Store Connect — Ready-to-Paste Texts (Oheve)
 
-> ⚠️ **Rejet Apple du 16/07/2026 (3.1.1 paiements, 5.1.1 suppression compte, 5.1.2 tracking)**
-> → corrections + checklist complète dans **[RESOUMISSION_APPLE.md](RESOUMISSION_APPLE.md)**.
+> ⚠️ **Apple rejection on 07/16/2026 (3.1.1 payments, 5.1.1 account deletion, 5.1.2 tracking)**
+> → fixes + full checklist in **[RESOUMISSION_APPLE.md](RESOUMISSION_APPLE.md)**.
 
-Tout ce qu'il faut copier-coller dans App Store Connect pour la soumission.
+Everything to copy and paste into App Store Connect for the submission.
 
----
-
-## ✅ Checklist vérifiée le 13/07/2026
-
-**Prêt (vérifié aujourd'hui) :**
-- Icône 1024×1024 sans transparence ✓
-- Permissions iOS en français (photos, caméra) dans app.json ✓
-- `ITSAppUsesNonExemptEncryption: false` (pas de question chiffrement à chaque build) ✓
-- Sign in with Apple activé (obligatoire car Google Sign-In présent) ✓
-- Suppression de compte dans l'app (Paramètres > Supprimer mon compte) ✓
-- Pages légales EN LIGNE : oheve.pages.dev/privacy, /support, /cgu ✓
-- Backend production Railway répond (api/health OK) ✓
-- Variables EAS production toutes définies (API, Google iOS+web, Supabase, Stripe) ✓
-- `iosUrlScheme` Google = client iOS 328961509377-jh9p… ✓
-
-**⚠️ À FAIRE AVANT DE SOUMETTRE :**
-1. **Clé Stripe = clé de TEST** : `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` sur EAS est une `pk_test_…`. En production, personne ne peut payer avec une vraie carte. Pour lancer en réel : passer la clé EAS en `pk_live_…` **ET** vérifier sur Railway que `STRIPE_SECRET_KEY` est `sk_live_…` + webhook Stripe en mode live. (Les deux doivent être du même mode, sinon tout paiement échoue.)
-2. **Compte démo Apple : N'EXISTE PAS encore** (vérifié sur l'API prod : EMAIL_NOT_FOUND). Le créer dans l'app avec `oheveadmin+applereview@gmail.com` + mot de passe, et pré-remplir : un mariage, des invités, un site publié.
-3. Captures d'écran 6,9" (3 à 10) — voir section 8.
-4. Rebuild + submit EAS — voir section 9 (les fixes carte/photos/permissions ne sont PAS dans le build actuel).
+> The app targets the French market, so the store texts below are kept **in French** (the language actually published), each followed by an English translation.
 
 ---
 
-## 1. Informations sur l'app
+## ✅ Checklist verified on 07/13/2026
 
-**Nom** (30 car. max)
+**Ready (verified today):**
+- 1024×1024 icon without transparency ✓
+- iOS permission texts in French (photos, camera) in app.json ✓
+- `ITSAppUsesNonExemptEncryption: false` (no encryption question on every build) ✓
+- Sign in with Apple enabled (required because Google Sign-In is present) ✓
+- In-app account deletion (Settings > Delete my account) ✓
+- Legal pages ONLINE: oheve.pages.dev/privacy, /support, /cgu ✓
+- Railway production backend responds (api/health OK) ✓
+- All EAS production variables defined (API, Google iOS+web, Supabase, Stripe) ✓
+- Google `iosUrlScheme` = iOS client 328961509377-jh9p… ✓
+
+**⚠️ TO DO BEFORE SUBMITTING:**
+1. **Stripe key = TEST key**: `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` on EAS is a `pk_test_…`. In production, nobody can pay with a real card. To go live: switch the EAS key to `pk_live_…` **AND** check on Railway that `STRIPE_SECRET_KEY` is `sk_live_…` + Stripe webhook in live mode. (Both must be in the same mode, otherwise every payment fails.)
+2. **Apple demo account: DOES NOT EXIST yet** (checked on the production API: EMAIL_NOT_FOUND). Create it in the app with `oheveadmin+applereview@gmail.com` + password, and pre-fill: a wedding, guests, a published website.
+3. 6.9" screenshots (3 to 10) — see section 8.
+4. Rebuild + EAS submit — see section 9 (the card/photos/permissions fixes are NOT in the current build).
+
+---
+
+## 1. App information
+
+**Name** (30 chars max)
 ```
 Oheve : Wedding Planner
 ```
 
-**Sous-titre** (30 car. max)
+**Subtitle** (30 chars max)
 ```
 Organisez votre mariage
 ```
+_English: "Plan your wedding"_
 
-**Catégorie principale** : Style de vie (Lifestyle)
-**Catégorie secondaire** : Productivité
+**Primary category**: Lifestyle
+**Secondary category**: Productivity
 
 ---
 
 ## 2. Description
 
+**French (published):**
 ```
 Oheve est l'application tout-en-un pour organiser votre mariage, pensée pour les mariages juifs et adaptée à tous les couples.
 
@@ -79,61 +83,96 @@ ET AUSSI
 Téléchargez Oheve et transformez l'organisation de votre mariage en un moment de plaisir.
 ```
 
-**Mots-clés** (100 car. max — 98 utilisés)
+**English translation:**
+```
+Oheve is the all-in-one app to plan your wedding, designed for Jewish weddings and suited to every couple.
+
+PLAN WITHOUT STRESS
+• Wedding to-do list with reminders
+• Detailed budget by category, payment tracking
+• Countdown to the big day
+
+YOUR GUESTS, FINALLY EASY TO MANAGE
+• Guest list with Excel import
+• Online invitations and RSVP per event (chuppah, henna, Shabbat chatan…)
+• Interactive seating plan with PDF export
+
+YOUR PERSONALIZED WEDDING WEBSITE
+• Create an elegant website to share with your guests in minutes
+• 30+ premium themes: Classic, Luxury, Art Deco, Botanical…
+• Digital invitations, Hebrew verses, music, photo gallery
+• RSVP answers collected automatically in the app
+
+FIND YOUR VENDORS
+• Directory of wedding vendors: caterers, photographers, DJs, venues…
+• Portfolios, reviews and built-in messaging
+• Contact and compare directly from the app
+
+AND ALSO
+• Wedding-day weather, shared calendar, data export
+• Sign in with Apple, Google or email
+• Your data is protected (GDPR) and can be deleted at any time
+
+Download Oheve and turn planning your wedding into a pleasure.
+```
+
+**Keywords** (100 chars max — 98 used)
 ```
 mariage,wedding,planner,juif,invités,rsvp,budget,prestataire,houppa,henné,faire-part,plan de table
 ```
+_English: wedding, wedding, planner, Jewish, guests, rsvp, budget, vendor, chuppah, henna, invitation, seating plan_
 
-**URL d'assistance** : `https://oheve.pages.dev/support`
-**URL de confidentialité** : `https://oheve.pages.dev/privacy`
-**URL marketing** (facultatif) : `https://oheve.pages.dev`
-**Copyright** : `© 2026 Oheve`
+**Support URL**: `https://oheve.pages.dev/support`
+**Privacy URL**: `https://oheve.pages.dev/privacy`
+**Marketing URL** (optional): `https://oheve.pages.dev`
+**Copyright**: `© 2026 Oheve`
 
 ---
 
-## 3. Nouveautés de cette version (obligatoire)
+## 3. What's new in this version (required)
 
 ```
 Première version d'Oheve : planification complète de mariage, invités et RSVP, budget, site de mariage personnalisé et annuaire de prestataires.
 ```
+_English: "First version of Oheve: complete wedding planning, guests and RSVP, budget, personalized wedding website and vendor directory."_
 
 ---
 
-## 4. Classification du contenu (questionnaire Apple)
+## 4. Content rating (Apple questionnaire)
 
-Répondre **Non / Aucun** partout, SAUF :
-- « Contenu généré par les utilisateurs » : l'app contient photos + messagerie → si la question est posée, répondre honnêtement Oui (portfolio, chat). Ça ne change pas la note d'âge.
-- Résultat attendu : **4+**
+Answer **No / None** everywhere, EXCEPT:
+- "User-generated content": the app contains photos + messaging → if asked, answer Yes honestly (portfolio, chat). It does not change the age rating.
+- Expected result: **4+**
 
 ---
 
-## 5. Confidentialité de l'app (App Privacy — le pavé rouge « Vérification de l'app »)
+## 5. App Privacy (the red "App Review" block)
 
-À déclarer dans App Store Connect > Confidentialité de l'app :
+To declare in App Store Connect > App Privacy:
 
-| Donnée | Collectée ? | Liée à l'identité | Tracking |
+| Data | Collected? | Linked to identity | Tracking |
 |---|---|---|---|
-| Nom, adresse email | Oui | Oui | Non |
-| Contenu utilisateur (photos, messages) | Oui | Oui | Non |
-| Identifiants (ID utilisateur) | Oui | Oui | Non |
-| Infos de paiement (via Stripe) | Oui | Oui | Non |
-| Données d'utilisation / diagnostic | Non | — | — |
+| Name, email address | Yes | Yes | No |
+| User content (photos, messages) | Yes | Yes | No |
+| Identifiers (user ID) | Yes | Yes | No |
+| Payment info (via Stripe) | Yes | Yes | No |
+| Usage / diagnostics data | No | — | — |
 
-Finalité pour tout : « Fonctionnalités de l'app ». **Aucun tracking publicitaire** → répondre Non à « cette app suit-elle les utilisateurs ».
+Purpose for everything: "App Functionality". **No advertising tracking** → answer No to "does this app track users".
 
 ---
 
-## 6. Informations pour la révision (App Review Information)
+## 6. App Review Information
 
-**Contact** : Prénom Nom, téléphone, email — mettre tes vraies coordonnées.
+**Contact**: first name, last name, phone, email — use your real details.
 
-**Compte de démonstration** (à créer AVANT la soumission, voir checklist) :
+**Demo account** (to create BEFORE submitting, see checklist):
 ```
-Email : oheveadmin+applereview@gmail.com
-Mot de passe : (à définir, ex. OheveDemo2026!)
+Email: oheveadmin+applereview@gmail.com
+Password: (to define)
 ```
 
-**Notes pour le réviseur** :
+**Notes for the reviewer**:
 ```
 Oheve is a wedding planning app (French market). 
 
@@ -150,43 +189,43 @@ in the directory; it is not required to use the app as a couple.
 
 ---
 
-## 7. ⚠️ Risque principal de rejet : paiements Stripe in-app
+## 7. ⚠️ Main rejection risk: in-app Stripe payments
 
-L'app encaisse via **Stripe** dans l'app (premium site mariage + abonnement prestataire). La règle Apple 3.1.1 impose l'achat intégré (IAP) Apple pour les **contenus/fonctions numériques**.
+The app takes payments through **Stripe** inside the app (premium wedding website + vendor subscription). Apple rule 3.1.1 requires Apple In-App Purchase (IAP) for **digital content/features**.
 
-- **Abonnement prestataire (39€/mois)** : défendable hors IAP — c'est un outil pro pour des services rendus dans le monde réel (guideline 3.1.3(e) / apps type Thumbtack). La note au réviseur ci-dessus couvre ça.
-- **Premium couple (publication du site)** : c'est une fonction numérique → risque réel de rejet. Si Apple rejette pour ce motif : soit basculer ce paiement en IAP Apple, soit déplacer l'achat sur le web (le compte devient premium partout). Ne rien changer avant la première réponse d'Apple — beaucoup d'apps passent.
+- **Vendor subscription (€39/month)**: defensible outside IAP — it is a professional tool for services delivered in the real world (guideline 3.1.3(e) / Thumbtack-type apps). The reviewer note above covers this.
+- **Couple Premium (publishing the website)**: this is a digital feature → real rejection risk. If Apple rejects for this reason: either switch this payment to Apple IAP, or move the purchase to the web (the account becomes premium everywhere). Don't change anything before Apple's first answer — many apps get through.
 
 ---
 
-## 8. Captures d'écran (à faire — 3 à 10, écran 6,9" et/ou 6,5")
+## 8. Screenshots (to do — 3 to 10, 6.9" and/or 6.5" display)
 
-Simulateur Xcode : iPhone 16 Pro Max (ou 15 Pro Max pour 6,5"), `Cmd+S` pour capturer.
-Build simulateur : `cd MonApp && eas build --platform ios --profile simulator`
+Xcode simulator: iPhone 16 Pro Max (or 15 Pro Max for 6.5"), `Cmd+S` to capture.
+Simulator build: `cd MonApp && eas build --platform ios --profile simulator`
 
-Écrans conseillés (dans cet ordre) :
-1. Accueil couple (compte à rebours + to-do)
-2. Site de mariage / aperçu iPhone d'un thème premium
-3. Invités + RSVP
-4. Plan de table
+Recommended screens (in this order):
+1. Couple home (countdown + to-do)
+2. Wedding website / iPhone preview of a premium theme
+3. Guests + RSVP
+4. Seating plan
 5. Budget
-6. Annuaire prestataires
-7. Faire-part / galerie
+6. Vendor directory
+7. Invitations / gallery
 
 ---
 
-## 9. Rappel build
+## 9. Build reminder
 
-Les changements de `app.json` (textes de permission photos/caméra FR) + les fixes carte Stripe/photos de la session précédente nécessitent un **nouveau build EAS** :
+The `app.json` changes (French photo/camera permission texts) + the Stripe card/photos fixes from the previous session require a **new EAS build**:
 ```
 cd MonApp
 eas build --platform ios --profile production
 eas submit --platform ios
 ```
-Puis sélectionner CE nouveau build en bas de la page de la version dans App Store Connect.
+Then select THIS new build at the bottom of the version page in App Store Connect.
 
 ---
 
-## 10. Distribution privée (option « lancement discret »)
+## 10. Private distribution ("quiet launch" option)
 
-Pour un lancement privé : App Store Connect > Tarifs et disponibilité > **Distribution non répertoriée** (Unlisted App Distribution). L'app passe la révision normale mais n'apparaît pas dans les recherches — seul le lien direct permet de l'installer. La demande se fait via un formulaire Apple après (ou pendant) la soumission : https://developer.apple.com/apple-store/unlisted-app-distribution/
+For a private launch: App Store Connect > Pricing and Availability > **Unlisted App Distribution**. The app goes through the normal review but does not appear in search — only the direct link lets people install it. The request is made through an Apple form after (or during) submission: https://developer.apple.com/apple-store/unlisted-app-distribution/
