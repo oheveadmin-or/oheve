@@ -1,48 +1,48 @@
-# Configuration Supabase
+# Supabase Setup
 
-## Étape 1 : Récupérer la connection string
+## Step 1: Get the connection string
 
-1. Va sur [supabase.com](https://supabase.com) → ton projet
-2. Clique sur **⚙️ Project Settings** (en bas à gauche)
-3. Onglet **Database**
-4. Section **Connection string** → onglet **URI**
-5. Copie l'URL (elle ressemble à : `postgresql://postgres.xxx:xxx@...`)
-6. Remplace `[YOUR-PASSWORD]` par ton mot de passe de projet si demandé
+1. Go to [supabase.com](https://supabase.com) → your project
+2. Click **⚙️ Project Settings** (bottom left)
+3. Open the **Database** tab
+4. In **Connection string**, select the **URI** tab
+5. Copy the URL (it looks like `postgresql://postgres.xxx:xxx@...`)
+6. Replace `[YOUR-PASSWORD]` with your project password if asked
 
-## Étape 2 : Créer le fichier .env
+## Step 2: Create the .env file
 
-Dans le dossier `backend/`, crée un fichier `.env` :
+In the `backend/` folder, create a `.env` file:
 
 ```bash
 cp .env.example .env
 ```
 
-Ouvre `.env` et colle ta connection string :
+Open `.env` and paste your connection string:
 
 ```
-DATABASE_URL=postgresql://postgres.[PROJECT-REF]:[MOT-DE-PASSE]@aws-0-xx.pooler.supabase.com:6543/postgres
+DATABASE_URL=postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-xx.pooler.supabase.com:6543/postgres
 PORT=3001
 NODE_ENV=development
 ```
 
-## Étape 3 : Créer la table dans Supabase
+## Step 3: Create the table in Supabase
 
-1. Va dans **SQL Editor** (Supabase)
-2. Copie le contenu de `backend/src/db/init.sql`
-3. Colle dans l'éditeur et clique sur **Run**
+1. Open the **SQL Editor** (Supabase)
+2. Copy the content of `backend/src/db/init.sql`
+3. Paste it into the editor and click **Run**
 
-**Si la table `users` existe déjà** (sans certaines colonnes) :
+**If the `users` table already exists** (without some columns):
 
-- Sans `date_mariage` : exécute `add-date-mariage.sql`
-- Pour le budget : exécute `add-budget.sql`
-- Sans `mot_de_passe` : exécute `add-mot-de-passe.sql`
-- Pour le lieu du mariage : exécute `add-wedding-location.sql` (ou laisse le backend ajouter les colonnes au démarrage)
+- Without `date_mariage`: run `add-date-mariage.sql`
+- For the budget: run `add-budget.sql`
+- Without `mot_de_passe`: run `add-mot-de-passe.sql`
+- For the wedding location: run `add-wedding-location.sql` (or let the backend add the columns on startup)
 
-## Étape 4 : Tester
+## Step 4: Test
 
 ```bash
 cd backend
 npm run dev
 ```
 
-Tu devrais voir : `✅ Connecté à la base de données`
+You should see: `✅ Connecté à la base de données` (connected to the database)
