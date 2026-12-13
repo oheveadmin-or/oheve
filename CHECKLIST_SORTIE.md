@@ -1,46 +1,46 @@
-# Checklist avant chaque sortie (build App Store ou mise à jour)
+# Release Checklist (App Store build or update)
 
-À faire **à chaque fois**, ~5 minutes. C'est ce qui évite qu'un client tombe sur un bug.
+Do it **every time**, about 5 minutes. This is what keeps users from running into bugs.
 
-## 1. Publier avec les bonnes commandes
+## 1. Publish with the right commands
 
-Depuis `MonApp/` :
+From `MonApp/`:
 
-| Je veux… | Commande |
+| I want to… | Command |
 |---|---|
-| Corriger du code (texte, écran, logique) — sans passer par Apple | `npm run release:update` |
-| Sortir une nouvelle version sur l'App Store | `npm run release:build` |
+| Fix code (text, screen, logic) without going through Apple review | `npm run release:update` |
+| Ship a new version to the App Store | `npm run release:build` |
 
-Ces commandes vérifient d'abord la configuration (Google Sign-In…) et **refusent de publier** si quelque chose cloche. Les builds EAS font aussi cette vérification automatiquement.
+These commands first check the configuration (Google Sign-In…) and **refuse to publish** if something is wrong. EAS builds also run this check automatically.
 
-## 2. Tester sur un vrai iPhone (TestFlight pour un build, l'app normale pour une mise à jour)
+## 2. Test on a real iPhone (TestFlight for a build, the regular app for an update)
 
-Fermer / rouvrir l'app **2 fois** avant de tester une mise à jour.
+Close and reopen the app **twice** before testing an update.
 
-- [ ] Ouverture de l'app : pas de fermeture, pas d'écran blanc
-- [ ] Connexion **e-mail + mot de passe**
-- [ ] Connexion **Apple**
-- [ ] Connexion **Google**
-- [ ] Inscription d'un nouveau compte
-- [ ] Déconnexion puis reconnexion
-- [ ] Achat / abonnement (en mode test)
-- [ ] L'écran que je viens de modifier
+- [ ] App launch: no crash, no white screen
+- [ ] **Email + password** sign-in
+- [ ] **Apple** sign-in
+- [ ] **Google** sign-in
+- [ ] New account sign-up
+- [ ] Sign out, then sign in again
+- [ ] Purchase / subscription (test mode)
+- [ ] The screen I just changed
 
-Si possible, tester aussi sur un **deuxième iPhone** (autre modèle ou autre version d'iOS).
+If possible, also test on a **second iPhone** (another model or iOS version).
 
-## 3. Si un problème arrive quand même en production
+## 3. If a problem still reaches production
 
-**Un bouton de connexion est cassé** → le masquer tout de suite, sans mise à jour :
+**A sign-in button is broken** → hide it right away, without an update:
 
-1. Railway → service backend → **Variables**
-2. Ajouter `DISABLE_GOOGLE_LOGIN` = `true` (ou `DISABLE_APPLE_LOGIN` = `true`)
-3. Railway redéploie tout seul : le bouton disparaît à la prochaine ouverture de l'app
-4. Une fois corrigé : supprimer la variable
+1. Railway → backend service → **Variables**
+2. Add `DISABLE_GOOGLE_LOGIN` = `true` (or `DISABLE_APPLE_LOGIN` = `true`)
+3. Railway redeploys automatically: the button disappears the next time the app opens
+4. Once fixed: delete the variable
 
-**L'app se ferme** → récupérer le rapport sur l'iPhone :
-Réglages → Confidentialité et sécurité → Analyse et améliorations → Données d'analyse → fichier `Oheve-…`
+**The app crashes** → get the report from the iPhone:
+Settings → Privacy & Security → Analytics & Improvements → Analytics Data → `Oheve-…` file
 
-## À ne pas faire
+## Don't
 
-- Ne pas mettre les identifiants Google (Client ID) dans un `.env` : ils sont figés dans `MonApp/hooks/use-social-auth.ts` et doivent correspondre à `iosUrlScheme` dans `MonApp/app.json`.
-- Ne pas lancer `eas submit` seul en pensant publier une correction : il renvoie le **dernier build existant**.
+- Don't put the Google credentials (Client ID) in a `.env`: they are fixed in `MonApp/hooks/use-social-auth.ts` and must match `iosUrlScheme` in `MonApp/app.json`.
+- Don't run `eas submit` alone thinking it publishes a fix: it resends the **latest existing build**.
