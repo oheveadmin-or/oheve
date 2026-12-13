@@ -212,7 +212,7 @@ function wizardStep(idx: number, eventType: SiteEventType) {
 
 /** Couleurs de l'événement (Bar Mitsva bleu nuit, Bat Mitsva pêche, Brit Mila bleu ciel) */
 function withEventPalette(theme: WeddingTheme, ev: SiteEventType): WeddingTheme {
-  if (theme.style === 'invitation-tefillin' || theme.style === 'invitation-papillons' || theme.style === 'invitation-eucalyptus' || theme.style === 'invitation-pivoines' || theme.style === 'invitation-jardin') return theme;
+  if (theme.style === 'invitation-tefillin' || theme.style === 'invitation-papillons' || theme.style === 'invitation-eucalyptus' || theme.style === 'invitation-pivoines' || theme.style === 'invitation-jardin' || theme.style === 'invitation-aquarelle') return theme;
   const name = eventDefaultPaletteName(ev);
   const combo = name ? COLOR_COMBINATIONS.find((c) => c.name === name) : undefined;
   return combo ? applyColorCombination(theme, combo) : theme;
@@ -2271,7 +2271,7 @@ export function WeddingSiteBuilder() {
                   )}
                 </section>
 
-                {theme.style === 'invitation-jardin' && (
+                {(theme.style === 'invitation-jardin' || theme.style === 'invitation-aquarelle') && (
                   <section style={block}>
                     <h2 style={h2}>Le logo en hébreu</h2>
                     <label style={lab}>

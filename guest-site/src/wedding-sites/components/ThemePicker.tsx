@@ -337,7 +337,9 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
   const chosen = STYLE_PRESETS.find((p) => p.id === selected) ?? STYLE_PRESETS[0];
   // Les thèmes personnalisables d'abord ; l'Invitation animée (décor et couleurs
   // fixes) est présentée à part, en dessous, comme un autre style.
-  const customizable = STYLE_PRESETS.filter((p) => !isAnimatedInvitation(p.id));
+  const customizable = STYLE_PRESETS.filter((p) => !isAnimatedInvitation(p.id))
+    // Faire-part Aquarelle : mariage et Bat Mitsva
+    .filter((p) => p.id !== 'invitation-aquarelle' || isWeddingEvent(eventType) || eventType === 'bat_mitsva' || currentStyleId === 'invitation-aquarelle');
   // Décor tefillin : pour une Bar Mitsva (ou un site qui l'utilise déjà), présenté en premier
   const showTefillin = eventType === 'bar_mitsva' || currentStyleId === 'invitation-tefillin';
   // Décor papillons : pour une Bat Mitsva, juste en dessous de l'Invitation animée

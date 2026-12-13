@@ -8,6 +8,7 @@ import { EditorialCardsTemplate } from '@guest/wedding-sites/templates/Editorial
 import { StripesEditorialTemplate } from '@guest/wedding-sites/templates/StripesEditorialTemplate';
 import { VoileIvoireTemplate } from '@guest/wedding-sites/templates/VoileIvoireTemplate';
 import { InvitationTemplate } from '@guest/wedding-sites/templates/InvitationTemplate';
+import { AquarelleTemplate } from '@guest/wedding-sites/templates/AquarelleTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
 
 // Legacy templates — kept for sites created before the UniversalTemplate system
@@ -36,6 +37,8 @@ export function getTemplateByTheme(
   // L'Invitation animée (ivoire ou Bar Mitsva) a ses propres textes hébreux et
   // gère le RTL : elle garde son déroulé (carte → enveloppe → pages) en hébreu.
   if (theme && isAnimatedInvitation(theme.style)) return InvitationTemplate;
+  // Faire-part Aquarelle : gère lui-même l'hébreu (bouton עברית) et son accueil
+  if (theme?.style === 'invitation-aquarelle') return AquarelleTemplate;
 
   // Hebrew always uses the dedicated RTL template
   if (language === 'he') return HebrewElegantTemplate;

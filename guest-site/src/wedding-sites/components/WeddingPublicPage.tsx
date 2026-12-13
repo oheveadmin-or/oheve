@@ -139,7 +139,9 @@ export function WeddingPublicPage() {
   // Invitation animée : son ouverture (carte → enveloppe → accueil) fait partie du modèle
   const animatedInvitation = isAnimatedInvitation(site?.theme?.style);
   // Un lien au nom d'un invité ouvre toujours l'enveloppe (c'est tout son intérêt)
-  const wantsOpening = site && animatedInvitation
+  // Faire-part Aquarelle : son propre écran d'accueil, pas d'enveloppe
+  const ownCover = site?.theme?.style === 'invitation-aquarelle';
+  const wantsOpening = !site || ownCover ? false : animatedInvitation
     ? invitationEffects(site.theme).opening || !!guestName
     : site?.theme?.opening === 'envelope' || !!guestName;
   const showEnvelope = !!site && wantsOpening && !envelopeDone && !envelopeSeen(site.slug);

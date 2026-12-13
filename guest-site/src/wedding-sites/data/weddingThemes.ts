@@ -167,6 +167,25 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'invitation-aquarelle',
+    label: '✦ Faire-part Aquarelle',
+    description: 'Écran d’accueil encadré de fleurs, logo en lettres hébraïques, une colonne fleurie avec onglets, compte à rebours et version hébraïque',
+    theme: {
+      style: 'invitation-aquarelle',
+      backgroundColor: '#F6EFDF',
+      textColor: '#5C1F19',
+      primaryColor: '#7A2B22',
+      secondaryColor: '#C8733A',
+      mutedTextColor: '#7A4A40',
+      fontFamily: "'Cormorant Garamond', Georgia, serif",
+      titleFontFamily: "'Italiana', 'Cormorant Garamond', serif",
+      scriptFontFamily: "'Italiana', 'Cormorant Garamond', serif",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 4,
+    },
+  },
+  {
     id: 'invitation-jardin',
     label: '✦ Invitation animée · Jardin bleu',
     description: 'Le même déroulé que l’Invitation animée, dans une bordure de fleurs bleues et roses, avec votre logo en lettres hébraïques',
@@ -727,6 +746,8 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'invitation-pivoines',
   // Décor mariage / Bat Mitsva : bordure florale bleue et rose, logo hébreu (cf. ThemePicker)
   'invitation-jardin',
+  // Faire-part Aquarelle : mariage et Bat Mitsva (cf. ThemePicker)
+  'invitation-aquarelle',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

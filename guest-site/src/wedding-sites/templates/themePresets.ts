@@ -424,6 +424,15 @@ const PRESETS: Record<ThemeStyle, PresetOverride> = {
     cornerDecor: false,
     fontFamily: "'Cormorant Garamond', Georgia, serif",
   },
+  // Modèle autonome : routé directement vers AquarelleTemplate
+  'invitation-aquarelle': {
+    heroStyle: 'faire-part',
+    patternId: 'none',
+    separatorStyle: 'none',
+    cardStyle: 'shadow',
+    cornerDecor: false,
+    fontFamily: "'Cormorant Garamond', Georgia, serif",
+  },
   // Même modèle, décor mariage / Bat Mitsva (bordure florale, logo hébreu)
   'invitation-jardin': {
     heroStyle: 'faire-part',

@@ -82,7 +82,9 @@ export function WeddingSitePreview({ draft, openingReplay = 0, openingGuestName 
   // le site pendant toute l'édition) ; elle disparaît une fois ouverte.
   const [envelopeShownFor, setEnvelopeShownFor] = useState(0);
   const animatedInvitation = isAnimatedInvitation(draft.theme.style);
-  const wantsOpening = animatedInvitation
+  // Faire-part Aquarelle : son propre écran d'accueil, pas d'enveloppe
+  const ownCover = draft.theme.style === 'invitation-aquarelle';
+  const wantsOpening = ownCover ? false : animatedInvitation
     ? invitationEffects(draft.theme).opening || !!openingGuestName
     : draft.theme.opening === 'envelope' || !!openingGuestName;
   const showEnvelope = wantsOpening && openingReplay > 0 && envelopeShownFor !== openingReplay;

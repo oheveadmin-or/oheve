@@ -52,7 +52,9 @@ export type ThemeStyle =
   /** Invitation animée, décor mariage / Bat Mitsva : papier rosé, arche dorée et pivoines bordeaux */
   | 'invitation-pivoines'
   /** Invitation animée, décor mariage / Bat Mitsva : bordure florale bleue et rose, logo hébreu en filigrane */
-  | 'invitation-jardin';
+  | 'invitation-jardin'
+  /** Faire-part Aquarelle (mariage, Bat Mitsva) : écran d'accueil encadré de fleurs, colonne fleurie, logo hébreu */
+  | 'invitation-aquarelle';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
