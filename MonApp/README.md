@@ -1,50 +1,48 @@
-# Welcome to your Expo app 👋
+# Oheve – Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Oheve mobile app, built with **React Native** and **Expo** (iOS, Android and Web), in **TypeScript**.
+
+See the [main README](../README.md) for the full project overview.
+
+## Tech
+
+- **Expo** with **Expo Router** (file-based navigation in `app/`)
+- **TypeScript**, **Zustand** (state management)
+- Sign in with **Apple**, **Google** and email
+- **Stripe** and **Apple In-App Purchases**
+- PDF export (seating plan), Excel import (guests), push notifications
+
+## Structure
+
+```
+MonApp/
+├── app/          # Screens and navigation (Expo Router)
+├── components/   # Reusable components
+├── services/     # API calls (all requests go through services/api.ts)
+├── constants/    # Config and theme
+├── hooks/        # Custom hooks (e.g. social sign-in)
+├── assets/       # Images, logo, wedding templates
+└── scripts/      # Release checks
+```
 
 ## Get started
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then press `i` (iOS simulator), `a` (Android emulator) or `w` (web).
 
-## Learn more
+## Useful scripts
 
-To learn more about developing your project with Expo, look at the following resources:
+| Command | What it does |
+|---|---|
+| `npm start` | Start the Expo dev server |
+| `npm run web` | Run the app in the browser |
+| `npm run lint` | Lint the code |
+| `npm run check:release` | Check the configuration before a release |
+| `npm run release:update` | Publish an over-the-air update (no App Store review) |
+| `npm run release:build` | Build and submit a new iOS version |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+See [CHECKLIST_SORTIE.md](../CHECKLIST_SORTIE.md) before every release.
