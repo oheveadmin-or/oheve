@@ -1,44 +1,44 @@
-# 🔄 Tout relancer - Étapes à suivre
+# 🔄 Restart Everything – Steps
 
-## 1. Fermer tous les terminaux
+## 1. Close all terminals
 
-Ferme les terminaux où tourne le backend ou Expo (clic poubelle ou Ctrl+C).
+Close the terminals running the backend or Expo (trash icon or Ctrl+C).
 
-## 2. Terminal 1 - Backend
+## 2. Terminal 1 – Backend
 
 ```bash
-cd /Users/odayaattia/jewishwedding/backend
+cd backend
 npm run dev
 ```
 
-**Tu dois voir :**
-- `DATABASE_URL chargé: Oui (Supabase)`
-- `Connecté à la base de données`
-- `API Wedding Planner démarrée sur http://localhost:3003`
+**You should see:**
+- `DATABASE_URL chargé: Oui (Supabase)` (database URL loaded)
+- `Connecté à la base de données` (connected to the database)
+- `API Wedding Planner démarrée sur http://localhost:3003` (API started)
 
-❌ Si "DATABASE_URL manquant" → assure-toi d’être dans le dossier `backend/` avant de lancer.
+❌ If you see "DATABASE_URL manquant" (missing) → make sure you are in the `backend/` folder before starting.
 
-## 3. Terminal 2 - App Expo
+## 3. Terminal 2 – Expo app
 
 ```bash
-cd /Users/odayaattia/jewishwedding/MonApp
+cd MonApp
 npx expo start
 ```
 
-Puis appuie sur **`i`** pour le simulateur iPhone.
+Then press **`i`** to open the iPhone simulator.
 
-## 4. Tester l’inscription
+## 4. Test sign-up
 
-1. Dans l’app : clic sur **Inscription**
-2. Remplis nom, prénom, email
-3. Clique sur **S'inscrire**
+1. In the app: tap **Inscription** (Sign up)
+2. Fill in last name, first name and email
+3. Tap **S'inscrire** (Sign up)
 
 ---
 
-## Si le port 3003 est occupé
+## If port 3003 is already in use
 
 ```bash
 kill $(lsof -t -i:3003)
 ```
 
-Puis relance `npm run dev` dans le dossier backend.
+Then run `npm run dev` again in the backend folder.
