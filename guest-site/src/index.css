@@ -1,3 +1,11 @@
+/* Calligraphie des faire-part Oheve (TeX Gyre Chorus, licence libre GUST) : même
+   dessin Chancery sur les appareils qui n'ont pas Apple Chancery (iPhone, Android). */
+@font-face {
+  font-family: 'Oheve Chancery';
+  src: url('/faire-part-oheve/chancery.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+}
 * {
   box-sizing: border-box;
 }

@@ -54,7 +54,12 @@ export type ThemeStyle =
   /** Invitation animée, décor mariage / Bat Mitsva : bordure florale bleue et rose, logo hébreu en filigrane */
   | 'invitation-jardin'
   /** Faire-part Aquarelle (mariage, Bat Mitsva) : écran d'accueil encadré de fleurs, colonne fleurie, logo hébreu */
-  | 'invitation-aquarelle';
+  | 'invitation-aquarelle'
+  /** Faire-part Oheve (mariage), mises en page fixes : cf. templates/fairePart */
+  | 'faire-part-bleu'
+  | 'faire-part-medaillon'
+  | 'faire-part-minuit'
+  | 'faire-part-olive';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

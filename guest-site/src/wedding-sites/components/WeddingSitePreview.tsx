@@ -6,6 +6,7 @@ import { ErrorBoundary } from '@guest/components/ErrorBoundary';
 import { EnvelopeOpening } from './EnvelopeOpening';
 import { InvitationOpening } from './InvitationOpening';
 import { invitationEffects, isAnimatedInvitation } from '../themes/InvitationTheme';
+import { isFairePart } from '../themes/fairePart';
 
 type Props = {
   draft: WeddingSite;
@@ -82,8 +83,8 @@ export function WeddingSitePreview({ draft, openingReplay = 0, openingGuestName 
   // le site pendant toute l'édition) ; elle disparaît une fois ouverte.
   const [envelopeShownFor, setEnvelopeShownFor] = useState(0);
   const animatedInvitation = isAnimatedInvitation(draft.theme.style);
-  // Faire-part Aquarelle : son propre écran d'accueil, pas d'enveloppe
-  const ownCover = draft.theme.style === 'invitation-aquarelle';
+  // Faire-part Aquarelle et faire-part Oheve : leur propre écran d'accueil, pas d'enveloppe
+  const ownCover = draft.theme.style === 'invitation-aquarelle' || isFairePart(draft.theme.style);
   const wantsOpening = ownCover ? false : animatedInvitation
     ? invitationEffects(draft.theme).opening || !!openingGuestName
     : draft.theme.opening === 'envelope' || !!openingGuestName;

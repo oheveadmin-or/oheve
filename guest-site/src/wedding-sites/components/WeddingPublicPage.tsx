@@ -17,6 +17,7 @@ import { resolveGuestName } from '../utils/guestName';
 import { EnvelopeOpening } from './EnvelopeOpening';
 import { InvitationOpening } from './InvitationOpening';
 import { invitationEffects, isAnimatedInvitation } from '../themes/InvitationTheme';
+import { isFairePart } from '../themes/fairePart';
 
 export function WeddingPublicPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -139,8 +140,8 @@ export function WeddingPublicPage() {
   // Invitation animée : son ouverture (carte → enveloppe → accueil) fait partie du modèle
   const animatedInvitation = isAnimatedInvitation(site?.theme?.style);
   // Un lien au nom d'un invité ouvre toujours l'enveloppe (c'est tout son intérêt)
-  // Faire-part Aquarelle : son propre écran d'accueil, pas d'enveloppe
-  const ownCover = site?.theme?.style === 'invitation-aquarelle';
+  // Faire-part Aquarelle et faire-part Oheve : leur propre écran d'accueil, pas d'enveloppe
+  const ownCover = site?.theme?.style === 'invitation-aquarelle' || isFairePart(site?.theme?.style);
   const wantsOpening = !site || ownCover ? false : animatedInvitation
     ? invitationEffects(site.theme).opening || !!guestName
     : site?.theme?.opening === 'envelope' || !!guestName;

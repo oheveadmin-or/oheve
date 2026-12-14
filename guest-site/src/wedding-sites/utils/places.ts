@@ -54,6 +54,9 @@ const FEMININE = new Set([
   'grande', 'petite', 'belle', 'nouvelle', 'vieille', 'ancienne',
 ]);
 
+/** Noms de lieux au pluriel, saisis sans article : « Salons Hoche » → « aux Salons Hoche » */
+const PLURAL = new Set(['salons', 'jardins', 'terrasses', 'salles', 'domaines', 'caves', 'écuries', 'ecuries', 'pavillons', 'serres', 'vergers', 'celliers', 'bains']);
+
 /**
  * « Domaine des Calanques » → « au Domaine des Calanques »,
  * « Villa Rose » → « à la Villa Rose », « Orangerie » → « à l'Orangerie »,
@@ -71,8 +74,9 @@ export function frenchAt(name: string): string {
   if (m) return `à la ${m[1]}`;
   m = n.match(/^l['’]\s*(.*)$/i);
   if (m) return `à l'${m[1]}`;
-  if (/^([aeiouyàâéèêëîïôûüœ]|h[oô]tel)/i.test(n)) return `à l'${n}`;
   const first = n.split(/\s+/)[0].toLowerCase();
+  if (PLURAL.has(first)) return `aux ${n}`;
+  if (/^([aeiouyàâéèêëîïôûüœ]|h[oô]tel)/i.test(n)) return `à l'${n}`;
   if (FEMININE.has(first)) return `à la ${n}`;
   return `au ${n}`;
 }

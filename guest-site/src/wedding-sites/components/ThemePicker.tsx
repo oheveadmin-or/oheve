@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { ThemePreset } from '../data/weddingThemes';
 import { STYLE_PRESETS } from '../data/weddingThemes';
 import { invitationTokens, isAnimatedInvitation } from '../themes/InvitationTheme';
+import { isFairePart } from '../themes/fairePart';
 import { isWeddingEvent } from '../utils/eventType';
 import { GardenFrame, INVITATION_PARTS_CSS, TefillinArt } from '../templates/invitationParts';
 import type { WeddingTheme } from '../types';
@@ -325,6 +326,41 @@ function AnimatedInvitationCard({ preset, selected, onClick }: { preset: ThemePr
   );
 }
 
+/** Titre de section entre deux filets */
+function PickerDivider({ children }: { children: string }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', marginBottom: '0.9rem' }}>
+      <span style={{ flex: 1, height: 1, background: '#e2dacd' }} />
+      <span style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '1.05rem', fontWeight: 600, color: '#2c2416', letterSpacing: '0.03em' }}>{children}</span>
+      <span style={{ flex: 1, height: 1, background: '#e2dacd' }} />
+    </div>
+  );
+}
+
+/** Faire-part Oheve : vignette du modèle, mise en page et couleurs fixes */
+function FairePartCard({ preset, selected, onClick }: { preset: ThemePreset; selected: boolean; onClick: () => void }) {
+  const primary = preset.theme.primaryColor ?? '#343630';
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      style={{
+        display: 'flex', flexDirection: 'column', padding: 0, textAlign: 'start', font: 'inherit', cursor: 'pointer',
+        borderRadius: 14, overflow: 'hidden', background: '#fff',
+        border: selected ? `3px solid ${primary}` : '2px solid #e5e0d8',
+        boxShadow: selected ? `0 6px 20px ${primary}33` : '0 2px 8px rgba(0,0,0,0.05)',
+      }}
+    >
+      <img src={`/faire-part-oheve/apercu-${preset.id}.webp`} alt="" width={390} height={520} loading="lazy" style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '3 / 4', objectFit: 'cover', objectPosition: 'top' }} />
+      <span style={{ padding: '8px 10px 11px', display: 'block' }}>
+        <span style={{ display: 'block', fontFamily: "'Fraunces', Georgia, serif", fontSize: '0.9rem', fontWeight: 700, color: '#1e1e1e', lineHeight: 1.2 }}>{preset.label}</span>
+        <span style={{ display: 'block', marginTop: 4, fontSize: '0.68rem', color: '#6f665c', lineHeight: 1.4 }}>{preset.description}</span>
+      </span>
+    </button>
+  );
+}
+
 export function ThemePicker({ onSelect, currentStyleId, isExisting = false, eventType, onBack, backLabel = '← Retour à mon site' }: Props) {
   // Par défaut : vintage-blue si aucun style existant, sinon le style du site en cours d'édition
   // (« classic » est aussi le style par défaut d'un site neuf : on ne le garde
@@ -337,7 +373,7 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
   const chosen = STYLE_PRESETS.find((p) => p.id === selected) ?? STYLE_PRESETS[0];
   // Les thèmes personnalisables d'abord ; l'Invitation animée (décor et couleurs
   // fixes) est présentée à part, en dessous, comme un autre style.
-  const customizable = STYLE_PRESETS.filter((p) => !isAnimatedInvitation(p.id))
+  const customizable = STYLE_PRESETS.filter((p) => !isAnimatedInvitation(p.id) && !isFairePart(p.id))
     // Faire-part Aquarelle : mariage et Bat Mitsva
     .filter((p) => p.id !== 'invitation-aquarelle' || isWeddingEvent(eventType) || eventType === 'bat_mitsva' || currentStyleId === 'invitation-aquarelle');
   // Décor tefillin : pour une Bar Mitsva (ou un site qui l'utilise déjà), présenté en premier
@@ -356,6 +392,8 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
     .map((id) => STYLE_PRESETS.find((p) => p.id === id))
     .filter((p): p is ThemePreset => Boolean(p));
   const animated = animatedList[0];
+  // Faire-part Oheve (houppa, deux familles…) : mariage, ou site qui en utilise déjà un
+  const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && (isWeddingEvent(eventType) || currentStyleId === p.id));
 
   return (
     <div
@@ -449,15 +487,20 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
           ))}
         </div>
 
+        {faireParts.length ? (
+          <div style={{ maxWidth: 760, margin: '2.4rem auto 0' }}>
+            <PickerDivider>Les faire-part Oheve</PickerDivider>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.85rem' }}>
+              {faireParts.map((p) => (
+                <FairePartCard key={p.id} preset={p} selected={selected === p.id} onClick={() => setSelected(p.id)} />
+              ))}
+            </div>
+          </div>
+        ) : null}
+
         {animated ? (
           <div style={{ maxWidth: 760, margin: '2.4rem auto 0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', marginBottom: '0.9rem' }}>
-              <span style={{ flex: 1, height: 1, background: '#e2dacd' }} />
-              <span style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '1.05rem', fontWeight: 600, color: '#2c2416', letterSpacing: '0.03em' }}>
-                Un autre style
-              </span>
-              <span style={{ flex: 1, height: 1, background: '#e2dacd' }} />
-            </div>
+            <PickerDivider>Un autre style</PickerDivider>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               {animatedList.map((p) => (
                 <AnimatedInvitationCard key={p.id} preset={p} selected={selected === p.id} onClick={() => setSelected(p.id)} />

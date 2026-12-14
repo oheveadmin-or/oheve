@@ -7,6 +7,10 @@ export type ThemePreset = { id: ThemeStyle; label: string; description: string; 
  * sites déjà créés). Le sélecteur visible côté client est `STYLE_PRESETS`,
  * défini plus bas et volontairement limité à quelques univers phares.
  */
+/** Polices des faire-part Oheve (iPhone et Mac ont Baskerville ; les autres chargent l'équivalent libre) */
+const FAIRE_PART_SCRIPT = "'Apple Chancery', 'Oheve Chancery', 'Palatino Linotype', Georgia, serif";
+const FAIRE_PART_SERIF = "Baskerville, 'Baskervville', 'Palatino Linotype', Georgia, serif";
+
 export const ALL_STYLE_PRESETS: ThemePreset[] = [
   {
     id: 'stripes-editorial',
@@ -161,6 +165,82 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
       fontFamily: "'Cormorant Garamond', Georgia, serif",
       titleFontFamily: "'Playfair Display', 'Bodoni Moda', Georgia, serif",
       scriptFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 4,
+    },
+  },
+  {
+    id: 'faire-part-bleu',
+    label: 'Bleu poudré',
+    description: 'Voile bleu et fleurs blanches, monogramme, cartes encadrées sur fond bleu poudré',
+    theme: {
+      style: 'faire-part-bleu',
+      backgroundColor: '#fbf6ed',
+      textColor: '#324764',
+      primaryColor: '#263d55',
+      secondaryColor: '#607d9a',
+      mutedTextColor: '#475f78',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SCRIPT,
+      scriptFontFamily: FAIRE_PART_SCRIPT,
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 4,
+    },
+  },
+  {
+    id: 'faire-part-medaillon',
+    label: 'Le Médaillon',
+    description: 'Camée aux colombes, papier ivoire, gravure du domaine et ruban qui suit la lecture',
+    theme: {
+      style: 'faire-part-medaillon',
+      backgroundColor: '#fbf3e5',
+      textColor: '#32485f',
+      primaryColor: '#2e465d',
+      secondaryColor: '#8c6e43',
+      mutedTextColor: '#5a6064',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SCRIPT,
+      scriptFontFamily: FAIRE_PART_SCRIPT,
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 4,
+    },
+  },
+  {
+    id: 'faire-part-minuit',
+    label: 'Les Jardins de Minuit',
+    description: 'Arche dorée sur velours bordeaux, dahlias et portail qui s’ouvre sur le programme',
+    theme: {
+      style: 'faire-part-minuit',
+      backgroundColor: '#f7efdf',
+      textColor: '#322923',
+      primaryColor: '#401e2a',
+      secondaryColor: '#85664f',
+      mutedTextColor: '#685549',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SCRIPT,
+      scriptFontFamily: FAIRE_PART_SCRIPT,
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 4,
+    },
+  },
+  {
+    id: 'faire-part-olive',
+    label: 'Olive et Cire',
+    description: 'Enveloppe olive à ouvrir d’un geste sur le cachet de cire, vos photos en noir et blanc',
+    theme: {
+      style: 'faire-part-olive',
+      backgroundColor: '#fcfaf6',
+      textColor: '#25251e',
+      primaryColor: '#46212c',
+      secondaryColor: '#62664a',
+      mutedTextColor: '#575548',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SCRIPT,
+      scriptFontFamily: FAIRE_PART_SCRIPT,
       cardStyle: 'shadow',
       layout: 'centered',
       borderRadius: 4,
@@ -748,6 +828,11 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'invitation-jardin',
   // Faire-part Aquarelle : mariage et Bat Mitsva (cf. ThemePicker)
   'invitation-aquarelle',
+  // Faire-part Oheve : mariage (cf. ThemePicker)
+  'faire-part-bleu',
+  'faire-part-medaillon',
+  'faire-part-minuit',
+  'faire-part-olive',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS
@@ -770,6 +855,7 @@ export const FONT_OPTIONS: { value: string; label: string; group: string }[] = [
   { value: "'Lora', Georgia, serif", label: 'Lora', group: 'Serif (titres)' },
   { value: "'Marcellus', Georgia, serif", label: 'Marcellus', group: 'Serif (titres)' },
   { value: "'Cinzel', Georgia, serif", label: 'Cinzel (romain)', group: 'Serif (titres)' },
+  { value: FAIRE_PART_SERIF, label: 'Baskerville (faire-part)', group: 'Serif (titres)' },
   // ── Script / Calligraphie ───────────────────────────────────────
   { value: "'Great Vibes', cursive", label: 'Great Vibes', group: 'Script / Calligraphie' },
   { value: "'Allura', cursive", label: 'Allura', group: 'Script / Calligraphie' },
@@ -778,6 +864,7 @@ export const FONT_OPTIONS: { value: string; label: string; group: string }[] = [
   { value: "'Dancing Script', cursive", label: 'Dancing Script', group: 'Script / Calligraphie' },
   { value: "'Sacramento', cursive", label: 'Sacramento', group: 'Script / Calligraphie' },
   { value: "'Tangerine', cursive", label: 'Tangerine', group: 'Script / Calligraphie' },
+  { value: FAIRE_PART_SCRIPT, label: 'Chancery (faire-part)', group: 'Script / Calligraphie' },
   // ── Sans-serif (texte) ──────────────────────────────────────────
   { value: "'Montserrat', system-ui, sans-serif", label: 'Montserrat', group: 'Sans-serif (texte)' },
   { value: "'Inter', system-ui, sans-serif", label: 'Inter', group: 'Sans-serif (texte)' },

@@ -50,6 +50,7 @@ import { getMyAccount } from '../services/weddingSiteService';
 import { defaultRSVPEvents } from '@guest/rsvp/types';
 import { applyThemePreset } from '../templates/themePresets';
 import { invitationEffects, isAnimatedInvitation } from '../themes/InvitationTheme';
+import { isFairePart } from '../themes/fairePart';
 
 import { WeddingSitePreview } from './WeddingSitePreview';
 import { GuestEnvelopeLinks } from './GuestEnvelopeLinks';
@@ -212,7 +213,7 @@ function wizardStep(idx: number, eventType: SiteEventType) {
 
 /** Couleurs de l'événement (Bar Mitsva bleu nuit, Bat Mitsva pêche, Brit Mila bleu ciel) */
 function withEventPalette(theme: WeddingTheme, ev: SiteEventType): WeddingTheme {
-  if (theme.style === 'invitation-tefillin' || theme.style === 'invitation-papillons' || theme.style === 'invitation-eucalyptus' || theme.style === 'invitation-pivoines' || theme.style === 'invitation-jardin' || theme.style === 'invitation-aquarelle') return theme;
+  if (theme.style === 'invitation-tefillin' || theme.style === 'invitation-papillons' || theme.style === 'invitation-eucalyptus' || theme.style === 'invitation-pivoines' || theme.style === 'invitation-jardin' || theme.style === 'invitation-aquarelle' || isFairePart(theme.style)) return theme;
   const name = eventDefaultPaletteName(ev);
   const combo = name ? COLOR_COMBINATIONS.find((c) => c.name === name) : undefined;
   return combo ? applyColorCombination(theme, combo) : theme;
@@ -447,7 +448,7 @@ export function WeddingSiteBuilder() {
 
   const displayCouple = wedding
     ? coupleName.trim() ||
-      (brideName && groomName ? `${brideName} & ${groomName}` : coupleName || 'Votre prénoms')
+      (brideName && groomName ? `${brideName} & ${groomName}` : coupleName || 'Vos prénoms')
     : siteDisplayName(eventType, brideName, groomName) || eventCfg.label.fr;
 
   // Sections déduites du contenu (plus de cases à cocher) : une section
@@ -1480,7 +1481,8 @@ export function WeddingSiteBuilder() {
           </section>
           )}
 
-          {wiz === 'style' && (
+          {/* Les faire-part Oheve ont leur propre arrivée : pas d'enveloppe à ajouter */}
+          {wiz === 'style' && !isFairePart(theme.style) && (
           <section style={block}>
             <h2 style={h2}>L'ouverture du site</h2>
             <p style={{ margin: '0 0 0.85rem', fontSize: '0.85rem', color: '#7e8178', lineHeight: 1.55 }}>
@@ -1536,8 +1538,8 @@ export function WeddingSiteBuilder() {
           <section style={block}>
             <h2 style={h2}>🎨 Style & thème</h2>
 
-            {/* Invitation animée : décor et couleurs fixes du modèle — ni studio ni couleurs à choisir */}
-            {!isAnimatedInvitation(theme.style) && (<>
+            {/* Invitation animée, faire-part Oheve : décor et couleurs fixes du modèle — ni studio ni couleurs à choisir */}
+            {!isAnimatedInvitation(theme.style) && !isFairePart(theme.style) && (<>
             {/* ── Studio de Design ─────────────────────────────────────────── */}
             <div style={{ marginTop: '0.5rem', padding: '1rem', background: 'linear-gradient(135deg, #FCFBF9 0%, #F5F2ED 100%)', borderRadius: 12, border: '1px solid #E2DED5' }}>
               <p style={{ margin: '0 0 1rem', fontSize: '0.78rem', fontWeight: 800, color: '#929B83', textTransform: 'uppercase', letterSpacing: '0.08em' }}>

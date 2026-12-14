@@ -8,6 +8,8 @@ import { EditorialCardsTemplate } from '@guest/wedding-sites/templates/Editorial
 import { StripesEditorialTemplate } from '@guest/wedding-sites/templates/StripesEditorialTemplate';
 import { VoileIvoireTemplate } from '@guest/wedding-sites/templates/VoileIvoireTemplate';
 import { InvitationTemplate } from '@guest/wedding-sites/templates/InvitationTemplate';
+import { isFairePart } from '@guest/wedding-sites/themes/fairePart';
+import { FairePartTemplate } from '@guest/wedding-sites/templates/fairePart/FairePartTemplate';
 import { AquarelleTemplate } from '@guest/wedding-sites/templates/AquarelleTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
 
@@ -39,6 +41,9 @@ export function getTemplateByTheme(
   if (theme && isAnimatedInvitation(theme.style)) return InvitationTemplate;
   // Faire-part Aquarelle : gère lui-même l'hébreu (bouton עברית) et son accueil
   if (theme?.style === 'invitation-aquarelle') return AquarelleTemplate;
+
+  // Faire-part Oheve : gèrent eux-mêmes l'hébreu
+  if (isFairePart(theme?.style)) return FairePartTemplate;
 
   // Hebrew always uses the dedicated RTL template
   if (language === 'he') return HebrewElegantTemplate;
