@@ -24,7 +24,8 @@ import { isWeddingEvent, mainEventLabel } from '../utils/eventType';
 import { WeddingRSVPForm } from '@guest/rsvp/WeddingRSVPForm';
 import { createDefaultRSVPForm } from '@guest/rsvp/types';
 import { rsvpStrings } from '@guest/rsvp/rsvpI18n';
-import { getFamilyColumns, PublicMusicButton, renderOptionalSections } from './templateParts';
+import { getFamilyColumns, PublicMusicButton, renderOptionalSections, tintMonogram } from './templateParts';
+import { chosenLogo, CoupleLogo } from '../components/CoupleLogo';
 import { coupleNames, initialsOf, longestNameUnit, prefersReducedMotion, useCountdown } from './invitationParts';
 
 const ART = '/faire-part-nacre';
@@ -122,7 +123,7 @@ const Heart = () => (
   </div>
 );
 
-function Envelope({ names, initials, dateText, S, onOpen }: { names: string[]; initials: string[]; dateText: string; S: Strings; onOpen: () => void }) {
+function Envelope({ logo, names, initials, dateText, S, onOpen }: { logo: string | null; names: string[]; initials: string[]; dateText: string; S: Strings; onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -145,7 +146,7 @@ function Envelope({ names, initials, dateText, S, onOpen }: { names: string[]; i
           <span className="nc-envelope-flap" />
         </div>
         <button type="button" className="nc-wax" aria-expanded={open} aria-controls="nc-invitation" aria-label={open ? S.opened : S.openAria} onClick={click}>
-          <span aria-hidden dir="auto">
+          {logo ? <CoupleLogo svg={logo} className="nc-wax-logo" /> : <span aria-hidden dir="auto">
             {initials[0] ?? '♡\uFE0E'}
             {initials[1] ? (
               <>
@@ -153,7 +154,7 @@ function Envelope({ names, initials, dateText, S, onOpen }: { names: string[]; i
                 {initials[1]}
               </>
             ) : null}
-          </span>
+          </span>}
         </button>
       </div>
       <p className="nc-day nc-cover-label" aria-live="polite">{open ? S.opened : S.open}</p>
@@ -295,6 +296,7 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
   // En hébreu : les prénoms hébreux quand ils sont tous saisis
   const names = he && namesHe.length === latin.length ? namesHe : latin;
   const initials = names === latin ? initialsOf(site) : names.map((n) => Array.from(n)[0]);
+  const logo = chosenLogo(site);
   const coupleHe = names === latin ? namesHe.join(' ו') : '';
 
   const date = toDate(site.date?.slice(0, 10));
@@ -396,7 +398,7 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
               {longDate ? <p className="nc-day nc-cover-date">{longDate}</p> : null}
               {hebrewDate ? <p className="nc-verse" lang="he" dir="rtl">{hebrewDate}</p> : null}
             </div>
-            <Envelope names={names} initials={initials} dateText={shortDate} S={S} onOpen={openLetter} />
+            <Envelope logo={logo ? tintMonogram(logo, '#573221', '#d9a27d') : null} names={names} initials={initials} dateText={shortDate} S={S} onOpen={openLetter} />
           </div>
         </header>
 
@@ -606,7 +608,8 @@ const NC_CSS = `
   box-shadow: inset 0 0 0 2px #c38b6c, inset 0 0 0 4px #e6af8a, inset 0 0 0 5px #8e503887, 0 9px 16px #63332266;
   font: italic 1.32rem/1 var(--nc-script); transition: transform .5s ease, filter .25s ease; -webkit-tap-highlight-color: transparent;
 }
-.nc-wax > span { display: inline-block; white-space: nowrap; transform: translateX(-3%); }
+.nc-wax > .nc-wax-logo { width: 78%; height: 78%; margin: auto; transform: none; }
+.nc-wax > span:not(.nc-wax-logo) { display: inline-block; white-space: nowrap; transform: translateX(-3%); }
 .nc-wax::after { content: ''; position: absolute; inset: .48rem; border: 1px dotted #8f5039b5; border-radius: 49%; pointer-events: none; }
 .nc-wax i { font-size: .53em; vertical-align: .12em; }
 .nc-wax:hover { filter: brightness(1.12); }

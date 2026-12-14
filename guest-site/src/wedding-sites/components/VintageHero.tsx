@@ -9,6 +9,7 @@ import { TITLE_SIZE_SCALE } from '../types';
 import type { ResolvedFamilyColumn } from '../templates/templateParts';
 import { vintageTokens } from '../themes/VintageTheme';
 import { VintageRibbon, VintageDamaskField } from './ornaments/VintageOrnaments';
+import { CoupleLogo } from './CoupleLogo';
 import { HebrewVerseArc } from './HebrewVerseArc';
 import { FloralLayer } from '../templates/PatternOverlay';
 
@@ -266,7 +267,8 @@ export function VintageHero({
           aria-hidden={!monogramSvg}
         >
           {monogramSvg ? (
-            <div
+            <CoupleLogo
+              svg={monogramSvg}
               style={{
                 width: logoSize,
                 height: logoSize,
@@ -276,11 +278,6 @@ export function VintageHero({
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
-              }}
-              dangerouslySetInnerHTML={{
-                __html: monogramSvg
-                  .replace(/width="[^"]*"/, 'width="100%"')
-                  .replace(/height="[^"]*"/, 'height="100%"'),
               }}
             />
           ) : (

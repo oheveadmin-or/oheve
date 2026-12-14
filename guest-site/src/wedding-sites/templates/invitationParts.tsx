@@ -9,6 +9,8 @@ import { initialOfName } from '../utils/eventType';
 import type { CSSProperties } from 'react';
 import { useEffect, useState } from 'react';
 
+import { CoupleLogo } from '../components/CoupleLogo';
+
 import type { WeddingSite } from '../types';
 import type { InvitationTokens } from '../themes/InvitationTheme';
 import { shade, withAlpha } from '../themes/InvitationTheme';
@@ -535,11 +537,10 @@ export function GoldMonogram({ site, tk, size, className, style }: { site: Weddi
   const svg = site.content?.monogramSvg;
   if (svg) {
     return (
-      <div
-        aria-hidden
+      <CoupleLogo
+        svg={svg}
         className={className}
         style={{ width: `calc(${size} * 1.6)`, aspectRatio: '1 / 1', margin: '0 auto', color: tk.colors.foil, ...style }}
-        dangerouslySetInnerHTML={{ __html: svg.replace(/width="[^"]*"/, 'width="100%"').replace(/height="[^"]*"/, 'height="100%"') }}
       />
     );
   }

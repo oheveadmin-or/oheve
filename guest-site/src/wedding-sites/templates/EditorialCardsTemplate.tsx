@@ -24,6 +24,7 @@ import type { EditorialTokens } from '../themes/EditorialCardsTheme';
 import { EditorialDivider, EditorialIcon } from './EditorialCardIcons';
 import type { EditorialIconKey } from './EditorialCardIcons';
 import { FamilyColumnsRow, getFamilyColumns, HiddenAutoMusic, InvitationTextsBlock, hasInvitationTexts, PublicStickyNav, renderOptionalSections } from './templateParts';
+import { CoupleLogo } from '../components/CoupleLogo';
 import { PatternOverlay } from './PatternOverlay';
 import type { ResolvedFamilyColumn } from './templateParts';
 import { eventKicker } from '../utils/eventType';
@@ -175,7 +176,8 @@ function HeroCard({
           {/* Logo / monogramme (client) ou icône décorative par défaut.
               Taille choisie par le client (XS→XL), bornée au panneau. */}
           {monogramSvg ? (
-            <div
+            <CoupleLogo
+              svg={monogramSvg}
               style={{
                 width: Math.min(monogramSizePx ?? 64, 320),
                 // Plafond proportionnel à la taille choisie : L et XL restent
@@ -183,11 +185,6 @@ function HeroCard({
                 maxWidth: `${Math.min(84, Math.max(20, Math.round(((monogramSizePx ?? 64) / 320) * 84)))}%`,
                 aspectRatio: '1 / 1',
                 marginBottom: '0.6rem',
-              }}
-              dangerouslySetInnerHTML={{
-                __html: monogramSvg
-                  .replace(/width="[^"]*"/, 'width="100%"')
-                  .replace(/height="[^"]*"/, 'height="100%"'),
               }}
             />
           ) : (

@@ -1462,7 +1462,9 @@ export function WeddingSiteBuilder() {
               primaryColor={theme.primaryColor}
               backgroundColor={theme.backgroundColor}
               initialStyle={content.monogramStyle}
-              onSelect={(svg, style, sizePx) => setContent((c) => ({ ...c, monogramSvg: svg, monogramStyle: style, monogramSizePx: sizePx }))}
+              initialSizePx={content.monogramSizePx}
+              initialLogo={content.monogramSvg}
+              onSelect={(svg, style, sizePx, chosen) => setContent((c) => ({ ...c, monogramSvg: svg, monogramStyle: style, monogramSizePx: sizePx, monogramChosen: chosen || c.monogramChosen }))}
             />
             {content.monogramSvg ? (
               <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1470,7 +1472,7 @@ export function WeddingSiteBuilder() {
                   ✅ Monogramme enregistré
                   <button
                     type="button"
-                    onClick={() => setContent((c) => ({ ...c, monogramSvg: undefined, monogramStyle: undefined }))}
+                    onClick={() => setContent((c) => ({ ...c, monogramSvg: undefined, monogramStyle: 'none', monogramChosen: undefined }))}
                     style={{ marginLeft: 'auto', border: 'none', background: 'transparent', cursor: 'pointer', color: '#dc2626', fontWeight: 700, fontSize: '0.8rem' }}
                   >
                     Supprimer

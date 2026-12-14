@@ -13,7 +13,9 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { WeddingSite, WeddingTemplateProps } from '../../types';
+import { chosenLogo, CoupleLogo } from '../../components/CoupleLogo';
 import { prefersReducedMotion } from '../invitationParts';
+import { tintMonogram } from '../templateParts';
 import { fairePartData, type FairePartData, type FairePartVariant, type Venue } from './data';
 import { Anchor, bg, Count, Fit, Hebrew, Names, Nav, Ornament, Rsvp, rsvpIntro, scrollToId, useShowCountdown } from './parts';
 import './fairePart.css';
@@ -25,6 +27,17 @@ const SCRIPT = "'Apple Chancery', 'Oheve Chancery', Georgia, serif";
 
 /** « M M », « M A »… : lettres larges, à écrire plus petit dans l'ovale ou le cachet */
 const wideInitials = (initials: string[]) => initials.length > 1 && initials.some((x) => /[MW]/i.test(x));
+
+/** Logo choisi à l'étape Mariés, aux couleurs de l'endroit où il est posé ; sinon l'emblème du modèle */
+function logoFor(site: WeddingSite, ink: string, paper: string): string | null {
+  const svg = chosenLogo(site);
+  return svg ? tintMonogram(svg, ink, paper) : null;
+}
+/** Taille XS → XL du builder (96 → 320 px), ramenée à l'échelle du faire-part */
+const logoSize = (site: WeddingSite): CSSProperties => {
+  const px = Math.round(26 + 0.4 * Math.min(320, Math.max(96, site.content?.monogramSizePx ?? 190)));
+  return { width: px, height: px };
+};
 
 const VARIANTS: Record<string, FairePartVariant> = {
   'faire-part-bleu': 'bleu',
@@ -96,6 +109,7 @@ function BlueTimeline({ d }: { d: FairePartData }) {
 function Bleu({ site, d }: P) {
   const { S } = d;
   const showCount = useShowCountdown(site);
+  const logo = logoFor(site, '#263d55', '#fbf6ed');
   return (
     <div className="stage">
       <Nav d={d} />
@@ -103,7 +117,7 @@ function Bleu({ site, d }: P) {
         <header className="hero">
           <div className="hero-frame" aria-hidden="true" dir="ltr"><span className="corner tl" /><span className="corner tr" /><span className="corner bl" /><span className="corner br" /></div>
           <div className="hero-content">
-            {d.initials.length ? <div className={`monogram${wideInitials(d.initials) ? ' is-wide' : ''}`} aria-hidden="true">{d.initials.join(' ')}</div> : null}
+            {logo ? <CoupleLogo svg={logo} className="couple-logo" style={logoSize(site)} /> : d.initials.length ? <div className={`monogram${wideInitials(d.initials) ? ' is-wide' : ''}`} aria-hidden="true">{d.initials.join(' ')}</div> : null}
             <Hebrew className="hebrew kicker">{d.verse}</Hebrew>
             <Families d={d} className="families" />
             {d.thanks ? <p className="invite-line">{d.thanks}</p> : null}
@@ -232,6 +246,7 @@ function ScrollRibbon({ S }: { S: FairePartData['S'] }) {
 function Medaillon({ site, d }: P) {
   const { S } = d;
   const showCount = useShowCountdown(site);
+  const logo = logoFor(site, '#2e465d', '#fbf3e5');
   return (
     <div className="stage">
       <ScrollRibbon S={S} />
@@ -240,7 +255,7 @@ function Medaillon({ site, d }: P) {
         <header className="flow-hero" id="fp-accueil" data-chapter="">
           <span className="flower-wash flower-entrance" aria-hidden="true" />
           <div className="flow-wrap">
-            <div className="cameo-crest" aria-hidden="true" />
+            {logo ? <CoupleLogo svg={logo} className="couple-logo" style={logoSize(site)} /> : <div className="cameo-crest" aria-hidden="true" />}
             <Hebrew>{d.verse}</Hebrew>
             <Families d={d} className="flow-families day" />
             {d.thanks ? <p className="invitation-wording">{d.thanks}</p> : null}
@@ -358,6 +373,7 @@ function Minuit({ site, d }: P) {
   const { S } = d;
   const showCount = useShowCountdown(site);
   const [unlock, setUnlock] = useState(false);
+  const logo = logoFor(site, '#dcbf91', '#414329');
   // Les portes du jardin s'ouvrent, puis la page descend au programme
   const enter = () => {
     if (prefersReducedMotion() || unlock) return true;
@@ -376,6 +392,7 @@ function Minuit({ site, d }: P) {
           <div className="shell hero-layout">
             <MidnightCard d={d} unlock={unlock} />
             <div className="hero-copy">
+              {logo ? <CoupleLogo svg={logo} className="couple-logo" style={logoSize(site)} /> : null}
               <Hebrew>{d.verse}</Hebrew>
               <Fit as="h1"><Names names={d.names.length ? d.names : [d.mainLabel]} /></Fit>
               <p className="small">{[d.longDate, d.city || d.venues[0]?.name].filter(Boolean).join(' · ')}</p>
@@ -460,6 +477,8 @@ function Olive({ site, d }: P) {
     }, wait);
   };
   const monogram: ReactNode = d.initials.length > 1 ? <>{d.initials[0]}<i>&amp;</i>{d.initials[1]}</> : d.initials[0] ?? '♡';
+  const sealLogo = logoFor(site, '#ede8bc', '#636a45');
+  const bridgeLogo = logoFor(site, '#fff4de', '#5d604c');
   const nameNode = <Names names={d.names.length ? d.names : [d.mainLabel]} />;
   // Deux lieux comme sur la maquette (mairie, houppa) ; les autres à la suite
   const stops = d.program.filter((e) => e.place && (e.type === 'mairie' || e.type === 'houppa'));
@@ -495,7 +514,7 @@ function Olive({ site, d }: P) {
                 <span className="small">{d.longDate}</span><em>{d.label}</em><span className="small">{venue?.name}</span>
               </div>
               <div className="envelope" aria-hidden="true"><span className="liner" /><span className="pocket" /><span className="flap" /></div>
-              <button className={`wax${wideInitials(d.initials) ? ' is-wide' : ''}`} type="button" aria-label={open ? S.seeInvitation : S.openSealLabel} onClick={breakSeal}><span aria-hidden="true">{monogram}</span></button>
+              <button className={`wax${wideInitials(d.initials) ? ' is-wide' : ''}`} type="button" aria-label={open ? S.seeInvitation : S.openSealLabel} onClick={breakSeal}>{sealLogo ? <CoupleLogo svg={sealLogo} className="seal-logo" /> : <span aria-hidden="true">{monogram}</span>}</button>
             </div>
             <p className="open-label small">{open ? S.seeInvitation : S.openSeal}</p>
           </div>
@@ -529,7 +548,7 @@ function Olive({ site, d }: P) {
             {venue?.description?.trim() ? <p className="location-note">{venue.description.trim()}</p> : null}
           </div></section>
         ) : null}
-        <div className="landscape landscape-bridge" aria-hidden="true"><span>{monogram}</span></div>
+        <div className="landscape landscape-bridge" aria-hidden="true">{bridgeLogo ? <CoupleLogo svg={bridgeLogo} className="bridge-logo" /> : <span>{monogram}</span>}</div>
         {n ? (
           <section className="wine programme" id="fp-programme"><div className="wrap">
             {d.weekday ? <p className="small programme-date">{d.weekday}</p> : null}

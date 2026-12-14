@@ -391,7 +391,10 @@ export type WeddingSiteContent = {
   groomFamilyName?: string;
   brideFamilyName?: string;
   monogramSvg?: string;
+  /** Style du logo (« m01 »…, « custom » = importé, « none » = supprimé) */
   monogramStyle?: string;
+  /** Le couple a cliqué sur un logo (le 1er est enregistré d'office, sans choix) */
+  monogramChosen?: boolean;
   /** Taille d'affichage du monogramme dans la carte (px) */
   monogramSizePx?: number;
   practicalInfoText?: string;

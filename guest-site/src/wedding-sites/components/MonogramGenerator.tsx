@@ -752,6 +752,8 @@ const STYLES: MonogramStyle[] = [
 const GROUPS = ['Tous', ...Array.from(new Set(STYLES.map((s) => s.group)))];
 
 const CUSTOM_ID = 'custom';
+/** Logo supprimé par le couple : rien n'est réenregistré tant qu'il n'en choisit pas un */
+const NONE_ID = 'none';
 
 // ─── SVG render + export ─────────────────────────────────────────────────────────
 
@@ -797,7 +799,11 @@ type FullProps = {
   backgroundColor?: string;
   /** Style déjà enregistré, pour ré-ouvrir sur la bonne sélection. */
   initialStyle?: string;
-  onSelect?: (svgString: string, style: string, sizePx: number) => void;
+  /** Taille et image déjà enregistrées, reprises à la réouverture de l'étape. */
+  initialSizePx?: number;
+  initialLogo?: string;
+  /** `chosen` : vrai choix du couple (et non le logo enregistré d'office). */
+  onSelect?: (svgString: string, style: string, sizePx: number, chosen: boolean) => void;
 };
 
 export function MonogramGenerator({
@@ -807,6 +813,8 @@ export function MonogramGenerator({
   primaryColor = '#6b6b4f',
   backgroundColor = '#faf7f2',
   initialStyle,
+  initialSizePx,
+  initialLogo,
   onSelect,
 }: FullProps) {
   const i1 = initial(brideName, 'A');
@@ -816,14 +824,19 @@ export function MonogramGenerator({
   const dateStr = formatShortDate(date);
 
   const [selectedId, setSelectedId] = useState<string>(
-    initialStyle && (STYLES.some((s) => s.id === initialStyle) || initialStyle === CUSTOM_ID)
+    initialStyle && (STYLES.some((s) => s.id === initialStyle) || initialStyle === CUSTOM_ID || initialStyle === NONE_ID)
       ? initialStyle
       : 'm01',
   );
-  const [size, setSize] = useState<SizeKey>('m');
+  const [size, setSize] = useState<SizeKey>(
+    () => (Object.keys(SIZES) as SizeKey[]).find((k) => SIZES[k].px === initialSizePx) ?? 'm',
+  );
   const [group, setGroup] = useState<string>('Tous');
   const [copied, setCopied] = useState(false);
-  const [customLogoUrl, setCustomLogoUrl] = useState<string | null>(null);
+  const [customLogoUrl, setCustomLogoUrl] = useState<string | null>(
+    initialStyle === CUSTOM_ID && initialLogo?.startsWith('data:') ? initialLogo : null,
+  );
+  const chosen = useRef(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -840,14 +853,26 @@ export function MonogramGenerator({
   useEffect(() => {
     if (!onSelect) return;
     if (selectedId === CUSTOM_ID && customLogoUrl) {
-      onSelect(customLogoUrl, CUSTOM_ID, px);
+      onSelect(customLogoUrl, CUSTOM_ID, px, chosen.current);
       return;
     }
-    if (selectedId !== CUSTOM_ID) {
-      onSelect(buildSvgString(selected, p, px), selectedId, px);
+    if (selectedId !== CUSTOM_ID && selectedId !== NONE_ID) {
+      onSelect(buildSvgString(selected, p, px), selectedId, px, chosen.current);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, px, p, customLogoUrl]);
+
+  // « Supprimer » dans le builder : plus aucun logo sélectionné
+  useEffect(() => {
+    if (initialStyle === NONE_ID) setSelectedId(NONE_ID);
+  }, [initialStyle]);
+
+  /** Enregistre tout de suite : recliquer le logo déjà sélectionné compte aussi comme un choix. */
+  function choose(s: MonogramStyle) {
+    chosen.current = true;
+    setSelectedId(s.id);
+    onSelect?.(buildSvgString(s, p, px), s.id, px, true);
+  }
 
   const LOGO_ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'];
   const LOGO_MAX_BYTES = 2 * 1024 * 1024; // 2 Mo
@@ -872,7 +897,8 @@ export function MonogramGenerator({
       const url = ev.target?.result as string;
       setCustomLogoUrl(url);
       setSelectedId(CUSTOM_ID);
-      if (onSelect) onSelect(url, CUSTOM_ID, px);
+      chosen.current = true;
+      if (onSelect) onSelect(url, CUSTOM_ID, px, true);
     };
     reader.onerror = () => setUploadError('Impossible de lire le fichier — réessayez avec un autre.');
     reader.readAsDataURL(file);
@@ -988,7 +1014,7 @@ export function MonogramGenerator({
             key={s.id}
             type="button"
             title={s.label}
-            onClick={() => setSelectedId(s.id)}
+            onClick={() => choose(s)}
             style={{
               ...gridItem,
               border: selectedId === s.id ? `2px solid ${primaryColor}` : '2px solid #e8e8e8',
@@ -1061,7 +1087,7 @@ export function MonogramGenerator({
               <button
                 key={k}
                 type="button"
-                onClick={() => setSize(k)}
+                onClick={() => { chosen.current = true; setSize(k); }}
                 style={{
                   ...sizeBtn,
                   background: size === k ? primaryColor : '#f0f0f0',

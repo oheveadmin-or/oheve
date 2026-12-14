@@ -20,6 +20,7 @@ import { formatWeddingDate } from '../utils/date';
 import { voileTokens } from '../themes/VoileIvoireTheme';
 import type { VoileTokens } from '../themes/VoileIvoireTheme';
 import { VoileFrame, VoileDivider } from './VoileOrnaments';
+import { CoupleLogo } from '../components/CoupleLogo';
 import { HebrewVerseArc } from '../components/HebrewVerseArc';
 import { FamilyColumnsRow, getFamilyColumns, HiddenAutoMusic, InvitationDetails, InvitationThanks, hasInvitationTexts, PublicStickyNav, renderOptionalSections } from './templateParts';
 import type { InvitationStyle } from './templateParts';
@@ -162,18 +163,14 @@ function HeroCard({
         {hebrewQuote?.trim() ? <VoileHebrewArc tk={tk} text={hebrewQuote} /> : null}
 
         {monogramSvg ? (
-          <div
+          <CoupleLogo
+            svg={monogramSvg}
             style={{
               width: logoSize,
               maxWidth: `${logoPct}%`,
               aspectRatio: '1 / 1',
               marginBottom: '0.4rem',
               color: tk.colors.accent,
-            }}
-            dangerouslySetInnerHTML={{
-              __html: monogramSvg
-                .replace(/width="[^"]*"/, 'width="100%"')
-                .replace(/height="[^"]*"/, 'height="100%"'),
             }}
           />
         ) : null}
