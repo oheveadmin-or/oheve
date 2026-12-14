@@ -11,6 +11,7 @@ import { InvitationTemplate } from '@guest/wedding-sites/templates/InvitationTem
 import { isFairePart } from '@guest/wedding-sites/themes/fairePart';
 import { FairePartTemplate } from '@guest/wedding-sites/templates/fairePart/FairePartTemplate';
 import { AquarelleTemplate } from '@guest/wedding-sites/templates/AquarelleTemplate';
+import { NacreTemplate } from '@guest/wedding-sites/templates/NacreTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
 
 // Legacy templates — kept for sites created before the UniversalTemplate system
@@ -41,6 +42,8 @@ export function getTemplateByTheme(
   if (theme && isAnimatedInvitation(theme.style)) return InvitationTemplate;
   // Faire-part Aquarelle : gère lui-même l'hébreu (bouton עברית) et son accueil
   if (theme?.style === 'invitation-aquarelle') return AquarelleTemplate;
+  // Un Fil de Nacre : gère lui-même l'hébreu et son enveloppe
+  if (theme?.style === 'faire-part-nacre') return NacreTemplate;
 
   // Faire-part Oheve : gèrent eux-mêmes l'hébreu
   if (isFairePart(theme?.style)) return FairePartTemplate;

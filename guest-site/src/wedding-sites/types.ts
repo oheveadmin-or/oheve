@@ -59,7 +59,9 @@ export type ThemeStyle =
   | 'faire-part-bleu'
   | 'faire-part-medaillon'
   | 'faire-part-minuit'
-  | 'faire-part-olive';
+  | 'faire-part-olive'
+  /** Faire-part « Un Fil de Nacre » (mariage) : soie, perles et enveloppe à ouvrir au cachet de cire */
+  | 'faire-part-nacre';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

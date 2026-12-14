@@ -247,6 +247,25 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-nacre',
+    label: 'Un Fil de Nacre',
+    description: 'Soie, dentelle et perles, enveloppe à ouvrir au cachet de cire et collier qui s’illumine au fil du programme',
+    theme: {
+      style: 'faire-part-nacre',
+      backgroundColor: '#f6ebdf',
+      textColor: '#4d2d27',
+      primaryColor: '#724938',
+      secondaryColor: '#a16c53',
+      mutedTextColor: '#645046',
+      fontFamily: "Baskerville, 'Baskervville', 'Palatino Linotype', Georgia, serif",
+      titleFontFamily: "'Apple Chancery', 'Oheve Chancery', 'Palatino Linotype', Georgia, serif",
+      scriptFontFamily: "'Apple Chancery', 'Oheve Chancery', 'Palatino Linotype', Georgia, serif",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'invitation-aquarelle',
     label: '✦ Faire-part Aquarelle',
     description: 'Écran d’accueil encadré de fleurs, logo en lettres hébraïques, une colonne fleurie avec onglets, compte à rebours et version hébraïque',
@@ -833,6 +852,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-medaillon',
   'faire-part-minuit',
   'faire-part-olive',
+  'faire-part-nacre',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

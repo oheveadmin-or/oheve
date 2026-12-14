@@ -429,6 +429,8 @@ const PRESETS: Record<ThemeStyle, PresetOverride> = {
   'faire-part-medaillon': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-minuit': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-olive': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
+  // Modèle autonome : routé directement vers NacreTemplate
+  'faire-part-nacre': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   // Modèle autonome : routé directement vers AquarelleTemplate
   'invitation-aquarelle': {
     heroStyle: 'faire-part',
