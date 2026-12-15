@@ -431,6 +431,10 @@ const PRESETS: Record<ThemeStyle, PresetOverride> = {
   'faire-part-olive': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   // Modèle autonome : routé directement vers NacreTemplate
   'faire-part-nacre': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
+  // Modèle autonome : routé directement vers JerusalemTemplate
+  'faire-part-jerusalem': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
+  // Modèle autonome : routé directement vers EscalierTemplate
+  'faire-part-escalier': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   // Modèle autonome : routé directement vers AquarelleTemplate
   'invitation-aquarelle': {
     heroStyle: 'faire-part',

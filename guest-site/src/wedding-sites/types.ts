@@ -61,7 +61,11 @@ export type ThemeStyle =
   | 'faire-part-minuit'
   | 'faire-part-olive'
   /** Faire-part « Un Fil de Nacre » (mariage) : soie, perles et enveloppe à ouvrir au cachet de cire */
-  | 'faire-part-nacre';
+  | 'faire-part-nacre'
+  /** Faire-part « Les portes de Jérusalem » (mariage) : porte bleue qui s'ouvre, un carton par événement */
+  | 'faire-part-jerusalem'
+  /** Faire-part « Le Grand Escalier » (mariage) : mariés de dos au palais, cachet de cire, cartons au cadre doré */
+  | 'faire-part-escalier';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

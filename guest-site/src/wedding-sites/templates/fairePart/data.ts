@@ -143,11 +143,13 @@ const STRINGS: Record<SiteLanguage, Strings> = { fr: FR, he: HE, en: EN };
 const LOCALE: Record<SiteLanguage, string> = { fr: 'fr-FR', he: 'he-IL', en: 'en-GB' };
 
 /** Verset de la maquette de chaque modèle, quand un couple n'en a pas choisi */
-const DEFAULT_VERSE: Record<FairePartVariant, string> = {
+const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier', string> = {
   bleu: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   medaillon: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   minuit: 'קוֹל שָׂשׂוֹן וְקוֹל שִׂמְחָה',
   olive: 'קוֹל שָׂשׂוֹן וְקוֹל שִׂמְחָה',
+  jerusalem: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
+  escalier: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
 };
 
 const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -173,15 +175,20 @@ export type ProgramItem = {
   title: string;
   /** Jour de l'événement, seulement si le programme s'étale sur plusieurs jours */
   day: string;
+  /** « Mardi 14 septembre 2027 » ; texte libre du couple si la date n'est pas reconnue */
+  longDate: string;
+  /** Le jour même du mariage (ou sans date) */
+  sameDay: boolean;
   time: string;
   place: string;
   description: string;
   directions?: string;
+  waze?: string;
 };
 
 export type Venue = WeddingPlace & { title: string; google?: string; waze?: string };
 
-export function fairePartData(site: WeddingSite, variant: FairePartVariant) {
+export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'jerusalem' | 'escalier') {
   const lang: SiteLanguage = site.language ?? 'fr';
   const S = STRINGS[lang] ?? FR;
   const c = site.content ?? {};
@@ -232,20 +239,25 @@ export function fairePartData(site: WeddingSite, variant: FairePartVariant) {
     return e.date?.trim() && k !== dayKey;
   });
   const program: ProgramItem[] = sorted.map((e) => {
-    const d = keyToDate(parseEventDate(e.date, year) ?? null);
+    const key = parseEventDate(e.date, year) ?? null;
+    const d = keyToDate(key);
+    const links = directionsLinks(
+      e.type === 'houppa' && ceremony && !main?.place?.trim() ? placeQuery(ceremony) : e.place ?? '',
+      e.googleMapsUrl,
+      e.wazeUrl,
+    );
     return {
       id: e.id,
       type: e.type,
       title: e.label,
       day: !multiDay ? '' : d ? d.toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'long' }) : e.date?.trim() ?? '',
+      longDate: d ? capitalize(d.toLocaleDateString(LOCALE[lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : e.date?.trim() ?? '',
+      sameDay: !e.date?.trim() || key === dayKey,
       time: formatTime(e.time, lang),
       place: e.place?.trim() ?? '',
       description: e.description?.trim() ?? '',
-      directions: directionsLinks(
-        e.type === 'houppa' && ceremony && !main?.place?.trim() ? placeQuery(ceremony) : e.place ?? '',
-        e.googleMapsUrl,
-        e.wazeUrl,
-      ).google,
+      directions: links.google,
+      waze: links.waze,
     };
   });
 

@@ -1,0 +1,137 @@
+/*
+ * « Les portes de Jérusalem » — tailles relevées dans le PDF (page de 405 × 720),
+ * en cqw de la colonne : l'aperçu iPhone du builder est donc fidèle.
+ */
+/* Anglaise proche de Snell Roundhand (Pinyon Script, licence libre OFL), pour les
+   appareils qui ne l'ont pas et les invités qui refusent Google Fonts */
+@font-face { font-family: 'Oheve Anglaise'; src: url('/faire-part-jerusalem/anglaise.woff2') format('woff2'); font-display: swap; }
+.jr-root { --ink: #1f3b5e; --gold: #905a23; --vh: var(--ia-vh, 100svh); position: relative; min-height: var(--vh); color: var(--ink); font-family: var(--jr-serif); background: #e6d3b6 linear-gradient(90deg, #d9c19d, #efe0c8 30%, #efe0c8 70%, #d9c19d); }
+.jr-root *, .jr-root *::before, .jr-root *::after { box-sizing: border-box; }
+.jr-root p, .jr-root h1, .jr-root h2, .jr-root ul { margin: 0; padding: 0; font-weight: 400; }
+.jr-root a { color: inherit; }
+.jr-root a:focus-visible, .jr-root button:focus-visible, .jr-root input:focus-visible, .jr-root textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* Téléphone : toute la largeur ; ordinateur : une page qui tient dans la fenêtre */
+.jr-page { container: jr / inline-size; width: 100%; max-width: clamp(430px, calc(var(--vh) * .5628), 560px); margin-inline: auto; background: #fdeed9; box-shadow: 0 0 60px #5b3d1c40; overflow: clip; }
+
+/* ── Porte ── */
+.jr-cover, .jr-closing { position: relative; overflow: hidden; height: var(--vh); min-height: 150cqw; background: #e8cfae; }
+/* Image entière à ses proportions, qui couvre la page (les positions des battants suivent) */
+.jr-scene { position: absolute; left: 50%; top: 50%; width: max(100cqw, calc(var(--vh) * .5628)); aspect-ratio: 941 / 1672; transform: translate(-50%, -50%); perspective: 320cqw; perspective-origin: 50% 55%; }
+.jr-door, .jr-leaf, .jr-opening { position: absolute; inset: 0; }
+.jr-door, .jr-leaf { background: url('/faire-part-jerusalem/porte.webp') center / 100% 100% no-repeat; }
+.jr-opening { background: #fdeed9; visibility: hidden; }
+.jr-view { position: absolute; left: 21%; top: 14.4%; width: 58.6%; height: 71.7%; background: url('/faire-part-jerusalem/vue.webp') center bottom / 100% 100% no-repeat; }
+.jr-opening::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 62%, #fff6df, #fff6df00 75%); opacity: 0; transition: opacity 1.6s ease .2s; }
+.jr-leaf { transition: transform 1.7s cubic-bezier(.45, .05, .25, 1), filter 1.7s ease; backface-visibility: hidden; visibility: hidden; }
+.jr-cover.is-open .jr-opening, .jr-cover.is-open .jr-leaf { visibility: visible; }
+.jr-cover.is-open .jr-opening::after { opacity: .35; }
+.jr-cover.is-open .jr-leaf.is-left { transform: rotateY(76deg); filter: brightness(.72); }
+.jr-cover.is-open .jr-leaf.is-right { transform: rotateY(-76deg); filter: brightness(.72); }
+.jr-knock { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.jr-root .jr-knock:focus-visible { outline-offset: -6px; }
+.jr-plate { position: absolute; left: 12.2cqw; right: 12.2cqw; bottom: max(5.8cqw, 6.2%); padding: 3.2cqw 3cqw 2.6cqw; text-align: center; background: #fdf2dd; pointer-events: none; box-shadow: 0 1.2cqw 3.4cqw #4b301938; }
+.jr-plate::before { content: ''; position: absolute; inset: 1.1cqw; border: 1px solid #a67c42; }
+.jr-plate > * { position: relative; }
+.jr-root .jr-plate .jr-names { font-size: 10.6cqw; }
+.jr-where { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: 3.6cqw; color: var(--gold); font: 3.15cqw/1.5 var(--jr-didot); letter-spacing: .14em; text-transform: uppercase; overflow-wrap: anywhere; }
+.jr-where i { font-style: normal; letter-spacing: 0; }
+.jr-root p.jr-hint { margin-top: .8cqw; font: italic 3.3cqw/1.4 var(--jr-serif); opacity: .85; }
+
+/* ── Cartons ── */
+.jr-card { position: relative; min-height: 177.7cqw; padding: 12.6cqw 11cqw 35cqw; text-align: center; background: url('/faire-part-jerusalem/papier.webp') top center / 100% auto repeat-y; }
+.jr-card::before, .jr-card::after { content: ''; position: absolute; left: 0; width: 100%; background-size: 100% 100%; pointer-events: none; }
+.jr-card::before { top: 0; aspect-ratio: 941 / 640; background-image: url('/faire-part-jerusalem/carton-haut.webp'); }
+.jr-card::after { bottom: 0; aspect-ratio: 941 / 582; background-image: url('/faire-part-jerusalem/carton-bas.webp'); }
+.jr-orn { position: absolute; top: calc(50% - 4.2cqw); width: 6.38cqw; aspect-ratio: 60 / 145; background: center / 100% 100% no-repeat; }
+.jr-orn.is-left { left: 0; background-image: url('/faire-part-jerusalem/orn-g.webp'); }
+.jr-orn.is-right { right: 0; background-image: url('/faire-part-jerusalem/orn-d.webp'); }
+/* Le texte se répartit dans la hauteur du carton, comme sur les pages du PDF */
+.jr-body { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3.2cqw; min-height: 130.1cqw; overflow-wrap: break-word; }
+.jr-body > * { max-width: 100%; }
+.jr-bsd { color: var(--gold); font: 3.5cqw/1.3 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.jr-root .jr-names { width: 100%; font: 12.2cqw/1.25 var(--jr-names); padding: .04em .12em; }
+.jr-root.has-long-names .jr-names, .jr-root.has-long-names .jr-plate .jr-names { font-size: 8.6cqw; }
+.jr-root .jr-names i { font-style: normal; }
+.jr-root .jr-title { width: 100%; font: 12.2cqw/1.25 var(--jr-script); padding: .04em .12em; }
+.jr-root .jr-title.is-long { font-size: 9.6cqw; text-wrap: balance; }
+.jr-he { color: var(--gold); font: 4.7cqw/1.35 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.jr-verse { font: 5.6cqw/1.4 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.jr-root .jr-verse + .jr-translation { margin-top: -1.4cqw; }
+.jr-translation { font: italic 3.7cqw/1.4 var(--jr-serif); text-wrap: balance; }
+.jr-source { color: var(--gold); font-size: 2.65cqw; letter-spacing: .13em; text-transform: uppercase; }
+.jr-star { display: flex; align-items: center; justify-content: center; gap: 2cqw; width: 34cqw; color: var(--gold); }
+.jr-star::before, .jr-star::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: .75; }
+.jr-star svg { width: 4.1cqw; height: auto; display: block; }
+.jr-art { display: block; width: 64cqw; height: auto; margin: -1.5cqw 0 -.5cqw; }
+.jr-text { font-size: 4.28cqw; line-height: 1.3; white-space: pre-line; text-wrap: balance; }
+.jr-note { font-size: 4cqw; line-height: 1.3; font-style: italic; white-space: pre-line; text-wrap: balance; }
+.jr-note.is-gold, .jr-address { color: var(--gold); }
+.jr-day { color: var(--gold); font-size: 3.2cqw; letter-spacing: .09em; text-transform: uppercase; }
+.jr-root .jr-date { width: 100%; font: 5.8cqw/1.3 var(--jr-didot); }
+.jr-hour { color: var(--gold); font-size: 4.6cqw; font-style: italic; }
+.jr-hour.is-ink { color: var(--ink); font-size: 4.3cqw; }
+
+.jr-families { display: grid; grid-template-columns: 1fr 1fr; width: 100%; font-size: 4cqw; line-height: 1.28; }
+.jr-families.is-one { grid-template-columns: 1fr; }
+.jr-families > div { display: flex; flex-direction: column; gap: 2.2cqw; min-width: 0; padding-inline: 2cqw; overflow-wrap: anywhere; }
+.jr-families > div + div { border-inline-start: 1px solid #c79a55; }
+.jr-families > div:nth-child(3) { grid-column: 1 / -1; border: 0; margin-top: 3cqw; }
+.jr-families b { display: block; margin-top: .7cqw; color: var(--gold); font: 3.5cqw/1.3 var(--jr-didot); letter-spacing: .1em; }
+
+.jr-venue { font-size: 5.2cqw; line-height: 1.25; text-wrap: balance; }
+.jr-root .jr-address { margin-top: 1cqw; font-size: 4.1cqw; line-height: 1.3; font-style: italic; text-wrap: balance; }
+.jr-root .jr-links { display: flex; justify-content: center; gap: 5cqw; margin-top: .6cqw; color: var(--gold); font-size: 3.5cqw; }
+.jr-links a { padding: 1.6cqw 0; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.jr-prayers { display: grid; gap: 1.6cqw; }
+
+.jr-schedule { display: grid; gap: 2.4cqw; list-style: none; font-size: 4.6cqw; line-height: 1.25; font-style: italic; }
+.jr-schedule li { display: grid; grid-template-columns: minmax(20cqw, auto) 7cqw minmax(0, 1fr); text-align: start; }
+.jr-schedule li.no-time { display: block; text-align: center; }
+.jr-at { text-align: end; }
+.jr-schedule i { text-align: center; color: var(--gold); }
+.jr-schedule small { display: block; font-size: 3.6cqw; color: var(--gold); }
+.jr-reply { color: var(--gold); font-size: 4.05cqw; padding: 1.4cqw 2cqw; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.jr-logo { aspect-ratio: 1; }
+
+/* ── Réponse ── */
+.is-rsvp .jr-body { justify-content: flex-start; gap: 4cqw; }
+.is-rsvp form { width: 100%; text-align: start; font-size: 4.1cqw; }
+.is-rsvp .fields { display: grid; gap: 3.2cqw; }
+.is-rsvp .fields label, .is-rsvp .guests { display: grid; gap: 1cqw; }
+.is-rsvp .guests { margin-top: 3cqw; }
+/* 16 px minimum : sinon l'iPhone zoome dans la page à la saisie */
+.is-rsvp input[type='text'], .is-rsvp textarea { width: 100%; padding: 2.4cqw 3cqw; font: max(16px, 4.1cqw)/1.3 var(--jr-serif); color: var(--ink); background: #fffaf0b3; border: 1px solid #c79a55; border-radius: 2px; }
+.is-rsvp fieldset { min-width: 0; margin: 4.4cqw 0 0; padding: 3.4cqw 0 0; border: 0; border-top: 1px solid #c79a5580; }
+.is-rsvp legend { float: inline-start; width: 100%; margin-bottom: 1.6cqw; padding: 0; font: 4.9cqw/1.3 var(--jr-didot); }
+.is-rsvp legend + * { clear: both; }
+.is-rsvp .choices { display: flex; flex-wrap: wrap; gap: 1cqw 6cqw; }
+.is-rsvp .choices label { display: flex; align-items: center; gap: 2cqw; min-height: 44px; cursor: pointer; }
+.is-rsvp .choices input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.is-rsvp .field-error, .is-rsvp .hint { color: #9c2b22; font-size: 3.6cqw; }
+.is-rsvp .form-footer { margin-top: 5.4cqw; text-align: center; }
+.is-rsvp .btn { min-height: 46px; padding: 2.6cqw 8cqw; font: 4.2cqw/1.2 var(--jr-serif); color: #fdf2dd; background: var(--ink); border: 1px solid var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4px #d8b06c; cursor: pointer; }
+.is-rsvp .btn:hover { background: #2b5079; }
+.jr-root.jr-root .result { margin-top: 4cqw; text-align: center; font-style: italic; line-height: 1.4; }
+
+/* ── Rubriques facultatives ── */
+.jr-card.is-optional { min-height: 0; }
+.jr-card.is-optional:has(.jr-optional:empty) { display: none; }
+.is-optional .jr-body { min-height: 80cqw; justify-content: flex-start; }
+.jr-optional { width: 100%; font-size: 4cqw; }
+.jr-optional > section:first-child { margin-top: 0 !important; }
+
+/* ── Les mariés sous la houppa ── */
+.jr-closing .jr-scene { top: 0; transform: translateX(-50%); background: url('/faire-part-jerusalem/houppa.webp') center / 100% 100% no-repeat; }
+.jr-closing { height: auto; min-height: 0; aspect-ratio: 941 / 1672; }
+.jr-closing .jr-scene { width: 100%; }
+.jr-closing-text { position: relative; display: flex; flex-direction: column; align-items: center; padding: 7.2cqw 8cqw 0; text-align: center; }
+.jr-root .jr-closing .jr-names { margin-top: 4.4cqw; }
+.jr-root .jr-closing .jr-he { margin-top: .8cqw; }
+.jr-root .jr-digits { display: flex; gap: 5cqw; margin-top: 3.8cqw; font: 3.7cqw/1.3 var(--jr-serif); letter-spacing: .06em; }
+.jr-digits i { color: var(--gold); font-style: normal; }
+
+.jr-music { position: fixed; inset-inline-end: 16px; bottom: 16px; z-index: 20; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jr-leaf, .jr-opening::after { transition: none; }
+}

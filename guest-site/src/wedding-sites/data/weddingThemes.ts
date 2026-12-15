@@ -9,6 +9,8 @@ export type ThemePreset = { id: ThemeStyle; label: string; description: string; 
  */
 /** Polices des faire-part Oheve (iPhone et Mac ont Baskerville ; les autres chargent l'équivalent libre) */
 const FAIRE_PART_SCRIPT = "'Apple Chancery', 'Oheve Chancery', 'Palatino Linotype', Georgia, serif";
+/** « Les portes de Jérusalem » : Snell Roundhand (iPhone, Mac), Pinyon Script hébergée chez nous ailleurs */
+const FAIRE_PART_ROUNDHAND = "'Snell Roundhand', 'Oheve Anglaise', 'Pinyon Script', cursive";
 const FAIRE_PART_SERIF = "Baskerville, 'Baskervville', 'Palatino Linotype', Georgia, serif";
 
 export const ALL_STYLE_PRESETS: ThemePreset[] = [
@@ -260,6 +262,45 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
       fontFamily: "Baskerville, 'Baskervville', 'Palatino Linotype', Georgia, serif",
       titleFontFamily: "'Apple Chancery', 'Oheve Chancery', 'Palatino Linotype', Georgia, serif",
       scriptFontFamily: "'Apple Chancery', 'Oheve Chancery', 'Palatino Linotype', Georgia, serif",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
+    id: 'faire-part-jerusalem',
+    label: 'Les portes de Jérusalem',
+    description: 'Porte bleue et or qui s’ouvre sur la ville, un carton illustré par événement et les mariés sous la houppa',
+    theme: {
+      style: 'faire-part-jerusalem',
+      backgroundColor: '#fdeed9',
+      textColor: '#1f3b5e',
+      primaryColor: '#1f3b5e',
+      secondaryColor: '#905a23',
+      mutedTextColor: '#905a23',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
+    id: 'faire-part-escalier',
+    label: 'Le Grand Escalier',
+    description: 'Les mariés au palais, un cachet de cire à ouvrir et des cartons au cadre doré, dans une lumière de chandelles',
+    theme: {
+      style: 'faire-part-escalier',
+      // Couleurs du carton : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#f6e8cd',
+      textColor: '#3a2414',
+      primaryColor: '#7a4d1a',
+      secondaryColor: '#b98a4b',
+      mutedTextColor: '#6b4a2a',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
       cardStyle: 'shadow',
       layout: 'centered',
       borderRadius: 2,
@@ -853,6 +894,8 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-minuit',
   'faire-part-olive',
   'faire-part-nacre',
+  'faire-part-jerusalem',
+  'faire-part-escalier',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS
@@ -885,6 +928,7 @@ export const FONT_OPTIONS: { value: string; label: string; group: string }[] = [
   { value: "'Sacramento', cursive", label: 'Sacramento', group: 'Script / Calligraphie' },
   { value: "'Tangerine', cursive", label: 'Tangerine', group: 'Script / Calligraphie' },
   { value: FAIRE_PART_SCRIPT, label: 'Chancery (faire-part)', group: 'Script / Calligraphie' },
+  { value: FAIRE_PART_ROUNDHAND, label: 'Anglaise (faire-part)', group: 'Script / Calligraphie' },
   // ── Sans-serif (texte) ──────────────────────────────────────────
   { value: "'Montserrat', system-ui, sans-serif", label: 'Montserrat', group: 'Sans-serif (texte)' },
   { value: "'Inter', system-ui, sans-serif", label: 'Inter', group: 'Sans-serif (texte)' },

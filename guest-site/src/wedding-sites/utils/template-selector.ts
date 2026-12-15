@@ -10,6 +10,8 @@ import { VoileIvoireTemplate } from '@guest/wedding-sites/templates/VoileIvoireT
 import { InvitationTemplate } from '@guest/wedding-sites/templates/InvitationTemplate';
 import { isFairePart } from '@guest/wedding-sites/themes/fairePart';
 import { FairePartTemplate } from '@guest/wedding-sites/templates/fairePart/FairePartTemplate';
+import { EscalierTemplate } from '@guest/wedding-sites/templates/fairePart/EscalierTemplate';
+import { JerusalemTemplate } from '@guest/wedding-sites/templates/fairePart/JerusalemTemplate';
 import { AquarelleTemplate } from '@guest/wedding-sites/templates/AquarelleTemplate';
 import { NacreTemplate } from '@guest/wedding-sites/templates/NacreTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
@@ -44,6 +46,10 @@ export function getTemplateByTheme(
   if (theme?.style === 'invitation-aquarelle') return AquarelleTemplate;
   // Un Fil de Nacre : gère lui-même l'hébreu et son enveloppe
   if (theme?.style === 'faire-part-nacre') return NacreTemplate;
+  // Les portes de Jérusalem : gère lui-même l'hébreu et sa porte
+  if (theme?.style === 'faire-part-jerusalem') return JerusalemTemplate;
+  // Le Grand Escalier : gère lui-même l'hébreu et son enveloppe
+  if (theme?.style === 'faire-part-escalier') return EscalierTemplate;
 
   // Faire-part Oheve : gèrent eux-mêmes l'hébreu
   if (isFairePart(theme?.style)) return FairePartTemplate;
