@@ -39,6 +39,7 @@ import { API_ENDPOINTS, SHARE_BASE_URL } from '@/constants/config';
 import { uploadFile } from '@/services/auth/api';
 import { EVENT_TYPES, eventConfig, type EventType } from '@/lib/event-type';
 import { categoryDef, categoryLabel, normalizeCategory, PRESTA_CATEGORIES, prestaPhoto, type PrestaCategory } from '@/lib/presta-categories';
+import { pruneSeen, rankFeed, recordSeen, type AuthorSeenMap, type SeenMap } from '@/lib/feed-ranking';
 
 const { width: W, height: H } = Dimensions.get('window');
 
@@ -180,38 +181,9 @@ const CAT_BEIGE_TEXT = '#5c5f57';
 const FEED_CACHE_KEY = '@oheve:explore_feed_cache';
 const AFFINITY_KEY = '@oheve:cat_affinity';
 
-// ── Algorithme du feed (façon Instagram) ─────────────────────────────────────
-// Chaque post est noté puis classé :
-//  • affinité   — catégories avec lesquelles CE client interagit (like, commentaire,
-//                 ouverture, partage), apprises en local et persistées ;
-//  • engagement — likes + commentaires (échelle log pour ne pas écraser les petits) ;
-//  • récence    — les publications fraîches remontent (demi-vie ~2 semaines) ;
-//  • hasard     — un léger aléa pour que le feed ne soit pas figé ;
-// puis on évite deux posts consécutifs du même prestataire (diversité).
-function rankFeed(posts: Post[], affinity: Record<string, number>): Post[] {
-  const maxAff = Math.max(1, ...Object.values(affinity));
-  const now = Date.now();
-  const scored = posts.map((post) => {
-    const aff = (affinity[post.category] ?? 0) / maxAff;
-    const engagement = Math.log1p(post.likes + 2 * post.comments.length) / 5;
-    const ageHours = post.createdAt
-      ? Math.max(0, (now - new Date(post.createdAt).getTime()) / 36e5)
-      : 24 * 30;
-    const recency = Math.exp(-ageHours / (24 * 14));
-    const jitter = Math.random() * 0.3;
-    return { post, score: 2 * aff + engagement + 1.2 * recency + jitter };
-  });
-  scored.sort((a, b) => b.score - a.score);
-
-  const pool = scored.map((s) => s.post);
-  const result: Post[] = [];
-  while (pool.length) {
-    const lastAuthor = result[result.length - 1]?.author;
-    const idx = pool.findIndex((p) => p.author !== lastAuthor);
-    result.push(pool.splice(idx === -1 ? 0 : idx, 1)[0]);
-  }
-  return result;
-}
+// ── Algorithme du feed : voir lib/feed-ranking.ts (affinité, engagement, récence,
+// « déjà vu », lassitude et diversité des prestataires).
+const SEEN_KEY = '@oheve:seen_posts';
 
 // ── Provider Profile Modal ───────────────────────────────────────────────────
 function ProviderModal({
@@ -1103,6 +1075,32 @@ export default function ExploreScreen() {
       })
       .catch(() => {});
   }, []);
+  // ── Posts déjà vus (algo du feed) : ce qui a été regardé descend dans le fil ──
+  const seenRef = useRef<{ seen: SeenMap; authorSeen: AuthorSeenMap }>({ seen: {}, authorSeen: {} });
+  const seenSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    AsyncStorage.getItem(SEEN_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        try {
+          const v = JSON.parse(raw) as { seen?: SeenMap; authorSeen?: AuthorSeenMap };
+          seenRef.current = { seen: v.seen ?? {}, authorSeen: v.authorSeen ?? {} };
+          pruneSeen(seenRef.current.seen, seenRef.current.authorSeen);
+        } catch { /* ignore */ }
+      })
+      .catch(() => {});
+    return () => { if (seenSaveTimer.current) clearTimeout(seenSaveTimer.current); };
+  }, []);
+  const markSeen = useCallback((post: Post | undefined) => {
+    if (!post || !post.id.startsWith('feed-')) return;
+    recordSeen(seenRef.current.seen, seenRef.current.authorSeen, post);
+    // Écriture groupée (on fait défiler vite les reels).
+    if (seenSaveTimer.current) clearTimeout(seenSaveTimer.current);
+    seenSaveTimer.current = setTimeout(() => {
+      pruneSeen(seenRef.current.seen, seenRef.current.authorSeen);
+      AsyncStorage.setItem(SEEN_KEY, JSON.stringify(seenRef.current)).catch(() => {});
+    }, 1500);
+  }, []);
   const bumpAffinity = useCallback((cat: string, weight: number) => {
     const a = affinityRef.current;
     a[cat] = (a[cat] ?? 0) + weight;
@@ -1239,7 +1237,11 @@ export default function ExploreScreen() {
           bgColor: '#F5EFE8',
           bgEmoji: categoryDef(p.category).emoji,
         }));
-        applyFeedPosts(rankFeed(feedPosts, affinityRef.current));
+        applyFeedPosts(rankFeed(feedPosts, {
+          affinity: affinityRef.current,
+          seen: seenRef.current.seen,
+          authorSeen: seenRef.current.authorSeen,
+        }));
       })
       .catch(() => { clearTimeout(timer); failed(); });
   }, [user?.accessToken, applyFeedPosts, feedUrl, accountEvent]);
@@ -1399,7 +1401,8 @@ export default function ExploreScreen() {
     setOpenedPostId(id);
     const post = postsRef.current.find((p) => p.id === id);
     if (post) bumpAffinity(post.category, 1);
-  }, [bumpAffinity]);
+    markSeen(post);
+  }, [bumpAffinity, markSeen]);
 
   // Applique la liste serveur à un post, en gardant les commentaires optimistes
   // (envoyés à l'instant, pas encore confirmés) pour ne rien faire clignoter.
@@ -1577,6 +1580,11 @@ export default function ExploreScreen() {
   // plus que le précédent (bout du reel suivant visible, texte coupé en bas).
   const [reelH, setReelH] = useState(0);
   const reelsOpen = mode === 'reels';
+  // Reel réellement affiché à l'écran → compté comme « vu » (il descendra dans le fil).
+  useEffect(() => {
+    if (!reelsOpen || !isFocused || !activeReelId) return;
+    markSeen(postsRef.current.find((p) => p.id === activeReelId));
+  }, [reelsOpen, isFocused, activeReelId, markSeen]);
   // Compteurs (j'aime/commentaires) rafraîchis seulement quand ils sont À
   // L'ÉCRAN (reels ou publication ouverte) : la grille ne les affiche pas.
   // Avant : tout le fil (≈150 posts) retéléchargé toutes les 8 s même sur la
