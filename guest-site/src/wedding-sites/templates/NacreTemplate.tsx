@@ -11,7 +11,7 @@
  * Tailles en `cqw` + container queries (jamais vw / @media) : le même code sert
  * dans l'aperçu iPhone du builder, mis à l'échelle.
  */
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { JewishWeddingEvent, WeddingSite, WeddingTemplateProps } from '../types';
@@ -36,6 +36,7 @@ const STR = {
     locale: 'fr-FR',
     nav: { date: 'Date', place: 'Lieu', program: 'Programme', rsvp: 'RSVP' },
     open: 'Cliquez sur le cachet pour ouvrir',
+    openTouch: 'Touchez le cachet pour ouvrir',
     opened: 'Voir le faire-part',
     openAria: 'Ouvrir le faire-part',
     dear: 'Chers proches',
@@ -51,11 +52,14 @@ const STR = {
     count: 'Jusqu’au grand jour',
     units: ['Jours', 'Heures', 'Minutes', 'Secondes'],
     back: 'Revenir à l’enveloppe',
+    navLabel: 'Sommaire du faire-part',
+    skip: 'Aller à l’invitation',
   },
   he: {
     locale: 'he-IL',
     nav: { date: 'תאריך', place: 'מקום', program: 'תוכנית', rsvp: 'אישור הגעה' },
     open: 'לחצו על החותם לפתיחה',
+    openTouch: 'לחצו על החותם לפתיחה',
     opened: 'לצפייה בהזמנה',
     openAria: 'לפתיחת ההזמנה',
     dear: 'משפחה וחברים יקרים',
@@ -71,6 +75,8 @@ const STR = {
     count: 'עד ליום הגדול',
     units: ['ימים', 'שעות', 'דקות', 'שניות'],
     back: 'חזרה למעטפה',
+    navLabel: 'תפריט ההזמנה',
+    skip: 'דילוג להזמנה',
   },
 };
 type Strings = (typeof STR)['fr'];
@@ -93,6 +99,12 @@ function prettyTime(raw: string | undefined, he: boolean): string {
   if (he) return `${h}:${m}`;
   return m === '00' ? `${h} h` : `${h} h ${m}`;
 }
+
+/** Écran tactile (téléphone) : « Touchez » plutôt que « Cliquez » */
+const coarsePointer = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+
+/** Clic « ouvrir dans un nouvel onglet » (Cmd/Ctrl/Maj, clic molette) : on laisse faire le navigateur */
+const newTabClick = (e: ReactMouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -137,7 +149,7 @@ function Envelope({ logo, names, initials, dateText, S, onOpen }: { logo: string
       <span className="nc-pearls nc-pearl-cover" aria-hidden />
       <div className={`nc-stationery${open ? ' is-open' : ''}`}>
         <span className="nc-letter" aria-hidden>
-          <em style={lenVar(names)}>{names.join(' & ')}</em>
+          <em style={lenVar(names)} translate="no">{names.join(' & ')}</em>
           <span className="nc-day">{dateText}</span>
         </span>
         <div className="nc-envelope" aria-hidden>
@@ -145,7 +157,7 @@ function Envelope({ logo, names, initials, dateText, S, onOpen }: { logo: string
           <span className="nc-envelope-pocket" />
           <span className="nc-envelope-flap" />
         </div>
-        <button type="button" className="nc-wax" aria-expanded={open} aria-controls="nc-invitation" aria-label={open ? S.opened : S.openAria} onClick={click}>
+        <button type="button" className="nc-wax" aria-label={open ? S.opened : S.openAria} onClick={click}>
           {logo ? <CoupleLogo svg={logo} className="nc-wax-logo" /> : <span aria-hidden dir="auto">
             {initials[0] ?? '♡\uFE0E'}
             {initials[1] ? (
@@ -157,7 +169,7 @@ function Envelope({ logo, names, initials, dateText, S, onOpen }: { logo: string
           </span>}
         </button>
       </div>
-      <p className="nc-day nc-cover-label" aria-live="polite">{open ? S.opened : S.open}</p>
+      <p className="nc-day nc-cover-label" aria-live="polite">{open ? S.opened : coarsePointer() ? S.openTouch : S.open}</p>
       <span className="nc-opening-accent" aria-hidden />
     </div>
   );
@@ -178,7 +190,7 @@ function MonthCalendar({ date, href, S, he }: { date: Date; href: string; S: Str
   return (
     <section className="nc-calendar-section" id="nc-date" aria-labelledby="nc-date-title">
       <h2 id="nc-date-title">{title}</h2>
-      <table className="nc-calendar" aria-label={title}>
+      <table className="nc-calendar" aria-labelledby="nc-date-title">
         <thead>
           <tr>{S.days.map((d) => <th key={d} scope="col">{d}</th>)}</tr>
         </thead>
@@ -341,14 +353,44 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
   );
   const surface = () => ({ background: 'transparent', border: 0, boxShadow: 'none', padding: '0.2rem 0' });
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Dans l'aperçu iPhone du builder, on ne touche ni à l'adresse ni à la couleur du navigateur
+  const isPublicPage = () => !rootRef.current?.closest('.iphone-scroll');
+
   const go = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    // L'adresse suit la rubrique : un lien partagé (…#nc-lieu) mène directement au lieu
+    if (isPublicPage()) window.history.replaceState(window.history.state, '', id === 'nc-top' ? window.location.pathname + window.location.search : `#${id}`);
   };
+  const navClick = (id: string) => (e: ReactMouseEvent) => {
+    if (newTabClick(e)) return;
+    e.preventDefault();
+    go(id);
+  };
+
+  // Lien direct vers une rubrique (#nc-programme…) : la page est rendue après le chargement
+  useEffect(() => {
+    if (!isPublicPage()) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id.startsWith('nc-')) document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  }, []);
+
+  // Barre du navigateur (iPhone, Android) de la couleur du papier
+  const paper = t.backgroundColor || '#f6ebdf';
+  useEffect(() => {
+    if (!isPublicPage()) return;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) return;
+    const before = meta.content;
+    meta.content = paper;
+    return () => { meta.content = before; };
+  }, [paper]);
   const openLetter = () => {
     go('nc-invitation');
     document.getElementById('nc-invite-title')?.focus({ preventScroll: true });
   };
 
+  const brandText = names.join(' & ') || mainTitle;
   const tabs = [
     date ? { id: 'nc-date', label: S.nav.date } : null,
     ceremony || reception ? { id: 'nc-lieu', label: S.nav.place } : null,
@@ -358,22 +400,26 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
 
   const photo = ceremony?.photoUrl;
   const vars = {
-    '--nc-ivory': t.backgroundColor || '#f6ebdf',
+    '--nc-ivory': paper,
     '--nc-brown': t.textColor || '#4d2d27',
     '--nc-btn': t.primaryColor || '#724938',
     '--nc-rose': t.secondaryColor || '#a16c53',
   } as CSSProperties;
 
   return (
-    <div className="nc-root" dir={he ? 'rtl' : 'ltr'} lang={he ? 'he' : 'fr'} style={vars}>
+    <div className="nc-root" ref={rootRef} dir={he ? 'rtl' : 'ltr'} lang={he ? 'he' : 'fr'} style={vars}>
       <style>{NC_CSS}</style>
+      {/* Préchargement : police des titres et soie de l'accueil (évite le saut de police au 1er affichage) */}
+      <link rel="preload" as="font" type="font/woff2" href={`${ART}/chancery.woff2`} crossOrigin="anonymous" />
+      <link rel="preload" as="image" href={`${ART}/silk.webp`} />
       <div className="nc-page" id="nc-top">
-        <nav className="nc-nav" aria-label="Navigation">
+        <a className="nc-skip" href="#nc-invitation" onClick={(e) => { if (newTabClick(e)) return; e.preventDefault(); openLetter(); }}>{S.skip}</a>
+        <nav className="nc-nav" aria-label={S.navLabel}>
           <div className="nc-nav-row">
-            <a className="nc-brand" href="#nc-top" onClick={(e) => { e.preventDefault(); go('nc-top'); }}>{names.join(' & ')}</a>
+            {brandText ? <a className="nc-brand" href="#nc-top" translate={names.length ? 'no' : undefined} onClick={navClick('nc-top')}>{brandText}</a> : <span />}
             <div className="nc-nav-links">
               {tabs.map((tab) => (
-                <a key={tab.id} href={`#${tab.id}`} onClick={(e) => { e.preventDefault(); go(tab.id); }}>{tab.label}</a>
+                <a key={tab.id} href={`#${tab.id}`} onClick={navClick(tab.id)}>{tab.label}</a>
               ))}
             </div>
           </div>
@@ -384,7 +430,7 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
             <div className="nc-cover-copy">
               {verse ? <p className="nc-verse" lang="he" dir="rtl">{verse}</p> : null}
               {names.length ? (
-                <h1 style={lenVar(names, '& ')}>
+                <h1 style={lenVar(names, '& ')} translate="no">
                   <span className="nc-first-name">{names[0]}</span>
                   {names[1] ? (
                     <>
@@ -422,15 +468,15 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
             {site.mainText?.trim() ? <p>{site.mainText.trim()}</p> : null}
             {pick(texts.memorial) ? <p>{pick(texts.memorial)}</p> : null}
             {pick(texts.dressCode) ? <p>{pick(texts.dressCode)}</p> : null}
-            {names.length ? <p className="nc-signature">{names.join(' & ')}</p> : null}
-            {coupleHe ? <p className="nc-verse" lang="he" dir="rtl">{coupleHe}</p> : null}
+            {names.length ? <p className="nc-signature" translate="no">{names.join(' & ')}</p> : null}
+            {coupleHe ? <p className="nc-verse" lang="he" dir="rtl" translate="no">{coupleHe}</p> : null}
           </section>
           {date ? <MonthCalendar date={date} href={href} S={S} he={he} /> : null}
         </div>
 
         {ceremony || reception ? (
           <section className="nc-venue" id="nc-lieu" aria-labelledby="nc-venue-title">
-            <figure className={`nc-villa${photo ? ' is-photo' : ''}`} aria-hidden style={photo ? { backgroundImage: `url("${photo.replace(/["\\]/g, encodeURIComponent)}")` } : undefined} />
+            <div className={`nc-villa${photo ? ' is-photo' : ''}`} aria-hidden style={photo ? { backgroundImage: `url("${photo.replace(/["\\]/g, encodeURIComponent)}")` } : undefined} />
             <div className="nc-venue-copy">
               <Heart />
               <h2 id="nc-venue-title">{ceremony && reception ? S.places : S.place}</h2>
@@ -498,12 +544,12 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
           <Countdown iso={site.date} S={S}>
             {(count) => (
               <>
-                <h2>{count ? S.count : names.join(' & ')}</h2>
+                {count || brandText ? <h2 translate={count ? undefined : 'no'}>{count ? S.count : brandText}</h2> : null}
                 {count}
               </>
             )}
           </Countdown>
-          <a className="nc-back" href="#nc-top" onClick={(e) => { e.preventDefault(); go('nc-top'); }}>{S.back}</a>
+          <a className="nc-back" href="#nc-top" onClick={navClick('nc-top')}>{S.back}</a>
         </footer>
       </div>
 
@@ -527,14 +573,19 @@ const NC_CSS = `
   --nc-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background: var(--nc-ivory); color: var(--nc-ink);
   font: 400 1.16rem/1.53 var(--nc-serif); min-height: var(--ia-vh, 100svh);
+  touch-action: manipulation; -webkit-tap-highlight-color: #a4776026;
 }
+/* La barre du haut reste collée : l'élément atteint au clavier ne doit pas passer dessous */
+html:has(.nc-root) { scroll-padding-top: 72px; }
+.nc-skip { position: absolute; z-index: 30; top: .5rem; inset-inline-start: .5rem; padding: .7rem 1rem; background: var(--nc-btn); color: #fff4e5 !important; font: 640 .75rem/1.4 var(--nc-sans); text-decoration: none; transform: translateY(-200%); }
+.nc-skip:focus-visible { transform: none; }
 /* Hébreu : police hébraïque d'abord (la ponctuation de la calligraphie mordait sur les lettres) */
 .nc-root[dir='rtl'] { --nc-script: 'Frank Ruhl Libre', 'Times New Roman', serif; }
 .nc-root[dir='rtl'] .nc-invitation p, .nc-root[dir='rtl'] .nc-rsvp p, .nc-root[dir='rtl'] .nc-hint { unicode-bidi: plaintext; text-align: right; }
 .nc-root *, .nc-root *::before, .nc-root *::after { box-sizing: border-box; }
 .nc-root p, .nc-root figure { margin: 0; }
 .nc-root a { color: inherit; }
-.nc-root a:focus-visible, .nc-root button:focus-visible, .nc-root input:focus-visible { outline: 2px solid #a47760; outline-offset: 4px; }
+.nc-root a:focus-visible, .nc-root button:focus-visible, .nc-root input:focus-visible, .nc-root textarea:focus-visible, .nc-root select:focus-visible, .nc-root [tabindex]:not([tabindex='-1']):focus-visible { outline: 2px solid #a47760; outline-offset: 4px; }
 .nc-root h2:focus { outline: none; }
 .nc-root [id^='nc-'] { scroll-margin-top: 72px; }
 .nc-page { /* container ici et non sur la racine : sinon Safari ancre le bouton musique (fixed) dessus */
@@ -544,7 +595,7 @@ const NC_CSS = `
 }
 .nc-day, .nc-nav-links a { font: 640 .7rem/1.45 var(--nc-sans); letter-spacing: .11em; text-transform: uppercase; }
 .nc-hint { font: 400 .76rem/1.43 var(--nc-sans); color: #645046; white-space: pre-line; overflow-wrap: anywhere; }
-.nc-root h1, .nc-root h2 { font: italic 400 clamp(2.4rem, 7.2cqw, 4.25rem)/1.07 var(--nc-script); margin: .14em 0 .28em; letter-spacing: -.052em; color: var(--nc-brown); overflow-wrap: break-word; }
+.nc-root h1, .nc-root h2 { font: italic 400 clamp(2.4rem, 7.2cqw, 4.25rem)/1.07 var(--nc-script); margin: .14em 0 .28em; letter-spacing: -.052em; color: var(--nc-brown); overflow-wrap: break-word; text-wrap: balance; }
 .nc-root:lang(he) h1, .nc-root:lang(he) h2, .nc-root:lang(he) h3, .nc-root:lang(he) em { font-style: normal; letter-spacing: 0; }
 .nc-verse { font: 1.09rem/1.46 'Frank Ruhl Libre', 'Times New Roman', serif; color: #765346; }
 
@@ -553,7 +604,8 @@ const NC_CSS = `
 .nc-nav-row { width: min(calc(100% - 2rem), 1120px); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .68rem 0; }
 .nc-brand { font: italic 1.24rem/1.53 var(--nc-script); text-decoration: none; white-space: nowrap; color: var(--nc-brown); min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-inline: 2px 8px; }
 .nc-nav-links { display: flex; gap: clamp(.65rem, 3cqw, 2rem); flex: none; }
-.nc-nav-links a { text-decoration: none; }
+/* Zone à toucher de 44 px sans changer la place du texte (marges négatives) */
+.nc-nav-links a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding-inline: .35rem; margin-block: -.6rem; margin-inline: -.35rem; }
 .nc-nav-links a:hover { text-decoration: underline; text-underline-offset: .35em; }
 
 .nc-ornament { display: flex; gap: .45rem; align-items: center; justify-content: flex-start; color: #8f6452; font: 400 1.12rem/1.1 Georgia, serif; margin: .3rem 0 .5rem; }
@@ -606,7 +658,7 @@ const NC_CSS = `
   border-radius: 49% 53% 47% 54% / 49% 47% 53% 50%; border: 2px solid #9e6248; color: #573221;
   background: radial-gradient(circle at 34% 22%, #f5c69c 0, #e5af88 30%, #bb7c5c 65%, #96543b 97%);
   box-shadow: inset 0 0 0 2px #c38b6c, inset 0 0 0 4px #e6af8a, inset 0 0 0 5px #8e503887, 0 9px 16px #63332266;
-  font: italic 1.32rem/1 var(--nc-script); transition: transform .5s ease, filter .25s ease; -webkit-tap-highlight-color: transparent;
+  font: italic 1.32rem/1 var(--nc-script); transition: transform .5s ease; -webkit-tap-highlight-color: transparent;
 }
 .nc-wax > .nc-wax-logo { width: 78%; height: 78%; margin: auto; transform: none; }
 .nc-wax > span:not(.nc-wax-logo) { display: inline-block; white-space: nowrap; transform: translateX(-3%); }
@@ -617,7 +669,7 @@ const NC_CSS = `
 .nc-stationery.is-open .nc-envelope-flap { transform: rotateX(180deg); opacity: 0; }
 .nc-stationery.is-open .nc-letter { opacity: 1; z-index: 3; transform: translateY(-56%) rotate(-1deg); clip-path: inset(0 0 44% 0); }
 .nc-stationery.is-open .nc-wax { transform: translate(24%, 83%) rotate(9deg) scale(.8); }
-.nc-cover-label { position: relative; z-index: 4; margin: .92rem auto 0 !important; font-size: .66rem !important; }
+.nc-cover-label { position: relative; z-index: 4; margin: .92rem auto 0 !important; font-size: .7rem !important; }
 .nc-opening-accent { position: absolute; z-index: 3; pointer-events: none; right: -3%; bottom: -1%; width: 32%; aspect-ratio: 1.26; background: url('${ART}/shells.webp') center / contain no-repeat; transform: rotate(-9deg); filter: drop-shadow(0 7px 4px #6e50302b); }
 
 /* Chers proches + calendrier */
@@ -634,13 +686,13 @@ const NC_CSS = `
 .nc-calendar-section { position: relative; isolation: isolate; text-align: center; }
 .nc-calendar-section::before { content: ''; position: absolute; inset: -.85rem -1.05rem -.8rem; z-index: -1; background: radial-gradient(ellipse, #fffbf0e2 0, #fdf2e6a1 48%, transparent 76%); }
 .nc-root .nc-calendar-section h2 { font-size: clamp(1.95rem, 5.4cqw, 3.1rem); }
-.nc-calendar { border-collapse: collapse; table-layout: fixed; margin: 1rem auto .4rem; width: min(100%, 345px); border-block: 1px solid #b3846f; font-size: 1.01rem; font-variant-numeric: lining-nums; }
+.nc-calendar { border-collapse: collapse; table-layout: fixed; margin: 1rem auto .4rem; width: min(100%, 345px); border-block: 1px solid #b3846f; font-size: 1.01rem; font-variant-numeric: lining-nums tabular-nums; }
 .nc-calendar th, .nc-calendar td { padding: .22rem .15rem; text-align: center; }
 .nc-calendar th { padding-block: .32rem; color: #735547; font-size: .74rem; font-weight: 600; border-bottom: 1px solid var(--nc-line); }
 .nc-calendar-day { display: grid; place-items: center; margin: auto; width: 2.5rem; min-height: 44px; background: #f0d1bf; border: 1px solid #9a5d49; box-shadow: 0 0 0 2px #f7e9da inset; border-radius: 50%; font-weight: 600; text-decoration: none; }
 .nc-calendar-section .nc-btn { margin-top: .65rem; }
 
-.nc-btn { display: inline-flex; justify-content: center; align-items: center; min-height: 43px; background: var(--nc-btn); color: #fff4e5; border: 1px solid var(--nc-btn); padding: .52rem .88rem; font: 640 .66rem/1.35 var(--nc-sans); letter-spacing: .085em; text-transform: uppercase; text-decoration: none; }
+.nc-btn { display: inline-flex; justify-content: center; align-items: center; min-height: 43px; background: var(--nc-btn); color: #fff4e5; border: 1px solid var(--nc-btn); padding: .52rem .88rem; font: 640 .7rem/1.35 var(--nc-sans); letter-spacing: .085em; text-transform: uppercase; text-decoration: none; }
 .nc-root a.nc-btn.is-secondary { background: transparent; color: #5f4137; border-color: #a47d646e; }
 .nc-root a.nc-btn:hover, .nc-calendar-day:hover { background: #9a6b55 !important; color: #fff7e7 !important; }
 
@@ -668,7 +720,7 @@ const NC_CSS = `
 .nc-timeline .nc-day { color: #765648; margin: .1rem 0; }
 .nc-time { color: #8b5a48; font: italic 1.33rem/1.4 var(--nc-script); }
 .nc-pearl-thread { position: absolute; inset-block: 0; inset-inline-start: .2rem; width: clamp(3.9rem, 8cqw, 6rem); pointer-events: none; }
-.nc-pearl-thread i { position: absolute; width: .9rem; height: .9rem; border-radius: 50%; transform: translate(-50%, -50%); border: 1px solid #b28067a1; background: radial-gradient(circle at 31% 21%, #fffdfa 1%, #fceada 25%, #e9c2a8 62%, #bd8e75 94%); box-shadow: 0 3px 4px #57322940; opacity: .5; transition: opacity .24s ease, filter .24s ease; }
+.nc-pearl-thread i { position: absolute; width: .9rem; height: .9rem; border-radius: 50%; transform: translate(-50%, -50%); border: 1px solid #b28067a1; background: radial-gradient(circle at 31% 21%, #fffdfa 1%, #fceada 25%, #e9c2a8 62%, #bd8e75 94%); box-shadow: 0 3px 4px #57322940; opacity: .5; transition: opacity .24s ease; }
 .nc-pearl-thread i.is-lit { opacity: 1; filter: brightness(1.08); }
 .nc-shell { display: block; margin: .6rem 0 -1rem; width: min(78%, 260px); aspect-ratio: 1.6; background: url('${ART}/shells.webp') center / contain no-repeat; transform: rotate(-9deg); filter: drop-shadow(0 9px 6px #6f4a3522); }
 
@@ -692,13 +744,13 @@ const NC_CSS = `
 .nc-form legend { padding-inline-end: .45rem; color: #765648 !important; font: 640 .7rem/1.45 var(--nc-sans) !important; letter-spacing: .11em; text-transform: uppercase; margin: 0 !important; }
 .nc-form [role='radiogroup'] { flex-wrap: wrap; gap: .22rem .8rem !important; }
 .nc-root[dir='rtl'] .nc-form [role='radiogroup'] { flex-direction: row !important; }
-.nc-form [role='radiogroup'] label { min-height: 38px; gap: .35rem !important; }
+.nc-form [role='radiogroup'] label { min-height: 44px; gap: .35rem !important; }
 .nc-form input[type='radio'] { accent-color: #88604d; width: 1.05rem; height: 1.05rem; margin: 0; }
 .nc-form [style*='254, 202, 202'], .nc-form [style*='252, 165, 165'] { color: #a2352b !important; }
-.nc-form button[type='submit'] { justify-self: start; width: auto !important; min-height: 43px; margin-top: .9rem !important; background: var(--nc-btn) !important; color: #fff4e5 !important; border: 1px solid var(--nc-btn) !important; border-radius: 0 !important; box-shadow: none !important; padding: .52rem .88rem !important; font: 640 .66rem/1.35 var(--nc-sans) !important; letter-spacing: .085em !important; text-transform: uppercase; }
+.nc-form button[type='submit'] { justify-self: start; width: auto !important; min-height: 43px; margin-top: .9rem !important; background: var(--nc-btn) !important; color: #fff4e5 !important; border: 1px solid var(--nc-btn) !important; border-radius: 0 !important; box-shadow: none !important; padding: .52rem .88rem !important; font: 640 .7rem/1.35 var(--nc-sans) !important; letter-spacing: .085em !important; text-transform: uppercase; }
 .nc-form .rsvp-success-pop { background: #f1ddcf !important; border: 1px solid var(--nc-line) !important; border-radius: 0 !important; box-shadow: none !important; padding: 1.3rem 1rem !important; }
 .nc-form .rsvp-success-pop > p:first-child { display: none; }
-.nc-root .nc-form h1 { font-size: 2rem !important; font-weight: 400 !important; color: var(--nc-brown) !important; margin: 0 0 .4rem !important; }
+.nc-root .nc-form .rsvp-success-title { font-size: 2rem !important; font-weight: 400 !important; color: var(--nc-brown) !important; margin: 0 0 .4rem !important; }
 
 /* Compte à rebours */
 .nc-closing { position: relative; isolation: isolate; overflow: clip; padding: 2.35rem 1.6rem 2.4rem; text-align: center; border-top: 1px solid var(--nc-line); }
@@ -708,9 +760,10 @@ const NC_CSS = `
 .nc-count { display: grid; grid-template-columns: repeat(4, 1fr); margin: 1rem auto 1.15rem; max-width: 21rem; gap: .3rem; font-variant-numeric: lining-nums tabular-nums; }
 .nc-count div + div { border-inline-start: 1px solid var(--nc-line); }
 .nc-count strong { display: block; color: var(--nc-brown); font-size: clamp(1.75rem, 4.5cqw, 2.52rem); font-weight: 400; line-height: 1; }
-.nc-count span { display: block; font: 600 .61rem/1.53 var(--nc-sans); letter-spacing: .02em; text-transform: uppercase; color: #6b5549; margin: .35rem 0 0; }
-.nc-back { display: inline-block; padding: .35rem; font: 620 .68rem/1.5 var(--nc-sans); text-underline-offset: .28em; }
-.nc-music { position: fixed; inset-inline-end: 16px; bottom: 16px; z-index: 20; }
+.nc-count span { display: block; font: 600 .66rem/1.53 var(--nc-sans); letter-spacing: .02em; text-transform: uppercase; color: #6b5549; margin: .35rem 0 0; }
+.nc-back { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .7rem; font: 620 .68rem/1.5 var(--nc-sans); text-underline-offset: .28em; }
+.nc-back:hover { color: var(--nc-btn); text-decoration-thickness: 2px; }
+.nc-music { position: fixed; z-index: 20; inset-inline-end: max(16px, env(safe-area-inset-right), env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); }
 
 @container (max-width: 700px) {
   .nc-cover-spread { width: calc(100% - 2rem); grid-template-columns: minmax(0, 1fr); gap: .7rem; padding: 2.4rem 0 1.8rem; }
@@ -746,7 +799,7 @@ const NC_CSS = `
 @container (max-width: 540px) {
   .nc-nav-row { gap: .6rem; }
   .nc-nav-links { gap: .49rem; }
-  .nc-nav-links a { font-size: .58rem; letter-spacing: .035em; }
+  .nc-nav-links a { font-size: .62rem; letter-spacing: .035em; padding-inline: .2rem; margin-inline: -.2rem; }
   .nc-brand { font-size: 1.08rem; }
 }
 @media (prefers-reduced-motion: reduce) { .nc-root *, .nc-root *::before, .nc-root *::after { transition: none !important; } }

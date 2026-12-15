@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -62,6 +62,7 @@ export function WeddingRSVPForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   function setAttendance(eventId: string, attending: boolean) {
     setDraft((d) => {
@@ -106,6 +107,10 @@ export function WeddingRSVPForm({
         map[it.field] = it.message;
       });
       setErrors(map);
+      // Le curseur va sur le premier champ en erreur (lecteurs d'écran, clavier)
+      window.requestAnimationFrame(() => {
+        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
       return;
     }
     setErrors({});
@@ -129,19 +134,26 @@ export function WeddingRSVPForm({
 
   function fieldEr(key: string) {
     const m = errors[key];
-    return m ? <span style={{ color: errorColor, fontSize: '0.8rem', marginTop: 4, display: 'block' }}>{m}</span> : null;
+    return m ? <span id={errId(key)} style={{ color: errorColor, fontSize: '0.8rem', marginTop: 4, display: 'block' }}>{m}</span> : null;
+  }
+
+  /** Relie un champ à son message d'erreur */
+  function errProps(key: string) {
+    return errors[key] ? { 'aria-invalid': true as const, 'aria-describedby': errId(key) } : {};
   }
 
   // Intégré au site : un simple bloc à la place de la page entière
   const Shell = embedded ? 'div' : 'main';
   const shellStyle = embedded ? undefined : ui.page;
+  const SuccessTitle = embedded ? 'h3' : 'h1';
 
   if (success) {
     return (
       <Shell dir={dir} style={shellStyle} role={embedded ? 'status' : undefined}>
         <div style={{ ...ui.card, ...successCardPulse }} className="rsvp-success-pop">
           <p style={{ ...ui.heading }}>RSVP</p>
-          <h1 style={ui.titleMain}>{S.successTitle}</h1>
+          {/* Intégré : la rubrique a déjà son titre h2, un 2e h1 casserait la hiérarchie */}
+          <SuccessTitle className="rsvp-success-title" style={ui.titleMain}>{S.successTitle}</SuccessTitle>
           <p style={{ margin: '0.5rem 0 0', opacity: 0.9, lineHeight: 1.6 }}>
             {form.thankYouText?.trim() || S.successBody}
           </p>
@@ -174,7 +186,7 @@ export function WeddingRSVPForm({
           </Link>
         </div>
       )}
-      <form onSubmit={handleSubmit} style={ui.card}>
+      <form ref={formRef} onSubmit={handleSubmit} style={ui.card} noValidate>
         {/* Intégré : le modèle affiche déjà son propre titre au-dessus */}
         {embedded ? null : (
           <>
@@ -192,6 +204,9 @@ export function WeddingRSVPForm({
             <input
               disabled={preview}
               style={{ ...ui.inputBase, direction: rtl ? 'rtl' : undefined }}
+              name="firstname"
+              autoComplete="given-name"
+              {...errProps('firstname')}
               value={draft.firstname}
               onChange={(e) => setDraft({ ...draft, firstname: e.target.value })}
             />
@@ -205,6 +220,9 @@ export function WeddingRSVPForm({
             <input
               disabled={preview}
               style={{ ...ui.inputBase, direction: rtl ? 'rtl' : undefined }}
+              name="lastname"
+              autoComplete="family-name"
+              {...errProps('lastname')}
               value={draft.lastname}
               onChange={(e) => setDraft({ ...draft, lastname: e.target.value })}
             />
@@ -218,6 +236,10 @@ export function WeddingRSVPForm({
             <input
               disabled={preview}
               type="email"
+              name="email"
+              autoComplete="email"
+              spellCheck={false}
+              {...errProps('email')}
               style={{ ...ui.inputBase }}
               dir="ltr"
               value={draft.email}
@@ -233,6 +255,9 @@ export function WeddingRSVPForm({
             <input
               disabled={preview}
               type="tel"
+              name="phone"
+              autoComplete="tel"
+              {...errProps('phone')}
               dir="ltr"
               style={{ ...ui.inputBase }}
               value={draft.phone}
@@ -272,6 +297,8 @@ export function WeddingRSVPForm({
               <input
                 disabled={preview}
                 style={{ ...ui.inputBase, marginTop: 8 }}
+                name="dietary-other"
+                autoComplete="off"
                 value={draft.dietaryOther ?? ''}
                 onChange={(e) => setDraft({ ...draft, dietaryOther: e.target.value })}
                 placeholder={S.dietaryOtherLabel}
@@ -310,6 +337,7 @@ export function WeddingRSVPForm({
                             type="radio"
                             disabled={preview}
                             name={`att-${ev.id}`}
+                            {...errProps(`event:${ev.id}`)}
                             checked={attending === true}
                             onChange={() => setAttendance(ev.id, true)}
                           />
@@ -320,6 +348,7 @@ export function WeddingRSVPForm({
                             type="radio"
                             disabled={preview}
                             name={`att-${ev.id}`}
+                            {...errProps(`event:${ev.id}`)}
                             checked={attending === false}
                             onChange={() => setAttendance(ev.id, false)}
                           />
@@ -338,6 +367,9 @@ export function WeddingRSVPForm({
                           inputMode="numeric"
                           min={1}
                           dir="ltr"
+                          name={`guests-${ev.id}`}
+                          autoComplete="off"
+                          {...errProps(`eventCount:${ev.id}`)}
                           placeholder={S.guestCountPlaceholder}
                           style={{ ...ui.inputBase }}
                           value={a?.guestCount ?? ''}
@@ -377,6 +409,9 @@ export function WeddingRSVPForm({
             <textarea
               disabled={preview}
               rows={3}
+              name="message"
+              autoComplete="off"
+              {...errProps('message')}
               style={{ ...ui.inputBase, minHeight: 88, resize: 'vertical', lineHeight: 1.5 }}
               value={draft.message}
               onInput={(ev) => {
@@ -407,6 +442,8 @@ export function WeddingRSVPForm({
     </Shell>
   );
 }
+
+const errId = (key: string) => `rsvp-err-${key.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
 function coupleEyebrow(site: WeddingSite) {
   if (!isWeddingEvent(site.eventType)) {
