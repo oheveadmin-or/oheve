@@ -20,6 +20,8 @@ export type RSVPStrings = {
   attendanceLead: string;
   submitLabel: string;
   submittingLabel: string;
+  /** Envoi impossible (réseau ou serveur) : la réponse n'est PAS enregistrée */
+  errorSend: string;
   successTitle: string;
   successBody: string;
   validationRequired: string;
@@ -49,6 +51,7 @@ const DICT: Record<SiteLanguage, RSVPStrings> = {
     attendanceLead: 'Présence — « {{event}} »',
     submitLabel: 'ENVOYER',
     submittingLabel: 'Envoi…',
+    errorSend: "Votre réponse n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.",
     successTitle: 'Merci pour votre réponse 💌',
     successBody: 'Merci ! Votre réponse a bien été enregistrée 🎉',
     validationRequired: 'Ce champ est requis.',
@@ -75,6 +78,7 @@ const DICT: Record<SiteLanguage, RSVPStrings> = {
     attendanceLead: 'האם תהיו נוכחים: {{event}}',
     submitLabel: 'שליחה',
     submittingLabel: 'שולח…',
+    errorSend: 'לא הצלחנו לשלוח את התשובה. בדקו את החיבור ונסו שוב.',
     successTitle: 'תודה על התשובה 💌',
     successBody: 'תודה! תשובתכם נשמרה בהצלחה 🎉',
     validationRequired: 'שדה חובה.',
@@ -101,6 +105,7 @@ const DICT: Record<SiteLanguage, RSVPStrings> = {
     attendanceLead: 'Will you attend: {{event}}',
     submitLabel: 'SEND',
     submittingLabel: 'Sending…',
+    errorSend: 'Your reply could not be sent. Please check your connection and try again.',
     successTitle: 'Thank you 💌',
     successBody: 'Thank you! Your RSVP has been recorded 🎉',
     validationRequired: 'This field is required.',

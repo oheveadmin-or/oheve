@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 /* Même langue que la page d'accueil (?lang=en ou sélecteur FR | EN, cf. homeI18n.ts) */
 function readLang(): 'fr' | 'en' {
@@ -39,10 +39,31 @@ export function CookieBanner() {
     setVisible(false);
   };
 
+  // Hauteur du bandeau publiée en variable CSS (--cookie-banner-h) : les pages
+  // plein écran (accueil des faire-part, bouton musique) se décalent d'autant
+  // au lieu d'avoir leur bouton principal caché dessous.
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = ref.current;
+    if (!visible || !el) {
+      root.style.removeProperty('--cookie-banner-h');
+      return;
+    }
+    const set = () => root.style.setProperty('--cookie-banner-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(set);
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.removeProperty('--cookie-banner-h');
+    };
+  }, [visible]);
+
   if (!visible) return null;
 
   return (
-    <div style={banner}>
+    <div ref={ref} style={banner}>
       <p style={text}>
         {en
           ? 'This site uses Google Fonts loaded from Google servers (transfer outside the EU). By accepting, you consent to this loading in accordance with the GDPR.'

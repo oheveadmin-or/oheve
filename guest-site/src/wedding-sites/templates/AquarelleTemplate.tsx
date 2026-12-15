@@ -49,6 +49,9 @@ const STR = {
     units: ['J', 'H', 'M', 'S'],
     toggle: 'עברית',
     bsd: 'ב״ה',
+    countdown: 'Compte à rebours',
+    top: 'Haut de page',
+    nav: 'Invitation',
   },
   he: {
     open: 'לפתיחת ההזמנה',
@@ -66,9 +69,72 @@ const STR = {
     units: ['ימים', 'שעות', 'דקות', 'שניות'],
     toggle: 'Français',
     bsd: 'ב״ה',
+    countdown: 'ספירה לאחור',
+    top: 'לראש העמוד',
+    nav: 'הזמנה',
   },
 };
 type Strings = (typeof STR)['fr'];
+
+/**
+ * Version hébraïque des libellés d'événements laissés tels que proposés par
+ * le builder (« Le Henné », « Mairie »…). Un libellé personnalisé par le
+ * couple reste tel quel : on ne traduit jamais un texte libre.
+ */
+const HE_EVENT_LABELS: [RegExp, string][] = [
+  [/^henn[ée]$/, 'חינה'],
+  [/^mairie$/, 'טקס אזרחי'],
+  [/^chabbat hatan$/, 'שבת חתן'],
+  [/^houppa( (&|et) c[ée]r[ée]monie)?$/, 'חופה'],
+  [/^brunch$/, 'בראנץ׳'],
+  [/^sheva berakhot$/, 'שבע ברכות'],
+  [/^pool party$/, 'פול פארטי'],
+  [/^au revoir des invit[ée]s$/, 'פרידה מהאורחים'],
+];
+
+function eventLabelIn(label: string, lang: 'fr' | 'he', site: WeddingSite): string {
+  if (lang !== 'he' || site.language === 'he') return label;
+  const key = label.trim().toLowerCase().replace(/^(la|le|les|l['’])\s*/, '');
+  if (!key) return label;
+  if (key === mainEventLabel(site.eventType, 'fr').toLowerCase()) return mainEventLabel(site.eventType, 'he');
+  return HE_EVENT_LABELS.find(([re]) => re.test(key))?.[1] ?? label;
+}
+
+/** Date + heure de la cérémonie en heure locale, pour le compte à rebours */
+function countdownTarget(site: WeddingSite): string {
+  const day = site.date?.slice(0, 10) ?? '';
+  const m = /^(\d{1,2}):(\d{2})/.exec(site.time ?? '');
+  return m ? `${day}T${m[1].padStart(2, '0')}:${m[2]}` : `${day}T00:00`;
+}
+
+/** Remonte en haut de l'invitation (fenêtre, ou écran du téléphone dans l'aperçu du builder) */
+function scrollToStart(el: HTMLElement | null) {
+  let p = el?.parentElement ?? null;
+  while (p && p !== document.body) {
+    const oy = getComputedStyle(p).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) {
+      p.scrollTop = 0;
+      return;
+    }
+    p = p.parentElement;
+  }
+  window.scrollTo(0, 0);
+}
+
+/** Largeur de l'invitation (pétales sur les côtés seulement en écran large) */
+function useWidth(ref: { current: HTMLElement | null }): number {
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setW(el.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return w;
+}
 
 /** Verset proposé par défaut pour un mariage quand aucun n'a été choisi */
 const DEFAULT_VERSE = 'קול ששון וקול שמחה קול חתן וקול כלה';
@@ -408,7 +474,7 @@ function CountBand({ iso, S }: { iso: string; S: Strings }) {
   if (!c.valid || c.past || c.done) return null;
   const v = [c.d, c.h, c.m, c.s];
   return (
-    <div className="aq-count" aria-label="Compte à rebours">
+    <div className="aq-count" role="timer" aria-live="off" aria-label={S.countdown}>
       {v.map((n, i) => (
         <span key={i} className="aq-count-cell">
           {i ? <span className="aq-count-dot">·</span> : null}
@@ -616,11 +682,11 @@ function EventSection({ ev, site, S, lang }: { ev: JewishWeddingEvent; site: Wed
   const dateLine = longDate(date, lang) || ev.date?.trim() || '';
   return (
     <section id={`aq-${ev.id}`} className="aq-section">
-      <OrnateTitle>{ev.label}</OrnateTitle>
+      <OrnateTitle>{eventLabelIn(ev.label, lang, site)}</OrnateTitle>
       {ev.description?.trim() ? <p className="aq-body">{ev.description.trim()}</p> : null}
       {dateLine ? <p className="aq-date">{S.the && date ? `${S.the} ${dateLine}` : dateLine}</p> : null}
       {time ? <p className="aq-time">{/^\d/.test(time) ? `${S.at} ${lang === 'he' ? time.replace('h', ':') : time}` : time}</p> : null}
-      <PlaceBlock name={place.name} address={place.address} wazeUrl={ev.wazeUrl} googleMapsUrl={ev.googleMapsUrl} title={`${ev.label} · ${coupleNames(site).join(' & ')}`} date={date} minutes={parseEventTime(ev.time)} S={S} />
+      <PlaceBlock name={place.name} address={place.address} wazeUrl={ev.wazeUrl} googleMapsUrl={ev.googleMapsUrl} title={`${eventLabelIn(ev.label, lang, site)} · ${coupleNames(site).join(' & ')}`} date={date} minutes={parseEventTime(ev.time)} S={S} />
     </section>
   );
 }
@@ -640,11 +706,11 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
   const wedding = isWeddingEvent(site.eventType);
   const events = (site.content?.jewishEvents ?? []).filter((e) => e.enabled);
   const houppa = events.find((e) => e.type === 'houppa');
-  const mainTitle = houppa?.label?.trim() || mainEventLabel(site.eventType, lang);
+  const mainTitle = houppa?.label?.trim() ? eventLabelIn(houppa.label.trim(), lang, site) : mainEventLabel(site.eventType, lang);
   const others = sortEventsChronologically<JewishWeddingEvent>(events.filter((e) => e !== houppa), (e) => e.date, (e) => e.time, weddingYear(site.date));
   const sections: Section[] = [
     { id: 'aq-main', tab: mainTitle.replace(/^(la|le|les|l['’])\s*/i, '') },
-    ...others.map((ev) => ({ id: `aq-${ev.id}`, tab: ev.label.replace(/^(la|le|les|l['’])\s*/i, ''), ev })),
+    ...others.map((ev) => ({ id: `aq-${ev.id}`, tab: eventLabelIn(ev.label, lang, site).replace(/^(la|le|les|l['’])\s*/i, ''), ev })),
   ];
   const tabs = [...sections.map((s) => ({ id: s.id, label: s.tab })), ...(site.sections.rsvp ? [{ id: 'aq-rsvp', label: S.answer }] : [])];
   const [active, setActive] = useState(tabs[0]?.id ?? '');
@@ -670,10 +736,22 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
     [site],
   );
   const surface = () => ({ background: tk.field, border: `1px solid ${tk.hair}`, borderRadius: 14, boxShadow: 'none', padding: '1.4rem 1.1rem' });
-  const form = site.rsvpForm ?? createDefaultRSVPForm(site.id, wedding ? undefined : mainEventLabel(site.eventType));
+  const baseForm = useMemo(
+    () => site.rsvpForm ?? createDefaultRSVPForm(site.id, wedding ? undefined : mainEventLabel(site.eventType)),
+    [site.rsvpForm, site.id, wedding, site.eventType],
+  );
+  // Bouton עברית / Français : le formulaire de réponse suit la langue choisie
+  const rsvpSite = useMemo(() => (lang === site.language ? site : { ...site, language: lang }), [site, lang]);
+  const form = useMemo(
+    () => (lang === site.language ? baseForm : { ...baseForm, events: baseForm.events.map((e) => ({ ...e, label: eventLabelIn(e.label, lang, site) })) }),
+    [baseForm, lang, site],
+  );
+  const wide = useWidth(rootRef) >= 760;
 
   const openInvitation = () => {
     if (stage !== 'cover') return;
+    // L'invité a pu faire défiler l'accueil : l'invitation s'ouvre toujours en haut
+    scrollToStart(rootRef.current);
     if (prefersReducedMotion()) {
       setStage('open');
       return;
@@ -699,7 +777,7 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
   return (
     <div ref={rootRef} className={`aq-root aq-stage-${stage}`} dir={lang === 'he' ? 'rtl' : 'ltr'} lang={lang} style={vars}>
       <style>{AQ_CSS}</style>
-      <Petals />
+      {wide ? <Petals /> : null}
 
       {/* 1. Accueil */}
       {stage !== 'open' ? (
@@ -743,8 +821,8 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
         <span className="aq-strip aq-strip-r" aria-hidden />
 
         <header className="aq-head">
-          <nav className="aq-nav" aria-label="Invitation">
-            <button type="button" className="aq-nav-logo" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Haut de page">
+          <nav className="aq-nav" aria-label={S.nav}>
+            <button type="button" className="aq-nav-logo" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={S.top}>
               <WatercolorLogo site={site} tk={tk} size="1.9rem" />
             </button>
             <div className="aq-nav-links">
@@ -766,7 +844,7 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
               {S.toggle}
             </button>
           </nav>
-          {site.theme.invitation?.countdown !== false && site.date ? <CountBand iso={site.date} S={S} /> : null}
+          {site.theme.invitation?.countdown !== false && site.date ? <CountBand iso={countdownTarget(site)} S={S} /> : null}
         </header>
 
         <main className="aq-main">
@@ -782,7 +860,7 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
             <section id="aq-rsvp" className="aq-section aq-rsvp">
               <OrnateTitle>{S.answerTitle}</OrnateTitle>
               <div className="aq-form">
-                <WeddingRSVPForm site={site} form={form} embedded />
+                <WeddingRSVPForm site={rsvpSite} form={form} embedded />
               </div>
             </section>
           ) : null}
@@ -811,8 +889,10 @@ const AQ_CSS = `
 .aq-root {
   position: relative; min-height: var(--ia-vh, 100svh); background: var(--aq-paper); color: var(--aq-ink);
   font-family: 'Cormorant Garamond', 'Times New Roman', serif; font-variant-numeric: lining-nums; overflow-x: clip;
-  container-type: inline-size;
 }
+/* Pas de container-type sur .aq-root : Safari en fait le repère des éléments
+   position: fixed (accueil, musique), qui partaient alors avec la page. Le
+   repère des unités cqw est la colonne, de la même largeur sur téléphone. */
 .aq-root *, .aq-root *::before, .aq-root *::after { box-sizing: border-box; }
 .aq-root p { margin: 0; }
 
@@ -826,6 +906,9 @@ const AQ_CSS = `
 .aq-cover {
   position: fixed; inset: 0; z-index: 50; background: var(--aq-paper); height: var(--ia-vh, 100svh);
   container-type: size; display: grid; place-items: center; transition: opacity 1s ease, transform 1.1s ease;
+  padding-bottom: var(--cookie-banner-h, 0px); overflow-y: auto; overscroll-behavior: contain;
+  /* « safe » : si l'accueil dépasse l'espace libre, il se lit depuis le haut au lieu d'être coupé */
+  place-items: safe center;
 }
 .aq-stage-leaving .aq-cover { opacity: 0; transform: scale(1.04); pointer-events: none; }
 .aq-cover-frame { position: absolute; inset: 0; pointer-events: none; }
@@ -857,7 +940,7 @@ const AQ_CSS = `
 
 /* ── Colonne de l'invitation ── */
 .aq-column {
-  position: relative; width: min(100%, 636px); margin: 0 auto; min-height: var(--ia-vh, 100svh);
+  position: relative; width: min(100%, 636px); margin: 0 auto; min-height: var(--ia-vh, 100svh); container-type: inline-size;
   padding: 24px 24px 24px; background: var(--aq-paper);
   box-shadow: 0 0 0 1px var(--aq-hair);
 }
@@ -984,12 +1067,11 @@ const AQ_CSS = `
 .aq-vine-tip { position: absolute; left: 1px; transform: translateY(-30%); transition: top 0.25s linear; }
 
 /* Musique */
-.aq-music { position: fixed; right: 16px; bottom: 16px; z-index: 60; }
+.aq-music { position: fixed; right: 16px; bottom: calc(16px + var(--cookie-banner-h, 0px)); z-index: 60; }
 .aq-music > button { width: 46px !important; height: 46px !important; box-shadow: 0 8px 20px -10px rgba(0,0,0,0.5); }
 
 /* Pétales sur les côtés (écran large) */
-.aq-petals { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: none; }
-@container (min-width: 760px) { .aq-petals { display: block; } }
+.aq-petals { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .aq-petals > span { position: absolute; top: -30px; opacity: 0.7; animation: aq-fall linear infinite; }
 @keyframes aq-fall {
   0% { transform: translate(0, 0) rotate(0); opacity: 0; }

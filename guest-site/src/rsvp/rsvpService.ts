@@ -71,10 +71,14 @@ export async function submitRSVPAnswer(
 ): Promise<void> {
   const apiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
 
-  // Try backend first
+  // Avec un backend, la réponse doit y arriver : en cas d'échec on lève une
+  // erreur (le formulaire affiche « non envoyée, réessayez »). Plus de repli
+  // silencieux sur localStorage, qui faisait croire à l'invité que sa réponse
+  // était enregistrée alors que les mariés ne la recevaient jamais.
   if (apiBase) {
+    let res: Response;
     try {
-      const res = await fetch(`${apiBase}/api/rsvp/${encodeURIComponent(slug)}`, {
+      res = await fetch(`${apiBase}/api/rsvp/${encodeURIComponent(slug)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -91,13 +95,18 @@ export async function submitRSVPAnswer(
           message: payload.message,
         }),
       });
-      if (res.ok) return;
     } catch {
-      // fallback to localStorage
+      throw new Error('RSVP_NETWORK');
     }
+    if (!res.ok) throw new Error(`RSVP_HTTP_${res.status}`);
+    return;
   }
 
-  // Fallback: localStorage
+  // Sans backend : uniquement en développement (jamais en production, où la
+  // réponse resterait dans le téléphone de l'invité).
+  if (!import.meta.env.DEV) throw new Error('RSVP_NO_API');
+
+  // Développement sans backend : réponse gardée dans ce navigateur
   const row: AnswerRow = {
     id: crypto.randomUUID(),
     weddingSlug: slug.toLowerCase(),
