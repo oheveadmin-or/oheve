@@ -461,20 +461,34 @@ function Photo({ photos, i }: { photos: string[]; i: number }) {
   return <div className={url ? 'photo has-photo' : `photo slot-${i + 1}`} aria-hidden="true" style={url ? bg(url) : undefined} />;
 }
 
+/** Lien d'évitement : invisible, il n'apparaît qu'au clavier (touche Tab) */
+const SKIP: Record<string, string> = { fr: 'Aller au faire-part', he: 'דילוג להזמנה', en: 'Skip to the invitation' };
+
 function Olive({ site, d }: P) {
   const { S } = d;
   const showCount = useShowCountdown(site);
   const [open, setOpen] = useState(false);
   const timer = useRef<number | null>(null);
-  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  // Si l'invité fait défiler la page pendant l'ouverture, on ne l'emmène pas de force plus bas
+  const stopAuto = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopAuto.current?.(), []);
   const breakSeal = () => {
     if (timer.current !== null) return;
     const wait = open || prefersReducedMotion() ? 0 : 900;
     setOpen(true);
-    timer.current = window.setTimeout(() => {
+    const events = ['wheel', 'touchmove', 'keydown'] as const;
+    const cancel = () => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
       timer.current = null;
+      events.forEach((e) => window.removeEventListener(e, cancel));
+      stopAuto.current = null;
+    };
+    timer.current = window.setTimeout(() => {
+      cancel();
       scrollToId('fp-invitation');
     }, wait);
+    if (wait) events.forEach((e) => window.addEventListener(e, cancel, { passive: true }));
+    stopAuto.current = cancel;
   };
   const monogram: ReactNode = d.initials.length > 1 ? <>{d.initials[0]}<i>&amp;</i>{d.initials[1]}</> : d.initials[0] ?? '♡';
   const sealLogo = logoFor(site, '#ede8bc', '#636a45');
@@ -501,14 +515,15 @@ function Olive({ site, d }: P) {
   const n = d.program.length;
   return (
     <>
+      <Anchor className="fp-skip" to="fp-invitation" onClick={() => { document.getElementById('fp-invitation')?.focus({ preventScroll: true }); return true; }}>{SKIP[d.lang] ?? SKIP.fr}</Anchor>
       <Nav d={d} inner="wrap nav-row" placeFirst />
       <main id="fp-accueil">
         <header className="opening">
           <div className="wrap">
             <Fit as="h1" line className="opening-title">{nameNode}</Fit>
             <div className={`still-life${open ? ' open' : ''}`} dir="ltr">
-              <figure className="polaroid photo-left"><Photo photos={d.photos} i={0} /></figure>
-              <figure className="polaroid photo-right"><Photo photos={d.photos} i={1} /></figure>
+              <figure className="polaroid photo-left" aria-hidden="true"><Photo photos={d.photos} i={0} /></figure>
+              <figure className="polaroid photo-right" aria-hidden="true"><Photo photos={d.photos} i={1} /></figure>
               <span className="opening-flowers" aria-hidden="true" />
               <div className="paper-invitation" aria-hidden="true">
                 <span className="small">{d.longDate}</span><em>{d.label}</em><span className="small">{venue?.name}</span>
@@ -519,7 +534,7 @@ function Olive({ site, d }: P) {
             <p className="open-label small">{open ? S.seeInvitation : S.openSeal}</p>
           </div>
         </header>
-        <section className="invitation wrap" id="fp-invitation">
+        <section className="invitation wrap" id="fp-invitation" tabIndex={-1}>
           <div className="album" aria-hidden="true">
             {d.dateParts ? <aside className="date-label"><span>{d.dateParts.month}</span><strong>{d.dateParts.day}</strong><span>{d.dateParts.year}</span></aside> : null}
             <div className="photo-strip"><Photo photos={d.photos} i={0} /><Photo photos={d.photos} i={2} /><Photo photos={d.photos} i={3} /></div>
@@ -541,7 +556,8 @@ function Olive({ site, d }: P) {
           </div>
         </section>
         {cards.length ? (
-          <section className="wine location" id="fp-lieu"><div className="wrap">
+          <section className="wine location" id="fp-lieu" aria-labelledby="fp-lieu-titre"><div className="wrap">
+            <h2 className="fp-sr-only" id="fp-lieu-titre">{S.nav.place}</h2>
             <div className={`locations-grid${cards.length === 1 ? ' is-one' : ''}`}>
               {cards.length === 1 ? <>{arch}{card(cards[0])}</> : <>{card(cards[0])}{arch}{cards.slice(1).map(card)}</>}
             </div>
@@ -564,11 +580,11 @@ function Olive({ site, d }: P) {
           <div className="rsvp-copy"><Fit>{S.rsvp}</Fit><p>{rsvpIntro(site, d)}</p></div>
           <Rsvp site={site} d={d} />
         </section>
-        <footer className="landscape closing"><div className="wrap">
-          {showCount ? <><Fit>{S.soon}</Fit><Count site={site} d={d} /></> : null}
-          <Anchor className="back" to="fp-accueil">{S.back}</Anchor>
-        </div></footer>
       </main>
+      <footer className="landscape closing"><div className="wrap">
+        {showCount ? <><Fit>{S.soon}</Fit><Count site={site} d={d} /></> : null}
+        <Anchor className="back" to="fp-accueil">{S.back}</Anchor>
+      </div></footer>
     </>
   );
 }

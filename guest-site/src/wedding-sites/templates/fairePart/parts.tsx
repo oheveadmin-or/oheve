@@ -1,6 +1,6 @@
 /** Morceaux communs aux 4 faire-part Oheve : navigation, décompte, réponse. */
 import type { CSSProperties, FormEvent, MouseEvent, ReactNode } from 'react';
-import { Fragment, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { createDefaultRSVPForm, type RSVPAnswer, type RSVPForm } from '@guest/rsvp/types';
 import { rsvpStrings } from '@guest/rsvp/rsvpI18n';
@@ -131,7 +131,7 @@ export function Nav({ d, inner, placeFirst }: { d: FairePartData; inner?: string
       </div>
     </>
   );
-  return <nav aria-label={d.label}>{inner ? <div className={inner}>{content}</div> : content}</nav>;
+  return <nav aria-label={d.lang === 'he' ? 'ניווט' : d.lang === 'en' ? 'Navigation' : 'Navigation du faire-part'}>{inner ? <div className={inner}>{content}</div> : content}</nav>;
 }
 
 /* ── Compte à rebours ─────────────────────────────────────────────────────── */
@@ -183,13 +183,25 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
 
+  // Après un envoi refusé : le curseur va sur le premier champ à corriger
+  const formRef = useRef<HTMLFormElement>(null);
+  const focusError = useRef(false);
+  useEffect(() => {
+    if (!focusError.current) return;
+    focusError.current = false;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [errors]);
+
   const has = (f: RSVPForm['activeFields'][number]) => cfg.activeFields.includes(f);
-  const err = (k: string) => (errors[k] ? <span className="field-error" role="alert">{errors[k]}</span> : null);
+  const errId = (k: string) => `fp-err-${k.replace(/[^\w-]/g, '-')}`;
+  const err = (k: string) => (errors[k] ? <span className="field-error" id={errId(k)} role="alert">{errors[k]}</span> : null);
+  /** Relie un champ à son message d'erreur (lu par les lecteurs d'écran) */
+  const invalid = (k: string) => (errors[k] ? { 'aria-invalid': true as const, 'aria-describedby': errId(k) } : {});
   const text = (key: 'firstname' | 'lastname' | 'email' | 'phone', label: string, extra: { autoComplete?: string; inputMode?: 'email' | 'tel' } = {}) =>
     has(key) ? (
       <label>
         {label}
-        <input type="text" name={key} dir={extra.inputMode ? 'ltr' : undefined} value={draft[key] ?? ''} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} {...extra} />
+        <input type="text" name={key} dir={extra.inputMode ? 'ltr' : undefined} value={draft[key] ?? ''} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} {...extra} {...(extra.inputMode ? { spellCheck: false, autoCapitalize: 'none' } : {})} {...invalid(key)} />
         {err(key)}
       </label>
     ) : null;
@@ -204,6 +216,7 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
     e.preventDefault();
     if (state !== 'idle') return;
     const issues = validateDraftAnswer(cfg, draft, { required: base.validationRequired, email: base.validationEmail, guestCount: base.validationGuestCount, maxGuestCount: base.validationMaxGuests });
+    focusError.current = issues.length > 0;
     setErrors(Object.fromEntries(issues.map((i) => [i.field, i.message])));
     if (issues.length) return;
     setState('sending');
@@ -220,7 +233,7 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
   const diets = has('dietaryRestrictions') && cfg.settings?.enableDietaryOptions ? cfg.settings.dietaryOptions ?? [] : [];
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form ref={formRef} onSubmit={submit} noValidate>
       <div className="fields">
         {text('firstname', base.fieldFirstname, { autoComplete: 'given-name' })}
         {text('lastname', base.fieldLastname, { autoComplete: 'family-name' })}
@@ -236,10 +249,10 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
             {ev.askAttendance ? (
               <div className="choices">
                 <label>
-                  <input type="radio" name={`fp-${ev.id}`} checked={yes} onChange={() => setEvent(ev.id, { attending: true })} /> {S.yes}
+                  <input type="radio" name={`fp-${ev.id}`} checked={yes} onChange={() => setEvent(ev.id, { attending: true })} {...invalid(`event:${ev.id}`)} /> {S.yes}
                 </label>
                 <label>
-                  <input type="radio" name={`fp-${ev.id}`} checked={!!a && a.attending === false} onChange={() => setEvent(ev.id, { attending: false })} /> {S.no}
+                  <input type="radio" name={`fp-${ev.id}`} checked={!!a && a.attending === false} onChange={() => setEvent(ev.id, { attending: false })} {...invalid(`event:${ev.id}`)} /> {S.no}
                 </label>
               </div>
             ) : null}
@@ -249,6 +262,8 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
                 {base.guestCountLabel}
                 <input
                   type="text"
+                  name={`fp-count-${ev.id}`}
+                  autoComplete="off"
                   inputMode="numeric"
                   dir="ltr"
                   placeholder={base.guestCountPlaceholder}
@@ -257,6 +272,7 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
                     const n = parseInt(e.target.value.replace(/\D/g, ''), 10);
                     setEvent(ev.id, { guestCount: Number.isNaN(n) ? undefined : n });
                   }}
+                  {...invalid(`eventCount:${ev.id}`)}
                 />
                 {err(`eventCount:${ev.id}`)}
               </label>
@@ -280,7 +296,7 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
           {cfg.settings?.showDietaryOther ? (
             <label className="guests">
               {base.dietaryOtherLabel}
-              <input type="text" value={draft.dietaryOther ?? ''} onChange={(e) => setDraft({ ...draft, dietaryOther: e.target.value, dietaryRestrictions: e.target.value })} />
+              <input type="text" name="dietaryOther" autoComplete="off" value={draft.dietaryOther ?? ''} onChange={(e) => setDraft({ ...draft, dietaryOther: e.target.value, dietaryRestrictions: e.target.value })} />
             </label>
           ) : null}
         </fieldset>
@@ -300,7 +316,7 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
       {has('message') && cfg.settings?.showMessage !== false ? (
         <label className="guests">
           {messageLabel}
-          <textarea rows={3} value={draft.message} onChange={(e) => setDraft({ ...draft, message: e.target.value })} />
+          <textarea rows={3} name="message" value={draft.message} {...invalid('message')} onChange={(e) => setDraft({ ...draft, message: e.target.value })} />
           {err('message')}
         </label>
       ) : null}
