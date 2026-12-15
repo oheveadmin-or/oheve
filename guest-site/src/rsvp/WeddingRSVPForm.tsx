@@ -114,7 +114,7 @@ export function WeddingRSVPForm({
       await submitRSVPAnswer(slugHint ?? site.slug, form.id, draft);
       setSuccess(true);
     } catch {
-      setErrors({ _: 'Une erreur est survenue.' });
+      setErrors({ _: S.errorSend });
     } finally {
       setSubmitting(false);
     }
@@ -124,9 +124,12 @@ export function WeddingRSVPForm({
   const dir = rtl ? 'rtl' : 'ltr';
   const textAlign = rtl ? ('right' as const) : ('left' as const);
 
+  // Rouge lisible sur fond clair, rose clair sur fond sombre (contraste ≥ 4,5)
+  const errorColor = ui.isDarkish ? '#fecaca' : '#B42318';
+
   function fieldEr(key: string) {
     const m = errors[key];
-    return m ? <span style={{ color: '#fecaca', fontSize: '0.8rem', marginTop: 4, display: 'block' }}>{m}</span> : null;
+    return m ? <span style={{ color: errorColor, fontSize: '0.8rem', marginTop: 4, display: 'block' }}>{m}</span> : null;
   }
 
   // Intégré au site : un simple bloc à la place de la page entière
@@ -387,7 +390,11 @@ export function WeddingRSVPForm({
           </label>
         ) : null}
 
-        {errors._ ? <p style={{ color: '#fca5a5', fontSize: '0.88rem' }}>{errors._}</p> : null}
+        {errors._ ? (
+          <p role="alert" style={{ color: errorColor, fontSize: '0.88rem', lineHeight: 1.5 }}>
+            {errors._}
+          </p>
+        ) : null}
 
         {preview ? (
           <p style={{ opacity: 0.55, marginTop: 14, fontSize: '0.85rem', textAlign: 'center' }}> MODE APERÇU </p>
