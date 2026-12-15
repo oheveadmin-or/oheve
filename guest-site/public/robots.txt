@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+# Outils privés (éditeur de site, liens d'e-mails)
+Disallow: /*/build
+Disallow: /demande/
+Disallow: /se-desabonner
+
+Sitemap: https://www.ohevewedding.com/sitemap.xml

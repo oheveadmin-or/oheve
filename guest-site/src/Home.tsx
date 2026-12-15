@@ -297,7 +297,6 @@ export default function Home() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { background: ${PAGE_BG}; }
         html { scroll-behavior: smooth; }
@@ -744,8 +743,8 @@ export default function Home() {
         <section style={heroSection}>
           <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
             {/* Ombres de feuillage qui ondulent, comme le haut de /presentation */}
-            <img className="ohv-hero-shadow is-a" src="/presentation/ombre-feuillage.png" alt="" aria-hidden="true" />
-            <img className="ohv-hero-shadow is-b" src="/presentation/ombre-feuillage.png" alt="" aria-hidden="true" />
+            <img className="ohv-hero-shadow is-a" src="/presentation/ombre-feuillage.webp" alt="" aria-hidden="true" fetchPriority="high" />
+            <img className="ohv-hero-shadow is-b" src="/presentation/ombre-feuillage.webp" alt="" aria-hidden="true" />
             {SPARKS.map((sp, i) => (
               <span key={i} className="ohv-spark" style={{ left: sp.left, fontSize: sp.size, animationDuration: `${sp.dur}s`, animationDelay: `${sp.delay}s` }}>✦</span>
             ))}

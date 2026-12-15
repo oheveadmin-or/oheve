@@ -1,17 +1,20 @@
 import { Fragment, lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
-import GuestSiteView from '@guest/GuestSiteView';
 import Home from '@guest/Home';
-import { WeddingPublicPage } from '@guest/wedding-sites/components/WeddingPublicPage';
-import { WeddingSiteBuilder } from '@guest/wedding-sites/components/WeddingSiteBuilder';
-import { WeddingRSVPPage } from '@guest/rsvp/WeddingRSVPPage';
+import { loadSiteFonts } from '@guest/siteFonts';
 import { CookieBanner } from '@guest/components/CookieBanner';
 import { ErrorBoundary } from '@guest/components/ErrorBoundary';
 import { PrivacyPage, CguPage, SupportPage } from '@guest/legal/LegalPages';
 import PostSharePage from '@guest/share/PostSharePage';
 import { EVENT_PATH_PREFIXES } from '@guest/wedding-sites/utils/eventRoutes';
 
+/* Sites d'invitation, builder et RSVP : chargés à la demande (avant, ~1 Mo de JS
+   téléchargé par chaque visiteur de l'accueil) + leurs polices seulement là. */
+const GuestSiteView = lazy(() => { loadSiteFonts(); return import('@guest/GuestSiteView'); });
+const WeddingPublicPage = lazy(() => { loadSiteFonts(); return import('@guest/wedding-sites/components/WeddingPublicPage').then((m) => ({ default: m.WeddingPublicPage })); });
+const WeddingSiteBuilder = lazy(() => { loadSiteFonts(); return import('@guest/wedding-sites/components/WeddingSiteBuilder').then((m) => ({ default: m.WeddingSiteBuilder })); });
+const WeddingRSVPPage = lazy(() => { loadSiteFonts(); return import('@guest/rsvp/WeddingRSVPPage').then((m) => ({ default: m.WeddingRSVPPage })); });
 const PresentationPage = lazy(() => import('@guest/presentation/PresentationPage'));
 const DemandePage = lazy(() => import('@guest/demandes/DemandePage'));
 const DesabonnementPage = lazy(() => import('@guest/demandes/DesabonnementPage'));
@@ -41,6 +44,7 @@ export default function App() {
     }>
       <ScrollToTopOnNavigate />
       <CookieBanner />
+      <Suspense fallback={pageFallback}>
       <Routes>
         <Route path="/" element={<Home />} />
         {/* Pages légales — URLs publiques exigées par l'App Store (avant le catch-all /:slug) */}
@@ -75,6 +79,7 @@ export default function App() {
         {/* Legacy : slug racine depuis l'ancienne route API invité */}
         <Route path="/:slug" element={<GuestSiteView />} />
       </Routes>
+      </Suspense>
     </ErrorBoundary>
   );
 }
