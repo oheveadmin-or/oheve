@@ -327,6 +327,26 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-sceau',
+    label: 'Le Sceau de Cire',
+    description: 'Carte crème en dentelle et perles, fermée par un ruban et un sceau de cire à toucher, le sceau souvenir aux initiales',
+    theme: {
+      style: 'faire-part-sceau',
+      // Couleurs du carton : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fbf6ec',
+      textColor: '#5c3b2b',
+      primaryColor: '#77523b',
+      secondaryColor: '#e2c2b0',
+      mutedTextColor: '#7d604c',
+      fontFamily: "'EB Garamond', 'Cormorant Garamond', Garamond, Georgia, serif",
+      titleFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      scriptFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'invitation-aquarelle',
     label: '✦ Faire-part Aquarelle',
     description: 'Écran d’accueil encadré de fleurs, logo en lettres hébraïques, une colonne fleurie avec onglets, compte à rebours et version hébraïque',
@@ -918,6 +938,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-escalier',
   // Faire-part Bat Mitsva seulement (cf. ThemePicker)
   'faire-part-tulipe',
+  'faire-part-sceau',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS
