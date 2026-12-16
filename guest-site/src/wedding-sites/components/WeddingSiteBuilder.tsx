@@ -2227,6 +2227,8 @@ export function WeddingSiteBuilder() {
                         ? "L'invité arrive sur la photo des mariés, devant l'enveloppe dorée fermée par votre cachet de cire (à votre logo, sinon à vos initiales). Il touche le cachet : vos prénoms s'écrivent, puis le carton au cadre doré monte."
                         : theme.style === 'faire-part-orchidee'
                         ? "L'invité arrive sur l'enveloppe prune aux orchidées, à votre prénom. Il tire le ruban au médaillon « 12 ans » : la carte sort de l'enveloppe et devient l'invitation."
+                        : theme.style === 'faire-part-grenat'
+                        ? "L'invité arrive sur l'enveloppe grenat à votre prénom. Il touche le sceau de cire au papillon : l'enveloppe s'ouvre et la lettre en sort."
                         : "L'ouverture fait partie de votre faire-part : elle est déjà prête, rien à régler."}
                     </p>
                     <button

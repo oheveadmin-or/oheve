@@ -367,6 +367,26 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-grenat',
+    label: 'La Lettre Grenat',
+    description: 'Enveloppe grenat fermée d’un sceau de cire au papillon, lettre festonnée de feuillage, une capsule du temps pour ses vingt ans',
+    theme: {
+      style: 'faire-part-grenat',
+      // Couleurs du carton : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fbf1e4',
+      textColor: '#6b1f31',
+      primaryColor: '#742637',
+      secondaryColor: '#f2d6d0',
+      mutedTextColor: '#8a4a58',
+      fontFamily: "'EB Garamond', 'Cormorant Garamond', Garamond, Georgia, serif",
+      titleFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      scriptFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'invitation-aquarelle',
     label: '✦ Faire-part Aquarelle',
     description: 'Écran d’accueil encadré de fleurs, logo en lettres hébraïques, une colonne fleurie avec onglets, compte à rebours et version hébraïque',
@@ -960,6 +980,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-tulipe',
   'faire-part-sceau',
   'faire-part-orchidee',
+  'faire-part-grenat',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

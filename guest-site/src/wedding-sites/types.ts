@@ -71,7 +71,9 @@ export type ThemeStyle =
   /** Faire-part « Le Sceau de Cire » (Bat Mitsva) : ruban et sceau à toucher, sceau souvenir */
   | 'faire-part-sceau'
   /** Faire-part « L'Orchidée » (Bat Mitsva) : enveloppe au ruban à tirer, orchidées, douze bougies à souffler */
-  | 'faire-part-orchidee';
+  | 'faire-part-orchidee'
+  /** Faire-part « La Lettre Grenat » (Bat Mitsva) : enveloppe grenat au sceau à toucher, lettre festonnée, capsule du temps */
+  | 'faire-part-grenat';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

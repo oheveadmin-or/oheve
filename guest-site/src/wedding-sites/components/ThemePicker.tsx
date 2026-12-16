@@ -432,9 +432,9 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
     .filter((p): p is ThemePreset => Boolean(p));
   const animated = animatedList[0];
   // Faire-part Oheve (houppa, deux familles…) : mariage, ou site qui en utilise déjà un.
-  // « La Tulipe », « Le Sceau de Cire » et « L’Orchidée » sont faits pour la Bat Mitsva : proposés aux Bat Mitsva seulement.
+  // « La Tulipe », « Le Sceau de Cire », « L’Orchidée » et « La Lettre Grenat » sont faits pour la Bat Mitsva : proposés aux Bat Mitsva seulement.
   // « Un Fil de Nacre » existe aussi en Bat Mitsva, en lavande et prune.
-  const BAT_MITSVA_ONLY = new Set(['faire-part-tulipe', 'faire-part-sceau', 'faire-part-orchidee']);
+  const BAT_MITSVA_ONLY = new Set(['faire-part-tulipe', 'faire-part-sceau', 'faire-part-orchidee', 'faire-part-grenat']);
   const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && (
     currentStyleId === p.id
     || (BAT_MITSVA_ONLY.has(p.id)
