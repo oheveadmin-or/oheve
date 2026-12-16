@@ -845,4 +845,15 @@ html:has(.nc-root) { scroll-padding-top: 72px; }
 /** Bat Mitsva : tout le décor en lavande et prune ; les coquillages suivent */
 const NC_BAT_CSS = `${recolor(NC_CSS)}
 .nc-root.is-bat .nc-shell, .nc-root.is-bat .nc-opening-accent { filter: hue-rotate(${BAT_HUE_SHIFT}deg) saturate(.85) drop-shadow(0 8px 5px #4a35602b); }
+/* La soie de l'accueil et de la fin, et le dessin du lieu, passent aussi en lavande :
+   on garde ici le voile d'origine pour que toute la couche tourne d'un seul bloc. */
+.nc-root.is-bat .nc-cover::before {
+  background: linear-gradient(90deg, #f8eddfce, #f3e3d386 40%, #f0ded448 72%, #f1e4d780), url('${ART}/silk.webp') center 47% / cover;
+  filter: hue-rotate(${BAT_HUE_SHIFT}deg) saturate(.8);
+}
+.nc-root.is-bat .nc-closing::before {
+  background: linear-gradient(#fbefdfdd, #f3e2d4be), url('${ART}/silk.webp') center 80% / cover;
+  filter: hue-rotate(${BAT_HUE_SHIFT}deg) saturate(.8);
+}
+.nc-root.is-bat .nc-villa:not(.is-photo) { filter: hue-rotate(${BAT_HUE_SHIFT}deg) saturate(.7); }
 `;
