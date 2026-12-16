@@ -31,6 +31,39 @@ import { coupleNames, initialsOf, longestNameUnit, prefersReducedMotion, useCoun
 const ART = '/faire-part-nacre';
 const DEFAULT_VERSE = 'אֲנִי לְדוֹדִי וְדוֹדִי לִי';
 
+/* ── Version Bat Mitsva : mêmes perles, autres couleurs ─────────────────────
+ * Le mariage reste en tons nacre et terre cuite. Pour une Bat Mitsva, toutes
+ * les couleurs du modèle passent en lavande et prune : on tourne leur teinte
+ * (même clarté, mêmes contrastes), donc le texte reste aussi lisible. */
+const BAT_HUE_SHIFT = 262;
+
+/** #rgb, #rgba, #rrggbb ou #rrggbbaa → même couleur, teinte tournée vers le lavande */
+function lavenderHex(hex: string): string {
+  let h = hex.slice(1);
+  if (h.length === 3 || h.length === 4) h = Array.from(h).map((x) => x + x).join('');
+  if (h.length !== 6 && h.length !== 8) return hex;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const alpha = h.slice(6);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return hex; // gris, blanc, noir : inchangés
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let hue = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  hue = ((hue * 60 + BAT_HUE_SHIFT) % 360) / 360;
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const ch = (t: number) => {
+    const u = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
+    const v = u < 1 / 6 ? p + (q - p) * 6 * u : u < 1 / 2 ? q : u < 2 / 3 ? p + (q - p) * (2 / 3 - u) * 6 : p;
+    return Math.round(v * 255).toString(16).padStart(2, '0');
+  };
+  return `#${ch(hue + 1 / 3)}${ch(hue)}${ch(hue - 1 / 3)}${alpha}`;
+}
+
+const recolor = (css: string) => css.replace(/#[0-9a-f]{3,8}\b/gi, lavenderHex);
+
 const STR = {
   fr: {
     locale: 'fr-FR',
@@ -302,6 +335,9 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
   const c = site.content;
   const t = site.theme;
   const wedding = isWeddingEvent(site.eventType);
+  // Bat Mitsva : palette lavande & prune (cf. BAT_HUE_SHIFT)
+  const bat = site.eventType === 'bat_mitsva';
+  const tone = (hex: string) => (bat ? lavenderHex(hex) : hex);
 
   const namesHe = [c?.brideNameHe, c?.groomNameHe].map((n) => n?.trim() ?? '').filter(Boolean);
   const latin = coupleNames(site);
@@ -376,7 +412,8 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
   }, []);
 
   // Barre du navigateur (iPhone, Android) de la couleur du papier
-  const paper = t.backgroundColor || '#f6ebdf';
+  // Bat Mitsva : le fond (et la barre du navigateur) passent aussi en lavande
+  const paper = tone(t.backgroundColor || '#f6ebdf');
   useEffect(() => {
     if (!isPublicPage()) return;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -401,14 +438,14 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
   const photo = ceremony?.photoUrl;
   const vars = {
     '--nc-ivory': paper,
-    '--nc-brown': t.textColor || '#4d2d27',
-    '--nc-btn': t.primaryColor || '#724938',
-    '--nc-rose': t.secondaryColor || '#a16c53',
+    '--nc-brown': tone(t.textColor || '#4d2d27'),
+    '--nc-btn': tone(t.primaryColor || '#724938'),
+    '--nc-rose': tone(t.secondaryColor || '#a16c53'),
   } as CSSProperties;
 
   return (
-    <div className="nc-root" ref={rootRef} dir={he ? 'rtl' : 'ltr'} lang={he ? 'he' : 'fr'} style={vars}>
-      <style>{NC_CSS}</style>
+    <div className={`nc-root${bat ? ' is-bat' : ''}`} ref={rootRef} dir={he ? 'rtl' : 'ltr'} lang={he ? 'he' : 'fr'} style={vars}>
+      <style>{bat ? NC_BAT_CSS : NC_CSS}</style>
       {/* Préchargement : police des titres et soie de l'accueil (évite le saut de police au 1er affichage) */}
       <link rel="preload" as="font" type="font/woff2" href={`${ART}/chancery.woff2`} crossOrigin="anonymous" />
       <link rel="preload" as="image" href={`${ART}/silk.webp`} />
@@ -444,7 +481,7 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
               {longDate ? <p className="nc-day nc-cover-date">{longDate}</p> : null}
               {hebrewDate ? <p className="nc-verse" lang="he" dir="rtl">{hebrewDate}</p> : null}
             </div>
-            <Envelope logo={logo ? tintMonogram(logo, '#573221', '#d9a27d') : null} names={names} initials={initials} dateText={shortDate} S={S} onOpen={openLetter} />
+            <Envelope logo={logo ? tintMonogram(logo, tone('#573221'), tone('#d9a27d')) : null} names={names} initials={initials} dateText={shortDate} S={S} onOpen={openLetter} />
           </div>
         </header>
 
@@ -554,7 +591,7 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
       </div>
 
       <div className="nc-music">
-        <PublicMusicButton site={site} color="#fff4e5" background={t.primaryColor || '#724938'} />
+        <PublicMusicButton site={site} color={tone('#fff4e5')} background={tone(t.primaryColor || '#724938')} />
       </div>
     </div>
   );
@@ -803,4 +840,9 @@ html:has(.nc-root) { scroll-padding-top: 72px; }
   .nc-brand { font-size: 1.08rem; }
 }
 @media (prefers-reduced-motion: reduce) { .nc-root *, .nc-root *::before, .nc-root *::after { transition: none !important; } }
+`;
+
+/** Bat Mitsva : tout le décor en lavande et prune ; les coquillages suivent */
+const NC_BAT_CSS = `${recolor(NC_CSS)}
+.nc-root.is-bat .nc-shell, .nc-root.is-bat .nc-opening-accent { filter: hue-rotate(${BAT_HUE_SHIFT}deg) saturate(.85) drop-shadow(0 8px 5px #4a35602b); }
 `;

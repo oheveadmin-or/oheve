@@ -338,8 +338,8 @@ function PickerDivider({ children }: { children: string }) {
 }
 
 /** Faire-part Oheve : vignette du modèle, mise en page et couleurs fixes */
-function FairePartCard({ preset, selected, onClick }: { preset: ThemePreset; selected: boolean; onClick: () => void }) {
-  const primary = preset.theme.primaryColor ?? '#343630';
+function FairePartCard({ preset, selected, onClick, lavender = false }: { preset: ThemePreset; selected: boolean; onClick: () => void; lavender?: boolean }) {
+  const primary = lavender ? '#5a4475' : preset.theme.primaryColor ?? '#343630';
   return (
     <button
       type="button"
@@ -352,7 +352,8 @@ function FairePartCard({ preset, selected, onClick }: { preset: ThemePreset; sel
         boxShadow: selected ? `0 6px 20px ${primary}33` : '0 2px 8px rgba(0,0,0,0.05)',
       }}
     >
-      <img src={`/faire-part-oheve/apercu-${preset.id}.webp`} alt="" width={390} height={520} loading="lazy" style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '3 / 4', objectFit: 'cover', objectPosition: 'top' }} />
+      {/* Bat Mitsva : le modèle s'affiche en lavande, l'aperçu suit la même teinte */}
+      <img src={`/faire-part-oheve/apercu-${preset.id}.webp`} alt="" width={390} height={520} loading="lazy" style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '3 / 4', objectFit: 'cover', objectPosition: 'top', filter: lavender ? 'hue-rotate(262deg)' : undefined }} />
       <span style={{ padding: '8px 10px 11px', display: 'block' }}>
         <span style={{ display: 'block', fontFamily: "'Fraunces', Georgia, serif", fontSize: '0.9rem', fontWeight: 700, color: '#1e1e1e', lineHeight: 1.2 }}>{preset.label}</span>
         <span style={{ display: 'block', marginTop: 4, fontSize: '0.68rem', color: '#6f665c', lineHeight: 1.4 }}>{preset.description}</span>
@@ -394,9 +395,12 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
   const animated = animatedList[0];
   // Faire-part Oheve (houppa, deux familles…) : mariage, ou site qui en utilise déjà un.
   // « La Tulipe » est faite pour la Bat Mitsva : proposée aux Bat Mitsva seulement.
+  // « Un Fil de Nacre » existe aussi en Bat Mitsva, en lavande et prune.
   const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && (
     currentStyleId === p.id
-    || (p.id === 'faire-part-tulipe' ? eventType === 'bat_mitsva' : isWeddingEvent(eventType))
+    || (p.id === 'faire-part-tulipe'
+      ? eventType === 'bat_mitsva'
+      : isWeddingEvent(eventType) || (eventType === 'bat_mitsva' && p.id === 'faire-part-nacre'))
   ));
 
   return (
@@ -496,7 +500,7 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
             <PickerDivider>Les faire-part Oheve</PickerDivider>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.85rem' }}>
               {faireParts.map((p) => (
-                <FairePartCard key={p.id} preset={p} selected={selected === p.id} onClick={() => setSelected(p.id)} />
+                <FairePartCard key={p.id} preset={p} selected={selected === p.id} onClick={() => setSelected(p.id)} lavender={eventType === 'bat_mitsva' && p.id === 'faire-part-nacre'} />
               ))}
             </div>
           </div>
