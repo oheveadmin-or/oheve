@@ -90,6 +90,24 @@ export function WeddingSitePreview({ draft, openingReplay = 0, openingGuestName 
     : draft.theme.opening === 'envelope' || !!openingGuestName;
   const showEnvelope = wantsOpening && openingReplay > 0 && envelopeShownFor !== openingReplay;
 
+  // Faire-part à ouverture intégrée : « ▶ Voir l'ouverture » remonte en haut et
+  // remonte le modèle (cachet refermé), pour rejouer SA propre ouverture.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Pendant la rejouée, le modèle démarre fermé (sinon l'aperçu l'affiche ouvert)
+  // (calculé au rendu : le modèle remonté lit la classe dès son 1er rendu)
+  const [replayDoneFor, setReplayDoneFor] = useState(0);
+  const replaying = ownCover && openingReplay > 0 && replayDoneFor !== openingReplay;
+  useEffect(() => {
+    if (!ownCover || openingReplay < 1) return;
+    scrollRef.current?.scrollTo({ top: 0 });
+    // L'aperçu ne reçoit pas les clics : on « touche » le cachet / le ruban à la place de l'invité
+    const timer = window.setTimeout(() => {
+      scrollRef.current?.querySelector<HTMLElement>('.es-open, .jr-knock, .or-scene, .tl-scene, .sc-scene')?.click();
+    }, 1400);
+    const done = window.setTimeout(() => setReplayDoneFor(openingReplay), 4000);
+    return () => { window.clearTimeout(timer); window.clearTimeout(done); };
+  }, [ownCover, openingReplay]);
+
   return (
     <div className="wedding-preview-shell" ref={shellRef}>
       <p className="wedding-preview-label">Aperçu en direct · iPhone</p>
@@ -114,7 +132,8 @@ export function WeddingSitePreview({ draft, openingReplay = 0, openingGuestName 
 
           <ErrorBoundary>
             <div
-              className="iphone-scroll"
+              ref={scrollRef}
+              className={`iphone-scroll${replaying ? ' is-replay' : ''}`}
               style={{
                 width: IPHONE_W,
                 height: Math.round(scrollH / scale),
@@ -126,7 +145,7 @@ export function WeddingSitePreview({ draft, openingReplay = 0, openingGuestName 
               }}
             >
               <div style={{ width: IPHONE_W, pointerEvents: 'none', userSelect: 'none' }}>
-                <Template site={draft} />
+                <Template key={ownCover ? openingReplay : undefined} site={draft} />
               </div>
             </div>
             {showEnvelope && (

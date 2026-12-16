@@ -13,7 +13,7 @@
  * queries) : le même code sert dans l'aperçu iPhone du builder.
  */
 import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { JewishWeddingEvent, WeddingSite, WeddingTemplateProps } from '../types';
 import { parseEventDate, parseEventTime, sortEventsChronologically, weddingYear } from '../utils/eventOrder';
@@ -23,7 +23,8 @@ import { hebrewDateFromIso } from '../utils/hebrewDate';
 import { eventLabel } from '../utils/eventType';
 import { WeddingRSVPForm } from '@guest/rsvp/WeddingRSVPForm';
 import { createDefaultRSVPForm } from '@guest/rsvp/types';
-import { getFamilyColumns, PublicMusicButton, renderOptionalSections } from './templateParts';
+import { getFamilyColumns, PublicMusicButton, renderOptionalSections, tintMonogram } from './templateParts';
+import { chosenLogo, CoupleLogo } from '../components/CoupleLogo';
 import { coupleNames, prefersReducedMotion } from './invitationParts';
 import { CakeBody, CardFrame, Orchid, OrchidSpray } from './orchideeArt';
 
@@ -347,7 +348,16 @@ export function OrchideeTemplate({ site }: WeddingTemplateProps) {
   const columns = getFamilyColumns(site);
   const parents = columns.flatMap((col) => col.lines);
   const familyText = c?.texts?.familyText?.trim();
-  const dressCode = (he && c?.invitationTexts?.dressCode?.he?.trim()) || c?.invitationTexts?.dressCode?.fr?.trim() || '';
+  // Phrases de l'étape « Textes » : toutes affichées (le couple vide une case pour en retirer une)
+  const phrase = (k: 'thanks' | 'invitation' | 'reception' | 'memorial' | 'dressCode') =>
+    (he && c?.invitationTexts?.[k]?.he?.trim()) || c?.invitationTexts?.[k]?.fr?.trim() || '';
+  const dressCode = phrase('dressCode') || c?.dressCode?.text?.trim() || '';
+  const thanksText = phrase('thanks');
+  const inviteText = phrase('invitation');
+  const receptionText = phrase('reception');
+  const memorialText = phrase('memorial') || c?.texts?.memorialText?.trim() || '';
+  const verse = c?.hebrewQuote?.trim() ?? '';
+  const logo = chosenLogo(site);
   const freeText = site.mainText?.trim() ?? '';
 
   const year = weddingYear(site.date);
@@ -384,6 +394,12 @@ export function OrchideeTemplate({ site }: WeddingTemplateProps) {
   const opening = t.invitation?.opening !== false;
   const [stage, setStage] = useState<'cover' | 'leaving' | 'open'>(opening ? 'cover' : 'open');
   const timer = useRef(0);
+  // Aperçu du builder (non cliquable) : l'invitation s'affiche ouverte pour que le
+  // couple voie ce qu'il écrit ; « ▶ Voir l'ouverture » rejoue l'enveloppe (.is-replay).
+  useLayoutEffect(() => {
+    const scroller = rootRef.current?.closest('.iphone-scroll');
+    if (scroller && !scroller.classList.contains('is-replay')) setStage('open');
+  }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const scrollTop = () => {
@@ -442,6 +458,9 @@ export function OrchideeTemplate({ site }: WeddingTemplateProps) {
     // Couleurs du modèle (un faire-part n'a pas de couleurs à choisir)
     '--or-ink': '#6b1d3c',
     '--or-btn': '#5a172e',
+    // Polices choisies à l'étape « Style » (l'hébreu garde la sienne, cf. [dir='rtl'])
+    ...(!he && t.fontFamily ? { '--or-serif': `${t.fontFamily}, 'Bodoni Moda', serif` } : {}),
+    ...(!he && t.scriptFontFamily ? { '--or-script': `${t.scriptFontFamily}, 'Pinyon Script', cursive` } : {}),
   } as CSSProperties;
 
   return (
@@ -456,20 +475,31 @@ export function OrchideeTemplate({ site }: WeddingTemplateProps) {
               <CardFrame className="or-sheet-frame" />
               <div className="or-invite-copy">
                 {t.invitation?.bsd !== false ? <p className="or-bsd" lang="he" dir="rtl">{S.bsd}</p> : null}
+                {verse ? <p className="or-verse" lang="he" dir="rtl">{verse}</p> : null}
+                {logo ? (
+                  <CoupleLogo
+                    svg={tintMonogram(logo, '#6b1d3c', '#fbeef2')}
+                    className="or-logo"
+                    style={{ width: `${Math.round(16 + (12 * (Math.min(320, Math.max(96, c?.monogramSizePx ?? 190)) - 96)) / 224)}cqw` }}
+                  />
+                ) : null}
                 <h1 id="or-title" tabIndex={-1} translate="no" style={{ '--or-unit': nameUnit(shown || label) } as CSSProperties}>{breakAtHyphen(shown || label)}</h1>
                 {shown ? <p className="or-kicker">{kicker}</p> : null}
                 {freeText ? freeText.split(/\n\s*\n/).map((para, i) => <p key={i} className="or-text or-free">{para}</p>) : null}
                 <p className="or-text">
                   {hasFamily ? (
                     <>
-                      <span className="or-line">{familyText || S.withParents}</span>
+                      {/* « Avec mes parents, … » seulement sans phrase de l'étape Textes */}
+                      {familyText || !(thanksText || inviteText) ? <span className="or-line">{familyText || S.withParents}</span> : null}
                       {parents.map((l, i) => (
-                        <span key={i} className="or-line"><em>{l}{i === parents.length - 1 ? ',' : ''}</em></span>
+                        <span key={i} className="or-line"><em>{l}{i === parents.length - 1 && !(thanksText || inviteText) ? ',' : ''}</em></span>
                       ))}
-                      {date ? <span className="or-line">{S.waitWith}</span> : null}
+                      {date && !thanksText && !inviteText ? <span className="or-line">{S.waitWith}</span> : null}
                     </>
-                  ) : date ? <span className="or-line">{S.waitAlone}</span> : null}
+                  ) : date && !thanksText && !inviteText ? <span className="or-line">{S.waitAlone}</span> : null}
                 </p>
+                {thanksText ? <p className="or-text">{thanksText}</p> : null}
+                {inviteText ? <p className="or-text">{inviteText}</p> : null}
                 {date ? <p className="or-date">{dateText}</p> : null}
                 {hebrewDate ? <p className="or-hebdate" lang="he" dir="rtl">{hebrewDate}</p> : null}
                 {placeLine.length ? (
@@ -479,6 +509,8 @@ export function OrchideeTemplate({ site }: WeddingTemplateProps) {
                     ))}
                   </p>
                 ) : null}
+                {receptionText ? <p className="or-text">{receptionText}</p> : null}
+                {memorialText ? <p className="or-text or-memorial">{memorialText}</p> : null}
               </div>
               {hasParty ? (
                 <a className="or-down" href="#or-party" aria-label={S.seeEvening} onClick={navClick('or-party')}>
@@ -606,6 +638,10 @@ const OR_CSS = `
 .or-root[dir='rtl'] :is(p, h1, h2, h3, span, em) { unicode-bidi: plaintext; }
 .or-root[dir='rtl'] { --or-serif: 'Frank Ruhl Libre', 'Times New Roman', serif; --or-script: 'Frank Ruhl Libre', 'Times New Roman', serif; }
 .or-line { display: block; }
+.or-verse { font: 500 clamp(1rem, 5cqw, 1.35rem)/1.4 var(--or-hebrew); margin-top: .4rem !important; text-wrap: balance; }
+.or-logo { display: block; margin: .6rem auto 0; aspect-ratio: 1; max-width: 100%; }
+.or-logo svg { width: 100%; height: 100%; }
+.or-memorial { font-style: italic; opacity: .85; }
 .or-nowrap { white-space: nowrap; }
 .or-root svg { overflow: visible; }
 

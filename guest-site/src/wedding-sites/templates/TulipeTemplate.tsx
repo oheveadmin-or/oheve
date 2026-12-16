@@ -15,7 +15,7 @@
  * iPhone du builder, mis à l'échelle.
  */
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { JewishWeddingEvent, WeddingSite, WeddingTemplateProps } from '../types';
 import { parseEventDate, parseEventTime, sortEventsChronologically, weddingYear } from '../utils/eventOrder';
@@ -345,6 +345,12 @@ export function TulipeTemplate({ site }: WeddingTemplateProps) {
   const opening = t.invitation?.opening !== false;
   const [stage, setStage] = useState<'cover' | 'leaving' | 'open'>(opening ? 'cover' : 'open');
   const timer = useRef(0);
+  // Aperçu du builder (non cliquable) : l'invitation s'affiche ouverte pour que le
+  // couple voie ce qu'il écrit ; « ▶ Voir l'ouverture » rejoue l'enveloppe (.is-replay).
+  useLayoutEffect(() => {
+    const scroller = rootRef.current?.closest('.iphone-scroll');
+    if (scroller && !scroller.classList.contains('is-replay')) setStage('open');
+  }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const scrollTop = () => {

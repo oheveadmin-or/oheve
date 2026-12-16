@@ -2217,6 +2217,30 @@ export function WeddingSiteBuilder() {
 
             return (
               <>
+                {/* Faire-part Oheve : leur ouverture fait partie du modèle, on ne propose
+                    jamais de basculer vers une ancienne invitation animée */}
+                {isFairePart(theme.style) ? (
+                  <section style={block}>
+                    <h2 style={h2}>L'ouverture de votre faire-part</h2>
+                    <p style={{ margin: '0 0 0.85rem', fontSize: '0.86rem', color: '#555', lineHeight: 1.55 }}>
+                      {theme.style === 'faire-part-escalier'
+                        ? "L'invité arrive sur la photo des mariés, devant l'enveloppe dorée fermée par votre cachet de cire (à votre logo, sinon à vos initiales). Il touche le cachet : vos prénoms s'écrivent, puis le carton au cadre doré monte."
+                        : theme.style === 'faire-part-orchidee'
+                        ? "L'invité arrive sur l'enveloppe prune aux orchidées, à votre prénom. Il tire le ruban au médaillon « 12 ans » : la carte sort de l'enveloppe et devient l'invitation."
+                        : "L'ouverture fait partie de votre faire-part : elle est déjà prête, rien à régler."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpeningReplay((n) => n + 1);
+                        setPreviewOpen(true);
+                      }}
+                      style={inviteSolidBtn}
+                    >
+                      ▶ Voir l'ouverture
+                    </button>
+                  </section>
+                ) : (
                 <section style={block}>
                   <h2 style={h2}>Le modèle</h2>
                   {isInvitation ? (
@@ -2264,6 +2288,7 @@ export function WeddingSiteBuilder() {
                     </div>
                   )}
                 </section>
+                )}
 
                 {(theme.style === 'invitation-jardin' || theme.style === 'invitation-aquarelle') && (
                   <section style={block}>

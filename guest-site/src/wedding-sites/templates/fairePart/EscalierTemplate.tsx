@@ -10,11 +10,10 @@
  * couple les a remplis. Styles : escalier.css, en cqw.
  */
 import type { CSSProperties, ReactNode } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { BilingualText, InvitationTexts, SiteLanguage, WeddingSite, WeddingTemplateProps } from '../../types';
 import { chosenLogo, CoupleLogo } from '../../components/CoupleLogo';
-import { defaultInvitationTexts } from '../../data/invitationTexts';
 import { PublicMusicButton, renderOptionalSections, tintMonogram } from '../templateParts';
 import { fairePartData, type FairePartData, type ProgramItem, type Venue } from './data';
 import { Anchor, Fit, Hebrew, Names, Rsvp, rsvpIntro } from './parts';
@@ -170,6 +169,12 @@ export function EscalierTemplate({ site }: WeddingTemplateProps) {
   const content = useRef<HTMLElement>(null);
   const closing = useRef<HTMLElement>(null);
 
+  // Aperçu du builder (non cliquable) : cachet déjà ouvert, sauf pendant « ▶ Voir l'ouverture »
+  useLayoutEffect(() => {
+    const scroller = root.current?.closest('.iphone-scroll');
+    if (scroller && !scroller.classList.contains('is-replay')) setOpen(true);
+  }, []);
+
   // La photo s'assombrit quand le carton monte et s'éclaire à nouveau à la fin.
   // Mesuré sur la photo (toujours à l'écran) : marche aussi dans l'aperçu du builder.
   useEffect(() => {
@@ -187,7 +192,8 @@ export function EscalierTemplate({ site }: WeddingTemplateProps) {
       if (rise > 0.03) setOpen(true);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    measure();
+    // 1re mesure à l'image suivante : l'aperçu a le temps de remonter en haut (« ▶ Voir l'ouverture »)
+    frame = requestAnimationFrame(measure);
     window.addEventListener('scroll', onScroll, { capture: true, passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
@@ -202,16 +208,20 @@ export function EscalierTemplate({ site }: WeddingTemplateProps) {
   const weekday = d.date ? d.date.toLocaleDateString(t.locale, { weekday: 'long' }) : '';
   const dayText = d.date ? d.date.toLocaleDateString(t.locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
-  // Phrases préremplies : absentes de ce modèle, sauf si le couple les a réécrites
-  const defaults = defaultInvitationTexts(site.eventType);
-  const own = (k: keyof InvitationTexts) => {
-    const v: BilingualText | undefined = c.invitationTexts?.[k];
-    const he = d.lang === 'he' ? v?.he?.trim() : '';
-    const fr = v?.fr?.trim() ?? '';
-    return he || (fr && fr !== defaults[k]?.fr?.trim() ? fr : '');
+  // Phrases du faire-part : TOUTES celles de l'étape « Textes » s'affichent,
+  // préremplies comprises (le couple vide une case pour retirer la phrase).
+  const texts = c.invitationTexts;
+  const phrase = (k: keyof InvitationTexts) => {
+    const v: BilingualText | undefined = texts?.[k];
+    return (d.lang === 'he' && v?.he?.trim()) || v?.fr?.trim() || '';
   };
-  const thanks = own('thanks');
-  const dress = d.dressCustom || c.dressCode?.text?.trim() || '';
+  const thanks = phrase('thanks');
+  // Ancien site sans phrases enregistrées : la phrase d'accueil du modèle
+  const invitation = texts ? phrase('invitation') : t.invite;
+  const reception = phrase('reception');
+  const memorial = phrase('memorial') || c.texts?.memorialText?.trim() || '';
+  const dress = phrase('dressCode') || c.dressCode?.text?.trim() || '';
+  const logo = chosenLogo(site);
   const chosenVerse = c.hebrewQuote?.trim() || d.verse;
 
   const [ceremony] = d.venues;
@@ -290,6 +300,13 @@ export function EscalierTemplate({ site }: WeddingTemplateProps) {
 
         <main ref={content}>
           <Frame id="fp-invitation">
+            {logo ? (
+              <CoupleLogo
+                svg={tintMonogram(logo, INK, PAPER)}
+                className="es-logo"
+                style={{ width: `${Math.round(18 + (14 * (Math.min(320, Math.max(96, c.monogramSizePx ?? 190)) - 96)) / 224)}cqw` }}
+              />
+            ) : null}
             <Fit as="p" line className="es-script">{t.help}</Fit>
             {d.families.length ? (
               <div className={`es-families${d.families.length === 1 ? ' is-one' : ''}`}>
@@ -297,8 +314,10 @@ export function EscalierTemplate({ site }: WeddingTemplateProps) {
               </div>
             ) : null}
             {thanks ? <p className="es-text">{thanks}</p> : null}
-            <p className="es-text">{d.invitation || t.invite}</p>
+            {/* Les prénoms, dans la police « prénoms » choisie à l'étape Style */}
+            <Fit as="p" line className="es-card-names"><Names names={names} /></Fit>
             <Hebrew className="es-he">{d.namesHe}</Hebrew>
+            {invitation ? <p className="es-text">{invitation}</p> : null}
             {d.own.map((m, i) => <p className="es-text" key={i}>{m}</p>)}
             {d.date ? (
               <div className="es-when">
@@ -309,9 +328,9 @@ export function EscalierTemplate({ site }: WeddingTemplateProps) {
               </div>
             ) : null}
             {ceremony ? <Place v={ceremony} city={d.city} label={d.S.directions} /> : d.city ? <p className="es-venue">{d.city}</p> : null}
-            {d.reception ? <p className="es-text">{d.reception}</p> : null}
+            {reception ? <p className="es-text">{reception}</p> : null}
             {otherVenues.map((v, i) => <Place key={i} v={v} city="" title={v.title} label={d.S.directions} />)}
-            {d.memorialCustom ? <p className="es-small">{d.memorialCustom}</p> : null}
+            {memorial ? <p className="es-small">{memorial}</p> : null}
             {dress ? <p className="es-small">{dress}</p> : null}
           </Frame>
 
