@@ -175,6 +175,11 @@ function Ordinal({ text }: { text: string }) {
 }
 
 /** Message du formulaire de réponse : on y glisse le moment choisi */
+/** Un prénom composé ne se coupe qu'après son trait d'union (jamais au milieu d'un mot) */
+const breakAtHyphen = (text: string) => text.replace(/-/g, '-\u200B');
+/** Nombre de lettres du plus long morceau du prénom : règle la taille du titre */
+const nameUnit = (text: string) => Math.max(3, ...text.trim().split(/[\s-]+/).map((u) => u.length));
+
 function fillReplyMessage(root: HTMLElement | null, text: string) {
   const area = root?.querySelector<HTMLTextAreaElement>('.tl-form textarea');
   if (!area) return false;
@@ -202,9 +207,9 @@ function Opening({ label, name, nameHe, dateParts, city, S, leaving, onOpen }: {
           <FlowerSprig className="tl-card-art tl-emboss" />
           <span className="tl-card-copy">
             <span className="tl-card-kicker">{S.my(label)}</span>
-            {name ? <span className="tl-card-name" translate="no">{name}</span> : null}
+            {name ? <span className="tl-card-name" translate="no" style={{ '--tl-unit': nameUnit(name) } as CSSProperties}>{breakAtHyphen(name)}</span> : null}
             {nameHe ? <span className="tl-card-he" lang="he" dir="rtl" translate="no">{nameHe}</span> : null}
-            <span className="tl-card-rule" />
+            {dateParts || city ? <span className="tl-card-rule" /> : null}
             {dateParts ? (
               <span className="tl-card-date">
                 {dateParts.day} <i>{dateParts.month}</i> {dateParts.year}
@@ -413,7 +418,7 @@ export function TulipeTemplate({ site }: WeddingTemplateProps) {
             <div className="tl-invite-copy">
               {t.invitation?.bsd !== false ? <p className="tl-bsd" lang="he" dir="rtl">{S.bsd}</p> : null}
               <p className="tl-kicker">{S.help}</p>
-              <h1 id="tl-title" tabIndex={-1} translate="no">{shown || label}</h1>
+              <h1 id="tl-title" tabIndex={-1} translate="no" style={{ '--tl-unit': nameUnit(shown || label) } as CSSProperties}>{breakAtHyphen(shown || label)}</h1>
               {parents.length || familyText ? (
                 <p className="tl-text">
                   {familyText || S.withParents}
@@ -524,7 +529,7 @@ export function TulipeTemplate({ site }: WeddingTemplateProps) {
 
           <footer className="tl-footer">
             <p lang="he" dir="rtl">{S.joy}</p>
-            {shown ? <p className="tl-footer-name" translate="no">{shown}</p> : null}
+            {shown ? <p className="tl-footer-name" translate="no">{breakAtHyphen(shown)}</p> : null}
             {opening ? <button type="button" className="tl-close" onClick={close}>{S.close}</button> : null}
             <p className="tl-brand">OHEVE</p>
           </footer>
@@ -557,6 +562,7 @@ const TL_CSS = `
 .tl-root a:focus-visible, .tl-root button:focus-visible { outline: 2px solid var(--tl-btn); outline-offset: 4px; }
 .tl-root h1:focus, .tl-root h2:focus { outline: none; }
 .tl-root sup { font-size: .6em; vertical-align: .55em; line-height: 0; }
+.tl-root[dir='rtl'] :is(p, h1, h2, h3, span, em) { unicode-bidi: plaintext; }
 .tl-root[dir='rtl'] { --tl-serif: 'Frank Ruhl Libre', 'Times New Roman', serif; --tl-didone: 'Frank Ruhl Libre', 'Times New Roman', serif; }
 .tl-line { display: block; }
 
@@ -605,7 +611,7 @@ const TL_CSS = `
 .tl-card-copy { position: absolute; left: 11%; top: 22%; width: 52%; display: flex; flex-direction: column; color: var(--tl-ink); }
 .tl-root[dir='rtl'] .tl-card-copy { left: auto; right: 11%; }
 .tl-card-kicker { font: 400 3.4cqi/1.3 var(--tl-serif); letter-spacing: .2em; text-transform: uppercase; }
-.tl-card-name { font: 400 18cqi/1 var(--tl-didone); letter-spacing: -.01em; text-transform: uppercase; margin-top: 4cqi; white-space: nowrap; }
+.tl-card-name { font: 400 min(18cqi, calc(66cqi / var(--tl-unit, 4)))/1.02 var(--tl-didone); letter-spacing: -.01em; text-transform: uppercase; margin-top: 4cqi; overflow-wrap: normal; text-wrap: balance; }
 .tl-card-he { font: 500 6.6cqi/1.2 var(--tl-hebrew); margin-top: 2.5cqi; align-self: flex-start; }
 .tl-card-rule { width: 100%; height: 1px; background: #8f5f55a0; margin: 7cqi 0 4cqi; }
 .tl-card-date { font: 400 7.6cqi/1.1 var(--tl-serif); }
@@ -623,6 +629,8 @@ const TL_CSS = `
 
 /* ── Invitation ── */
 .tl-page { container-type: inline-size; position: relative; animation: tl-in .8s ease both; }
+/* Sur ordinateur, l'invitation garde sa forme de carte, au centre */
+@media (min-width: 820px) { .tl-root:has(.tl-page) { background: #eadcd3; } .tl-page { max-width: 760px; margin-inline: auto; box-shadow: 0 0 70px #6b463a1f; } }
 @keyframes tl-in { from { opacity: 0; } to { opacity: 1; } }
 .tl-kicker { font: 400 clamp(.72rem, 3.2cqw, .92rem)/1.5 var(--tl-serif); letter-spacing: .24em; text-transform: uppercase; }
 .tl-invite {
@@ -634,7 +642,7 @@ const TL_CSS = `
 .tl-root[dir='rtl'] .tl-invite-art { right: auto; left: -12cqw; transform: scaleX(-1); }
 .tl-invite-copy { position: relative; max-width: 34rem; display: flex; flex-direction: column; gap: clamp(.9rem, 5cqw, 1.6rem); padding-inline: clamp(.6rem, 3cqw, 1.4rem); padding-inline-end: min(20cqw, 9rem); }
 .tl-bsd { font: 400 1.1rem/1 var(--tl-hebrew); align-self: flex-start; }
-.tl-invite h1 { font: 400 clamp(3.2rem, 25cqw, 7rem)/1 var(--tl-didone); text-transform: uppercase; letter-spacing: -.01em; overflow-wrap: anywhere; color: var(--tl-ink); }
+.tl-invite h1 { font: 400 min(25cqw, 7rem, calc(88cqw / var(--tl-unit, 4)))/1 var(--tl-didone); text-transform: uppercase; letter-spacing: -.01em; overflow-wrap: normal; text-wrap: balance; color: var(--tl-ink); }
 .tl-text { font-size: clamp(1.15rem, 6cqw, 1.7rem); line-height: 1.4; }
 .tl-free { white-space: pre-line; }
 .tl-when { display: flex; flex-direction: column; line-height: 1.1; margin-top: .4rem; }
@@ -648,7 +656,7 @@ const TL_CSS = `
 
 .tl-nav { position: sticky; top: 0; z-index: 10; display: flex; justify-content: center; align-items: center; gap: clamp(.6rem, 6cqw, 2.4rem); padding: .7rem 1rem; padding-inline-end: 4.2rem; background: #fdf8f2f2; border-bottom: 1px solid #e3d3c9; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .tl-nav a { text-decoration: none; font-size: clamp(1.02rem, 5cqw, 1.35rem); padding: .35rem .2rem; white-space: nowrap; }
-.tl-nav a.is-pill { border: 1.5px solid var(--tl-ink); border-radius: 999px; padding: .35rem 1.1rem; }
+.tl-nav a.is-pill { border: 1.5px solid var(--tl-ink); border-radius: 999px; padding: .35rem 1.1rem; transition: background-color .2s, color .2s; }
 
 .tl-garden { position: relative; overflow: hidden; padding: clamp(2.6rem, 14cqw, 5rem) clamp(1.4rem, 9cqw, 3.5rem); background: #f5ece4; }
 .tl-garden > * { position: relative; }
@@ -707,6 +715,14 @@ const TL_CSS = `
 .tl-footer { background: var(--tl-btn); color: #fbefe8; text-align: center; padding: clamp(2.6rem, 13cqw, 4rem) 1.4rem clamp(3rem, 15cqw, 4.6rem); display: flex; flex-direction: column; align-items: center; gap: .8rem; }
 .tl-footer p:first-child { font: 400 1.15rem/1 var(--tl-hebrew); }
 .tl-footer-name { font: italic 400 clamp(2.8rem, 14cqw, 4rem)/1.1 var(--tl-didone); }
+.tl-venue, .tl-script, .tl-footer-name, .tl-programme h3, .tl-idea { text-wrap: balance; }
+@media (hover: hover) {
+  .tl-link:hover, .tl-nav a:not(.is-pill):hover { text-decoration-thickness: 2px; text-underline-offset: .28em; }
+  .tl-nav a:not(.is-pill):hover { text-decoration: underline; }
+  .tl-nav a.is-pill:hover { background: var(--tl-ink); color: #fdf8f2; }
+  .tl-close:hover { text-decoration: underline; }
+  .tl-form button[type='submit']:hover { filter: brightness(1.12); }
+}
 .tl-close { all: unset; cursor: pointer; font: italic 400 1.15rem/1.4 var(--tl-serif); }
 .tl-close:focus-visible { outline: 2px solid #fbefe8; outline-offset: 4px; }
 .tl-brand { font: 400 .8rem/1 var(--tl-serif); letter-spacing: .4em; margin-top: 1rem !important; opacity: .85; }
