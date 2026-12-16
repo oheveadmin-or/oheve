@@ -23,7 +23,9 @@ import { hebrewDateFromIso } from '../utils/hebrewDate';
 import { eventLabel } from '../utils/eventType';
 import { WeddingRSVPForm } from '@guest/rsvp/WeddingRSVPForm';
 import { createDefaultRSVPForm } from '@guest/rsvp/types';
-import { getFamilyColumns, PublicMusicButton, renderOptionalSections } from './templateParts';
+import { getFamilyColumns, PublicMusicButton, renderOptionalSections, tintMonogram } from './templateParts';
+import { chosenLogo, CoupleLogo } from '../components/CoupleLogo';
+import { chosenFont } from '../utils/chosenFonts';
 import { coupleNames, prefersReducedMotion } from './invitationParts';
 import type { SealColor } from './sceauArt';
 import { deckleClip, DriedSprig, LaceCorner, SEAL_TONES, WaxSeal } from './sceauArt';
@@ -503,7 +505,16 @@ export function SceauTemplate({ site }: WeddingTemplateProps) {
   const columns = getFamilyColumns(site);
   const parents = columns.flatMap((col) => col.lines);
   const familyText = c?.texts?.familyText?.trim();
-  const dressCode = (he && c?.invitationTexts?.dressCode?.he?.trim()) || c?.invitationTexts?.dressCode?.fr?.trim() || '';
+  // Phrases de l'étape « Textes » : toutes affichées (le couple vide une case pour en retirer une)
+  const phrase = (k: 'thanks' | 'invitation' | 'reception' | 'memorial' | 'dressCode') =>
+    (he && c?.invitationTexts?.[k]?.he?.trim()) || c?.invitationTexts?.[k]?.fr?.trim() || '';
+  const dressCode = phrase('dressCode') || c?.dressCode?.text?.trim() || '';
+  const thanksText = phrase('thanks');
+  const inviteText = phrase('invitation');
+  const receptionText = phrase('reception');
+  const memorialText = phrase('memorial') || c?.texts?.memorialText?.trim() || '';
+  const verse = c?.hebrewQuote?.trim() ?? '';
+  const logo = chosenLogo(site);
 
   const year = weddingYear(site.date);
   const events = sortEventsChronologically<JewishWeddingEvent>(
@@ -602,6 +613,9 @@ export function SceauTemplate({ site }: WeddingTemplateProps) {
   const vars = {
     '--sc-ink': t.textColor || '#5c3b2b',
     '--sc-btn': t.primaryColor || '#77523b',
+    // Polices changées à l'étape « Style » (l'hébreu garde la sienne)
+    ...(!he && chosenFont(t, 'fontFamily') ? { '--sc-serif': `${chosenFont(t, 'fontFamily')}, Georgia, serif` } : {}),
+    ...(!he && chosenFont(t, 'scriptFontFamily') ? { '--sc-script': `${chosenFont(t, 'scriptFontFamily')}, cursive` } : {}),
   } as CSSProperties;
 
   return (
@@ -619,19 +633,29 @@ export function SceauTemplate({ site }: WeddingTemplateProps) {
               <DriedSprig seed={8} className="sc-sheet-sprig is-bl" />
               <div className="sc-invite-copy">
                 {t.invitation?.bsd !== false ? <p className="sc-bsd" lang="he" dir="rtl">{S.bsd}</p> : null}
+                {verse ? <p className="sc-verse" lang="he" dir="rtl">{verse}</p> : null}
+                {logo ? (
+                  <CoupleLogo
+                    svg={tintMonogram(logo, '#5c3b2b', '#fbf5ec')}
+                    className="sc-logo"
+                    style={{ width: `${Math.round(16 + (12 * (Math.min(320, Math.max(96, c?.monogramSizePx ?? 190)) - 96)) / 224)}cqw` }}
+                  />
+                ) : null}
                 <p className="sc-kicker">{S.help}</p>
                 <h1 id="sc-title" tabIndex={-1} translate="no" style={{ '--sc-unit': nameUnit(shown || label) } as CSSProperties}>{breakAtHyphen(shown || label)}</h1>
                 <p className="sc-text">
                   {parents.length || familyText ? (
                     <>
-                      <span className="sc-line">{familyText || S.withParents}</span>
+                      {familyText || !(thanksText || inviteText) ? <span className="sc-line">{familyText || S.withParents}</span> : null}
                       {parents.map((l, i) => (
-                        <span key={i} className="sc-line"><em>{l}{i === parents.length - 1 ? ',' : ''}</em></span>
+                        <span key={i} className="sc-line"><em>{l}{i === parents.length - 1 && !(thanksText || inviteText) ? ',' : ''}</em></span>
                       ))}
                     </>
                   ) : null}
-                  {inviteLines.map((l, i) => <span key={i} className="sc-line">{l}</span>)}
+                  {thanksText || inviteText ? null : inviteLines.map((l, i) => <span key={i} className="sc-line">{l}</span>)}
                 </p>
+                {thanksText ? <p className="sc-text">{thanksText}</p> : null}
+                {inviteText ? <p className="sc-text">{inviteText}</p> : null}
                 <p className="sc-event">{label}</p>
                 {site.mainText?.trim() ? <p className="sc-text sc-free">{site.mainText.trim()}</p> : null}
                 {date ? (
@@ -648,6 +672,8 @@ export function SceauTemplate({ site }: WeddingTemplateProps) {
                     ))}
                   </p>
                 ) : null}
+                {receptionText ? <p className="sc-text">{receptionText}</p> : null}
+                {memorialText ? <p className="sc-text sc-memorial">{memorialText}</p> : null}
               </div>
               {hasParty ? (
                 <a className="sc-down" href="#sc-party" aria-label={S.seeProgramme} onClick={navClick('sc-party')}>
@@ -754,6 +780,10 @@ export default SceauTemplate;
 /* ── Styles (préfixe .sc-) ────────────────────────────────────────────────── */
 
 const SC_CSS = `
+.sc-verse { font: 500 clamp(1rem, 5cqw, 1.35rem)/1.4 'Frank Ruhl Libre', 'Times New Roman', serif; text-wrap: balance; }
+.sc-logo { display: block; margin: .4rem auto 0; aspect-ratio: 1; max-width: 100%; }
+.sc-logo svg { width: 100%; height: 100%; }
+.sc-memorial { font-style: italic; opacity: .85; }
 .sc-root {
   --sc-serif: 'EB Garamond', 'Cormorant Garamond', Garamond, Georgia, serif;
   --sc-didone: 'Bodoni Moda', 'GFS Didot', Didot, 'Times New Roman', serif;

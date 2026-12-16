@@ -25,6 +25,7 @@ import { WeddingRSVPForm } from '@guest/rsvp/WeddingRSVPForm';
 import { createDefaultRSVPForm } from '@guest/rsvp/types';
 import { getFamilyColumns, PublicMusicButton, renderOptionalSections, tintMonogram } from './templateParts';
 import { chosenLogo, CoupleLogo } from '../components/CoupleLogo';
+import { chosenFont } from '../utils/chosenFonts';
 import { coupleNames, prefersReducedMotion } from './invitationParts';
 import { CakeBody, CardFrame, Orchid, OrchidSpray } from './orchideeArt';
 
@@ -459,8 +460,8 @@ export function OrchideeTemplate({ site }: WeddingTemplateProps) {
     '--or-ink': '#6b1d3c',
     '--or-btn': '#5a172e',
     // Polices choisies à l'étape « Style » (l'hébreu garde la sienne, cf. [dir='rtl'])
-    ...(!he && t.fontFamily ? { '--or-serif': `${t.fontFamily}, 'Bodoni Moda', serif` } : {}),
-    ...(!he && t.scriptFontFamily ? { '--or-script': `${t.scriptFontFamily}, 'Pinyon Script', cursive` } : {}),
+    ...(!he && chosenFont(t, 'fontFamily') ? { '--or-serif': `${chosenFont(t, 'fontFamily')}, 'Bodoni Moda', serif` } : {}),
+    ...(!he && chosenFont(t, 'scriptFontFamily') ? { '--or-script': `${chosenFont(t, 'scriptFontFamily')}, 'Pinyon Script', cursive` } : {}),
   } as CSSProperties;
 
   return (

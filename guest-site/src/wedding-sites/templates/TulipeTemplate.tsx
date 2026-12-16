@@ -25,7 +25,9 @@ import { hebrewDateFromIso } from '../utils/hebrewDate';
 import { eventLabel } from '../utils/eventType';
 import { WeddingRSVPForm } from '@guest/rsvp/WeddingRSVPForm';
 import { createDefaultRSVPForm } from '@guest/rsvp/types';
-import { getFamilyColumns, PublicMusicButton, renderOptionalSections } from './templateParts';
+import { getFamilyColumns, PublicMusicButton, renderOptionalSections, tintMonogram } from './templateParts';
+import { chosenLogo, CoupleLogo } from '../components/CoupleLogo';
+import { chosenFont } from '../utils/chosenFonts';
 import { coupleNames, prefersReducedMotion } from './invitationParts';
 import { BIG_PETAL, BIG_PETAL_LINES, EngravedFlower, FlowerSprig, Tulip } from './tulipeArt';
 
@@ -301,7 +303,16 @@ export function TulipeTemplate({ site }: WeddingTemplateProps) {
   const columns = getFamilyColumns(site);
   const parents = columns.flatMap((col) => col.lines);
   const familyText = c?.texts?.familyText?.trim();
-  const dressCode = (he && c?.invitationTexts?.dressCode?.he?.trim()) || c?.invitationTexts?.dressCode?.fr?.trim() || '';
+  // Phrases de l'étape « Textes » : toutes affichées (le couple vide une case pour en retirer une)
+  const phrase = (k: 'thanks' | 'invitation' | 'reception' | 'memorial' | 'dressCode') =>
+    (he && c?.invitationTexts?.[k]?.he?.trim()) || c?.invitationTexts?.[k]?.fr?.trim() || '';
+  const dressCode = phrase('dressCode') || c?.dressCode?.text?.trim() || '';
+  const thanksText = phrase('thanks');
+  const inviteText = phrase('invitation');
+  const receptionText = phrase('reception');
+  const memorialText = phrase('memorial') || c?.texts?.memorialText?.trim() || '';
+  const verse = c?.hebrewQuote?.trim() ?? '';
+  const logo = chosenLogo(site);
 
   const year = weddingYear(site.date);
   const events = sortEventsChronologically<JewishWeddingEvent>(
@@ -410,6 +421,9 @@ export function TulipeTemplate({ site }: WeddingTemplateProps) {
     '--tl-paper': paper,
     '--tl-ink': t.textColor || '#5f3a32',
     '--tl-btn': t.primaryColor || '#6f3f37',
+    // Polices changées à l'étape « Style » (l'hébreu garde la sienne)
+    ...(!he && chosenFont(t, 'fontFamily') ? { '--tl-serif': `${chosenFont(t, 'fontFamily')}, Georgia, serif` } : {}),
+    ...(!he && chosenFont(t, 'scriptFontFamily') ? { '--tl-didone': `${chosenFont(t, 'scriptFontFamily')}, serif` } : {}),
   } as CSSProperties;
 
   return (
@@ -423,19 +437,29 @@ export function TulipeTemplate({ site }: WeddingTemplateProps) {
             <FlowerSprig variant="tall" className="tl-invite-art tl-emboss" />
             <div className="tl-invite-copy">
               {t.invitation?.bsd !== false ? <p className="tl-bsd" lang="he" dir="rtl">{S.bsd}</p> : null}
+              {verse ? <p className="tl-verse" lang="he" dir="rtl">{verse}</p> : null}
+              {logo ? (
+                <CoupleLogo
+                  svg={tintMonogram(logo, '#5f3a32', '#f7eee6')}
+                  className="tl-logo"
+                  style={{ width: `${Math.round(16 + (12 * (Math.min(320, Math.max(96, c?.monogramSizePx ?? 190)) - 96)) / 224)}cqw` }}
+                />
+              ) : null}
               <p className="tl-kicker">{S.help}</p>
               <h1 id="tl-title" tabIndex={-1} translate="no" style={{ '--tl-unit': nameUnit(shown || label) } as CSSProperties}>{breakAtHyphen(shown || label)}</h1>
               {parents.length || familyText ? (
                 <p className="tl-text">
-                  {familyText || S.withParents}
+                  {familyText || !(thanksText || inviteText) ? familyText || S.withParents : null}
                   {parents.map((l, i) => (
-                    <span key={i} className="tl-line"><em>{l}{i === parents.length - 1 ? ',' : ''}</em></span>
+                    <span key={i} className="tl-line"><em>{l}{i === parents.length - 1 && !(thanksText || inviteText) ? ',' : ''}</em></span>
                   ))}
-                  <span className="tl-line">{S.invite(label)}</span>
+                  {thanksText || inviteText ? null : <span className="tl-line">{S.invite(label)}</span>}
                 </p>
-              ) : (
+              ) : thanksText || inviteText ? null : (
                 <p className="tl-text">{S.inviteAlone(label)}</p>
               )}
+              {thanksText ? <p className="tl-text">{thanksText}</p> : null}
+              {inviteText ? <p className="tl-text">{inviteText}</p> : null}
               {site.mainText?.trim() ? <p className="tl-text tl-free">{site.mainText.trim()}</p> : null}
               {date ? (
                 <p className="tl-when">
@@ -451,6 +475,8 @@ export function TulipeTemplate({ site }: WeddingTemplateProps) {
                   ))}
                 </p>
               ) : null}
+              {receptionText ? <p className="tl-text">{receptionText}</p> : null}
+              {memorialText ? <p className="tl-text tl-memorial">{memorialText}</p> : null}
             </div>
             {hasGarden ? (
               <a className="tl-down" href="#tl-garden" aria-label={S.seeProgramme} onClick={navClick('tl-garden')}>
@@ -554,6 +580,10 @@ export default TulipeTemplate;
 /* ── Styles (préfixe .tl-) ────────────────────────────────────────────────── */
 
 const TL_CSS = `
+.tl-verse { font: 500 clamp(1rem, 5cqw, 1.35rem)/1.4 'Frank Ruhl Libre', 'Times New Roman', serif; text-wrap: balance; }
+.tl-logo { display: block; margin: .4rem auto 0; aspect-ratio: 1; max-width: 100%; }
+.tl-logo svg { width: 100%; height: 100%; }
+.tl-memorial { font-style: italic; opacity: .85; }
 .tl-root {
   --tl-pink: #e7c3ba; --tl-pink-2: #d9aca2; --tl-line: #c79d93; --tl-cream: #f7eee6;
   --tl-serif: 'EB Garamond', 'Cormorant Garamond', Garamond, Georgia, serif;
