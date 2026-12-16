@@ -67,7 +67,9 @@ export type ThemeStyle =
   /** Faire-part « Le Grand Escalier » (mariage) : mariés de dos au palais, cachet de cire, cartons au cadre doré */
   | 'faire-part-escalier'
   /** Faire-part « La Tulipe » (Bat Mitsva) : carte rose aux fleurs gravées, tulipe à toucher, fleur aux douze pétales */
-  | 'faire-part-tulipe';
+  | 'faire-part-tulipe'
+  /** Faire-part « Le Sceau de Cire » (Bat Mitsva) : ruban et sceau à toucher, sceau souvenir */
+  | 'faire-part-sceau';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
