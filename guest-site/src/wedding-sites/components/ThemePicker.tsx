@@ -8,7 +8,7 @@ import type { ThemePreset } from '../data/weddingThemes';
 import { STYLE_PRESETS } from '../data/weddingThemes';
 import { invitationTokens, isAnimatedInvitation } from '../themes/InvitationTheme';
 import { isFairePart } from '../themes/fairePart';
-import { isWeddingEvent } from '../utils/eventType';
+import { isWeddingEvent, normalizeEventType } from '../utils/eventType';
 import { GardenFrame, INVITATION_PARTS_CSS, TefillinArt } from '../templates/invitationParts';
 import type { WeddingTheme } from '../types';
 
@@ -115,14 +115,40 @@ function ThemeCardSwatch({ bg, primary, secondary }: { bg: string; primary: stri
   );
 }
 
+/**
+ * Vraie image du modèle (haut du site, prénoms d'exemple), une par événement :
+ * /apercus-themes/<événement>/<thème>.webp. Si l'image manque, on essaie celle
+ * du mariage, puis on garde les blocs de couleur.
+ */
+function ThemeApercu({ presetId, eventType, fallback, style }: { presetId: string; eventType?: string; fallback: React.ReactNode; style?: React.CSSProperties }) {
+  const ev = normalizeEventType(eventType);
+  const [step, setStep] = useState(0);
+  const src = step === 0 ? `/apercus-themes/${ev}/${presetId}.webp` : step === 1 && ev !== 'mariage' ? `/apercus-themes/mariage/${presetId}.webp` : null;
+  if (!src) return <>{fallback}</>;
+  return (
+    <img
+      key={src}
+      src={src}
+      alt=""
+      width={480}
+      height={640}
+      loading="lazy"
+      onError={() => setStep((n) => (n === 0 && ev !== 'mariage' ? 1 : 2))}
+      style={{ display: 'block', width: '100%', height: 'auto', objectFit: 'cover', objectPosition: 'top', ...style }}
+    />
+  );
+}
+
 function ThemeCard({
   preset,
   selected,
   onClick,
+  eventType,
 }: {
   preset: ThemePreset;
   selected: boolean;
   onClick: () => void;
+  eventType?: string;
 }) {
   const [hovered, setHovered] = useState(false);
   const isVintage = preset.id === 'vintage-blue';
@@ -139,7 +165,6 @@ function ThemeCard({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        aspectRatio: '1',
         display: 'flex',
         flexDirection: 'column',
         borderRadius: 14,
@@ -206,8 +231,13 @@ function ThemeCard({
         </div>
       )}
 
-      {/* Swatch couleur */}
-      <ThemeCardSwatch bg={bg} primary={primary} secondary={secondary} />
+      {/* Aperçu réel du modèle (blocs de couleur si l'image manque) */}
+      <ThemeApercu
+        presetId={preset.id}
+        eventType={eventType}
+        style={{ aspectRatio: '3 / 4' }}
+        fallback={<div style={{ display: 'flex', aspectRatio: '3 / 4' }}><ThemeCardSwatch bg={bg} primary={primary} secondary={secondary} /></div>}
+      />
 
       {/* Label zone */}
       <div
@@ -250,7 +280,7 @@ function ThemeCard({
 }
 
 /** Carte large de l'Invitation animée : modèle clé en main, peu personnalisable */
-function AnimatedInvitationCard({ preset, selected, onClick }: { preset: ThemePreset; selected: boolean; onClick: () => void }) {
+function AnimatedInvitationCard({ preset, selected, onClick, eventType }: { preset: ThemePreset; selected: boolean; onClick: () => void; eventType?: string }) {
   const bg = preset.theme.backgroundColor ?? '#FFF9F2';
   const primary = preset.theme.primaryColor ?? '#A88D70';
   const secondary = preset.theme.secondaryColor ?? '#C9B79F';
@@ -298,7 +328,14 @@ function AnimatedInvitationCard({ preset, selected, onClick }: { preset: ThemePr
             <img src={`/${preset.id}/top.jpg`} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }} />
           </span>
         ) : (
-          <ThemeCardSwatch bg={bg} primary={primary} secondary={secondary} />
+          <span style={{ position: 'relative', flex: 1, overflow: 'hidden', display: 'flex', background: bg }}>
+            <ThemeApercu
+              presetId={preset.id}
+              eventType={eventType}
+              style={{ position: 'absolute', inset: 0, height: '100%' }}
+              fallback={<ThemeCardSwatch bg={bg} primary={primary} secondary={secondary} />}
+            />
+          </span>
         )}
       </div>
       <div style={{ padding: '0.85rem 1rem', minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4 }}>
@@ -493,6 +530,7 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
               preset={preset}
               selected={selected === preset.id}
               onClick={() => setSelected(preset.id)}
+              eventType={eventType}
             />
           ))}
         </div>
@@ -513,7 +551,7 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
             <PickerDivider>Un autre style</PickerDivider>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               {animatedList.map((p) => (
-                <AnimatedInvitationCard key={p.id} preset={p} selected={selected === p.id} onClick={() => setSelected(p.id)} />
+                <AnimatedInvitationCard key={p.id} preset={p} selected={selected === p.id} onClick={() => setSelected(p.id)} eventType={eventType} />
               ))}
             </div>
           </div>
