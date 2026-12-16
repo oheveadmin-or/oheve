@@ -16,6 +16,7 @@ import { AquarelleTemplate } from '@guest/wedding-sites/templates/AquarelleTempl
 import { NacreTemplate } from '@guest/wedding-sites/templates/NacreTemplate';
 import { TulipeTemplate } from '@guest/wedding-sites/templates/TulipeTemplate';
 import { SceauTemplate } from '@guest/wedding-sites/templates/SceauTemplate';
+import { OrchideeTemplate } from '@guest/wedding-sites/templates/OrchideeTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
 
 // Legacy templates — kept for sites created before the UniversalTemplate system
@@ -52,6 +53,8 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-tulipe') return TulipeTemplate;
   // Le Sceau de Cire (Bat Mitsva) : même principe, ouverture au ruban et au sceau
   if (theme?.style === 'faire-part-sceau') return SceauTemplate;
+  // L'Orchidée (Bat Mitsva) : enveloppe au ruban, douze bougies à souffler
+  if (theme?.style === 'faire-part-orchidee') return OrchideeTemplate;
   // Les portes de Jérusalem : gère lui-même l'hébreu et sa porte
   if (theme?.style === 'faire-part-jerusalem') return JerusalemTemplate;
   // Le Grand Escalier : gère lui-même l'hébreu et son enveloppe

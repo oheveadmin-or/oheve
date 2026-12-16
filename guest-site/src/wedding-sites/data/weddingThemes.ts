@@ -347,6 +347,26 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-orchidee',
+    label: 'L’Orchidée',
+    description: 'Carte rose aux orchidées dans son enveloppe prune, un ruban à tirer, douze bougies à souffler du doigt',
+    theme: {
+      style: 'faire-part-orchidee',
+      // Couleurs du carton : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#f6dde6',
+      textColor: '#6b1d3c',
+      primaryColor: '#5a172e',
+      secondaryColor: '#e7b9ca',
+      mutedTextColor: '#8a4a64',
+      fontFamily: "'Bodoni Moda', 'GFS Didot', Didot, serif",
+      titleFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      scriptFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'invitation-aquarelle',
     label: '✦ Faire-part Aquarelle',
     description: 'Écran d’accueil encadré de fleurs, logo en lettres hébraïques, une colonne fleurie avec onglets, compte à rebours et version hébraïque',
@@ -939,6 +959,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   // Faire-part Bat Mitsva seulement (cf. ThemePicker)
   'faire-part-tulipe',
   'faire-part-sceau',
+  'faire-part-orchidee',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

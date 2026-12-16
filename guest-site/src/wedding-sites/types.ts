@@ -69,7 +69,9 @@ export type ThemeStyle =
   /** Faire-part « La Tulipe » (Bat Mitsva) : carte rose aux fleurs gravées, tulipe à toucher, fleur aux douze pétales */
   | 'faire-part-tulipe'
   /** Faire-part « Le Sceau de Cire » (Bat Mitsva) : ruban et sceau à toucher, sceau souvenir */
-  | 'faire-part-sceau';
+  | 'faire-part-sceau'
+  /** Faire-part « L'Orchidée » (Bat Mitsva) : enveloppe au ruban à tirer, orchidées, douze bougies à souffler */
+  | 'faire-part-orchidee';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
