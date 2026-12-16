@@ -392,8 +392,12 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
     .map((id) => STYLE_PRESETS.find((p) => p.id === id))
     .filter((p): p is ThemePreset => Boolean(p));
   const animated = animatedList[0];
-  // Faire-part Oheve (houppa, deux familles…) : mariage, ou site qui en utilise déjà un
-  const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && (isWeddingEvent(eventType) || currentStyleId === p.id));
+  // Faire-part Oheve (houppa, deux familles…) : mariage, ou site qui en utilise déjà un.
+  // « La Tulipe » est faite pour la Bat Mitsva : proposée aux Bat Mitsva seulement.
+  const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && (
+    currentStyleId === p.id
+    || (p.id === 'faire-part-tulipe' ? eventType === 'bat_mitsva' : isWeddingEvent(eventType))
+  ));
 
   return (
     <div
