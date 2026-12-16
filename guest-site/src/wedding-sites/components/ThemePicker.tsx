@@ -394,9 +394,14 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
     .filter((p): p is ThemePreset => Boolean(p));
   const animated = animatedList[0];
   // Faire-part Oheve (houppa, deux familles…) : mariage, ou site qui en utilise déjà un.
+  // « La Tulipe » est faite pour la Bat Mitsva : proposée aux Bat Mitsva seulement.
   // « Un Fil de Nacre » existe aussi en Bat Mitsva, en lavande et prune.
-  const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id)
-    && (isWeddingEvent(eventType) || (eventType === 'bat_mitsva' && p.id === 'faire-part-nacre') || currentStyleId === p.id));
+  const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && (
+    currentStyleId === p.id
+    || (p.id === 'faire-part-tulipe'
+      ? eventType === 'bat_mitsva'
+      : isWeddingEvent(eventType) || (eventType === 'bat_mitsva' && p.id === 'faire-part-nacre'))
+  ));
 
   return (
     <div

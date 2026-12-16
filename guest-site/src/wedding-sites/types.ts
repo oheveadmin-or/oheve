@@ -65,7 +65,9 @@ export type ThemeStyle =
   /** Faire-part « Les portes de Jérusalem » (mariage) : porte bleue qui s'ouvre, un carton par événement */
   | 'faire-part-jerusalem'
   /** Faire-part « Le Grand Escalier » (mariage) : mariés de dos au palais, cachet de cire, cartons au cadre doré */
-  | 'faire-part-escalier';
+  | 'faire-part-escalier'
+  /** Faire-part « La Tulipe » (Bat Mitsva) : carte rose aux fleurs gravées, tulipe à toucher, fleur aux douze pétales */
+  | 'faire-part-tulipe';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

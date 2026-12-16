@@ -307,6 +307,26 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-tulipe',
+    label: 'La Tulipe',
+    description: 'Carte rose aux fleurs gravées et sa tulipe à toucher, le jardin, une fleur aux douze pétales à effeuiller',
+    theme: {
+      style: 'faire-part-tulipe',
+      // Couleurs du carton : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#f6ede5',
+      textColor: '#5f3a32',
+      primaryColor: '#6f3f37',
+      secondaryColor: '#d9aca2',
+      mutedTextColor: '#7d5b52',
+      fontFamily: "'EB Garamond', 'Cormorant Garamond', Garamond, Georgia, serif",
+      titleFontFamily: "'Bodoni Moda', 'GFS Didot', Didot, serif",
+      scriptFontFamily: "'Bodoni Moda', 'GFS Didot', Didot, serif",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'invitation-aquarelle',
     label: '✦ Faire-part Aquarelle',
     description: 'Écran d’accueil encadré de fleurs, logo en lettres hébraïques, une colonne fleurie avec onglets, compte à rebours et version hébraïque',
@@ -896,6 +916,8 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-nacre',
   'faire-part-jerusalem',
   'faire-part-escalier',
+  // Faire-part Bat Mitsva seulement (cf. ThemePicker)
+  'faire-part-tulipe',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS
