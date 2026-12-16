@@ -2184,8 +2184,7 @@ export function WeddingSiteBuilder() {
             const eucalyptusPreset = STYLE_PRESETS.find((p) => p.id === 'invitation-eucalyptus');
             // Arche dorée + pivoines bordeaux : mariage et Bat Mitsva
             const pivoinesPreset = STYLE_PRESETS.find((p) => p.id === 'invitation-pivoines');
-            // Bordure florale bleue et rose + logo hébreu : mariage et Bat Mitsva
-            const jardinPreset = STYLE_PRESETS.find((p) => p.id === 'invitation-jardin');
+            // (Le décor « Jardin bleu » n'est plus proposé ; les sites qui l'ont gardent leur rendu.)
             const isInvitation = isAnimatedInvitation(theme.style);
             const fx = invitationEffects(theme);
             const setFx = (key: keyof InvitationEffects, on: boolean) =>
@@ -2260,15 +2259,6 @@ export function WeddingSiteBuilder() {
                           style={{ ...inviteGhostBtn, display: 'block', marginTop: '0.6rem' }}
                         >
                           ✦ Version pivoines bordeaux
-                        </button>
-                      ) : null}
-                      {jardinPreset && (wedding || eventType === 'bat_mitsva') ? (
-                        <button
-                          type="button"
-                          onClick={() => chooseStylePreset(jardinPreset)}
-                          style={{ ...inviteGhostBtn, display: 'block', marginTop: '0.6rem' }}
-                        >
-                          ✦ Version jardin bleu (logo hébreu)
                         </button>
                       ) : null}
                     </div>

@@ -388,8 +388,9 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
     .concat(eventType !== 'bar_mitsva' || currentStyleId === 'invitation-eucalyptus' ? ['invitation-eucalyptus'] : [])
     // Décor pivoines bordeaux : mariage et Bat Mitsva
     .concat(isWeddingEvent(eventType) || eventType === 'bat_mitsva' || currentStyleId === 'invitation-pivoines' ? ['invitation-pivoines'] : [])
-    // Décor jardin bleu (logo hébreu) : mariage et Bat Mitsva
-    .concat(isWeddingEvent(eventType) || eventType === 'bat_mitsva' || currentStyleId === 'invitation-jardin' ? ['invitation-jardin'] : [])
+    // Décor jardin bleu (logo hébreu) : retiré du choix (déc. 2026). Montré
+    // seulement à un site qui l'utilise déjà, pour qu'il garde son modèle.
+    .concat(currentStyleId === 'invitation-jardin' ? ['invitation-jardin'] : [])
     .map((id) => STYLE_PRESETS.find((p) => p.id === id))
     .filter((p): p is ThemePreset => Boolean(p));
   const animated = animatedList[0];
