@@ -347,6 +347,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-harpe',
+    label: 'La Harpe de David',
+    description: 'Carton bleu nuit à faire glisser, faire-part ovale rayé, les horaires et une harpe à treize cordes que vos invités peuvent jouer (Bar Mitsva)',
+    theme: {
+      style: 'faire-part-harpe',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fbf5eb',
+      textColor: '#0c1e39',
+      primaryColor: '#0b1c36',
+      secondaryColor: '#8a7347',
+      mutedTextColor: '#4a5670',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'faire-part-libellule',
     label: 'La Libellule',
     description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
@@ -981,6 +1003,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-sceau',
   'faire-part-orchidee',
   'faire-part-libellule',
+  'faire-part-harpe',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

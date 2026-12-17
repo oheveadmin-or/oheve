@@ -209,7 +209,7 @@ export function WeddingPublicPage() {
   return (
     <>
       <div ref={behindRef}>
-        <Template site={visibleSite} />
+        <Template site={visibleSite} guestName={guestName} />
       </div>
       {showEnvelope &&
         (() => {

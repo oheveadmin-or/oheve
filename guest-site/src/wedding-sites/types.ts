@@ -73,7 +73,9 @@ export type ThemeStyle =
   /** Faire-part « L'Orchidée » (Bat Mitsva) : enveloppe au ruban à tirer, orchidées, douze bougies à souffler */
   | 'faire-part-orchidee'
   /** Faire-part « La Libellule » (Bat Mitsva) : arche verte aux orchidées, libellule à toucher, carton ivoire, piste du DJ */
-  | 'faire-part-libellule';
+  | 'faire-part-libellule'
+  /** Faire-part « La Harpe de David » (Bar Mitsva) : carton bleu à faire glisser, faire-part ovale rayé, harpe à treize cordes */
+  | 'faire-part-harpe';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
@@ -469,6 +471,8 @@ export type WeddingSite = {
 
 export type WeddingTemplateProps = {
   site: WeddingSite;
+  /** Lien au nom d'un invité (?pour=) : les modèles qui ont leur propre ouverture l'y écrivent */
+  guestName?: string | null;
 };
 
 export type WeddingTemplateComponent = ComponentType<WeddingTemplateProps>;

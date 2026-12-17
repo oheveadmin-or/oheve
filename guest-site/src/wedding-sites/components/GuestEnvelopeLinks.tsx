@@ -20,13 +20,16 @@ type Props = {
   coupleLabel: string;
   /** « au mariage de » (défaut), « à la Bar Mitsva de »… */
   invitedTo?: string;
+  /** Modèle sans enveloppe : titre et explication de SA propre ouverture */
+  heading?: string;
+  help?: string;
   /** Rejoue l'enveloppe dans l'aperçu avec ce nom */
   onPreview: (name: string) => void;
 };
 
 type Row = { id: string; name: string; group: string };
 
-export function GuestEnvelopeLinks({ slug, eventType, accessKey, coupleLabel, invitedTo = 'au mariage de', onPreview }: Props) {
+export function GuestEnvelopeLinks({ slug, eventType, accessKey, coupleLabel, invitedTo = 'au mariage de', heading, help, onPreview }: Props) {
   const [guests, setGuests] = useState<Row[]>([]);
   const [extra, setExtra] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,10 +79,9 @@ export function GuestEnvelopeLinks({ slug, eventType, accessKey, coupleLabel, in
 
   return (
     <div style={wrap}>
-      <p style={title}>✍️ Une enveloppe au nom de chaque invité</p>
+      <p style={title}>{heading ?? '✍️ Une enveloppe au nom de chaque invité'}</p>
       <p style={hint}>
-        Envoyez à chacun son propre lien : en l'ouvrant, son nom s'écrit à la main sur l'enveloppe, avant qu'il
-        ne brise le sceau.
+        {help ?? "Envoyez à chacun son propre lien : en l'ouvrant, son nom s'écrit à la main sur l'enveloppe, avant qu'il ne brise le sceau."}
       </p>
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>

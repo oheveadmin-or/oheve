@@ -569,7 +569,11 @@ function usePublicMusic(site: WeddingSite) {
 export function PublicMusicButton({ site, color, background, className }: { site: WeddingSite; color: string; background: string; className?: string }) {
   const { hasMusic, playing, toggle } = usePublicMusic(site);
   if (!hasMusic) return null;
-  const label = playing ? 'Couper la musique' : 'Lancer la musique';
+  const label = {
+    fr: ['Lancer la musique', 'Couper la musique'],
+    he: ['הפעלת המוזיקה', 'השתקת המוזיקה'],
+    en: ['Play the music', 'Pause the music'],
+  }[site.language ?? 'fr'][playing ? 1 : 0];
   return (
     <button
       type="button"
