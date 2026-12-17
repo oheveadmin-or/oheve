@@ -1,9 +1,9 @@
 /**
- * Morceaux communs aux faire-part de Bar Mitsva « La Harpe de David » et « Le 770 » :
+ * Morceaux communs aux faire-part de Bar Mitsva « La Harpe de David », « Le 770 » et « La Flamme » :
  * textes des trois langues, réponse enregistrée par Oheve, agenda, horaires et lieux,
  * musique, ouverture et réglages du builder. Styles : harpe.css.
  */
-import type { CSSProperties, FormEvent } from 'react';
+import type { CSSProperties, FormEvent, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { createDefaultRSVPForm, type RSVPAnswer, type RSVPForm } from '@guest/rsvp/types';
@@ -300,6 +300,19 @@ export function Lettering({ as: Tag = 'h2', className, fixed = false, children }
   return <div ref={ref} className={`hp-lettering ${className}`} translate="no"><Tag className="hp-ink">{children}</Tag></div>;
 }
 
+/* ── Petits textes ───────────────────────────────────────────────────────── */
+
+/** Ligne unique de la carte : un texte long se réduit au lieu d'en sortir (`em` = largeur moyenne d'une lettre) */
+export const oneLine = (text: string, size: number, room: number, em: number): CSSProperties => ({ fontSize: `${Math.min(size, room / (text.length * em)).toFixed(2)}cqw` });
+
+/** Met « Bar Mitsva » en italique dans la phrase, comme sur la maquette */
+export function withItalic(text: string, word: string): ReactNode {
+  const i = text.lastIndexOf(word);
+  if (!word || i < 0) return text;
+  const end = /^[.!]/.test(text.slice(i + word.length)) ? i + word.length + 1 : i + word.length;
+  return <>{text.slice(0, i)}<i>{text.slice(i, end)}</i>{text.slice(end)}</>;
+}
+
 /* ── Agenda : un rendez-vous par événement du programme ───────────────────── */
 
 export function calendarHref(site: WeddingSite, d: FairePartData, label: string, name: string): string {
@@ -367,7 +380,7 @@ export function moments(d: FairePartData, site: WeddingSite): Moment[] {
 
 /* ── La réponse, enregistrée par Oheve ────────────────────────────────────── */
 
-/** `pledge` : phrase ajoutée par le modèle à la réponse (« Une bonne action · … » du 770) */
+/** `pledge` : phrase ajoutée par le modèle à la réponse (« Une bonne action · … » du 770) ; `pledgeLabel` : ce que le formulaire en montre */
 /** Réponse commencée : gardée dans cet onglet seulement, effacée une fois envoyée */
 interface Draft { who: string; email: string; phone: string; words: string; coming: boolean; skipped: string[]; count: number; diet: string[]; otherDiet: string; drink: string }
 const draftKey = (slug: string) => `oheve-rsvp-draft-${slug}`;
@@ -385,7 +398,7 @@ function saveDraft(slug: string, draft: Draft | null) {
   } catch { /* stockage refusé : le formulaire marche sans */ }
 }
 
-export function Reply({ site, d, t, name, event, pledge = '' }: { site: WeddingSite; d: FairePartData; t: HarpeStrings; name: string; event: string; pledge?: string }) {
+export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pledge }: { site: WeddingSite; d: FairePartData; t: HarpeStrings; name: string; event: string; pledge?: string; pledgeLabel?: string }) {
   const base = rsvpStrings(d.lang);
   const [fallback] = useState(() => createDefaultRSVPForm(site.id, mainEventLabel(site.eventType, d.lang)));
   const raw = site.rsvpForm ?? fallback;
@@ -624,7 +637,7 @@ export function Reply({ site, d, t, name, event, pledge = '' }: { site: WeddingS
         <textarea id="hp-words" name="message" rows={2} maxLength={480} placeholder={`${t.dear(name)}…`} value={words} onChange={(e) => { setWords(e.target.value); clear('message'); }} {...invalid('message')} />
         {err('message')}
       </div> : null}
-      {pledge ? <p className="hp-marked">{pledge}</p> : null}
+      {pledge ? <p className="hp-marked">{pledgeLabel}</p> : null}
       <button className="hp-submit" type="submit" disabled={state === 'sending'}>{state === 'sending' ? t.sending : t.send}</button>
       {errors._ ? <p className="hp-error" role="alert">{errors._}</p> : null}
       {contacts.length ? (

@@ -10,7 +10,7 @@
  * la réponse, enregistrée comme toutes les réponses du site.
  * Styles : harpe.css (base commune aux Bar Mitsva), puis 770.css, en cqw.
  */
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { SiteLanguage, WeddingTemplateProps } from '../../types';
@@ -20,7 +20,7 @@ import { eventLabel } from '../../utils/eventType';
 import { THANKS_770, TSEDAKA_770 } from '../../data/barMitsvaTexts';
 import { prefersReducedMotion } from '../invitationParts';
 import { PublicMusicButton, tintMonogram } from '../templateParts';
-import { calendarHref, capitalize, deFr, familyWords, goTo, Lettering, Lullaby, modelVars, moments, optionalExtras, Reply, STR, useOpening } from './barMitsvaParts';
+import { calendarHref, capitalize, deFr, familyWords, goTo, Lettering, Lullaby, modelVars, moments, oneLine, optionalExtras, Reply, STR, useOpening, withItalic } from './barMitsvaParts';
 import { fairePartData } from './data';
 import { chime, TUNE_770 } from './harpeSound';
 import { Anchor, Hebrew } from './parts';
@@ -114,17 +114,6 @@ const SIZES = { enveloppe: [800, 1120], medaillon: [112, 112], bouquet: [276, 37
 const Img = ({ name, className }: { name: keyof typeof SIZES; className: string }) => (
   <img className={className} src={`${ART}/${name}.svg`} width={SIZES[name][0]} height={SIZES[name][1]} alt="" draggable={false} decoding="async" />
 );
-
-/** Ligne unique de la carte : un texte long se réduit au lieu d'en sortir (`em` = largeur moyenne d'une lettre) */
-const oneLine = (text: string, size: number, room: number, em: number): CSSProperties => ({ fontSize: `${Math.min(size, room / (text.length * em)).toFixed(2)}cqw` });
-
-/** Met « Bar Mitsva » en italique dans la phrase, comme sur la maquette */
-function withItalic(text: string, word: string): ReactNode {
-  const i = text.lastIndexOf(word);
-  if (!word || i < 0) return text;
-  const end = /^[.!]/.test(text.slice(i + word.length)) ? i + word.length + 1 : i + word.length;
-  return <>{text.slice(0, i)}<i>{text.slice(i, end)}</i>{text.slice(end)}</>;
-}
 
 /** « 8 h » → « 08 h 00 », « 19 h 30 » inchangé ; texte libre : tel quel */
 function fullHour(time: string): string {

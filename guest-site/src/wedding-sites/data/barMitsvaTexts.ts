@@ -1,6 +1,6 @@
 /**
  * Phrases propres aux faire-part de Bar Mitsva où l'enfant parle à la première
- * personne (« La Harpe de David », « Le 770 »). Le builder les met dans les cases
+ * personne (« La Harpe de David », « Le 770 », « La Flamme »). Le builder les met dans les cases
  * de l'étape « Textes » quand on choisit le modèle : ce qui est écrit dans les
  * cases est exactement ce que voient les invités.
  */
@@ -10,17 +10,24 @@ import { defaultInvitationTexts, invitationTextFields } from './invitationTexts'
 
 export const HARPE_STYLE = 'faire-part-harpe';
 export const STYLE_770 = 'faire-part-770';
+export const STYLE_FLAMME = 'faire-part-flamme';
 
 export const HARPE_WELCOME = 'Treize ans, treize cordes, et une mélodie à écrire avec vous.';
 export const THANKS_770 = 'et moi avons la joie de vous inviter à célébrer ma Bar Mitsva.';
 /** Texte de la rubrique tsédaka du 770, tant que la famille n'écrit pas le sien */
 export const TSEDAKA_770 = 'Au 770, le Rabbi confiait un dollar à ses visiteurs pour qu’ils le donnent à la tsédaka. Pour mes treize ans, j’aimerais que ce geste continue avec nous.';
+export const THANKS_FLAMME = 'j’ai la joie de vous inviter à ma Bar Mitsva.';
+/** Question de la rubrique « La flamme », tant que la famille n'écrit pas la sienne */
+export const BLESSING_FLAMME = 'Pour ma Bar Mitsva, quelle bénédiction aimeriez-vous me transmettre\u00a0?';
 
 /** Un modèle à la première personne : ses phrases, et ce que le builder en dit */
 export type BarMitsvaModel = {
   welcome: string;
   thanks: string;
   thanksHe: string;
+  /** Phrase placée d'office juste avant la date (absente = case vide) */
+  invitation?: string;
+  invitationHe?: string;
   /** Mots placés d'office avant les noms des parents */
   withParents: string;
   logoHelp: string;
@@ -47,6 +54,17 @@ const MODELS: Record<string, BarMitsvaModel> = {
     openingHelp: "L'invité arrive sur la carte posée sur l'enveloppe bleu nuit et ses fleurs, au prénom et à la date. Il touche le médaillon doré « 770 » : le médaillon roule, les fleurs s'écartent et la carte devient le faire-part.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous la carte, avant de toucher le médaillon.",
   },
+  [STYLE_FLAMME]: {
+    welcome: '',
+    thanks: THANKS_FLAMME,
+    thanksHe: 'אני שמח להזמינכם לבר המצווה שלי.',
+    invitation: 'Je vous attends pour ma mise des téfilines et ma montée à la Torah.',
+    invitationHe: 'אשמח לראותכם בהנחת התפילין ובעלייה שלי לתורה.',
+    withParents: 'Avec mes parents,',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) s’affiche en haut du faire-part et prend la place de la fleur au-dessus de la réponse. La flamme reste sur la carte : c’est elle qu’on touche pour ouvrir.',
+    openingHelp: "L'invité arrive sur la carte au cadre de fleurs bleues, au prénom et à la date. Il touche la flamme : elle s'embrase, puis la carte tourne comme une page et découvre le faire-part.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous la carte, avant de toucher la flamme.",
+  },
 };
 
 export const barMitsvaModel = (style?: string | null): BarMitsvaModel | undefined => (style ? MODELS[style] : undefined);
@@ -55,7 +73,7 @@ export const barMitsvaModel = (style?: string | null): BarMitsvaModel | undefine
 export function modelTextFields(model: BarMitsvaModel, eventType?: string | null): InvitationTextField[] {
   return invitationTextFields(eventType).map((f) => {
     if (f.key === 'thanks') return { ...f, title: "L'invitation", hint: 'Sous les noms des parents', fr: model.thanks, he: model.thanksHe };
-    if (f.key === 'invitation') return { ...f, title: 'Avant la date', fr: 'Retrouvons-nous le', he: 'ניפגש ביום' };
+    if (f.key === 'invitation') return { ...f, title: 'Avant la date', fr: model.invitation ?? 'Retrouvons-nous le', he: model.invitationHe ?? 'ניפגש ביום' };
     if (f.key === 'reception') return { ...f, title: 'Après les horaires', hint: 'Sous les horaires et les lieux' };
     return { ...f, hint: f.key === 'dressCode' ? 'Sous les horaires, le petit mot de la fin' : `${f.hint}, sous les horaires` };
   });
@@ -68,7 +86,7 @@ export function swapModelTexts(draft: Draft, from: string, to: string, eventType
   const [old, next] = [barMitsvaModel(from), barMitsvaModel(to)];
   if (old === next) return draft;
   const common = defaultInvitationTexts(eventType);
-  const voice = (m?: BarMitsvaModel): InvitationTexts => (m ? { ...common, thanks: { fr: m.thanks, he: '' }, invitation: { fr: '', he: '' } } : common);
+  const voice = (m?: BarMitsvaModel): InvitationTexts => (m ? { ...common, thanks: { fr: m.thanks, he: '' }, invitation: { fr: m.invitation ?? '', he: '' } } : common);
   const [before, after] = [voice(old), voice(next)];
   const texts: InvitationTexts = { ...(draft.content.invitationTexts ?? before) };
   for (const k of ['thanks', 'invitation'] as const) {
