@@ -1,0 +1,84 @@
+/**
+ * Phrases propres aux faire-part de Bar Mitsva où l'enfant parle à la première
+ * personne (« La Harpe de David », « Le 770 »). Le builder les met dans les cases
+ * de l'étape « Textes » quand on choisit le modèle : ce qui est écrit dans les
+ * cases est exactement ce que voient les invités.
+ */
+import type { InvitationTexts, WeddingSiteContent } from '../types';
+import type { InvitationTextField } from './invitationTexts';
+import { defaultInvitationTexts, invitationTextFields } from './invitationTexts';
+
+export const HARPE_STYLE = 'faire-part-harpe';
+export const STYLE_770 = 'faire-part-770';
+
+export const HARPE_WELCOME = 'Treize ans, treize cordes, et une mélodie à écrire avec vous.';
+export const THANKS_770 = 'et moi avons la joie de vous inviter à célébrer ma Bar Mitsva.';
+/** Texte de la rubrique tsédaka du 770, tant que la famille n'écrit pas le sien */
+export const TSEDAKA_770 = 'Au 770, le Rabbi confiait un dollar à ses visiteurs pour qu’ils le donnent à la tsédaka. Pour mes treize ans, j’aimerais que ce geste continue avec nous.';
+
+/** Un modèle à la première personne : ses phrases, et ce que le builder en dit */
+export type BarMitsvaModel = {
+  welcome: string;
+  thanks: string;
+  thanksHe: string;
+  /** Mots placés d'office avant les noms des parents */
+  withParents: string;
+  logoHelp: string;
+  openingHelp: string;
+  guestHelp: string;
+};
+
+const MODELS: Record<string, BarMitsvaModel> = {
+  [HARPE_STYLE]: {
+    welcome: HARPE_WELCOME,
+    thanks: 'je vous invite à ma montée à la Torah, puis à la fête.',
+    thanksHe: 'אני מזמין אתכם לעלייה שלי לתורה, ואחריה למסיבה.',
+    withParents: 'Avec mes parents,',
+    logoHelp: 'Facultatif. Sans logo choisi, la lyre du modèle reste sur le carton bleu. Le logo choisi (ou importé) prend sa place et s’affiche aussi en haut du faire-part.',
+    openingHelp: "L'invité arrive sur deux cartons : le bleu nuit, au prénom et à la date, posé sur le carton rayé « 13 ans ». Il fait glisser le carton bleu (ou le touche) : le carton rayé s'agrandit et devient le faire-part.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous les deux cartons, avant de faire glisser le carton bleu.",
+  },
+  [STYLE_770]: {
+    welcome: '',
+    thanks: THANKS_770,
+    thanksHe: 'ואני שמחים להזמינכם לחגוג איתנו את בר המצווה שלי.',
+    withParents: 'Mes parents,',
+    logoHelp: 'Facultatif. Sans logo choisi, l’initiale du prénom reste dans la couronne de laurier. Le logo choisi (ou importé) prend sa place sur la carte et en haut du faire-part.',
+    openingHelp: "L'invité arrive sur la carte posée sur l'enveloppe bleu nuit et ses fleurs, au prénom et à la date. Il touche le médaillon doré « 770 » : le médaillon roule, les fleurs s'écartent et la carte devient le faire-part.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous la carte, avant de toucher le médaillon.",
+  },
+};
+
+export const barMitsvaModel = (style?: string | null): BarMitsvaModel | undefined => (style ? MODELS[style] : undefined);
+
+/** Cases de l'étape « Textes » pour ce modèle (proposition et emplacement) */
+export function modelTextFields(model: BarMitsvaModel, eventType?: string | null): InvitationTextField[] {
+  return invitationTextFields(eventType).map((f) => {
+    if (f.key === 'thanks') return { ...f, title: "L'invitation", hint: 'Sous les noms des parents', fr: model.thanks, he: model.thanksHe };
+    if (f.key === 'invitation') return { ...f, title: 'Avant la date', fr: 'Retrouvons-nous le', he: 'ניפגש ביום' };
+    if (f.key === 'reception') return { ...f, title: 'Après les horaires', hint: 'Sous les horaires et les lieux' };
+    return { ...f, hint: f.key === 'dressCode' ? 'Sous les horaires, le petit mot de la fin' : `${f.hint}, sous les horaires` };
+  });
+}
+
+type Draft = { content: WeddingSiteContent; welcomeText: string };
+
+/** Passe les phrases jamais modifiées à la voix du nouveau modèle (ou les rend au texte commun en le quittant) */
+export function swapModelTexts(draft: Draft, from: string, to: string, eventType?: string | null): Draft {
+  const [old, next] = [barMitsvaModel(from), barMitsvaModel(to)];
+  if (old === next) return draft;
+  const common = defaultInvitationTexts(eventType);
+  const voice = (m?: BarMitsvaModel): InvitationTexts => (m ? { ...common, thanks: { fr: m.thanks, he: '' }, invitation: { fr: '', he: '' } } : common);
+  const [before, after] = [voice(old), voice(next)];
+  const texts: InvitationTexts = { ...(draft.content.invitationTexts ?? before) };
+  for (const k of ['thanks', 'invitation'] as const) {
+    const current = texts[k];
+    if ((current?.fr ?? '').trim() === (before[k]?.fr ?? '').trim() && !current?.he?.trim()) texts[k] = after[k];
+  }
+  const welcome = draft.welcomeText.trim();
+  const untouched = !welcome || welcome === old?.welcome;
+  return {
+    content: { ...draft.content, invitationTexts: texts },
+    welcomeText: untouched ? next?.welcome ?? '' : draft.welcomeText,
+  };
+}

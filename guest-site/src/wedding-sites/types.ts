@@ -77,7 +77,9 @@ export type ThemeStyle =
   /** Faire-part « La Lettre Grenat » (Bat Mitsva) : enveloppe grenat au sceau à toucher, lettre festonnée, capsule du temps */
   | 'faire-part-grenat'
   /** Faire-part « La Harpe de David » (Bar Mitsva) : carton bleu à faire glisser, faire-part ovale rayé, harpe à treize cordes */
-  | 'faire-part-harpe';
+  | 'faire-part-harpe'
+  /** Faire-part « Le 770 » (Bar Mitsva) : carte sur enveloppe bleu nuit fleurie, médaillon à toucher, boîte de tsédaka */
+  | 'faire-part-770';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
@@ -422,6 +424,8 @@ export type WeddingSiteContent = {
   groomNameHe?: string;
   /** Logo en lettres hébraïques (décor Jardin) : « אש »… ; vide = initiales des prénoms hébreux */
   hebrewMonogram?: string;
+  /** « Le 770 » : texte de la rubrique tsédaka (absent = celui du modèle, vide = retiré) */
+  tsedakaText?: string;
   /** Contacts pour les questions des invités (WhatsApp) */
   contacts?: GuestContact[];
 };
