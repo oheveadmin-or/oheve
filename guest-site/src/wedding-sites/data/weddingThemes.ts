@@ -347,6 +347,26 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-libellule',
+    label: 'La Libellule',
+    description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
+    theme: {
+      style: 'faire-part-libellule',
+      // Couleurs du carton : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fbefdb',
+      textColor: '#383819',
+      primaryColor: '#78263a',
+      secondaryColor: '#30331b',
+      mutedTextColor: '#5c5a3c',
+      fontFamily: "Baskerville, 'Baskervville', 'Palatino Linotype', Georgia, serif",
+      titleFontFamily: "Didot, 'Bodoni 72', 'Bodoni Moda', 'GFS Didot', Georgia, serif",
+      scriptFontFamily: "Didot, 'Bodoni 72', 'Bodoni Moda', 'GFS Didot', Georgia, serif",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'faire-part-orchidee',
     label: 'L’Orchidée',
     description: 'Carte rose aux orchidées dans son enveloppe prune, un ruban à tirer, douze bougies à souffler du doigt',
@@ -960,6 +980,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-tulipe',
   'faire-part-sceau',
   'faire-part-orchidee',
+  'faire-part-libellule',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS
