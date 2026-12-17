@@ -51,6 +51,7 @@ import { defaultRSVPEvents } from '@guest/rsvp/types';
 import { applyThemePreset } from '../templates/themePresets';
 import { invitationEffects, isAnimatedInvitation } from '../themes/InvitationTheme';
 import { isFairePart } from '../themes/fairePart';
+import { HARPE_STYLE, harpeTextFields, swapHarpeTexts } from '../data/harpeTexts';
 
 import { WeddingSitePreview } from './WeddingSitePreview';
 import { GuestEnvelopeLinks } from './GuestEnvelopeLinks';
@@ -298,6 +299,8 @@ export function WeddingSiteBuilder() {
   const [theme, setTheme] = useState<WeddingTheme>(() =>
     applyThemePreset({ ...defaultWeddingTheme(), ...(SINGLE_MODEL ? { ...SINGLE_MODEL.theme, style: SINGLE_MODEL.id } : {}), opening: 'envelope' } as WeddingTheme),
   );
+  // « La Harpe de David » : on ne montre que les réglages qui changent vraiment le site
+  const harpe = theme.style === HARPE_STYLE;
   /** Rejoue l'ouverture dans l'aperçu (« ▶ Voir ») */
   const [openingReplay, setOpeningReplay] = useState(0);
   // Nom d'invité de l'essai « ▶ Voir » d'un lien personnalisé ('' = enveloppe sans nom)
@@ -1054,6 +1057,10 @@ export function WeddingSiteBuilder() {
     const next = applyThemePreset({ ...rest, ...preset.theme, style: preset.id } as WeddingTheme);
     // Nouveau site de Bar/Bat Mitsva ou Brit Mila : le modèle prend les couleurs de l'événement
     setTheme(loadedStyle == null ? withEventPalette(next, eventType) : next);
+    // « La Harpe de David » parle à la première personne : phrases jamais modifiées seulement
+    const swapped = swapHarpeTexts({ content, welcomeText }, theme.style, preset.id, eventType);
+    setContent(swapped.content);
+    setWelcomeText(swapped.welcomeText);
   }
 
   if (step === 'pick') {
@@ -1353,7 +1360,7 @@ export function WeddingSiteBuilder() {
             {/* ── Verset hébraïque en arc ── */}
             <div>
               <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#5c5f57', letterSpacing: '0.04em', display: 'block', marginBottom: '0.6rem' }}>
-                ✡️ פסוק — Verset hébraïque (affiché en arc)
+                ✡️ פסוק — Verset hébraïque {harpe ? '(en haut du faire-part)' : '(affiché en arc)'}
               </span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: '0.75rem', direction: 'rtl' }}>
                 {[{ v: '', label: '— Aucun —' }, ...verseSuggestions(eventType)].map(({ v, label }) => {
@@ -1397,7 +1404,7 @@ export function WeddingSiteBuilder() {
           <section style={block}>
             <h2 style={h2}>👨‍👩‍👧 Familles (affiché sur le site)</h2>
             <p style={{ fontSize: '0.83rem', color: '#64748b', marginBottom: '1rem', lineHeight: 1.5 }}>
-              Une colonne par famille, côte à côte sur le site. Écrivez les lignes librement
+              {harpe ? 'Une personne ou un couple par ligne, sous « Avec mes parents, ». Écrivez librement' : 'Une colonne par famille, côte à côte sur le site. Écrivez les lignes librement'}{' '}
               (« M. et Mme Attia », « Mamie Simone »…).
             </p>
             {(content.familyColumns ?? []).map((col, ci) => (
@@ -1449,11 +1456,13 @@ export function WeddingSiteBuilder() {
           {/* Les 50 modèles sont conçus pour deux initiales de couple : réservé au
               mariage. Bar/Bat Mitsva, Brit Mila : monogramme doré automatique
               (initiale du prénom, ou du nom de famille). */}
-          {wiz === 'maries' && wedding && (
+          {wiz === 'maries' && (wedding || harpe) && (
           <section style={block}>
-            <h2 style={h2}>💍 Logo monogramme (IA)</h2>
+            <h2 style={h2}>{harpe ? 'Le logo' : '💍 Logo monogramme (IA)'}</h2>
             <p style={{ fontSize: '0.83rem', color: '#64748b', marginBottom: '1rem', lineHeight: 1.5 }}>
-              Générez automatiquement un logo monogramme pour le site et les faire-part. Téléchargez en SVG.
+              {harpe
+                ? 'Facultatif. Sans logo choisi, la lyre du modèle reste sur le carton bleu. Le logo choisi (ou importé) prend sa place et s’affiche aussi en haut du faire-part.'
+                : 'Générez automatiquement un logo monogramme pour le site et les faire-part. Téléchargez en SVG.'}
             </p>
             <MonogramGenerator
               groomName={groomName}
@@ -1862,7 +1871,7 @@ export function WeddingSiteBuilder() {
               </label>
             </div>
 
-            {theme.style !== 'vintage-blue' && (
+            {theme.style !== 'vintage-blue' && !harpe && (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
                 <label style={lab}>
                   Ambiance
@@ -1886,7 +1895,7 @@ export function WeddingSiteBuilder() {
               </div>
             )}
 
-            <label style={lab}>
+            {!harpe && <label style={lab}>
               Rayon des angles
               <input
                 style={inp}
@@ -1896,7 +1905,7 @@ export function WeddingSiteBuilder() {
                 value={theme.borderRadius}
                 onChange={(e) => setTheme({ ...theme, borderRadius: Number(e.target.value) })}
               />
-            </label>
+            </label>}
 
           </section>
           )}
@@ -1909,7 +1918,7 @@ export function WeddingSiteBuilder() {
             </p>
 
             {/* ── Style de navigation ── */}
-            <div>
+            {!harpe && <div>
               <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#5c5f57', display: 'block', marginBottom: '0.6rem' }}>
                 Navigation des invités
               </span>
@@ -1948,7 +1957,7 @@ export function WeddingSiteBuilder() {
                   );
                 })}
               </div>
-            </div>
+            </div>}
 
             {/* ── Signature « © Oheve Wedding » en bas de page ── */}
             <div style={{ marginTop: '1.2rem' }}>
@@ -2125,7 +2134,7 @@ export function WeddingSiteBuilder() {
               Tout est déjà rédigé : modifiez une phrase si vous le souhaitez, ou videz sa case pour la retirer du site.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              {invitationTextFields(eventType).map((f) => {
+              {(harpe ? harpeTextFields(eventType) : invitationTextFields(eventType)).map((f) => {
                 const value = content.invitationTexts?.[f.key] ?? { fr: '', he: '' };
                 const removed = !value.fr.trim();
                 return (
@@ -2168,7 +2177,7 @@ export function WeddingSiteBuilder() {
               })}
             </div>
             <label style={{ ...lab, marginTop: '1rem' }}>
-              Autre texte pour les familles (optionnel)
+              {harpe ? 'Juste avant les noms des parents (sinon « Avec mes parents, »)' : 'Autre texte pour les familles (optionnel)'}
               <textarea
                 style={{ ...inp, minHeight: 64, resize: 'vertical' }}
                 value={content.texts?.familyText ?? ''}
@@ -2227,6 +2236,8 @@ export function WeddingSiteBuilder() {
                         ? "L'invité arrive sur la photo des mariés, devant l'enveloppe dorée fermée par votre cachet de cire (à votre logo, sinon à vos initiales). Il touche le cachet : vos prénoms s'écrivent, puis le carton au cadre doré monte."
                         : theme.style === 'faire-part-orchidee'
                         ? "L'invité arrive sur l'enveloppe prune aux orchidées, à votre prénom. Il tire le ruban au médaillon « 12 ans » : la carte sort de l'enveloppe et devient l'invitation."
+                        : harpe
+                        ? "L'invité arrive sur deux cartons : le bleu nuit, au prénom et à la date, posé sur le carton rayé « 13 ans ». Il fait glisser le carton bleu (ou le touche) : le carton rayé s'agrandit et devient le faire-part."
                         : theme.style === 'faire-part-grenat'
                         ? "L'invité arrive sur l'enveloppe grenat à votre prénom. Il touche le sceau de cire au papillon : l'enveloppe s'ouvre et la lettre en sort."
                         : "L'ouverture fait partie de votre faire-part : elle est déjà prête, rien à régler."}
@@ -2234,6 +2245,7 @@ export function WeddingSiteBuilder() {
                     <button
                       type="button"
                       onClick={() => {
+                        setOpeningGuest('');
                         setOpeningReplay((n) => n + 1);
                         setPreviewOpen(true);
                       }}
@@ -2376,10 +2388,14 @@ export function WeddingSiteBuilder() {
                       </p>
                     </section>
 
+                  </>
+                )}
+
+                {(isInvitation || harpe) && (
                     <section style={block}>
                       <h2 style={h2}>Contacts WhatsApp</h2>
                       <p style={{ margin: '0 0 0.85rem', fontSize: '0.78rem', color: '#7e8178', lineHeight: 1.5 }}>
-                        Affichés en haut de la page « Réponses » : l'invité vous écrit sur WhatsApp en un geste.
+                        {harpe ? "Affichés sous le formulaire de réponse : l'invité vous écrit sur WhatsApp en un geste." : "Affichés en haut de la page « Réponses » : l'invité vous écrit sur WhatsApp en un geste."}
                       </p>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                         {(content.contacts ?? []).map((ct) => {
@@ -2419,7 +2435,10 @@ export function WeddingSiteBuilder() {
                         </button>
                       )}
                     </section>
+                )}
 
+                {isInvitation && (
+                  <>
                     <section style={block}>
                       <h2 style={h2}>Animations et pages</h2>
                       <p style={{ margin: '0 0 0.85rem', fontSize: '0.78rem', color: '#7e8178', lineHeight: 1.5 }}>
@@ -3036,6 +3055,8 @@ export function WeddingSiteBuilder() {
                 ? [brideName, groomName].map((n) => n.trim()).filter(Boolean).join(' & ') || 'nos mariés'
                 : eventHeroName({ brideName, groomName, coupleName: '', language })}
               invitedTo={eventCfg.invitedTo}
+              heading={harpe ? '✍️ Une ouverture au nom de chaque invité' : undefined}
+              help={harpe ? "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous les deux cartons, avant de faire glisser le carton bleu." : undefined}
               onPreview={(name) => {
                 setOpeningGuest(name);
                 setOpeningReplay((n) => n + 1);

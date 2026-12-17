@@ -1,0 +1,119 @@
+/**
+ * Sons de « La Harpe de David » : les treize cordes, la mélodie d'accueil et
+ * l'enregistrement .wav de la mélodie de l'invité. Tout est synthétisé dans le
+ * navigateur (Web Audio) : aucun fichier à télécharger.
+ */
+export const NOTES_FR = ['Do', 'Ré', 'Mi', 'Sol', 'La', 'Do', 'Ré', 'Mi', 'Sol', 'La', 'Do', 'Ré', 'Mi'];
+export const NOTES_HE = ['דו', 'רה', 'מי', 'סול', 'לה', 'דו', 'רה', 'מי', 'סול', 'לה', 'דו', 'רה', 'מי'];
+/** Longueur visible de chaque corde (en % de la harpe) */
+export const LENGTHS = [85, 86, 86, 83, 79, 76, 73, 71, 69, 67, 67, 67, 68];
+/** Écart entre deux notes quand on réécoute la mélodie */
+export const BEAT = 0.28;
+
+const TONES = [48, 50, 52, 55, 57, 60, 62, 64, 67, 69, 72, 74, 76];
+const hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
+
+let ctx: AudioContext | null = null;
+
+/** À appeler dans un geste de l'invité : les navigateurs bloquent le son sinon */
+export function wakeAudio(): AudioContext | null {
+  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!ctx && Ctor) ctx = new Ctor();
+  if (ctx?.state === 'suspended') void ctx.resume();
+  return ctx;
+}
+
+export function pluckSound(k: number): void {
+  if (!ctx) return;
+  for (const h of [1, 2, 3]) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const t = ctx.currentTime;
+    osc.frequency.value = hz(TONES[k]) * h;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.113 / h ** 1.9, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.35 / h);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 2.4 / h);
+  }
+}
+
+/** Mélodie d'accueil, jouée seulement si la famille n'a pas choisi de musique */
+const ARPEGGIO = [
+  [60, 67, 72, 76, 79, 84],
+  [57, 64, 72, 76, 81, 79],
+  [53, 60, 69, 72, 77, 76],
+  [55, 62, 71, 74, 79, 77],
+];
+
+/** Lance la mélodie d'accueil ; renvoie la fonction qui l'arrête */
+export function playLullaby(): () => void {
+  const audio = wakeAudio();
+  if (!audio) return () => undefined;
+  const bus = audio.createGain();
+  bus.gain.value = 0.0001;
+  bus.connect(audio.destination);
+  bus.gain.setTargetAtTime(0.71, audio.currentTime, 0.11);
+  let step = 0;
+  let timer = 0;
+  const note = (n: number, duration: number, g: number, delay = 0) => {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    const t = audio.currentTime + delay + 0.015;
+    osc.frequency.value = hz(n);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(g, t + 0.039);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(gain);
+    gain.connect(bus);
+    osc.start(t);
+    osc.stop(t + duration + 0.01);
+  };
+  const tick = () => {
+    const s = step % 6;
+    const chord = ARPEGGIO[Math.floor(step / 6) % 4];
+    note(chord[s], s === 0 ? 3.5 : 2, s === 0 ? 0.12 : 0.07);
+    if (s === 0 || s === 3) {
+      const k = chord[(step + 4) % 6] + (step % 48 >= 24 ? 0 : 12);
+      note(k, 2.1, 0.035, 0.08);
+      note(k + 12, 1, 0.005, 0.12);
+    }
+    step += 1;
+    timer = window.setTimeout(tick, 306);
+  };
+  tick();
+  return () => {
+    window.clearTimeout(timer);
+    bus.gain.cancelScheduledValues(audio.currentTime);
+    bus.gain.setTargetAtTime(0.0001, audio.currentTime, 0.11);
+    window.setTimeout(() => bus.disconnect(), 900);
+  };
+}
+
+/** La mélodie de l'invité en fichier .wav (mono, 22 kHz) */
+export function melodyWav(tune: number[]): Blob {
+  const rate = 22050;
+  const n = Math.ceil(((tune.length - 1) * BEAT + 2.37) * rate);
+  const data = new Float32Array(n);
+  tune.forEach((k, i) => {
+    const w = hz(TONES[k]) * Math.PI * 2;
+    const pos = Math.round(i * rate * BEAT);
+    for (let m = 0; m < rate * 2.35 && pos + m < n; m += 1) {
+      const t = m / rate;
+      const z = Math.exp(-3.15 * t);
+      data[pos + m] += 0.47 * Math.min(1, t * 200) * z * (Math.sin(t * w) + 0.265 * z * Math.sin(t * w * 2) + 0.124 * z * z * Math.sin(t * w * 3));
+    }
+  });
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  const chars = (at: number, text: string) => [...text].forEach((a, k) => v.setUint8(at + k, a.charCodeAt(0)));
+  chars(0, 'RIFF');
+  chars(8, 'WAVEfmt ');
+  chars(36, 'data');
+  ([[4, 36 + n * 2], [16, 16], [24, rate], [28, rate * 2], [40, n * 2]] as const).forEach(([i, x]) => v.setUint32(i, x, true));
+  ([[20, 1], [22, 1], [32, 2], [34, 16]] as const).forEach(([i, x]) => v.setUint16(i, x, true));
+  for (let j = 0; j < n; j += 1) v.setInt16(44 + 2 * j, Math.max(-1, Math.min(1, data[j])) * 32767, true);
+  return new Blob([buf], { type: 'audio/wav' });
+}

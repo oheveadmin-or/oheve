@@ -435,9 +435,10 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
   // « La Tulipe », « Le Sceau de Cire », « L’Orchidée », « La Libellule » et « La Lettre Grenat » sont faits pour la Bat Mitsva : proposés aux Bat Mitsva seulement.
   // « Un Fil de Nacre » existe aussi en Bat Mitsva, en lavande et prune.
   const BAT_MITSVA_ONLY = new Set(['faire-part-tulipe', 'faire-part-sceau', 'faire-part-orchidee', 'faire-part-libellule', 'faire-part-grenat']);
+  // « La Harpe de David » : Bar Mitsva seulement.
   const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && (
     currentStyleId === p.id
-    || (BAT_MITSVA_ONLY.has(p.id)
+    || (p.id === 'faire-part-harpe' ? eventType === 'bar_mitsva' : BAT_MITSVA_ONLY.has(p.id)
       ? eventType === 'bat_mitsva'
       : isWeddingEvent(eventType) || (eventType === 'bat_mitsva' && p.id === 'faire-part-nacre'))
   ));
