@@ -21,6 +21,7 @@ import { LibelluleTemplate } from '@guest/wedding-sites/templates/fairePart/Libe
 import { GrenatTemplate } from '@guest/wedding-sites/templates/GrenatTemplate';
 import { HarpeTemplate } from '@guest/wedding-sites/templates/fairePart/HarpeTemplate';
 import { SeptCentSoixanteDixTemplate } from '@guest/wedding-sites/templates/fairePart/SeptCentSoixanteDixTemplate';
+import { FlammeTemplate } from '@guest/wedding-sites/templates/fairePart/FlammeTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
 
 // Legacy templates — kept for sites created before the UniversalTemplate system
@@ -67,6 +68,8 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-harpe') return HarpeTemplate;
   // Le 770 (Bar Mitsva) : gère lui-même l'hébreu et sa carte au médaillon
   if (theme?.style === 'faire-part-770') return SeptCentSoixanteDixTemplate;
+  // La Flamme (Bar Mitsva) : gère elle-même l'hébreu et sa carte fleurie
+  if (theme?.style === 'faire-part-flamme') return FlammeTemplate;
   // Les portes de Jérusalem : gère lui-même l'hébreu et sa porte
   if (theme?.style === 'faire-part-jerusalem') return JerusalemTemplate;
   // Le Grand Escalier : gère lui-même l'hébreu et son enveloppe

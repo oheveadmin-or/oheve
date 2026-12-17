@@ -79,7 +79,9 @@ export type ThemeStyle =
   /** Faire-part « La Harpe de David » (Bar Mitsva) : carton bleu à faire glisser, faire-part ovale rayé, harpe à treize cordes */
   | 'faire-part-harpe'
   /** Faire-part « Le 770 » (Bar Mitsva) : carte sur enveloppe bleu nuit fleurie, médaillon à toucher, boîte de tsédaka */
-  | 'faire-part-770';
+  | 'faire-part-770'
+  /** Faire-part « La Flamme » (Bar Mitsva) : carte au cadre fleuri bleu, flamme de Breslev à toucher, bénédictions à offrir */
+  | 'faire-part-flamme';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
@@ -426,6 +428,8 @@ export type WeddingSiteContent = {
   hebrewMonogram?: string;
   /** « Le 770 » : texte de la rubrique tsédaka (absent = celui du modèle, vide = retiré) */
   tsedakaText?: string;
+  /** « La Flamme » : question posée aux invités avant les trois bénédictions (absent = celle du modèle, vide = retirée) */
+  blessingText?: string;
   /** Contacts pour les questions des invités (WhatsApp) */
   contacts?: GuestContact[];
 };

@@ -62,6 +62,17 @@ export const TUNE_770: Tune = {
   beat: 385,
 };
 
+/** Mélodie de « La Flamme » */
+export const TUNE_FLAMME: Tune = {
+  chords: [
+    [62, 66, 69, 74, 73, 69],
+    [59, 66, 71, 74, 78, 73],
+    [55, 62, 69, 71, 74, 71],
+    [59, 66, 71, 78, 75, 73],
+  ],
+  beat: 359,
+};
+
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;
 
