@@ -72,6 +72,8 @@ export type ThemeStyle =
   | 'faire-part-sceau'
   /** Faire-part « L'Orchidée » (Bat Mitsva) : enveloppe au ruban à tirer, orchidées, douze bougies à souffler */
   | 'faire-part-orchidee'
+  /** Faire-part « La Libellule » (Bat Mitsva) : arche verte aux orchidées, libellule à toucher, carton ivoire, piste du DJ */
+  | 'faire-part-libellule'
   /** Faire-part « La Lettre Grenat » (Bat Mitsva) : enveloppe grenat au sceau à toucher, lettre festonnée, capsule du temps */
   | 'faire-part-grenat';
 

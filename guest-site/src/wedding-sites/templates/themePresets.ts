@@ -439,6 +439,7 @@ const PRESETS: Record<ThemeStyle, PresetOverride> = {
   'faire-part-tulipe': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-sceau': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-orchidee': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
+  'faire-part-libellule': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-grenat': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   // Modèle autonome : routé directement vers AquarelleTemplate
   'invitation-aquarelle': {

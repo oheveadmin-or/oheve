@@ -17,6 +17,7 @@ import { NacreTemplate } from '@guest/wedding-sites/templates/NacreTemplate';
 import { TulipeTemplate } from '@guest/wedding-sites/templates/TulipeTemplate';
 import { SceauTemplate } from '@guest/wedding-sites/templates/SceauTemplate';
 import { OrchideeTemplate } from '@guest/wedding-sites/templates/OrchideeTemplate';
+import { LibelluleTemplate } from '@guest/wedding-sites/templates/fairePart/LibelluleTemplate';
 import { GrenatTemplate } from '@guest/wedding-sites/templates/GrenatTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
 
@@ -56,6 +57,8 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-sceau') return SceauTemplate;
   // L'Orchidée (Bat Mitsva) : enveloppe au ruban, douze bougies à souffler
   if (theme?.style === 'faire-part-orchidee') return OrchideeTemplate;
+  // La Libellule (Bat Mitsva) : gère lui-même l'hébreu et sa carte à la libellule
+  if (theme?.style === 'faire-part-libellule') return LibelluleTemplate;
   // La Lettre Grenat (Bat Mitsva) : enveloppe grenat au sceau, capsule du temps
   if (theme?.style === 'faire-part-grenat') return GrenatTemplate;
   // Les portes de Jérusalem : gère lui-même l'hébreu et sa porte
