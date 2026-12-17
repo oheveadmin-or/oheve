@@ -102,7 +102,7 @@ export function WeddingSitePreview({ draft, openingReplay = 0, openingGuestName 
     scrollRef.current?.scrollTo({ top: 0 });
     // L'aperçu ne reçoit pas les clics : on « touche » le cachet / le ruban à la place de l'invité
     const timer = window.setTimeout(() => {
-      scrollRef.current?.querySelector<HTMLElement>('.es-open, .hp-open, .jr-knock, .or-scene, .tl-scene, .sc-scene')?.click();
+      scrollRef.current?.querySelector<HTMLElement>('.es-open, .hp-open, .jr-knock, .or-scene, .tl-scene, .sc-scene, .gr-scene')?.click();
     }, 1400);
     const done = window.setTimeout(() => setReplayDoneFor(openingReplay), 4000);
     return () => { window.clearTimeout(timer); window.clearTimeout(done); };

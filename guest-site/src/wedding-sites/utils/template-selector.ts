@@ -18,6 +18,7 @@ import { TulipeTemplate } from '@guest/wedding-sites/templates/TulipeTemplate';
 import { SceauTemplate } from '@guest/wedding-sites/templates/SceauTemplate';
 import { OrchideeTemplate } from '@guest/wedding-sites/templates/OrchideeTemplate';
 import { LibelluleTemplate } from '@guest/wedding-sites/templates/fairePart/LibelluleTemplate';
+import { GrenatTemplate } from '@guest/wedding-sites/templates/GrenatTemplate';
 import { HarpeTemplate } from '@guest/wedding-sites/templates/fairePart/HarpeTemplate';
 import { SeptCentSoixanteDixTemplate } from '@guest/wedding-sites/templates/fairePart/SeptCentSoixanteDixTemplate';
 import { FlammeTemplate } from '@guest/wedding-sites/templates/fairePart/FlammeTemplate';
@@ -61,6 +62,8 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-orchidee') return OrchideeTemplate;
   // La Libellule (Bat Mitsva) : gère lui-même l'hébreu et sa carte à la libellule
   if (theme?.style === 'faire-part-libellule') return LibelluleTemplate;
+  // La Lettre Grenat (Bat Mitsva) : enveloppe grenat au sceau, capsule du temps
+  if (theme?.style === 'faire-part-grenat') return GrenatTemplate;
   // La Harpe de David (Bar Mitsva) : gère lui-même l'hébreu et ses cartons
   if (theme?.style === 'faire-part-harpe') return HarpeTemplate;
   // Le 770 (Bar Mitsva) : gère lui-même l'hébreu et sa carte au médaillon
