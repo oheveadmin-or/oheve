@@ -9,6 +9,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    // Pas « assets » : ces adresses ont pu être gardées un an en cache par Cloudflare
+    // et les navigateurs avec une page HTML à la place du fichier (voir public/_headers).
+    build: { assetsDir: 'static' },
     server: {
       host: true,
       port: process.env.PORT ? parseInt(process.env.PORT) : 5174,
