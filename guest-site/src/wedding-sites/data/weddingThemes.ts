@@ -11,6 +11,8 @@ export type ThemePreset = { id: ThemeStyle; label: string; description: string; 
 const FAIRE_PART_SCRIPT = "'Apple Chancery', 'Oheve Chancery', 'Palatino Linotype', Georgia, serif";
 /** « Les portes de Jérusalem » : Snell Roundhand (iPhone, Mac), Pinyon Script hébergée chez nous ailleurs */
 const FAIRE_PART_ROUNDHAND = "'Snell Roundhand', 'Oheve Anglaise', 'Pinyon Script', cursive";
+/** « Le 770 » : Didot (iPhone, Mac), Bodoni Moda ailleurs */
+const FAIRE_PART_DIDONE = "Didot, 'Bodoni 72', 'Bodoni Moda', Baskerville, Georgia, serif";
 const FAIRE_PART_SERIF = "Baskerville, 'Baskervville', 'Palatino Linotype', Georgia, serif";
 
 export const ALL_STYLE_PRESETS: ThemePreset[] = [
@@ -361,6 +363,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
       fontFamily: FAIRE_PART_SERIF,
       titleFontFamily: FAIRE_PART_ROUNDHAND,
       scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
+    id: 'faire-part-770',
+    label: 'Le 770',
+    description: 'Carte ivoire sur une enveloppe bleu nuit fleurie, médaillon doré à toucher, la journée et une boîte de tsédaka où vos invités découvrent une bonne action (Bar Mitsva)',
+    theme: {
+      style: 'faire-part-770',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fbf4e8',
+      textColor: '#243248',
+      primaryColor: '#11243f',
+      secondaryColor: '#8a7042',
+      mutedTextColor: '#4a5670',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SERIF,
+      scriptFontFamily: FAIRE_PART_DIDONE,
       titleSize: 'large',
       nameSize: 'medium',
       cardStyle: 'shadow',
@@ -1004,6 +1028,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-orchidee',
   'faire-part-libellule',
   'faire-part-harpe',
+  'faire-part-770',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS
@@ -1037,6 +1062,7 @@ export const FONT_OPTIONS: { value: string; label: string; group: string }[] = [
   { value: "'Tangerine', cursive", label: 'Tangerine', group: 'Script / Calligraphie' },
   { value: FAIRE_PART_SCRIPT, label: 'Chancery (faire-part)', group: 'Script / Calligraphie' },
   { value: FAIRE_PART_ROUNDHAND, label: 'Anglaise (faire-part)', group: 'Script / Calligraphie' },
+  { value: FAIRE_PART_DIDONE, label: 'Didot (faire-part)', group: 'Serif (titres)' },
   // ── Sans-serif (texte) ──────────────────────────────────────────
   { value: "'Montserrat', system-ui, sans-serif", label: 'Montserrat', group: 'Sans-serif (texte)' },
   { value: "'Inter', system-ui, sans-serif", label: 'Inter', group: 'Sans-serif (texte)' },

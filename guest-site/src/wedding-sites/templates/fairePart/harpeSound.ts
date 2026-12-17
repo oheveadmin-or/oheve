@@ -40,16 +40,53 @@ export function pluckSound(k: number): void {
   }
 }
 
-/** Mélodie d'accueil, jouée seulement si la famille n'a pas choisi de musique */
-const ARPEGGIO = [
-  [60, 67, 72, 76, 79, 84],
-  [57, 64, 72, 76, 81, 79],
-  [53, 60, 69, 72, 77, 76],
-  [55, 62, 71, 74, 79, 77],
-];
+/** Mélodie d'accueil (arpèges + temps entre deux notes, en ms), jouée seulement si la famille n'a pas choisi de musique */
+export type Tune = { chords: number[][]; beat: number };
+const HARPE_TUNE: Tune = {
+  chords: [
+    [60, 67, 72, 76, 79, 84],
+    [57, 64, 72, 76, 81, 79],
+    [53, 60, 69, 72, 77, 76],
+    [55, 62, 71, 74, 79, 77],
+  ],
+  beat: 306,
+};
+/** Mélodie du « 770 » */
+export const TUNE_770: Tune = {
+  chords: [
+    [50, 57, 65, 69, 70, 69, 64, 62],
+    [46, 53, 62, 65, 70, 69, 65, 62],
+    [43, 50, 58, 62, 65, 62, 60, 58],
+    [45, 52, 61, 64, 69, 70, 69, 64],
+  ],
+  beat: 385,
+};
+
+/** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
+let playing: AudioNode | null = null;
+
+function tone(audio: AudioContext, out: AudioNode, n: number, duration: number, g: number, delay = 0) {
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const t = audio.currentTime + delay + 0.015;
+  osc.frequency.value = hz(n);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(g, t + 0.039);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  osc.connect(gain);
+  gain.connect(out);
+  osc.start(t);
+  osc.stop(t + duration + 0.01);
+}
+
+/** Petit tintement (note, durée, volume, retard), par-dessus la mélodie */
+export function chime(...notes: [number, number, number, number?][]): void {
+  if (!ctx || !playing) return;
+  for (const [n, duration, g, delay] of notes) tone(ctx, playing, n, duration, g, delay);
+}
 
 /** Lance la mélodie d'accueil ; renvoie la fonction qui l'arrête */
-export function playLullaby(): () => void {
+export function playLullaby({ chords, beat }: Tune = HARPE_TUNE): () => void {
   const audio = wakeAudio();
   if (!audio) return () => undefined;
   const bus = audio.createGain();
@@ -58,34 +95,25 @@ export function playLullaby(): () => void {
   bus.gain.setTargetAtTime(0.71, audio.currentTime, 0.11);
   let step = 0;
   let timer = 0;
-  const note = (n: number, duration: number, g: number, delay = 0) => {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    const t = audio.currentTime + delay + 0.015;
-    osc.frequency.value = hz(n);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(g, t + 0.039);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    osc.connect(gain);
-    gain.connect(bus);
-    osc.start(t);
-    osc.stop(t + duration + 0.01);
-  };
+  playing = bus;
+  const size = chords[0].length;
+  const note = (n: number, duration: number, g: number, delay = 0) => tone(audio, bus, n, duration, g, delay);
   const tick = () => {
-    const s = step % 6;
-    const chord = ARPEGGIO[Math.floor(step / 6) % 4];
+    const s = step % size;
+    const chord = chords[Math.floor(step / size) % 4];
     note(chord[s], s === 0 ? 3.5 : 2, s === 0 ? 0.12 : 0.07);
     if (s === 0 || s === 3) {
-      const k = chord[(step + 4) % 6] + (step % 48 >= 24 ? 0 : 12);
+      const k = chord[(step + 4) % size] + (step % (size * 8) >= size * 4 ? 0 : 12);
       note(k, 2.1, 0.035, 0.08);
       note(k + 12, 1, 0.005, 0.12);
     }
     step += 1;
-    timer = window.setTimeout(tick, 306);
+    timer = window.setTimeout(tick, beat);
   };
   tick();
   return () => {
     window.clearTimeout(timer);
+    if (playing === bus) playing = null;
     bus.gain.cancelScheduledValues(audio.currentTime);
     bus.gain.setTargetAtTime(0.0001, audio.currentTime, 0.11);
     window.setTimeout(() => bus.disconnect(), 900);

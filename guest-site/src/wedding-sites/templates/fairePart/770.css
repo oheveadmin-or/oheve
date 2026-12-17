@@ -1,0 +1,153 @@
+/* « Le 770 » — Bar Mitsva. Posé sur harpe.css (base commune) ; valeurs reprises de la
+   maquette, en cqw : la carte garde ses proportions du téléphone à l'ordinateur. */
+.hp-root.ss-root {
+  --ink: #243248;
+  --dark: #11243f;
+  --paper: #fbf4e8;
+  --cream: #fffaf0;
+  --tint: #e2d9c8;
+  --script: var(--display);
+  --title: var(--plain);
+  --hand: 'Snell Roundhand', 'Oheve Anglaise', 'Pinyon Script', cursive;
+  --silk: linear-gradient(133deg, #ac9983, #f1e9dd 38%, #eadfcf 54%, #b4a694 84%, #fdf8eb);
+  --folds: repeating-linear-gradient(45deg, #d9d3c846 7%, #fffff91c 15%, #352f2621 18%, #fffff950 21%);
+  --coton: linear-gradient(90deg, #e2d9cc, #fff9ec 25%, #f3ecdf 50%, #eee5d8 75%, #fcf7ef);
+}
+:where(.ss-root) img { max-width: none; user-select: none; }
+
+/* ── La carte et l'enveloppe ────────────────────────────────────────────── */
+.ss-open img { pointer-events: none; }
+.ss-flowers { position: absolute; left: -40%; top: -6.25%; width: 160%; height: 116.667%; }
+.ss-unfold { position: absolute; inset: 0; pointer-events: none; transform: rotate(-1.6deg); transform-origin: 56% 50%; }
+:where(.ss-unfold > span:not(.ss-card), .ss-unfold > div) { position: absolute; left: 57%; display: block; transform: translateX(-50%); white-space: nowrap; }
+.ss-card { position: absolute; left: 20.6%; top: 18.02%; width: 72.8%; height: 60.1%; border-radius: 1px; background: var(--coton); border: 1px solid #eee4d8; filter: drop-shadow(2px 3px 1.5px #34130e3b) drop-shadow(6px 12px 10px #36170f33); }
+.ss-house { position: absolute; left: 27.18%; top: 58.14%; width: 60.04%; height: auto; }
+.ss-unfold > .ss-mark { top: 26.56%; width: 20.6cqw; height: 0; }
+.ss-crest { position: absolute; left: 0; top: 50%; width: 100%; height: auto; aspect-ratio: 1; transform: translateY(-50%); }
+.ss-logo { position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.ss-initial { font-family: var(--display); }
+.ss-mark > .ss-initial { position: absolute; left: 0; width: 100%; top: -3.78cqw; font-size: 5cqw; line-height: 1.28; }
+.ss-open .ss-pre { top: 33%; font-size: 2.9cqw; letter-spacing: .24em; }
+.ss-unfold > .ss-cover-name { top: 37.95%; width: 60cqw; height: 10cqw; display: flex; }
+.ss-cover-name, .ss-name { font-family: var(--script); }
+.ss-cover-name > .hp-ink { font-size: calc(9.92cqw * var(--name-k)); line-height: .92; }
+.ss-open .ss-he { top: 44.4%; letter-spacing: .13em; line-height: 1.28; }
+.ss-unfold > .ss-date { top: 49.7%; display: flex; align-items: center; gap: 4.1cqw; font-size: 4.15cqw; }
+.ss-date > span { padding: 0 3.65cqw; border: solid #87765077; border-width: 0 1px; font: 6.7cqw/1 var(--display); }
+.ss-date small { display: block; font: 3.1cqw/1.3 var(--plain); letter-spacing: .09em; text-transform: uppercase; }
+.ss-open .ss-town { top: 56.8%; letter-spacing: .24em; }
+.ss-medal { position: absolute; inset: 0; pointer-events: none; transform-origin: 18.6% 58.1%; animation: ss-gleam 3s alternate ease-in-out infinite; }
+.ss-seal { position: absolute; left: 7.29%; top: 52.23%; width: 22.62%; height: auto; transform: rotate(-9deg); }
+/* Éclat : deux médaillons déjà dessinés (ombre proche / éclairé) se relaient en opacité,
+   pour ne pas recalculer ombre et lumière à chaque image */
+.ss-medal > span { position: absolute; inset: 0; }
+/* brightness(1) : sans effet après l'ombre, Safari ne dessine pas l'ombre d'un élément animé */
+.ss-shade { filter: drop-shadow(3px 4px 3px #0009) brightness(1); animation: ss-dim 3s alternate ease-in-out infinite; }
+.ss-lit { opacity: 0; filter: drop-shadow(4px 5px 5px #0006) brightness(1.24); animation: ss-light 3s alternate ease-in-out infinite; }
+@keyframes ss-gleam { to { transform: scale(1.035) rotate(5deg); } }
+@keyframes ss-dim { to { opacity: 0; } }
+@keyframes ss-light { to { opacity: 1; } }
+.ss-hint { position: absolute; left: 23%; top: 84%; width: 65%; padding: 2.4cqw 0; font: italic 4.25cqw/1.26 var(--plain); color: #fffbef; background: #0d1e35ed; border: 1px solid #c7b287; outline: 1px solid #0d1e35; outline-offset: 3px; pointer-events: none; }
+.hp-open > .ss-guest { left: 24%; top: 91.2%; width: 62%; height: 8cqw; font-family: var(--hand); }
+.ss-guest > .hp-ink { font-size: 6.6cqw; }
+/* Ouverture : le médaillon roule, les fleurs s'écartent, la carte grandit */
+.is-opening .ss-medal { animation: ss-roll 1.13s both; }
+.is-opening .ss-medal > span { animation: none; }
+.is-opening .ss-unfold { animation: ss-read 1.52s ease-in-out both; }
+.is-opening .ss-flowers { animation: ss-away 1.53s both; }
+.is-opening :is(.ss-hint, .ss-guest) { opacity: 0; }
+@keyframes ss-roll { 30% { transform: scale(1.41) rotate(18deg); } 100% { transform: translate(-50%, 21%) rotate(-180deg); } }
+@keyframes ss-read { 20% { transform: rotate(-1.6deg); } 78%, 100% { transform: translate(-9%, -1%) scale(1.46); } }
+@keyframes ss-away { to { transform: translateX(-33%); opacity: 0; } }
+
+/* ── Le faire-part : aux proportions de la maquette, s'allonge si le texte est long ── */
+.ss-letter { position: relative; isolation: isolate; overflow: hidden; container-type: inline-size; background: linear-gradient(35deg, #0b172b, #283857); }
+.ss-paper { position: absolute; z-index: 0; inset: 5cqw 4cqw 5.4cqw; background: var(--coton); }
+.ss-inside { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3.45cqw; min-height: 192cqw; margin: 0 12cqw; padding: 15.36cqw 0 66cqw; font-size: 4.66cqw; line-height: 1.35; text-wrap: pretty; }
+.ss-inside > * { max-width: 100%; overflow-wrap: break-word; }
+.ss-mono { position: relative; flex: none; width: 23.6cqw; height: 12.05cqw; }
+.ss-mono > .ss-crest { top: 6.64cqw; }
+.ss-mono > .ss-logo { top: 6.64cqw; }
+.ss-mono > .ss-initial { position: absolute; left: 0; top: 3.5cqw; width: 100%; font-size: 6cqw; line-height: 1; }
+.ss-inside .hp-caps { font-size: 3.05cqw; }
+.ss-inside .hp-he { font-size: 4.4cqw; }
+.ss-inside > .ss-mono + .hp-he { margin-top: 3.45cqw; }
+.ss-inside .ss-verse { font-size: 5cqw; text-wrap: balance; }
+.ss-inside > .ss-name { max-width: none; width: 70cqw; min-height: 9cqw; margin-top: 3cqw; }
+.ss-name > .hp-ink { position: relative; top: .6cqw; font-size: calc(11.85cqw * var(--name-k)); line-height: .76; }
+/* Prénom sur plusieurs lignes */
+.ss-name > .hp-ink[style*='normal'] { line-height: .98; }
+/* Sans prénom hébreu en dessous, la suite garde la même respiration */
+.ss-inside > .ss-name + :not(.hp-he) { margin-top: 2.4cqw; }
+.ss-when { margin-top: 1.6cqw; font-size: 6.2cqw; line-height: 1.2; }
+.ss-facade { position: absolute; z-index: 1; left: 11.24cqw; bottom: 12.52cqw; width: 77.52cqw; height: auto; }
+.ss-caption { position: absolute; z-index: 2; left: 0; bottom: 7.8cqw; width: 100%; font: italic 3.45cqw/1.43 var(--plain); }
+.ss-letter > .hp-film { z-index: 3; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 92%, transparent); mask-image: linear-gradient(transparent, #000 6%, #000 92%, transparent); }
+.ss-root .ss-letter .hp-down { bottom: 55.7cqw; z-index: 5; font-size: 5.5cqw; }
+.hp-root :is(#ss-party, #ss-charity, #ss-reply) { scroll-margin-top: 63px; }
+
+/* ── La journée ─────────────────────────────────────────────────────────── */
+.ss-party { position: relative; overflow: clip; padding: 17% 9% 12%; text-align: start; background: var(--paper); }
+.ss-bouquet { position: absolute; z-index: 0; top: -11.7cqw; inset-inline-end: -12%; width: 54%; height: auto; transform: rotate(46deg); filter: drop-shadow(4px 4px 6px #24140062); pointer-events: none; }
+.ss-root[dir='rtl'] .ss-bouquet { transform: scaleX(-1) rotate(46deg); }
+.ss-party > :not(.ss-bouquet) { position: relative; z-index: 1; }
+.ss-party header { padding-bottom: 12cqw; }
+.ss-party header .hp-caps { max-width: 47cqw; font-size: clamp(11px, 3.2cqw, 16px); overflow-wrap: break-word; }
+.ss-party h2 { margin: 2cqw 0; font: calc(14cqw * var(--title-k))/1.12 var(--display); white-space: nowrap; }
+.ss-party h2 i { font-family: var(--plain); }
+.ss-party h2.is-words { max-width: 47cqw; font: italic 11cqw/1.1 var(--plain); white-space: normal; }
+.ss-party article { padding: 8cqw 0 5cqw; border-top: 1px solid #1d38504d; overflow-wrap: break-word; }
+.ss-party article .hp-caps { font-size: 3.16cqw; }
+.ss-party h3 { margin: 2.8cqw 0; font: italic 7.7cqw/1.2 var(--plain); }
+.ss-text, .ss-address { font-size: clamp(17px, 4.48cqw, 22px); white-space: pre-line; }
+.ss-address { font-style: italic; }
+.ss-text + .ss-text, .ss-address + .ss-text { margin-top: 2cqw; }
+.ss-party .hp-links { justify-content: flex-start; margin: 1.5cqw 0 0 -2px; font-size: clamp(15px, 4cqw, 20px); }
+.ss-party > .hp-row { justify-content: space-between; margin-top: 22px; }
+.ss-party .hp-closing { text-align: center; }
+.ss-photo { margin: 2cqw 0 6cqw; padding: 5px; border: 1px solid #9675327d; aspect-ratio: 1.4; }
+.ss-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ── La tsédaka ─────────────────────────────────────────────────────────── */
+.ss-charity { position: relative; overflow: clip; padding: 15% 9%; color: var(--cream); background: radial-gradient(ellipse at 50% 62%, #274569, #08172b); }
+.ss-charity > .hp-caps { font-size: 3.2cqw; line-height: 1.75; color: #e3c18d; white-space: pre-line; }
+.ss-title { margin: 4.5cqw auto 3.6cqw; font-style: italic; color: #fbf6ea; }
+.ss-title > .hp-ink { font-size: calc(13.9cqw * var(--title-k)); line-height: .98; }
+.ss-story { font-size: clamp(17px, 4.62cqw, 23px); line-height: 1.44; text-wrap: balance; white-space: pre-line; overflow-wrap: break-word; }
+.ss-box { position: relative; display: grid; align-content: end; justify-items: center; width: 59.04cqw; height: 71cqw; margin: 4cqw auto 6cqw; }
+.ss-root .ss-give { position: absolute; left: 31%; top: 3%; width: 38%; touch-action: none; transform: translateY(var(--fall, 0px)); filter: drop-shadow(1px 5px 6px #090e1666); }
+.ss-give::after { content: '↓'; position: absolute; top: 97%; left: 0; width: 100%; font-size: 5cqw; line-height: 1.43; color: #e5ca93; }
+.ss-coin { display: block; width: 100%; height: auto; pointer-events: none; }
+.ss-lid { position: relative; width: 84%; height: 5.6cqw; background: linear-gradient(150deg, #bc8c55, #f9df99, #977148); transform: perspective(10cqw) rotateX(17deg); border-radius: 8% 8% 0 0; }
+.ss-lid::before { content: ''; position: absolute; left: 20%; top: 30%; width: 60%; height: 31%; border-radius: 18px; background: #3a261c; }
+.ss-kupah { position: relative; overflow: hidden; width: 88%; height: 34cqw; padding: 2cqw 0 1.5cqw; border: 3px double #b18f54; border-radius: 4%; outline: 1px solid #e6d3aa; outline-offset: -2.2cqw; color: #182a44; background: linear-gradient(115deg, #c8c0b4, #fff7e2, #d7be98); box-shadow: 0 8px 20px #0005, 0 1cqw #a78154; }
+.ss-kupah span { font: 6cqw var(--plain); }
+.ss-postmark { display: block; width: 67.06%; height: auto; margin: 0 auto; }
+.ss-box.is-filled .ss-give { animation: ss-donate .73s ease-in both; pointer-events: none; }
+.ss-box.is-filled .ss-give::after { display: none; }
+@keyframes ss-donate { 0% { transform: translateY(var(--fall, 0px)); } 30% { transform: translateY(6cqw) rotateY(55deg); } 100% { transform: translateY(41cqw) rotateY(82deg); visibility: hidden; } }
+.ss-help { font: italic 4.55cqw/1.3 var(--plain); color: #e3c18d; text-wrap: balance; }
+.ss-deed { outline: none; }
+.ss-deed p { font-size: clamp(17px, 4.62cqw, 23px); line-height: 1.44; text-wrap: balance; }
+.ss-root .ss-choice { display: block; min-height: 44px; margin: 24px auto 8px; padding: 13px 20px; border: 1px solid currentColor; font-size: 17px; line-height: 1.28; }
+.ss-root .ss-other { min-height: 44px; font-size: 16px; text-decoration: underline; text-underline-offset: 5px; }
+
+/* ── La réponse et le pied ──────────────────────────────────────────────── */
+.ss-root .hp-reply { padding: 14% 6%; background: linear-gradient(152deg, #a29585, #eee7da 42%, #c2af9c); }
+.ss-root .hp-rpaper { padding: 48px 7%; border: 0; border-radius: 0; outline: 1px solid #9675327d; outline-offset: -3cqw; }
+.ss-root .hp-reply-title { margin: 0 0 15px; font-style: italic; }
+.ss-root .hp-reply-title > .hp-ink { padding: 0; font-size: calc(14.9cqw * var(--title-k)); line-height: 1; }
+.ss-root .hp-submit { border-radius: 65px; }
+.hp-marked { margin-bottom: 21px; font-style: italic; text-align: center; overflow-wrap: anywhere; }
+.ss-root .hp-autograph { margin: 0 0 -6px; font-family: var(--hand); }
+.ss-root .hp-autograph > .hp-ink { padding: 0; font-size: 28px; }
+
+@media (hover: hover) {
+  .ss-root :is(.ss-choice, .ss-other):hover { color: #f9df99; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-medal, .ss-medal > span, .is-opening :is(.ss-medal, .ss-unfold, .ss-flowers), .ss-box.is-filled .ss-give { animation: none; }
+  .ss-box.is-filled .ss-give { visibility: hidden; }
+}
+/* L'hébreu n'a pas d'italique : penché par le navigateur, il se lit mal */
+.ss-root[dir='rtl'] :is(i, h3, .ss-hint, .ss-title, .ss-help, .ss-address, .hp-reply-title, .hp-closing, .hp-marked, .hp-footer button) { font-style: normal; }
