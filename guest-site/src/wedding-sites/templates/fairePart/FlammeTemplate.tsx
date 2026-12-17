@@ -10,7 +10,7 @@
  * Styles : harpe.css (base commune aux Bar Mitsva), puis flamme.css, en cqw.
  */
 import type { CSSProperties, ReactNode } from 'react';
-import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { SiteLanguage, WeddingTemplateProps } from '../../types';
 import { chosenLogo, CoupleLogo } from '../../components/CoupleLogo';
@@ -122,8 +122,9 @@ const Rule = ({ className = '' }: { className?: string }) => (
   </svg>
 );
 
-const Img = ({ src, w, h, className }: { src: string; w: number; h: number; className: string }) => (
-  <img className={className} src={src} width={w} height={h} alt="" draggable={false} decoding="async" />
+/** `later` : dessin du bas de page, chargé quand on s'en approche */
+const Img = ({ src, w, h, className, later = false }: { src: string; w: number; h: number; className: string; later?: boolean }) => (
+  <img className={className} loading={later ? 'lazy' : undefined} src={src} width={w} height={h} alt="" draggable={false} decoding="async" />
 );
 
 /** « Paris XVIe », « 16e » : le « e » en exposant, comme sur la maquette */
@@ -207,6 +208,21 @@ export function FlammeTemplate({ site, guestName }: WeddingTemplateProps) {
   } as CSSProperties;
   // Carte fermée : la date et la ville, dessinées sur la carte, sont dites au lecteur d'écran
   const coverFacts = [weekday && `${weekday} ${fullDate}`, d.city].filter(Boolean).join(', ');
+  // Site à peine commencé : pas de rubrique « Le jour J » vide
+  const hasDay = !!(date || d.city || list.length || d.venuePhoto || area || closing.length);
+  const next = hasDay ? 'fl-party' : 'fl-wish';
+
+  // Le cadre du faire-part est prêt avant que la carte tourne
+  useEffect(() => { new Image().src = `${ART}/cadre.svg`; }, []);
+  // Barre du navigateur (iPhone, Android) de la couleur du papier, comme la maquette
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta || root.current?.closest('.iphone-scroll')) return;
+    const before = meta.content;
+    meta.content = '#f9f4e3';
+    return () => { meta.content = before; };
+  }, [root]);
+
   const showCover = preview || phase !== 'open';
   const start = () => {
     open();
@@ -257,7 +273,7 @@ export function FlammeTemplate({ site, guestName }: WeddingTemplateProps) {
                 {logo ? <CoupleLogo svg={tintMonogram(logo, INK, PAPER)} className="fl-logo" style={{ width: `${(17 + 9 * logoScale).toFixed(1)}cqw`, aspectRatio: '1' }} /> : null}
                 <p className="hp-caps">{s.help}</p>
                 {d.verse ? <Hebrew className="hp-he fl-verse">{d.verse}</Hebrew> : null}
-                <Lettering as="h1" className="fl-name">{capsName}</Lettering>
+                <Lettering as="h1" className="fl-name" label={shownName}>{capsName}</Lettering>
                 {d.namesHe ? <p className="hp-he" lang="he" dir="rtl" translate="no">{d.namesHe}</p> : null}
                 {welcome ? <p className="hp-text">{welcome}</p> : null}
                 {mainText ? <p className="hp-text">{mainText}</p> : null}
@@ -275,17 +291,17 @@ export function FlammeTemplate({ site, guestName }: WeddingTemplateProps) {
               </div>
             </div>
             <Img src="/faire-part-770/grain.svg" w={500} h={960} className="hp-art hp-film" />
-            <Anchor className="hp-down" to="fl-party" onClick={goTo('fl-party')}><span aria-hidden="true">⌄</span><span className="hp-sr">{t.down}</span></Anchor>
+            <Anchor className="hp-down" to={next} onClick={goTo(next)}><span aria-hidden="true">⌄</span><span className="hp-sr">{t.down}</span></Anchor>
           </section>
 
           <nav className="hp-nav" aria-label={s.navLabel}>
-            <Anchor to="fl-party" onClick={goTo('fl-party')}>{t.nav[0]}</Anchor>
+            {hasDay ? <Anchor to="fl-party" onClick={goTo('fl-party')}>{t.nav[0]}</Anchor> : null}
             <Anchor to="fl-wish" onClick={goTo('fl-wish')}>{t.nav[1]}</Anchor>
             {showRsvp ? <Anchor to="fl-reply" onClick={goTo('fl-reply')}>{t.nav[2]}</Anchor> : null}
           </nav>
 
-          <section className="fl-party" id="fl-party" tabIndex={-1} aria-label={t.nav[0]}>
-            <Img src={`${ART}/branche.svg`} w={120} h={80} className="fl-bough" />
+          {hasDay ? <section className="fl-party" id="fl-party" tabIndex={-1} aria-label={t.nav[0]}>
+            <Img src={`${ART}/branche.svg`} w={120} h={80} later className="fl-bough" />
             {date || d.city ? <p className="hp-caps">{ordinals([date ? `${weekday} ${part({ day: 'numeric', month: 'long' })}` : '', d.city].filter(Boolean).join(' · '))}</p> : null}
             <h2>{allDay ? <>{t.day[0]}<br /><i>{t.day[1]}</i></> : <i>{kicker}</i>}</h2>
             {list.map((e, i) => (
@@ -314,7 +330,7 @@ export function FlammeTemplate({ site, guestName }: WeddingTemplateProps) {
               </div>
             ) : null}
             {closing.length ? <div className="hp-closing">{closing.map((x, i) => <p key={i}>{x}</p>)}</div> : null}
-          </section>
+          </section> : null}
 
           <section className="fl-wish" id="fl-wish" tabIndex={-1} aria-label={t.nav[1]}>
             <Flame className={`fl-torch${bud >= 0 ? ' is-lit' : ''}`} />
@@ -330,7 +346,7 @@ export function FlammeTemplate({ site, guestName }: WeddingTemplateProps) {
                   aria-pressed={bud === i}
                   onClick={() => { setBud(i); chime(...[62, 66, 69, 74].map((n, j): [number, number, number, number] => [n + i * 2, 1.35, 0.04, j * 0.112])); }}
                 >
-                  <Img src={`${ART}/fleur-claire.svg`} w={42} h={42} className="fl-bloom" />
+                  <Img src={`${ART}/fleur-claire.svg`} w={42} h={42} later className="fl-bloom" />
                   {label}
                 </button>
               ))}
@@ -346,7 +362,7 @@ export function FlammeTemplate({ site, guestName }: WeddingTemplateProps) {
             <section className="hp-reply" id="fl-reply" tabIndex={-1} aria-label={t.nav[2]}>
               <div className="hp-rpaper" id="fp-rsvp">
                 <div className="fl-emblem" aria-hidden="true">
-                  {logo ? <CoupleLogo svg={tintMonogram(logo, INK, PAPER)} className="fl-emblem-logo" style={{ width: '78%', aspectRatio: '1' }} /> : <Img src={`${ART}/fleur.svg`} w={42} h={42} className="" />}
+                  {logo ? <CoupleLogo svg={tintMonogram(logo, INK, PAPER)} className="fl-emblem-logo" style={{ width: '78%', aspectRatio: '1' }} /> : <Img src={`${ART}/fleur.svg`} w={42} h={42} later className="" />}
                 </div>
                 <Lettering className="hp-reply-title">{site.rsvpForm?.title?.trim() || t.reply}</Lettering>
                 <p className="hp-by">{site.rsvpForm?.introText?.trim() || s.replyBy}</p>
@@ -358,6 +374,7 @@ export function FlammeTemplate({ site, guestName }: WeddingTemplateProps) {
                   event={event}
                   pledge={pledge < 0 ? '' : t.blessings[pledge][1]}
                   pledgeLabel={pledge < 0 ? '' : `${t.blessing} · ${t.blessings[pledge][0]}`}
+                  onUnpledge={() => setPledge(-1)}
                 />
               </div>
             </section>
