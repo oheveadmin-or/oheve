@@ -229,6 +229,8 @@ div:has(> .hp-root.is-open) + footer > * { color: inherit !important; }
 
 /* Aperçu du builder : les cartons, puis le faire-part */
 .hp-root.is-preview .hp-wall { display: none; }
+/* L'aperçu bloque les clics : la harpe y reste jouable, pour que la famille l'essaie */
+.hp-root.is-preview :is(.hp-strings, .hp-player) { pointer-events: auto; }
 .hp-root.is-preview .hp-outer { position: relative; inset: auto; z-index: 1; height: var(--ia-vh, 852px); }
 .hp-root.is-preview .hp-sound { position: absolute; }
 .iphone-scroll .hp-main { max-width: none; box-shadow: none; }
