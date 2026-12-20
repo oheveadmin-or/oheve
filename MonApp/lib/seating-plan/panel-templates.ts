@@ -99,7 +99,7 @@ const COL_GAP = 28;
 
 type Fit = { cols: number; rows: number; fs: number; pad: number; overflow: boolean };
 
-function fitGuests(n: number, budgetH: number, budgetW: number, maxChars: number): Fit {
+function fitGuests(n: number, budgetH: number, budgetW: number, maxChars: number, charW: number): Fit {
   const caps = [0, 27, 21, 16];
   let best: Fit | undefined;
   for (let cols = 1; cols <= 3; cols++) {
@@ -108,11 +108,11 @@ function fitGuests(n: number, budgetH: number, budgetW: number, maxChars: number
     const rows = Math.ceil(n / cols);
     const colW = (budgetW - (cols - 1) * COL_GAP) / cols;
     const byH = budgetH / (rows * ROW_K);
-    const byW = (colW - 12) / (Math.max(8, maxChars) * 0.47);
+    const byW = (colW - 12) / (Math.max(8, maxChars) * charW);
     const fs = Math.floor(Math.max(MIN_FS, Math.min(caps[cols], byH, byW)));
     const overflow = rows * fs * ROW_K > budgetH + 1;
     const fit: Fit = { cols, rows, fs, pad: Math.max(3, Math.round(fs * 0.25)), overflow };
-    if (!best || (best.overflow && !overflow) || (!overflow && fs > best.fs + 2)) best = fit;
+    if (!best || (best.overflow && !overflow) || (!overflow && fs > best.fs + (best.fs < 14 ? 0 : 2))) best = fit;
   }
   return best!;
 }
@@ -126,14 +126,22 @@ function splitEven<T>(items: T[], capacity: number): T[][] {
   return out;
 }
 
-function guestGrid(guests: PanelGuest[], budgetH: number, budgetW: number): string {
+function guestGrid(guests: PanelGuest[], budgetH: number, budgetW: number, charW = 0.47): string {
   if (!guests.length) return `<div class="pn-empty">Aucun invité assigné</div>`;
   const maxChars = Math.max(...guests.map(g => g.name.length + (g.count > 1 ? 3 : 0)));
-  const { cols, rows, fs, pad } = fitGuests(guests.length, budgetH, budgetW, maxChars);
+  const { cols, rows, fs, pad } = fitGuests(guests.length, budgetH, budgetW, maxChars, charW);
+  const colW = (budgetW - (cols - 1) * COL_GAP) / cols - 12;
   const cells = guests.map((g, i) => {
     const lastRow = i % rows === rows - 1 || i === guests.length - 1;
     const cnt = g.count > 1 ? `<span class="pn-cnt" style="font-size:${Math.round(fs * 0.5)}px;">+${g.count - 1}</span>` : '';
-    return `<div class="pn-cell${lastRow ? '' : ' b'}" style="font-size:${fs}px;padding-top:${pad}px;padding-bottom:${pad}px;">${esc(g.name)}${cnt}</div>`;
+    // Un nom très long est réduit, seul ; s'il devient illisible, il passe sur
+    // deux lignes dans la même hauteur. Jamais coupé par « … ».
+    const len = (g.name.length + (g.count > 1 ? 2 : 0)) * charW * 1.15;
+    const one = Math.min(fs, Math.floor((colW / len) * 10) / 10);
+    const two = one < 8;
+    const own = two ? Math.max(6, Math.min(8.5, Math.floor((colW / (len * 0.62)) * 10) / 10)) : one;
+    const gap = two ? Math.max(0, pad + (fs * 1.3 - own * 2.1) / 2) : pad + (fs - own) * 0.65;
+    return `<div class="pn-cell${lastRow ? '' : ' b'}" style="font-size:${own}px;padding-top:${gap}px;padding-bottom:${gap}px;${two ? 'white-space:normal;line-height:1.05;overflow-wrap:anywhere;' : ''}">${esc(g.name)}${cnt}</div>`;
   }).join('');
   return `<div class="pn-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},auto);grid-auto-flow:column;">${cells}</div>`;
 }
@@ -146,6 +154,8 @@ export type Palette = {
 };
 
 export type ShellOpts = {
+  /** Largeur moyenne d'une lettre (em) de la police du texte. Défaut 0.47 (Cormorant). */
+  charW?: number;
   a: RenderArgs;
   p: Palette;
   bg: string;                         // fond CSS de la page
@@ -177,16 +187,19 @@ export function renderPanel(o: ShellOpts): string {
   const [it, ir, ib, il] = o.inset;
   const n = a.guests.length;
   const heroK = n > 14 ? 0.66 : n > 9 ? 0.78 : n > 5 ? 0.9 : 1;
-  const heroSize = Math.round(o.heroBase * heroK);
+  let heroSize = Math.round(o.heroBase * heroK);
   const crestH = o.crestH ?? 0;
   const tname = a.tableName.trim();
   const hasName = tname !== '' && tname !== String(a.tableNum);
 
   const coupleH = a.coupleName ? (o.couple === 'script' ? 66 : 54) : 14;
-  const heroH = o.heroH ? o.heroH(heroSize) : heroSize;
-  const headerH = crestH + coupleH + 30 + heroH + (hasName ? 34 : 0) + 32;
   const footerH = 62 + (o.extraFooter ? 24 : 0);
-  const budgetH = Math.max(120, PAGE_H - it - ib - headerH - footerH - 24);
+  const room = () => PAGE_H - it - ib - footerH - 24
+    - (crestH + coupleH + 30 + (o.heroH ? o.heroH(heroSize) : heroSize) + (hasName ? 34 : 0) + 32);
+  // Décor qui laisse peu de hauteur : le numéro cède la place aux invités,
+  // sinon la liste passait par-dessus le nom de la table.
+  while (room() < Math.min(180, Math.max(1, n) * 22) && heroSize > 56) heroSize -= 4;
+  const budgetH = Math.max(60, room());
   const budgetW = PAGE_W - il - ir;
   const capacity = Math.max(6, 3 * Math.floor(budgetH / (MIN_FS * ROW_K)));
   const chunks = splitEven(a.guests, capacity);
@@ -208,7 +221,7 @@ export function renderPanel(o: ShellOpts): string {
         : `<div style="height:14px;"></div>`}
       <div class="pn-label"><i></i>Table<i></i></div>
       ${o.hero(heroSize)}
-      ${hasName ? `<div class="pn-name">${esc(tname)}</div>` : ''}
+      ${hasName ? `<div class="pn-name" style="font-size:${Math.max(10, Math.min(22, Math.floor(budgetW / (tname.length * Math.max(0.5, o.charW ?? 0) + 0.5))))}px;">${esc(tname)}</div>` : ''}
       ${suite}
       <div class="pn-rule">${o.rule}</div>`;
 
@@ -221,7 +234,7 @@ export function renderPanel(o: ShellOpts): string {
       ${decor ? `<div class="pn-decor">${decor}</div>` : ''}
       <div class="pn-body" style="top:${it}px;right:${ir}px;bottom:${ib}px;left:${il}px;">
         <div class="pn-head">${header}</div>
-        <div class="pn-list">${guestGrid(chunk, budgetH, budgetW)}</div>
+        <div class="pn-list">${guestGrid(chunk, budgetH, budgetW, o.charW)}</div>
         <div class="pn-foot">${footer}</div>
       </div>
       ${overlay ? `<div class="pn-over">${overlay}</div>` : ''}

@@ -599,7 +599,7 @@ function panneauxPages(data: SeatingPlanData, _style: PdfCardStyle = 'elegant', 
       seats: t.seats,
       coupleName: wedding.coupleName || '',
       weddingTitle: wedding.weddingTitle || wedding.coupleName || '',
-      ...(wedding.eventLabel ? { eyebrow: `${wedding.eventLabel} de` } : {}),
+      ...(wedding.eventLabel ? { eyebrow: wedding.eventLabel } : {}),
     };
     return SITE ? renderSitePanel(args, SITE) : renderPanelPage(templateId, args);
   }).join('');
