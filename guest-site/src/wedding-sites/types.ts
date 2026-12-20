@@ -85,7 +85,9 @@ export type ThemeStyle =
   /** Faire-part « Le Papillon » (Bat Mitsva seulement) : enveloppe bordeaux, papillon qui s'envole, lettre festonnée */
   | 'faire-part-papillon'
   /** Faire-part « Le Billet de Match » (Coupe de cheveux) : billet de basket au talon à détacher */
-  | 'faire-part-basket';
+  | 'faire-part-basket'
+  /** Faire-part « Le Taxi Jaune » (Coupe de cheveux) : taxi à toucher devant le 770, carte « par avion » */
+  | 'faire-part-taxi';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

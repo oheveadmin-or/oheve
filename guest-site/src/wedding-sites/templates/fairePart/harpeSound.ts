@@ -96,6 +96,16 @@ export const TUNE_BASKET: Tune = {
   ],
   beat: 313,
 };
+/** Mélodie du « Taxi Jaune » (Coupe de cheveux) */
+export const TUNE_TAXI: Tune = {
+  chords: [
+    [60, 67, 72, 74, 75, 74, 72, 67],
+    [56, 63, 68, 72, 74, 75, 74, 72],
+    [53, 60, 65, 68, 70, 72, 75, 72],
+    [55, 62, 67, 71, 74, 80, 74, 71],
+  ],
+  beat: 331,
+};
 
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;

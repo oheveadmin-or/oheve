@@ -23,6 +23,7 @@ import { HarpeTemplate } from '@guest/wedding-sites/templates/fairePart/HarpeTem
 import { SeptCentSoixanteDixTemplate } from '@guest/wedding-sites/templates/fairePart/SeptCentSoixanteDixTemplate';
 import { SoleilTemplate } from '@guest/wedding-sites/templates/fairePart/SoleilTemplate';
 import { BasketTemplate } from '@guest/wedding-sites/templates/fairePart/BasketTemplate';
+import { TaxiTemplate } from '@guest/wedding-sites/templates/fairePart/TaxiTemplate';
 import { FlammeTemplate } from '@guest/wedding-sites/templates/fairePart/FlammeTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
 
@@ -74,6 +75,8 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-soleil') return SoleilTemplate;
   // Le Billet de Match (Coupe de cheveux) : gère lui-même l'hébreu et son talon à détacher
   if (theme?.style === 'faire-part-basket') return BasketTemplate;
+  // Le Taxi Jaune (Coupe de cheveux) : gère lui-même l'hébreu et le départ du taxi
+  if (theme?.style === 'faire-part-taxi') return TaxiTemplate;
   // Les portes de Jérusalem : gère lui-même l'hébreu et sa porte
   if (theme?.style === 'faire-part-jerusalem') return JerusalemTemplate;
   // Le Grand Escalier : gère lui-même l'hébreu et son enveloppe

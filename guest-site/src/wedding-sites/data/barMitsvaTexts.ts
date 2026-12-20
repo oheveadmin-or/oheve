@@ -1,5 +1,5 @@
 /**
- * Phrases propres aux faire-part de Bar Mitsva (et de Coupe de cheveux : « Le Soleil », « Le Billet de Match ») où l'enfant parle à la première
+ * Phrases propres aux faire-part de Bar Mitsva (et de Coupe de cheveux : « Le Soleil », « Le Billet de Match », « Le Taxi Jaune ») où l'enfant parle à la première
  * personne (« La Harpe de David », « Le 770 », « La Flamme »). Le builder les met dans les cases
  * de l'étape « Textes » quand on choisit le modèle : ce qui est écrit dans les
  * cases est exactement ce que voient les invités.
@@ -15,6 +15,7 @@ export const STYLE_SOLEIL = 'faire-part-soleil';
 /** Bat Mitsva : même principe, la jeune fille parle à la première personne */
 export const STYLE_PAPILLON = 'faire-part-papillon';
 export const STYLE_BASKET = 'faire-part-basket';
+export const STYLE_TAXI = 'faire-part-taxi';
 
 export const HARPE_WELCOME = 'Treize ans, treize cordes, et une mélodie à écrire avec vous.';
 export const THANKS_770 = 'et moi avons la joie de vous inviter à célébrer ma Bar Mitsva.';
@@ -111,6 +112,18 @@ const MODELS: Record<string, BarMitsvaModel> = {
     logoHelp: 'Facultatif. Le logo choisi (ou importé) s’affiche en haut de la carte, au-dessus du prénom.',
     openingHelp: "L'invité reçoit un billet de match au prénom de votre fils, avec la date, la ville et l'heure. Il tire le talon vers le bas (ou le touche) : le talon se détache, le billet s'envole et découvre l'invitation.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous le billet.",
+  },
+  [STYLE_TAXI]: {
+    welcome: '',
+    thanks: 'Papa et Maman vous invitent\nà ma première coupe de cheveux.\nAprès, on partage mon gâteau\u00a0!',
+    thanksHe: 'אבא ואמא מזמינים אתכם\nלתספורת הראשונה שלי.\nואחר כך נתחלק בעוגה שלי!',
+    invitation: '',
+    invitationHe: '',
+    withParents: 'Avec mes parents,',
+    thanksHint: 'Sous le prénom',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) s’affiche en haut de la carte, au-dessus du prénom.',
+    openingHelp: "L'invité arrive devant le 770 de Brooklyn, au prénom de votre fils et à la date. Il touche le taxi jaune (ou le fait glisser vers la droite) : le taxi démarre, on s'approche de l'immeuble et la carte « par avion » apparaît.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez le taxi jaune ».",
   },
 };
 
