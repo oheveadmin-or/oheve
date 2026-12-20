@@ -96,8 +96,9 @@ const WORDS: Record<SiteLanguage, Words> = {
   },
 };
 
-const Img = ({ src, w = 500, h = 960, className, later = false }: { src: string; w?: number; h?: number; className: string; later?: boolean }) => (
-  <img className={className} loading={later ? 'lazy' : undefined} src={`${ART}/${src}.svg`} width={w} height={h} alt="" draggable={false} decoding="async" />
+// `first` : dessin de la couverture, à charger avant le reste (premier écran)
+const Img = ({ src, w = 500, h = 960, className, first = false }: { src: string; w?: number; h?: number; className: string; first?: boolean }) => (
+  <img className={className} {...(first ? { fetchpriority: 'high' } : {})} src={`${ART}/${src}.svg`} width={w} height={h} alt="" draggable={false} decoding="async" />
 );
 
 /** Une branche des ciseaux, avec son anneau */
@@ -177,11 +178,34 @@ export function SoleilTemplate({ site, guestName }: WeddingTemplateProps) {
     return () => { meta.content = before; };
   }, [root]);
 
+  // ── Le « retour » du téléphone referme d'abord la réponse, puis le faire-part ──
+  // Chaque étape ajoute une entrée à l'historique (fpStep 1 = faire-part ouvert,
+  // 2 = réponse ouverte) au lieu de quitter le site. Pas dans l'aperçu du builder.
+  const stepOf = () => (window.history.state as { fpStep?: number } | null)?.fpStep ?? 0;
+  const pushStep = (n: number) => {
+    if (root.current?.closest('.iphone-scroll') || stepOf() >= n) return;
+    window.history.pushState({ ...((window.history.state as object | null) ?? {}), fpStep: n }, '');
+  };
+  const latest = useRef({ phase, close });
+  latest.current = { phase, close };
+  useEffect(() => {
+    const onBack = () => {
+      const n = stepOf();
+      if (n < 2 && dialog.current?.open) dialog.current.close();
+      if (n < 1 && latest.current.phase === 'open') latest.current.close();
+    };
+    window.addEventListener('popstate', onBack);
+    return () => window.removeEventListener('popstate', onBack);
+  }, []);
+  // La flèche ← passe par l'historique quand le faire-part y a son entrée
+  const leave = () => { if (stepOf() >= 1) window.history.back(); else close(); };
+
   // ── Faire lever le soleil : un glissé vers le haut, ou un simple toucher ────
   const from = useRef<number | null>(null);
   const pulled = useRef(0);
   const start = () => {
     open();
+    if (phase === 'closed' && !preview) pushStep(1);
     if (phase === 'closed' && !preview) chime(...[0, 4, 7, 12].map((n, j): [number, number, number, number] => [72 + n, 1.8, 0.044, j * 0.13]));
   };
   const down = (e: PointerEvent<HTMLButtonElement>) => {
@@ -213,7 +237,10 @@ export function SoleilTemplate({ site, guestName }: WeddingTemplateProps) {
   const ask = () => {
     setAsked(true);
     dialog.current?.showModal();
+    pushStep(2);
   };
+  // Refermée par ×, Échap ou un toucher à côté : on retire aussi son entrée de l'historique
+  const dialogClosed = () => { if (stepOf() === 2) window.history.back(); };
   const outside = (e: { target: EventTarget; clientX: number; clientY: number }) => {
     const box = dialog.current;
     if (!box || e.target !== box) return;
@@ -254,10 +281,10 @@ export function SoleilTemplate({ site, guestName }: WeddingTemplateProps) {
             onPointerUp={up}
             onPointerCancel={cancel}
           >
-            <Img src="ciel" className="hp-art" />
-            <span className="sl-sun"><Img src="soleil" className="hp-art" /></span>
-            <Img src="collines" className="hp-art sl-hills" />
-            <Img src="fleurs" className="hp-art sl-field" />
+            <Img src="ciel" first className="hp-art" />
+            <span className="sl-sun"><Img src="soleil" first className="hp-art" /></span>
+            <Img src="collines" first className="hp-art sl-hills" />
+            <Img src="fleurs" first className="hp-art sl-field" />
             <span className="hp-he sl-bsd" lang="he" dir="rtl">בס״ד</span>
             <span className="sl-pre" style={oneLine(t.cover, 3.46, 84, 0.98)}>{t.cover}</span>
             {name ? <Lettering as="p" fixed className="sl-cover-name">{name}</Lettering> : null}
@@ -356,13 +383,13 @@ export function SoleilTemplate({ site, guestName }: WeddingTemplateProps) {
       ) : null}
 
       {phase === 'open' && !preview ? (
-        <button type="button" className="sl-close" aria-label={t.back} title={t.back} onClick={close}>
+        <button type="button" className="sl-close" aria-label={t.back} title={t.back} onClick={leave}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
         </button>
       ) : null}
 
       {showRsvp && !preview ? (
-        <dialog ref={dialog} className="sl-sheet" id="fp-rsvp" aria-labelledby="sl-title" onClick={outside}>
+        <dialog ref={dialog} className="sl-sheet" id="fp-rsvp" aria-labelledby="sl-title" onClick={outside} onClose={dialogClosed}>
           <button type="button" className="sl-leave" aria-label={t.leave} onClick={() => dialog.current?.close()}>×</button>
           {asked ? reply : null}
         </dialog>

@@ -692,7 +692,7 @@ export function Lullaby({ t, tune }: { t: HarpeStrings; tune?: Tune }) {
     };
   }, [on, tune]);
   return (
-    <button type="button" data-music-toggle aria-pressed={on} aria-label={on ? t.pauseMusic : t.listenMusic} onClick={() => { wakeAudio(); setOn((v) => !v); }}>
+    <button type="button" data-music-toggle aria-pressed={on} aria-label={t.listenMusic} onClick={() => { wakeAudio(); setOn((v) => !v); }}>
       <NoteIcon />
     </button>
   );

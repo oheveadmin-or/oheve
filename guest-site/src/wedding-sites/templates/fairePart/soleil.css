@@ -27,7 +27,7 @@
 }
 
 /* ── La couverture ──────────────────────────────────────────────────────── */
-.hp-root .sl-open { width: min(100cqw, 52.07cqh, 590px); overflow: hidden; touch-action: none; perspective: none; background: linear-gradient(#83cfc6 20%, #ef8768 72%); box-shadow: 0 6px 70px #00342c2b; outline-offset: -5px; }
+.hp-root .sl-open { width: min(100cqw, 52.07cqh, 590px); overflow: hidden; touch-action: pinch-zoom; perspective: none; background: linear-gradient(#83cfc6 20%, #ef8768 72%); box-shadow: 0 6px 70px #00342c2b; outline-offset: -5px; }
 .sl-open > :is(span, div) { position: absolute; display: block; pointer-events: none; }
 .sl-sun { inset: 0; transform: translateY(calc(-1 * var(--pull))); filter: drop-shadow(0 0 12px #fffba19c); }
 .sl-sun > img { transform-origin: 50% 53.125%; animation: sl-lighten 2.8s infinite alternate ease-in-out; }
@@ -96,6 +96,8 @@
 .sl-root .sl-agenda { display: grid; place-items: center; width: max(44px, 11.4cqw); height: max(44px, 11.4cqw); border: 1px solid currentColor; border-radius: 50%; color: var(--dark); }
 .sl-agenda svg { width: 48%; }
 .sl-root :is(button, a):active { filter: brightness(.91); }
+/* Contour clavier : crème sur papier crème ne se voyait pas */
+.sl-root .sl-answer:focus-visible { outline-color: var(--ink); }
 
 /* ── La suite, dans la prairie ──────────────────────────────────────────── */
 .sl-more { position: relative; z-index: 2; padding: 82cqw 9% max(64px, env(safe-area-inset-bottom)); color: var(--cream); }
