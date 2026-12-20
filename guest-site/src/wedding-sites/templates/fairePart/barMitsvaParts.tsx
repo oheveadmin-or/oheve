@@ -4,7 +4,7 @@
  * textes des trois langues, réponse enregistrée par Oheve, agenda, horaires et lieux,
  * musique, ouverture et réglages du builder. Styles : harpe.css.
  */
-import type { CSSProperties, FormEvent, ReactNode } from 'react';
+import type { CSSProperties, FormEvent, ReactNode, RefObject } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { createDefaultRSVPForm, type RSVPAnswer, type RSVPForm } from '@guest/rsvp/types';
@@ -64,6 +64,7 @@ const FR = {
   both: (a: string, b: string) => `${a} et ${b.replace(/^L(?=(?:a|e|es) |['’])/, 'l')}`,
   only: (a: string) => `${a} uniquement`,
   pick: 'Choisissez au moins un moment.',
+  choose: 'Dites-nous si vous serez là.',
   pax: 'Nombre de personnes, vous compris',
   less: 'Retirer une personne',
   more: 'Ajouter une personne',
@@ -130,6 +131,7 @@ export const STR: Record<SiteLanguage, HarpeStrings> = {
     both: (a, b) => `${a} וגם ${b}`,
     only: (a) => `${a} בלבד`,
     pick: 'בחרו לפחות אירוע אחד.',
+    choose: 'ספרו לנו אם תגיעו.',
     pax: 'מספר המשתתפים, כולל אתכם',
     less: 'פחות משתתף',
     more: 'עוד משתתף',
@@ -192,6 +194,7 @@ export const STR: Record<SiteLanguage, HarpeStrings> = {
     both: (a, b) => `${a} and ${b}`,
     only: (a) => `${a} only`,
     pick: 'Choose at least one event.',
+    choose: 'Let us know if you can come.',
     pax: 'Number of guests, including you',
     less: 'Remove a guest',
     more: 'Add a guest',
@@ -258,8 +261,8 @@ export const goTo = (id: string) => () => {
  * puis se réduit encore (`fixed` : sans jamais dépasser la hauteur de sa boîte).
  * `label` : le nom tel qu'on le dit, quand il est écrit en capitales.
  */
-export function Lettering({ as: Tag = 'h2', className, fixed = false, label, children }: { as?: 'h1' | 'h2' | 'p'; className: string; fixed?: boolean; label?: string; children: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+export function Lettering({ as: Tag = 'h2', className, fixed = false, label, children }: { as?: 'h1' | 'h2' | 'p' | 'span'; className: string; fixed?: boolean; label?: string; children: string }) {
+  const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const box = ref.current;
     const el = box?.firstElementChild as HTMLElement | null;
@@ -302,7 +305,11 @@ export function Lettering({ as: Tag = 'h2', className, fixed = false, label, chi
       ro.disconnect();
     };
   });
-  return <div ref={ref} className={`hp-lettering ${className}`} translate="no"><Tag className="hp-ink" aria-label={label}>{children}</Tag></div>;
+  const inside = <Tag className="hp-ink" aria-label={label}>{children}</Tag>;
+  // Dans un bouton, seules des balises <span> sont permises
+  return Tag === 'span'
+    ? <span ref={ref} className={`hp-lettering ${className}`} translate="no">{inside}</span>
+    : <div ref={ref as RefObject<HTMLDivElement>} className={`hp-lettering ${className}`} translate="no">{inside}</div>;
 }
 
 /* ── Petits textes ───────────────────────────────────────────────────────── */
@@ -392,7 +399,7 @@ export function moments(d: FairePartData, site: WeddingSite): Moment[] {
 
 /** `pledge` : phrase ajoutée par le modèle à la réponse (« Une bonne action · … » du 770) ; `pledgeLabel` : ce que le formulaire en montre ; `onUnpledge` : l'invité le retire */
 /** Réponse commencée : gardée dans cet onglet seulement, effacée une fois envoyée */
-interface Draft { who: string; email: string; phone: string; words: string; coming: boolean; skipped: string[]; count: number; diet: string[]; otherDiet: string; drink: string }
+interface Draft { who: string; email: string; phone: string; words: string; coming: boolean | null; skipped: string[]; count: number; diet: string[]; otherDiet: string; drink: string }
 const draftKey = (slug: string) => `oheve-rsvp-draft-${slug}`;
 function readDraft(slug: string): Partial<Draft> {
   try {
@@ -408,7 +415,7 @@ function saveDraft(slug: string, draft: Draft | null) {
   } catch { /* stockage refusé : le formulaire marche sans */ }
 }
 
-export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pledge, onUnpledge, onSent }: { site: WeddingSite; d: FairePartData; t: HarpeStrings; name: string; event: string; pledge?: string; pledgeLabel?: string; onUnpledge?: () => void; onSent?: () => void }) {
+export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pledge, onUnpledge, onSent, askComing = false }: { site: WeddingSite; d: FairePartData; t: HarpeStrings; name: string; event: string; pledge?: string; pledgeLabel?: string; onUnpledge?: () => void; onSent?: () => void; /** Ni « oui » ni « non » coché d'avance */ askComing?: boolean }) {
   const base = rsvpStrings(d.lang);
   const [fallback] = useState(() => createDefaultRSVPForm(site.id, mainEventLabel(site.eventType, d.lang)));
   const raw = site.rsvpForm ?? fallback;
@@ -427,7 +434,7 @@ export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pled
   const [email, setEmail] = useState(saved.email ?? '');
   const [phone, setPhone] = useState(saved.phone ?? '');
   const [words, setWords] = useState(saved.words ?? '');
-  const [coming, setComing] = useState(saved.coming ?? true);
+  const [coming, setComing] = useState<boolean | null>(saved.coming ?? (askComing ? null : true));
   const [skipped, setSkipped] = useState<string[]>(saved.skipped ?? []);
   const [count, setCount] = useState(saved.count ?? 1);
   const [diet, setDiet] = useState<string[]>(saved.diet ?? []);
@@ -517,6 +524,7 @@ export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pled
       else next[i.field.replace(/:.*/, '')] = i.message;
     }
     if (coming && events.length && !attended.length) next.event = t.pick;
+    if (coming === null && events.length) next.coming = t.choose;
     focusError.current = Object.keys(next).length > 0;
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -578,9 +586,10 @@ export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pled
         <fieldset>
           <legend>{t.coming}</legend>
           <div className="hp-radios">
-            <label><input type="radio" name="hp-coming" checked={coming} onChange={() => setComing(true)} /><span>{t.yes}</span></label>
-            <label><input type="radio" name="hp-coming" checked={!coming} onChange={() => setComing(false)} /><span>{t.no}</span></label>
+            <label><input type="radio" name="hp-coming" checked={coming === true} onChange={() => { setComing(true); clear('coming'); }} {...invalid('coming')} /><span>{t.yes}</span></label>
+            <label><input type="radio" name="hp-coming" checked={coming === false} onChange={() => { setComing(false); clear('coming'); }} /><span>{t.no}</span></label>
           </div>
+          {err('coming')}
         </fieldset>
       ) : null}
       {coming && both ? (
@@ -800,6 +809,13 @@ export function useOpening(openingMs: number) {
       root.current?.querySelector<HTMLElement>('#fp-invitation')?.focus({ preventScroll: true });
     }, prefersReducedMotion() ? 0 : openingMs);
   };
+  /** Passe la fin de l'ouverture (un toucher pendant l'animation) */
+  const finish = () => {
+    if (phase !== 'opening') return;
+    window.clearTimeout(timer.current);
+    setPhase('open');
+    root.current?.querySelector<HTMLElement>('#fp-invitation')?.focus({ preventScroll: true });
+  };
   const close = () => {
     if (phase === 'opening') return;
     opener.current?.style.removeProperty('--pull');
@@ -807,5 +823,5 @@ export function useOpening(openingMs: number) {
     scrollTop();
     window.setTimeout(() => opener.current?.focus({ preventScroll: true }), 0);
   };
-  return { root, opener, phase, seen, preview, open, close };
+  return { root, opener, phase, seen, preview, open, close, finish };
 }

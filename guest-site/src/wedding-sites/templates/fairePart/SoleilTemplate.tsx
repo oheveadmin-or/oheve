@@ -58,7 +58,7 @@ const FR = {
 };
 type Words = typeof FR;
 
-const WORDS: Record<SiteLanguage, Words> = {
+export const WORDS: Record<SiteLanguage, Words> = {
   fr: FR,
   he: {
     cover: 'התספורת הראשונה שלי',
@@ -112,7 +112,7 @@ const Blade = () => (
 );
 
 /** Les petits ciseaux entre deux pointillés */
-const Scissors = () => (
+export const Scissors = () => (
   <div className="sl-divider" aria-hidden="true" dir="ltr">
     <svg className="sl-snip" viewBox="-51 -31 102 62" fill="none" focusable="false">
       <g transform="scale(1 -1)"><g className="sl-blade"><Blade /></g></g>

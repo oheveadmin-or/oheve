@@ -437,8 +437,8 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
   const BAT_MITSVA_ONLY = new Set(['faire-part-tulipe', 'faire-part-sceau', 'faire-part-orchidee', 'faire-part-libellule', 'faire-part-papillon']);
   // « La Harpe de David », « Le 770 » et « La Flamme » : Bar Mitsva seulement.
   const BAR_MITSVA_ONLY = new Set(['faire-part-harpe', 'faire-part-770', 'faire-part-flamme']);
-  // « Le Soleil » : Coupe de cheveux (Halaké) seulement.
-  const HALAKE_ONLY = new Set(['faire-part-soleil']);
+  // « Le Soleil » et « Le Billet de Match » : Coupe de cheveux (Halaké) seulement.
+  const HALAKE_ONLY = new Set(['faire-part-soleil', 'faire-part-basket']);
   const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && (
     currentStyleId === p.id
     || (HALAKE_ONLY.has(p.id) ? eventType === 'halake' : BAR_MITSVA_ONLY.has(p.id) ? eventType === 'bar_mitsva' : BAT_MITSVA_ONLY.has(p.id)

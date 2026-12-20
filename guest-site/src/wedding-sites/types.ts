@@ -83,7 +83,9 @@ export type ThemeStyle =
   /** Faire-part « Le Soleil » (Coupe de cheveux) : paysage, soleil à faire lever, carte en arche */
   | 'faire-part-soleil'
   /** Faire-part « Le Papillon » (Bat Mitsva seulement) : enveloppe bordeaux, papillon qui s'envole, lettre festonnée */
-  | 'faire-part-papillon';
+  | 'faire-part-papillon'
+  /** Faire-part « Le Billet de Match » (Coupe de cheveux) : billet de basket au talon à détacher */
+  | 'faire-part-basket';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

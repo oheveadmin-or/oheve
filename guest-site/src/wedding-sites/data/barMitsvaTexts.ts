@@ -1,5 +1,5 @@
 /**
- * Phrases propres aux faire-part de Bar Mitsva (et de Coupe de cheveux : « Le Soleil ») où l'enfant parle à la première
+ * Phrases propres aux faire-part de Bar Mitsva (et de Coupe de cheveux : « Le Soleil », « Le Billet de Match ») où l'enfant parle à la première
  * personne (« La Harpe de David », « Le 770 », « La Flamme »). Le builder les met dans les cases
  * de l'étape « Textes » quand on choisit le modèle : ce qui est écrit dans les
  * cases est exactement ce que voient les invités.
@@ -14,6 +14,7 @@ export const STYLE_FLAMME = 'faire-part-flamme';
 export const STYLE_SOLEIL = 'faire-part-soleil';
 /** Bat Mitsva : même principe, la jeune fille parle à la première personne */
 export const STYLE_PAPILLON = 'faire-part-papillon';
+export const STYLE_BASKET = 'faire-part-basket';
 
 export const HARPE_WELCOME = 'Treize ans, treize cordes, et une mélodie à écrire avec vous.';
 export const THANKS_770 = 'et moi avons la joie de vous inviter à célébrer ma Bar Mitsva.';
@@ -98,6 +99,18 @@ const MODELS: Record<string, BarMitsvaModel> = {
     logoHelp: 'Facultatif. Le logo choisi (ou importé) s’affiche en haut de la lettre. Le papillon reste sur l’enveloppe : c’est lui qu’on touche pour ouvrir.',
     openingHelp: "L'invité arrive sur l'enveloppe bordeaux, au prénom et à la date. Il touche le papillon : le papillon bat des ailes et s'envole, l'enveloppe descend et découvre la lettre.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom au-dessus de l'enveloppe, avant de toucher le papillon.",
+  },
+  [STYLE_BASKET]: {
+    welcome: '',
+    thanks: 'J’ai 3 ans\u00a0! Qui vient dans mon équipe\npour ma première coupe de cheveux\net un grand goûter\u00a0?',
+    thanksHe: 'אני בן 3! מי מצטרף לקבוצה שלי\nלתספורת הראשונה שלי\nולכיבוד חגיגי?',
+    invitation: '',
+    invitationHe: '',
+    withParents: 'Avec mes parents,',
+    thanksHint: 'Sous le prénom',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) s’affiche en haut de la carte, au-dessus du prénom.',
+    openingHelp: "L'invité reçoit un billet de match au prénom de votre fils, avec la date, la ville et l'heure. Il tire le talon vers le bas (ou le touche) : le talon se détache, le billet s'envole et découvre l'invitation.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous le billet.",
   },
 };
 

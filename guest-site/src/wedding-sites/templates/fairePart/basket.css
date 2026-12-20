@@ -1,0 +1,118 @@
+/* « Le Billet de Match » — Coupe de cheveux. Valeurs reprises de la maquette, en cqw :
+   le dessin fait 500 × 960, soit 100cqw × 192cqw. S'ajoute à harpe.css et soleil.css. */
+/* Lettres d'affiche : Impact, absente des iPhone et Android, y est remplacée par Anton à ses proportions */
+@font-face { font-family: 'Oheve Affiche'; src: url('/faire-part-basket/affiche.woff2') format('woff2'); font-display: swap; }
+.bk-root {
+  --ink: #221544;
+  --dark: #241749;
+  --paper: #fff4d7;
+  --cream: #fff5da;
+  --tint: #d3c3ff;
+  --lemon: #f4fa8a;
+  --plain: var(--sans);
+  --type: 'Courier New', 'Courier Prime', monospace;
+  --poster: Impact, 'Oheve Affiche', 'Arial Narrow', sans-serif;
+  --backdrop: linear-gradient(142deg, #9074e4, #c4b5ff 42%, #b49af8 71%, #8c72df);
+  --shade: repeating-linear-gradient(45deg, #c4b8ff 0 3px, #c4b8ff00 3px 30px);
+}
+.bk-root[dir='rtl'] { --poster: Heebo, 'Arial Hebrew', sans-serif; --type: Heebo, 'Arial Hebrew', sans-serif; --sans: Heebo, 'Arial Hebrew', sans-serif; }
+.bk-root .hp-wall { background: var(--backdrop); }
+.bk-root .hp-outer::before { background: var(--shade); }
+/* Téléphone plus haut que le dessin : le fond violet continue */
+@container (max-aspect-ratio: 52 / 100) { .bk-root .hp-outer::before { background: #c7b5f7; } }
+@media (max-width: 640px) and (max-aspect-ratio: 52 / 100) { .bk-root .hp-wall { background: #c7b5f7; } }
+
+/* ── Le billet ──────────────────────────────────────────────────────────── */
+.hp-root .bk-open { background: #c7b5f7; box-shadow: 0 10px 24px #25194538; }
+.bk-ticket { transform: rotate(-4deg); }
+.bk-stub { transform: rotate(-4deg) translateY(var(--pull)); }
+.bk-shadow { filter: drop-shadow(3px 4px #25113f35) drop-shadow(4px 5px 3px #442e6757); }
+.bk-open :is(.bk-ticket, .bk-stub) > :is(span, div) { position: absolute; display: block; white-space: nowrap; }
+.bk-ball { transform-origin: 49.6% 47.4%; animation: bk-hop 1.94s ease-in-out infinite alternate; }
+@keyframes bk-hop { to { transform: translateY(-.58%) rotate(9deg); } }
+.bk-pre { top: 12.12%; left: 0; width: 100%; font: 900 4.54cqw/1.25 var(--sans); letter-spacing: -.025em; text-transform: uppercase; }
+.bk-open .bk-ticket > .bk-cover-name { display: flex; left: 15%; top: 37.4cqw; width: 70%; height: 24cqw; transform: skewX(-7deg); font-family: var(--poster); }
+.bk-cover-name > .hp-ink { font-size: calc(23.1cqw * var(--name-k)); line-height: 1; color: #fff2c9; text-shadow: .029em .029em #fe632e; }
+.bk-root[dir='rtl'] :is(.bk-cover-name, .bk-name) > .hp-ink { font-weight: 900; }
+.bk-number { left: 82.05%; top: 37.83%; transform: translate(-50%, -50%) rotate(13deg); font: 900 9.18cqw/.96 var(--sans); color: var(--ink); }
+.bk-years { left: 80.8%; top: 40.75%; transform: translate(-50%, -50%) rotate(13deg); font: 900 2.2cqw/1 Arial, Heebo, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--dark); }
+.bk-date { top: 63.6%; left: 0; width: 100%; font: 900 4.84cqw/1.22 var(--type); letter-spacing: -.022em; text-transform: uppercase; }
+.bk-hint { top: 78.8%; left: 12%; width: 60%; font: 900 4.6cqw/1.13 var(--sans); letter-spacing: -.04em; transition: opacity .28s; }
+.bk-town { top: 82.5%; left: 12%; width: 60%; font: 700 3.42cqw/1.28 var(--type); letter-spacing: .045em; text-transform: uppercase; }
+.bk-open > .bk-guest { display: flex; left: 10%; top: 90.4%; width: 80%; height: 9cqw; font-family: var(--sans); }
+.bk-guest > .hp-ink { font-size: 5.4cqw; line-height: 1.2; font-weight: 900; letter-spacing: -.03em; }
+
+/* Le talon tombe, puis le billet s'envole */
+.is-opening .bk-ticket { animation: bk-launch 1.33s both; }
+.is-opening .bk-stub { animation: bk-tear .96s ease-in both; }
+.is-opening :is(.bk-hint, .bk-guest) { opacity: 0; transition: opacity .28s; }
+@keyframes bk-launch { 0%, 18% { transform: rotate(-4deg); } 36% { transform: rotate(-2deg) translateY(3%); } 100% { transform: rotate(8deg) translateY(-100%); } }
+@keyframes bk-tear { from { transform: rotate(-4deg) translateY(var(--pull)); } to { transform: rotate(27deg) translateY(72%); } }
+
+/* ── La carte au damier ─────────────────────────────────────────────────── */
+.bk-root .sl-main { overflow: visible; background: #c7b5f7; }
+.bk-letter { background: #c7b5f7 url('/faire-part-basket/confettis.svg') top center / 100% auto no-repeat; }
+.bk-frame { inset: 6.1cqw 4.5cqw; border-radius: 6.3cqw; background: #241749; }
+.bk-frame::before { content: ''; position: absolute; inset: 1.9cqw 2.3cqw 2.5cqw; border-radius: 5cqw; background: #fff4d7; }
+.bk-top, .bk-bottom { left: 0; display: block; width: 100cqw; height: auto; max-width: none; pointer-events: none; }
+.bk-top { top: 0; }
+.bk-bottom { bottom: 8cqw; }
+.bk-header { top: 18.62cqw; left: 0; width: 100%; font: 900 6.14cqw/1.2 var(--sans); text-transform: uppercase; white-space: nowrap; color: var(--cream); }
+/* Centré comme la maquette ; un contenu plus long allonge la carte, le damier et le ballon restent en bas */
+.sl-letter > .bk-inside { gap: 3.8cqw; padding: 43cqw 0 40.1cqw; }
+.bk-kicker { font: 700 3.04cqw/1.3 var(--sans); letter-spacing: .18em; text-transform: uppercase; }
+.bk-name { width: 78cqw; transform: skewX(-6deg); font-family: var(--poster); }
+.bk-name > .hp-ink { font-size: calc(18.18cqw * var(--name-k)); line-height: .84; color: #241749; text-shadow: .0275em .0275em #ffa572; }
+.bk-root .sl-note { font: 500 4.24cqw/1.38 var(--plain); letter-spacing: -.017em; }
+.bk-root .sl-divider { width: 41.8cqw; }
+.bk-root .sl-snip { width: 12.3cqw; }
+.bk-root .sl-blade :is(path, circle) { stroke: #281a47; }
+.bk-root .sl-blade > path:first-child { fill: #9788d5; }
+.bk-root .sl-blade > path + path { stroke: #fff2c4; }
+.bk-root .sl-blade > circle:nth-of-type(1) { fill: #fe6c3e; }
+.bk-root .sl-snip > circle:nth-of-type(1) { stroke: #281a47; }
+.bk-root .sl-snip > circle:nth-of-type(2) { fill: #281a47; }
+.bk-root .sl-date { font: 900 5.4cqw/1.22 var(--plain); letter-spacing: -.043em; color: inherit; }
+.bk-root .sl-hour { font-size: 4.36cqw; }
+.bk-root :is(.sl-answer, .sl-agenda) { border: 2px solid var(--dark); border-radius: 12px; box-shadow: 2px 2px var(--dark); }
+.bk-root .sl-answer { background: var(--lemon); color: var(--dark); font-weight: 800; }
+
+/* ── La seconde carte ───────────────────────────────────────────────────── */
+.bk-root .bk-more { z-index: auto; margin: 0 4.5cqw; padding: 12cqw 7% 13cqw; border: 2.3cqw solid #241749; border-radius: 6.3cqw; background: #fff4d7; color: var(--ink); }
+.bk-more:not(:has(article, .sl-photo, .sl-closing, .hp-extras > *, .sl-sheet)) { display: none; }
+.bk-root .bk-more h2 { font: 900 calc(7.4cqw * var(--title-k))/1.15 var(--title); letter-spacing: -.035em; }
+.bk-root .bk-more .sl-caps { color: inherit; }
+.bk-root .bk-more .sl-time { font: 900 7cqw/1.2 var(--plain); letter-spacing: -.03em; color: #b8401a; }
+.bk-more .sl-photo { border: .6cqw solid #241749; border-radius: 12px; }
+.bk-root .bk-more .sl-closing { font-style: normal; }
+.bk-root .bk-more .sl-optional { margin: 8cqw 0 0; padding: 0; border-radius: 0; background: none; }
+.bk-root .bk-more .sl-sheet { border: 2px solid #241749; }
+.bk-root .bk-sign { padding: 9cqw 0 max(40px, env(safe-area-inset-bottom)); font-size: clamp(11px, 3cqw, 15px); letter-spacing: .35em; }
+.bk-letter + .bk-more:not(:has(article, .sl-photo, .sl-closing, .hp-extras > *, .sl-sheet)) + .bk-sign { padding-top: 2cqw; }
+
+/* Pied de page Oheve, sur le violet */
+div:has(> .bk-root.is-open) + footer { background: none; color: #221544 !important; }
+
+@media (hover: hover) {
+  .bk-root .hp-submit:not(:disabled):hover { background: #3a2870; }
+  .bk-root .sl-answer:hover { background: #fbffb8; }
+  .bk-root .sl-agenda:hover { background: #d3c3ff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-ball, .is-opening :is(.bk-ticket, .bk-stub) { animation: none; }
+}
+
+/* ── Relecture : lien du plan, zoom, survols ────────────────────────────── */
+/* Le lieu ouvre le plan : il se voit souligné, et se touche facilement (44 px) */
+.bk-root .sl-hour .bk-map { position: relative; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.bk-map::after { content: ''; position: absolute; inset: -12px -6px; }
+.bk-root .bk-waze { margin-top: -1cqw; font: 600 3.6cqw/1 var(--plain); }
+/* On peut agrandir le billet à deux doigts ; le glissé du talon marche toujours */
+.hp-root .bk-open { touch-action: pinch-zoom; }
+@media (hover: hover) {
+  .bk-open:hover .bk-stub { filter: brightness(1.04); }
+  .bk-open:hover .bk-hint { text-decoration: underline; text-underline-offset: .15em; }
+  .bk-root .bk-map:hover { text-decoration-thickness: 2px; }
+  .bk-root :is(.sl-close, .hp-sound button, .sl-leave):hover { filter: brightness(.94); }
+  .bk-root .hp-links a:hover { text-decoration-thickness: 2px; }
+}
