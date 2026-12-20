@@ -17,6 +17,14 @@ const FIELD_ORDER: RSVPField[] = [
 type RSVPBuilderProps = {
   form: RSVPForm;
   onChange: (next: RSVPForm) => void;
+  /** Le thème n'affiche pas le titre du formulaire (il a le sien) */
+  hideTitle?: boolean;
+  /** Le thème n'affiche ni boissons, ni restrictions alimentaires, ni l'option « message » (toujours proposé) */
+  hideExtras?: boolean;
+  /** Formulaire intégré au site : jour, heure, lieu, description et icône viennent du programme */
+  hideEventDetails?: boolean;
+  /** Formulaire intégré au site (le texte d'aide le dit) */
+  embedded?: boolean;
 };
 
 function reorderEvents(events: RSVPEvent[], from: number, to: number): RSVPEvent[] {
@@ -26,7 +34,7 @@ function reorderEvents(events: RSVPEvent[], from: number, to: number): RSVPEvent
   return next;
 }
 
-export function RSVPBuilder({ form, onChange }: RSVPBuilderProps) {
+export function RSVPBuilder({ form, onChange, hideTitle = false, hideExtras = false, hideEventDetails = false, embedded = false }: RSVPBuilderProps) {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const defaults = {
     showDrinkPreference: true,
@@ -101,9 +109,13 @@ export function RSVPBuilder({ form, onChange }: RSVPBuilderProps) {
   return (
     <div style={sheet}>
       <h2 style={h2}>Formulaire RSVP (config)</h2>
-      <p style={lead}>Glisse une ligne ou utilise ▲▼. Le formulaire public et l’aperçu se mettent à jour en direct.</p>
+      <p style={lead}>
+        {embedded
+          ? 'Le formulaire de réponse est intégré à votre site : ces réglages s’y appliquent en direct, dans l’aperçu. Glissez une ligne ou utilisez ▲▼.'
+          : 'Glisse une ligne ou utilise ▲▼. Le formulaire public et l’aperçu se mettent à jour en direct.'}
+      </p>
 
-      <label style={lbl}>
+      {hideTitle ? null : <label style={lbl}>
         Titre RSVP (optionnel)
         <input
           style={inp}
@@ -111,7 +123,7 @@ export function RSVPBuilder({ form, onChange }: RSVPBuilderProps) {
           onChange={(e) => patch({ ...form, title: e.target.value })}
           placeholder="Ex. Répondez avant le 30 juillet"
         />
-      </label>
+      </label>}
       <label style={{ ...lbl, marginTop: 10 }}>
         Intro RSVP (optionnel)
         <textarea
@@ -134,7 +146,7 @@ export function RSVPBuilder({ form, onChange }: RSVPBuilderProps) {
       <fieldset style={fieldset}>
         <legend style={legend}>Champs contacts</legend>
         <div style={chipGrid}>
-          {FIELD_ORDER.map((fld) => {
+          {FIELD_ORDER.filter((fld) => !(hideExtras && (fld === 'dietaryRestrictions' || fld === 'message'))).map((fld) => {
             const on = form.activeFields.includes(fld);
             return (
               <button key={fld} type="button" style={chip(on)} onClick={() => toggleField(fld)}>
@@ -153,11 +165,11 @@ export function RSVPBuilder({ form, onChange }: RSVPBuilderProps) {
               <tr style={thr}>
                 <th style={thCol}>Ordre</th>
                 <th style={{ ...thCol, textAlign: 'left' }}>Nom</th>
-                <th style={{ ...thCol, textAlign: 'left' }}>Jour</th>
-                <th style={{ ...thCol, textAlign: 'left' }}>Heure</th>
-                <th style={{ ...thCol, textAlign: 'left' }}>Lieu</th>
-                <th style={{ ...thCol, textAlign: 'left' }}>Description</th>
-                <th style={{ ...thCol, textAlign: 'left' }}>Icône</th>
+                {hideEventDetails ? null : <th style={{ ...thCol, textAlign: 'left' }}>Jour</th>}
+                {hideEventDetails ? null : <th style={{ ...thCol, textAlign: 'left' }}>Heure</th>}
+                {hideEventDetails ? null : <th style={{ ...thCol, textAlign: 'left' }}>Lieu</th>}
+                {hideEventDetails ? null : <th style={{ ...thCol, textAlign: 'left' }}>Description</th>}
+                {hideEventDetails ? null : <th style={{ ...thCol, textAlign: 'left' }}>Icône</th>}
                 <th style={thCol}>Afficher</th>
                 <th style={thCol}>Présence</th>
                 <th style={thCol}>Invités</th>
@@ -188,6 +200,7 @@ export function RSVPBuilder({ form, onChange }: RSVPBuilderProps) {
                   <td>
                     <input style={inpTight} value={ev.label} onChange={(e) => patchEvent(idx, { label: e.target.value })} />
                   </td>
+                  {hideEventDetails ? null : <>
                   <td>
                     <input style={inpTight} value={ev.dayLabel ?? ''} onChange={(e) => patchEvent(idx, { dayLabel: e.target.value })} placeholder="Ex. Samedi" />
                   </td>
@@ -213,6 +226,7 @@ export function RSVPBuilder({ form, onChange }: RSVPBuilderProps) {
                       placeholder="🥂"
                     />
                   </td>
+                  </>}
                   <td style={centerCell}>
                     <input type="checkbox" checked={ev.enabled} onChange={() => toggleEventProp(idx, 'enabled')} />
                   </td>
@@ -260,7 +274,7 @@ export function RSVPBuilder({ form, onChange }: RSVPBuilderProps) {
         </button>
       </fieldset>
 
-      <fieldset style={fieldset}>
+      {hideExtras ? null : <fieldset style={fieldset}>
         <legend style={legend}>Options RSVP avancées</legend>
         <label style={toggleRow}>
           <input
@@ -304,7 +318,7 @@ export function RSVPBuilder({ form, onChange }: RSVPBuilderProps) {
           Activer « Message des invités »
         </label>
 
-      </fieldset>
+      </fieldset>}
     </div>
   );
 }

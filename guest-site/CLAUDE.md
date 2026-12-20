@@ -35,3 +35,7 @@ Oheve Guest Site is a React 18 + TypeScript application built with Vite. It serv
 - Don't run a deployment or a remote migration without an explicit request.
 - When verification is requested, use the scripts in `package.json` and report exactly what passed or failed.
 - At the end, summarize the files changed, the resulting behavior, the checks performed and any remaining blocking questions.
+
+## Champs du builder par thème
+
+Le builder ne propose que les champs que le thème affiche vraiment. Avant de créer ou modifier un thème, lis `THEMES_CHAMPS.md` : la liste des champs retirés par thème vit dans `src/wedding-sites/data/themeFields.ts` (`HIDDEN`). Ne retire jamais les champs d'hébergement ni les 5 phrases du faire-part : si le thème ne les affiche pas, ajoute-les au template. Chaque nouveau thème passe le test des repères décrit dans `THEMES_CHAMPS.md`, puis son entrée est ajoutée dans `HIDDEN`.

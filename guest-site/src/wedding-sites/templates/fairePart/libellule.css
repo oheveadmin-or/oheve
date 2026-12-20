@@ -213,3 +213,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lb-card > .lb-spark, .lb-record.is-spinning, .lb-outer.is-opening, .lb-outer.is-opening .lb-card { animation: none; }
 }
+
+/* Phrases du faire-part placées par le modèle : après le lieu, et la pensée avant la tenue */
+.lb-phrase { font-size: 17px; margin-top: 12px; font-style: italic; white-space: pre-line; }
+.lb-memorial { padding-bottom: 3%; white-space: pre-line; }
