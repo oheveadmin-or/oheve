@@ -51,7 +51,7 @@ import { defaultRSVPEvents } from '@guest/rsvp/types';
 import { applyThemePreset } from '../templates/themePresets';
 import { invitationEffects, isAnimatedInvitation } from '../themes/InvitationTheme';
 import { isFairePart } from '../themes/fairePart';
-import { barMitsvaModel, BLESSING_FLAMME, modelTextFields, STYLE_770, STYLE_FLAMME, swapModelTexts, TSEDAKA_770 } from '../data/barMitsvaTexts';
+import { barMitsvaModel, BLESSING_FLAMME, CAPSULE_PAPILLON, modelTextFields, STYLE_770, STYLE_FLAMME, STYLE_PAPILLON, swapModelTexts, TSEDAKA_770 } from '../data/barMitsvaTexts';
 
 import { WeddingSitePreview } from './WeddingSitePreview';
 import { GuestEnvelopeLinks } from './GuestEnvelopeLinks';
@@ -299,7 +299,7 @@ export function WeddingSiteBuilder() {
   const [theme, setTheme] = useState<WeddingTheme>(() =>
     applyThemePreset({ ...defaultWeddingTheme(), ...(SINGLE_MODEL ? { ...SINGLE_MODEL.theme, style: SINGLE_MODEL.id } : {}), opening: 'envelope' } as WeddingTheme),
   );
-  // « La Harpe de David », « Le 770 », « La Flamme » : on ne montre que les réglages qui changent vraiment le site
+  // « La Harpe de David », « Le 770 », « La Flamme », « Le Soleil » : on ne montre que les réglages qui changent vraiment le site
   const model = barMitsvaModel(theme.style);
   /** Rejoue l'ouverture dans l'aperçu (« ▶ Voir ») */
   const [openingReplay, setOpeningReplay] = useState(0);
@@ -1057,7 +1057,7 @@ export function WeddingSiteBuilder() {
     const next = applyThemePreset({ ...rest, ...preset.theme, style: preset.id } as WeddingTheme);
     // Nouveau site de Bar/Bat Mitsva ou Brit Mila : le modèle prend les couleurs de l'événement
     setTheme(loadedStyle == null ? withEventPalette(next, eventType) : next);
-    // « La Harpe de David », « Le 770 » et « La Flamme » parlent à la première personne : phrases jamais modifiées seulement
+    // « La Harpe de David », « Le 770 », « La Flamme » et « Le Soleil » parlent à la première personne : phrases jamais modifiées seulement
     const swapped = swapModelTexts({ content, welcomeText }, theme.style, preset.id, eventType);
     setContent(swapped.content);
     setWelcomeText(swapped.welcomeText);
@@ -1347,6 +1347,11 @@ export function WeddingSiteBuilder() {
             <label style={lab}>
               Phrase d'accueil
               <input style={inp} value={welcomeText} onChange={(e) => setWelcomeText(e.target.value)} />
+              {model?.welcomeIdea && !welcomeText.trim() ? (
+                <button type="button" onClick={() => setWelcomeText(model.welcomeIdea ?? '')} style={{ ...invitationLinkBtn, marginTop: '0.4rem', textAlign: 'left' }}>
+                  Utiliser la phrase du modèle : « {model.welcomeIdea} »
+                </button>
+              ) : null}
             </label>
             <label style={lab}>
               Texte principal
@@ -2191,6 +2196,16 @@ export function WeddingSiteBuilder() {
                   style={{ ...inp, minHeight: 110, resize: 'vertical', lineHeight: 1.5 }}
                   value={content.tsedakaText ?? TSEDAKA_770}
                   onChange={(e) => setContent((c) => ({ ...c, tsedakaText: e.target.value }))}
+                />
+              </label>
+            )}
+            {theme.style === STYLE_PAPILLON && (
+              <label style={{ ...lab, marginTop: '1rem' }}>
+                La rubrique « Ma capsule du temps » (videz pour retirer le texte)
+                <textarea
+                  style={{ ...inp, minHeight: 90, resize: 'vertical', lineHeight: 1.5 }}
+                  value={content.capsuleText ?? CAPSULE_PAPILLON}
+                  onChange={(e) => setContent((c) => ({ ...c, capsuleText: e.target.value }))}
                 />
               </label>
             )}

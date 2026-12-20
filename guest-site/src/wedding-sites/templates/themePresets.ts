@@ -442,7 +442,10 @@ const PRESETS: Record<ThemeStyle, PresetOverride> = {
   'faire-part-harpe': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-770': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-flamme': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
+  'faire-part-soleil': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-libellule': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
+  // Modèle autonome (Bat Mitsva) : routé directement vers PapillonTemplate
+  'faire-part-papillon': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-grenat': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   // Modèle autonome : routé directement vers AquarelleTemplate
   'invitation-aquarelle': {

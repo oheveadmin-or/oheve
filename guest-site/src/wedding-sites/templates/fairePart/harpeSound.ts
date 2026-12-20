@@ -73,6 +73,20 @@ export const TUNE_FLAMME: Tune = {
   beat: 359,
 };
 
+/** Mélodie du « Soleil » (Coupe de cheveux) */
+export const TUNE_SOLEIL: Tune = {
+  chords: [
+    [62, 69, 76, 78, 81, 78, 74, 69],
+    [59, 66, 74, 78, 81, 83, 78, 74],
+    [55, 62, 69, 71, 74, 81, 78, 74],
+    [57, 64, 69, 73, 79, 76, 73, 69],
+  ],
+  beat: 353,
+};
+
+/** Mélodie du « Papillon » : les mêmes accords que la harpe, plus lents */
+export const TUNE_PAPILLON: Tune = { chords: HARPE_TUNE.chords, beat: 442 };
+
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;
 

@@ -20,6 +20,8 @@ function toDataUri(url: string): Promise<string> {
   if (!p) {
     p = fetch(url)
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+      // Visuel absent du site : Cloudflare répond la page d'accueil avec un statut 200.
+      .then((blob) => { if (/html/i.test(blob.type)) throw new Error('not-an-asset'); return blob; })
       .then((blob) => new Promise<string>((resolve, reject) => {
         const fr = new FileReader();
         fr.onload = () => resolve(String(fr.result));

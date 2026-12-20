@@ -12,6 +12,7 @@ import { isFairePart } from '@guest/wedding-sites/themes/fairePart';
 import { FairePartTemplate } from '@guest/wedding-sites/templates/fairePart/FairePartTemplate';
 import { EscalierTemplate } from '@guest/wedding-sites/templates/fairePart/EscalierTemplate';
 import { JerusalemTemplate } from '@guest/wedding-sites/templates/fairePart/JerusalemTemplate';
+import { PapillonTemplate } from '@guest/wedding-sites/templates/fairePart/PapillonTemplate';
 import { AquarelleTemplate } from '@guest/wedding-sites/templates/AquarelleTemplate';
 import { NacreTemplate } from '@guest/wedding-sites/templates/NacreTemplate';
 import { TulipeTemplate } from '@guest/wedding-sites/templates/TulipeTemplate';
@@ -21,6 +22,7 @@ import { LibelluleTemplate } from '@guest/wedding-sites/templates/fairePart/Libe
 import { GrenatTemplate } from '@guest/wedding-sites/templates/GrenatTemplate';
 import { HarpeTemplate } from '@guest/wedding-sites/templates/fairePart/HarpeTemplate';
 import { SeptCentSoixanteDixTemplate } from '@guest/wedding-sites/templates/fairePart/SeptCentSoixanteDixTemplate';
+import { SoleilTemplate } from '@guest/wedding-sites/templates/fairePart/SoleilTemplate';
 import { FlammeTemplate } from '@guest/wedding-sites/templates/fairePart/FlammeTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
 
@@ -70,10 +72,14 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-770') return SeptCentSoixanteDixTemplate;
   // La Flamme (Bar Mitsva) : gère elle-même l'hébreu et sa carte fleurie
   if (theme?.style === 'faire-part-flamme') return FlammeTemplate;
+  // Le Soleil (Coupe de cheveux) : gère lui-même l'hébreu et son lever de soleil
+  if (theme?.style === 'faire-part-soleil') return SoleilTemplate;
   // Les portes de Jérusalem : gère lui-même l'hébreu et sa porte
   if (theme?.style === 'faire-part-jerusalem') return JerusalemTemplate;
   // Le Grand Escalier : gère lui-même l'hébreu et son enveloppe
   if (theme?.style === 'faire-part-escalier') return EscalierTemplate;
+  // Le Papillon (Bat Mitsva) : gère lui-même l'hébreu et son enveloppe
+  if (theme?.style === 'faire-part-papillon') return PapillonTemplate;
 
   // Faire-part Oheve : gèrent eux-mêmes l'hébreu
   if (isFairePart(theme?.style)) return FairePartTemplate;

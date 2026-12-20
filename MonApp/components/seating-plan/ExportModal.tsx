@@ -153,11 +153,19 @@ const th = StyleSheet.create({
 // ── Choix du style : mon invitation / modèles Oheve ───────────────────────────
 
 function SiteStyleThumb({ style }: { style: SiteStyle }) {
-  const img = style.images.top ?? style.images.bg;
+  // Faire-part : on montre l'aperçu du modèle, tel que choisi sur le site.
+  if (style.thumb) {
+    return (
+      <View style={[ss.thumb, { backgroundColor: style.c.paper, borderColor: style.c.foil + '88' }]}>
+        <Image source={{ uri: style.thumb }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      </View>
+    );
+  }
+  const img = style.images.full ?? style.images.top ?? style.images.bg;
   return (
     <View style={[ss.thumb, { backgroundColor: style.c.paper, borderColor: style.c.foil + '88' }]}>
       {img ? <Image source={{ uri: img }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
-      {style.decor.kind === 'lines' && (
+      {(style.decor.kind === 'lines' || style.decor.kind === 'art') && (
         <View style={[ss.thumbFrame, { borderColor: style.c.foil }]} />
       )}
       {style.decor.kind === 'stripes' && (

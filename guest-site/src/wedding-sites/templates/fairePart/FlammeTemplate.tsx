@@ -9,7 +9,7 @@
  * réponse, enregistrée comme toutes les réponses du site.
  * Styles : harpe.css (base commune aux Bar Mitsva), puis flamme.css, en cqw.
  */
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { SiteLanguage, WeddingTemplateProps } from '../../types';
@@ -19,7 +19,7 @@ import { parseEventTime } from '../../utils/eventOrder';
 import { eventLabel } from '../../utils/eventType';
 import { BLESSING_FLAMME, THANKS_FLAMME } from '../../data/barMitsvaTexts';
 import { PublicMusicButton, tintMonogram } from '../templateParts';
-import { calendarHref, capitalize, deFr, familyWords, goTo, Lettering, Lullaby, modelVars, moments, oneLine, optionalExtras, Reply, STR, useOpening, withItalic } from './barMitsvaParts';
+import { calendarHref, capitalize, deFr, familyWords, goTo, Lettering, Lullaby, modelVars, moments, oneLine, optionalExtras, ordinals, Reply, STR, useOpening, withItalic } from './barMitsvaParts';
 import { fairePartData } from './data';
 import { chime, TUNE_FLAMME } from './harpeSound';
 import { Anchor, Hebrew } from './parts';
@@ -126,11 +126,6 @@ const Rule = ({ className = '' }: { className?: string }) => (
 const Img = ({ src, w, h, className, later = false }: { src: string; w: number; h: number; className: string; later?: boolean }) => (
   <img className={className} loading={later ? 'lazy' : undefined} src={src} width={w} height={h} alt="" draggable={false} decoding="async" />
 );
-
-/** « Paris XVIe », « 16e » : le « e » en exposant, comme sur la maquette */
-function ordinals(text: string): ReactNode {
-  return text.split(/(?<=\b(?:[IVX]+|\d+))(e|er)\b/).map((x, i) => (i % 2 ? <sup key={i}>{x}</sup> : x));
-}
 
 /** Hauteur d'un motif du cadre, en centièmes de la largeur (161,2 sur un dessin de 500) */
 const MOTIF = 32.24;

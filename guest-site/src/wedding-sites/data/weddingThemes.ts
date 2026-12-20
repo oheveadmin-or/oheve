@@ -415,6 +415,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-soleil',
+    label: 'Le Soleil',
+    description: 'Collines, cyprès et coquelicots : vos invités font lever le soleil et découvrent la carte en arche, aux petits ciseaux, avec la réponse et l’agenda (Coupe de cheveux)',
+    theme: {
+      style: 'faire-part-soleil',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fff5d9',
+      textColor: '#0b4538',
+      primaryColor: '#07433d',
+      secondaryColor: '#b64520',
+      mutedTextColor: '#41695d',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SERIF,
+      scriptFontFamily: FAIRE_PART_SERIF,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 22,
+    },
+  },
+  {
     id: 'faire-part-libellule',
     label: 'La Libellule',
     description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
@@ -449,6 +471,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
       fontFamily: "'Bodoni Moda', 'GFS Didot', Didot, serif",
       titleFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
       scriptFontFamily: "'Pinyon Script', 'Great Vibes', cursive",
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
+    id: 'faire-part-papillon',
+    label: 'Le Papillon',
+    description: 'Une enveloppe bordeaux dont le papillon s’envole, une lettre festonnée et une capsule du temps pour ses vingt ans (Bat Mitsva)',
+    theme: {
+      style: 'faire-part-papillon',
+      // Couleurs de la lettre : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fcf1e0',
+      textColor: '#702132',
+      primaryColor: '#6d2030',
+      secondaryColor: '#b3827b',
+      mutedTextColor: '#8a4a55',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      titleSize: 'large',
+      nameSize: 'medium',
       cardStyle: 'shadow',
       layout: 'centered',
       borderRadius: 2,
@@ -1073,6 +1117,8 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-harpe',
   'faire-part-770',
   'faire-part-flamme',
+  'faire-part-soleil',
+  'faire-part-papillon',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS
