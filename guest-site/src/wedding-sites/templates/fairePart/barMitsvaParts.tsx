@@ -1,6 +1,6 @@
 /**
  * Morceaux communs aux faire-part de Bar Mitsva « La Harpe de David », « Le 770 » et « La Flamme »,
- * et à celui de la Coupe de cheveux « Le Soleil » :
+ * celui de la Coupe de cheveux « Le Soleil » et celui de Bat Mitsva « Le Papillon » :
  * textes des trois langues, réponse enregistrée par Oheve, agenda, horaires et lieux,
  * musique, ouverture et réglages du builder. Styles : harpe.css.
  */
@@ -408,7 +408,7 @@ function saveDraft(slug: string, draft: Draft | null) {
   } catch { /* stockage refusé : le formulaire marche sans */ }
 }
 
-export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pledge, onUnpledge }: { site: WeddingSite; d: FairePartData; t: HarpeStrings; name: string; event: string; pledge?: string; pledgeLabel?: string; onUnpledge?: () => void }) {
+export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pledge, onUnpledge, onSent }: { site: WeddingSite; d: FairePartData; t: HarpeStrings; name: string; event: string; pledge?: string; pledgeLabel?: string; onUnpledge?: () => void; onSent?: () => void }) {
   const base = rsvpStrings(d.lang);
   const [fallback] = useState(() => createDefaultRSVPForm(site.id, mainEventLabel(site.eventType, d.lang)));
   const raw = site.rsvpForm ?? fallback;
@@ -524,6 +524,7 @@ export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pled
     try {
       await submitRSVPAnswer(site.slug, cfg.id, draft);
       setState('done');
+      onSent?.();
     } catch {
       setErrors({ _: t.error });
       setState('idle');

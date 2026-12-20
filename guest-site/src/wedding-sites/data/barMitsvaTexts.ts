@@ -12,6 +12,8 @@ export const HARPE_STYLE = 'faire-part-harpe';
 export const STYLE_770 = 'faire-part-770';
 export const STYLE_FLAMME = 'faire-part-flamme';
 export const STYLE_SOLEIL = 'faire-part-soleil';
+/** Bat Mitsva : même principe, la jeune fille parle à la première personne */
+export const STYLE_PAPILLON = 'faire-part-papillon';
 
 export const HARPE_WELCOME = 'Treize ans, treize cordes, et une mélodie à écrire avec vous.';
 export const THANKS_770 = 'et moi avons la joie de vous inviter à célébrer ma Bar Mitsva.';
@@ -21,9 +23,16 @@ export const THANKS_FLAMME = 'j’ai la joie de vous inviter à ma Bar Mitsva.';
 /** Question de la rubrique « La flamme », tant que la famille n'écrit pas la sienne */
 export const BLESSING_FLAMME = 'Pour ma Bar Mitsva, quelle bénédiction aimeriez-vous me transmettre\u00a0?';
 
+/** « Le Papillon » : mots avant les parents ; la 1re ligne reste quand les parents ne sont pas saisis */
+export const TODAY_PAPILLON = 'Aujourd’hui, j’ai douze ans.';
+/** Texte de la capsule du temps, tant que la famille n'écrit pas le sien */
+export const CAPSULE_PAPILLON = 'Écrivez-moi une phrase à relire dans huit ans. Mes parents la garderont avec les souvenirs de ma Bat Mitsva.';
+
 /** Un modèle à la première personne : ses phrases, et ce que le builder en dit */
 export type BarMitsvaModel = {
   welcome: string;
+  /** Phrase d'accueil proposée d'un clic, jamais imposée : elle raconte un souvenir personnel */
+  welcomeIdea?: string;
   thanks: string;
   thanksHe: string;
   /** Phrase placée d'office juste avant la date (absente = case vide) */
@@ -79,6 +88,16 @@ const MODELS: Record<string, BarMitsvaModel> = {
     logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place de la petite flamme en haut de l’invitation. La flamme reste dans le soleil de l’ouverture.',
     openingHelp: "L'invité arrive devant le paysage au soleil couchant, au prénom de votre fils et à la date. Il fait glisser le soleil vers le haut (ou le touche) : le soleil se lève, les collines s'effacent et découvrent l'invitation.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Faites lever le soleil ».",
+  },
+  [STYLE_PAPILLON]: {
+    welcome: '',
+    welcomeIdea: 'Petite, je rêvais d’allumer les bougies de Chabbat aux côtés de ma maman.',
+    thanks: 'je vous invite à partager cette joie.',
+    thanksHe: 'אני מזמינה אתכם לחלוק איתנו את השמחה.',
+    withParents: `${TODAY_PAPILLON} Avec mes parents,`,
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) s’affiche en haut de la lettre. Le papillon reste sur l’enveloppe : c’est lui qu’on touche pour ouvrir.',
+    openingHelp: "L'invité arrive sur l'enveloppe bordeaux, au prénom et à la date. Il touche le papillon : le papillon bat des ailes et s'envole, l'enveloppe descend et découvre la lettre.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom au-dessus de l'enveloppe, avant de toucher le papillon.",
   },
 };
 

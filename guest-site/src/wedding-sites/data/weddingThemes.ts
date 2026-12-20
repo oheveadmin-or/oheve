@@ -477,6 +477,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-papillon',
+    label: 'Le Papillon',
+    description: 'Une enveloppe bordeaux dont le papillon s’envole, une lettre festonnée et une capsule du temps pour ses vingt ans (Bat Mitsva)',
+    theme: {
+      style: 'faire-part-papillon',
+      // Couleurs de la lettre : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fcf1e0',
+      textColor: '#702132',
+      primaryColor: '#6d2030',
+      secondaryColor: '#b3827b',
+      mutedTextColor: '#8a4a55',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'invitation-aquarelle',
     label: '✦ Faire-part Aquarelle',
     description: 'Écran d’accueil encadré de fleurs, logo en lettres hébraïques, une colonne fleurie avec onglets, compte à rebours et version hébraïque',
@@ -1075,6 +1097,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-770',
   'faire-part-flamme',
   'faire-part-soleil',
+  'faire-part-papillon',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

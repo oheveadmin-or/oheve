@@ -81,7 +81,9 @@ export type ThemeStyle =
   /** Faire-part « La Flamme » (Bar Mitsva) : carte au cadre fleuri bleu, flamme de Breslev à toucher, bénédictions à offrir */
   | 'faire-part-flamme'
   /** Faire-part « Le Soleil » (Coupe de cheveux) : paysage, soleil à faire lever, carte en arche */
-  | 'faire-part-soleil';
+  | 'faire-part-soleil'
+  /** Faire-part « Le Papillon » (Bat Mitsva seulement) : enveloppe bordeaux, papillon qui s'envole, lettre festonnée */
+  | 'faire-part-papillon';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
@@ -430,6 +432,8 @@ export type WeddingSiteContent = {
   tsedakaText?: string;
   /** « La Flamme » : question posée aux invités avant les trois bénédictions (absent = celle du modèle, vide = retirée) */
   blessingText?: string;
+  /** « Le Papillon » : texte de la capsule du temps (absent = celui du modèle, vide = retiré) */
+  capsuleText?: string;
   /** Contacts pour les questions des invités (WhatsApp) */
   contacts?: GuestContact[];
 };

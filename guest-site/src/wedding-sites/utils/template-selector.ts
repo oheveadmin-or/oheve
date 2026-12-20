@@ -12,6 +12,7 @@ import { isFairePart } from '@guest/wedding-sites/themes/fairePart';
 import { FairePartTemplate } from '@guest/wedding-sites/templates/fairePart/FairePartTemplate';
 import { EscalierTemplate } from '@guest/wedding-sites/templates/fairePart/EscalierTemplate';
 import { JerusalemTemplate } from '@guest/wedding-sites/templates/fairePart/JerusalemTemplate';
+import { PapillonTemplate } from '@guest/wedding-sites/templates/fairePart/PapillonTemplate';
 import { AquarelleTemplate } from '@guest/wedding-sites/templates/AquarelleTemplate';
 import { NacreTemplate } from '@guest/wedding-sites/templates/NacreTemplate';
 import { TulipeTemplate } from '@guest/wedding-sites/templates/TulipeTemplate';
@@ -74,6 +75,8 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-jerusalem') return JerusalemTemplate;
   // Le Grand Escalier : gère lui-même l'hébreu et son enveloppe
   if (theme?.style === 'faire-part-escalier') return EscalierTemplate;
+  // Le Papillon (Bat Mitsva) : gère lui-même l'hébreu et son enveloppe
+  if (theme?.style === 'faire-part-papillon') return PapillonTemplate;
 
   // Faire-part Oheve : gèrent eux-mêmes l'hébreu
   if (isFairePart(theme?.style)) return FairePartTemplate;

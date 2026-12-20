@@ -143,7 +143,7 @@ const STRINGS: Record<SiteLanguage, Strings> = { fr: FR, he: HE, en: EN };
 const LOCALE: Record<SiteLanguage, string> = { fr: 'fr-FR', he: 'he-IL', en: 'en-GB' };
 
 /** Verset de la maquette de chaque modèle, quand un couple n'en a pas choisi */
-const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil', string> = {
+const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon', string> = {
   bleu: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   medaillon: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   minuit: 'קוֹל שָׂשׂוֹן וְקוֹל שִׂמְחָה',
@@ -154,6 +154,7 @@ const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'harpe
   '770': '',
   flamme: '',
   soleil: '',
+  papillon: '',
 };
 
 const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -192,7 +193,7 @@ export type ProgramItem = {
 
 export type Venue = WeddingPlace & { title: string; google?: string; waze?: string };
 
-export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil') {
+export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon') {
   const lang: SiteLanguage = site.language ?? 'fr';
   const S = STRINGS[lang] ?? FR;
   const c = site.content ?? {};

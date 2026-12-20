@@ -84,6 +84,9 @@ export const TUNE_SOLEIL: Tune = {
   beat: 353,
 };
 
+/** Mélodie du « Papillon » : les mêmes accords que la harpe, plus lents */
+export const TUNE_PAPILLON: Tune = { chords: HARPE_TUNE.chords, beat: 442 };
+
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;
 
