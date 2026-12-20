@@ -295,7 +295,7 @@ export function SeptCentSoixanteDixTemplate({ site, guestName }: WeddingTemplate
               <p className="hp-he" lang="he" dir="rtl">ב״ה</p>
               <p className="hp-caps">{s.help}</p>
               {d.verse ? <Hebrew className="hp-he ss-verse">{d.verse}</Hebrew> : null}
-              <Lettering as="h1" className="ss-name">{capsName}</Lettering>
+              <Lettering as="h1" className="ss-name" label={shownName}>{capsName}</Lettering>
               {d.namesHe ? <p className="hp-he" lang="he" dir="rtl" translate="no">{d.namesHe}</p> : null}
               {welcome ? <p className="hp-text">{welcome}</p> : null}
               {mainText ? <p className="hp-text">{mainText}</p> : null}
@@ -384,7 +384,7 @@ export function SeptCentSoixanteDixTemplate({ site, guestName }: WeddingTemplate
               <div className="hp-rpaper" id="fp-rsvp">
                 <Lettering className="hp-reply-title">{site.rsvpForm?.title?.trim() || t.reply}</Lettering>
                 <p className="hp-by">{site.rsvpForm?.introText?.trim() || s.replyBy}</p>
-                <Reply site={site} d={d} t={s} name={name} event={event} pledge={pledge} />
+                <Reply site={site} d={d} t={s} name={name} event={event} pledge={pledge} onUnpledge={() => setPledge('')} />
               </div>
             </section>
           ) : null}

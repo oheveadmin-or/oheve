@@ -79,6 +79,7 @@ const FR = {
   copied: 'Message copié',
   copyFailed: 'La copie n’a pas marché. Appuyez longuement sur le message pour le copier.',
   edit: 'Modifier',
+  remove: 'Retirer',
   whatsapp: (n: string) => (n ? `Écrire à ${n} sur WhatsApp` : 'Écrire sur WhatsApp'),
   error: 'Votre réponse n’a pas pu être envoyée. Réessayez dans un instant.',
   joy: 'בשמחות',
@@ -144,6 +145,7 @@ export const STR: Record<SiteLanguage, HarpeStrings> = {
     copied: 'הועתק',
     copyFailed: 'ההעתקה לא הצליחה. לחצו לחיצה ארוכה על ההודעה כדי להעתיק.',
     edit: 'שינוי',
+    remove: 'הסרה',
     whatsapp: (n) => (n ? `לכתוב ל${n} ב־WhatsApp` : 'WhatsApp'),
     error: 'לא הצלחנו לשלוח את התשובה. נסו שוב בעוד רגע.',
     joy: 'בשמחות',
@@ -205,6 +207,7 @@ export const STR: Record<SiteLanguage, HarpeStrings> = {
     copied: 'Message copied',
     copyFailed: 'Copying didn’t work. Press and hold the message to copy it.',
     edit: 'Edit',
+    remove: 'Remove',
     whatsapp: (n) => (n ? `Write to ${n} on WhatsApp` : 'Write on WhatsApp'),
     error: 'Your reply could not be sent. Please try again in a moment.',
     joy: 'בשמחות',
@@ -252,8 +255,9 @@ export const goTo = (id: string) => () => {
  * dépassent de la chasse des lettres, un centrage ordinaire le pousse à droite.
  * Trop long : il se réduit sur une ligne, puis passe à la ligne entre les mots,
  * puis se réduit encore (`fixed` : sans jamais dépasser la hauteur de sa boîte).
+ * `label` : le nom tel qu'on le dit, quand il est écrit en capitales.
  */
-export function Lettering({ as: Tag = 'h2', className, fixed = false, children }: { as?: 'h1' | 'h2' | 'p'; className: string; fixed?: boolean; children: string }) {
+export function Lettering({ as: Tag = 'h2', className, fixed = false, label, children }: { as?: 'h1' | 'h2' | 'p'; className: string; fixed?: boolean; label?: string; children: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const box = ref.current;
@@ -297,7 +301,7 @@ export function Lettering({ as: Tag = 'h2', className, fixed = false, children }
       ro.disconnect();
     };
   });
-  return <div ref={ref} className={`hp-lettering ${className}`} translate="no"><Tag className="hp-ink">{children}</Tag></div>;
+  return <div ref={ref} className={`hp-lettering ${className}`} translate="no"><Tag className="hp-ink" aria-label={label}>{children}</Tag></div>;
 }
 
 /* ── Petits textes ───────────────────────────────────────────────────────── */
@@ -380,7 +384,7 @@ export function moments(d: FairePartData, site: WeddingSite): Moment[] {
 
 /* ── La réponse, enregistrée par Oheve ────────────────────────────────────── */
 
-/** `pledge` : phrase ajoutée par le modèle à la réponse (« Une bonne action · … » du 770) ; `pledgeLabel` : ce que le formulaire en montre */
+/** `pledge` : phrase ajoutée par le modèle à la réponse (« Une bonne action · … » du 770) ; `pledgeLabel` : ce que le formulaire en montre ; `onUnpledge` : l'invité le retire */
 /** Réponse commencée : gardée dans cet onglet seulement, effacée une fois envoyée */
 interface Draft { who: string; email: string; phone: string; words: string; coming: boolean; skipped: string[]; count: number; diet: string[]; otherDiet: string; drink: string }
 const draftKey = (slug: string) => `oheve-rsvp-draft-${slug}`;
@@ -398,7 +402,7 @@ function saveDraft(slug: string, draft: Draft | null) {
   } catch { /* stockage refusé : le formulaire marche sans */ }
 }
 
-export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pledge }: { site: WeddingSite; d: FairePartData; t: HarpeStrings; name: string; event: string; pledge?: string; pledgeLabel?: string }) {
+export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pledge, onUnpledge }: { site: WeddingSite; d: FairePartData; t: HarpeStrings; name: string; event: string; pledge?: string; pledgeLabel?: string; onUnpledge?: () => void }) {
   const base = rsvpStrings(d.lang);
   const [fallback] = useState(() => createDefaultRSVPForm(site.id, mainEventLabel(site.eventType, d.lang)));
   const raw = site.rsvpForm ?? fallback;
@@ -637,7 +641,20 @@ export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pled
         <textarea id="hp-words" name="message" rows={2} maxLength={480} placeholder={`${t.dear(name)}…`} value={words} onChange={(e) => { setWords(e.target.value); clear('message'); }} {...invalid('message')} />
         {err('message')}
       </div> : null}
-      {pledge ? <p className="hp-marked">{pledgeLabel}</p> : null}
+      {/* Toujours présent : le lecteur d'écran annonce le geste au moment où il est joint */}
+      <div role="status">{pledge ? <p className="hp-marked">{pledgeLabel}</p> : null}</div>
+      {pledge && onUnpledge ? (
+        <button
+          type="button"
+          className="hp-unpledge"
+          aria-label={`${t.remove} · ${pledgeLabel}`}
+          onClick={() => {
+            onUnpledge();
+            // Le bouton disparaît : le clavier passe au suivant
+            formRef.current?.querySelector<HTMLElement>('.hp-submit')?.focus({ preventScroll: true });
+          }}
+        >{t.remove}</button>
+      ) : null}
       <button className="hp-submit" type="submit" disabled={state === 'sending'}>{state === 'sending' ? t.sending : t.send}</button>
       {errors._ ? <p className="hp-error" role="alert">{errors._}</p> : null}
       {contacts.length ? (

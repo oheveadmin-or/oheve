@@ -433,7 +433,7 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
   const animated = animatedList[0];
   // Faire-part Oheve (houppa, deux familles…) : mariage, ou site qui en utilise déjà un.
   // « La Tulipe », « Le Sceau de Cire », « L’Orchidée », « La Libellule » et « La Lettre Grenat » sont faits pour la Bat Mitsva : proposés aux Bat Mitsva seulement.
-  // « Un Fil de Nacre » existe aussi en Bat Mitsva, en lavande et prune.
+  // « Un Fil de Nacre » n'est plus proposé aux Bat Mitsva ; un site de Bat Mitsva qui l'utilise déjà le garde, en lavande.
   const BAT_MITSVA_ONLY = new Set(['faire-part-tulipe', 'faire-part-sceau', 'faire-part-orchidee', 'faire-part-libellule', 'faire-part-grenat']);
   // « La Harpe de David », « Le 770 » et « La Flamme » : Bar Mitsva seulement.
   const BAR_MITSVA_ONLY = new Set(['faire-part-harpe', 'faire-part-770', 'faire-part-flamme']);
@@ -441,7 +441,7 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
     currentStyleId === p.id
     || (BAR_MITSVA_ONLY.has(p.id) ? eventType === 'bar_mitsva' : BAT_MITSVA_ONLY.has(p.id)
       ? eventType === 'bat_mitsva'
-      : isWeddingEvent(eventType) || (eventType === 'bat_mitsva' && p.id === 'faire-part-nacre'))
+      : isWeddingEvent(eventType))
   ));
 
   return (

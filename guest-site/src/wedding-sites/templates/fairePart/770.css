@@ -138,7 +138,6 @@
 .ss-root .hp-reply-title { margin: 0 0 15px; font-style: italic; }
 .ss-root .hp-reply-title > .hp-ink { padding: 0; font-size: calc(14.9cqw * var(--title-k)); line-height: 1; }
 .ss-root .hp-submit { border-radius: 65px; }
-.hp-marked { margin-bottom: 21px; font-style: italic; text-align: center; overflow-wrap: anywhere; }
 .ss-root .hp-autograph { margin: 0 0 -6px; font-family: var(--hand); }
 .ss-root .hp-autograph > .hp-ink { padding: 0; font-size: 28px; }
 
