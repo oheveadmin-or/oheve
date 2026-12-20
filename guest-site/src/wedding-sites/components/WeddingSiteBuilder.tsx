@@ -299,7 +299,7 @@ export function WeddingSiteBuilder() {
   const [theme, setTheme] = useState<WeddingTheme>(() =>
     applyThemePreset({ ...defaultWeddingTheme(), ...(SINGLE_MODEL ? { ...SINGLE_MODEL.theme, style: SINGLE_MODEL.id } : {}), opening: 'envelope' } as WeddingTheme),
   );
-  // « La Harpe de David », « Le 770 », « La Flamme » : on ne montre que les réglages qui changent vraiment le site
+  // « La Harpe de David », « Le 770 », « La Flamme », « Le Soleil » : on ne montre que les réglages qui changent vraiment le site
   const model = barMitsvaModel(theme.style);
   /** Rejoue l'ouverture dans l'aperçu (« ▶ Voir ») */
   const [openingReplay, setOpeningReplay] = useState(0);
@@ -1057,7 +1057,7 @@ export function WeddingSiteBuilder() {
     const next = applyThemePreset({ ...rest, ...preset.theme, style: preset.id } as WeddingTheme);
     // Nouveau site de Bar/Bat Mitsva ou Brit Mila : le modèle prend les couleurs de l'événement
     setTheme(loadedStyle == null ? withEventPalette(next, eventType) : next);
-    // « La Harpe de David », « Le 770 » et « La Flamme » parlent à la première personne : phrases jamais modifiées seulement
+    // « La Harpe de David », « Le 770 », « La Flamme » et « Le Soleil » parlent à la première personne : phrases jamais modifiées seulement
     const swapped = swapModelTexts({ content, welcomeText }, theme.style, preset.id, eventType);
     setContent(swapped.content);
     setWelcomeText(swapped.welcomeText);

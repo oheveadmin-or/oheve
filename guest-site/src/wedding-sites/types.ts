@@ -79,7 +79,9 @@ export type ThemeStyle =
   /** Faire-part « Le 770 » (Bar Mitsva) : carte sur enveloppe bleu nuit fleurie, médaillon à toucher, boîte de tsédaka */
   | 'faire-part-770'
   /** Faire-part « La Flamme » (Bar Mitsva) : carte au cadre fleuri bleu, flamme de Breslev à toucher, bénédictions à offrir */
-  | 'faire-part-flamme';
+  | 'faire-part-flamme'
+  /** Faire-part « Le Soleil » (Coupe de cheveux) : paysage, soleil à faire lever, carte en arche */
+  | 'faire-part-soleil';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

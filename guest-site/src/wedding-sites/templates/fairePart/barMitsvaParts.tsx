@@ -1,5 +1,6 @@
 /**
- * Morceaux communs aux faire-part de Bar Mitsva « La Harpe de David », « Le 770 » et « La Flamme » :
+ * Morceaux communs aux faire-part de Bar Mitsva « La Harpe de David », « Le 770 » et « La Flamme »,
+ * et à celui de la Coupe de cheveux « Le Soleil » :
  * textes des trois langues, réponse enregistrée par Oheve, agenda, horaires et lieux,
  * musique, ouverture et réglages du builder. Styles : harpe.css.
  */
@@ -272,7 +273,7 @@ export function Lettering({ as: Tag = 'h2', className, fixed = false, label, chi
       el.style.cssText = '';
       const css = getComputedStyle(el);
       const base = parseFloat(css.fontSize);
-      pen.font = `${css.fontStyle} 100px ${css.fontFamily}`;
+      pen.font = `${css.fontStyle} ${css.fontWeight} 100px ${css.fontFamily}`;
       const ink = (text: string) => {
         const m = pen.measureText(text);
         return { left: m.actualBoundingBoxLeft / 100, right: m.actualBoundingBoxRight / 100, advance: m.width / 100 };
@@ -315,6 +316,11 @@ export function withItalic(text: string, word: string): ReactNode {
   if (!word || i < 0) return text;
   const end = /^[.!]/.test(text.slice(i + word.length)) ? i + word.length + 1 : i + word.length;
   return <>{text.slice(0, i)}<i>{text.slice(i, end)}</i>{text.slice(end)}</>;
+}
+
+/** « Paris XVIe », « 16e » : le « e » en exposant, comme sur la maquette */
+export function ordinals(text: string): ReactNode {
+  return text.split(/(?<=\b(?:[IVX]+|\d+))(e|er)\b/).map((x, i) => (i % 2 ? <sup key={i}>{x}</sup> : x));
 }
 
 /* ── Agenda : un rendez-vous par événement du programme ───────────────────── */

@@ -1,0 +1,159 @@
+/* « Le Soleil » — Coupe de cheveux. Valeurs reprises de la maquette, en cqw :
+   le dessin fait 500 × 960, soit 100cqw × 192cqw. S'ajoute à harpe.css. */
+.sl-root {
+  --ink: #0b4538;
+  --dark: #07433d;
+  --paper: #fff5da;
+  --cream: #fff7d9;
+  --tint: #ffdc8c;
+  --plain: Georgia, Gelasio, 'Times New Roman', serif;
+  --display: var(--plain);
+  --title: var(--plain);
+  --hand: var(--plain);
+  --sans: 'Avenir Next', Montserrat, 'Helvetica Neue', Arial, sans-serif;
+  --backdrop: linear-gradient(155deg, #61c4bb 0%, #ffe499 43%, #f47b48 63%, #126154 90%);
+  --rays: repeating-linear-gradient(71deg, #fff3b519 0%, #fffef002 12%, #f8ffbb20 16%);
+  font: 18px/1.35 var(--plain);
+}
+.sl-root .hp-wall { background: var(--backdrop); }
+.sl-root .hp-outer { background: var(--backdrop); }
+.sl-root .hp-outer::before { background: var(--rays); }
+/* Téléphone plus haut que le dessin : le ciel et la prairie continuent */
+@container (max-aspect-ratio: 52 / 100) {
+  .sl-root .hp-outer::before { background: linear-gradient(#83cfc6 0% 19%, #073f38 70%); }
+}
+@media (max-width: 640px) and (max-aspect-ratio: 52 / 100) {
+  .sl-root .hp-wall { background: linear-gradient(#83cfc6 0% 19%, #073f38 70%); }
+}
+
+/* ── La couverture ──────────────────────────────────────────────────────── */
+.hp-root .sl-open { width: min(100cqw, 52.07cqh, 590px); overflow: hidden; touch-action: none; perspective: none; background: linear-gradient(#83cfc6 20%, #ef8768 72%); box-shadow: 0 6px 70px #00342c2b; outline-offset: -5px; }
+.sl-open > :is(span, div) { position: absolute; display: block; pointer-events: none; }
+.sl-sun { inset: 0; transform: translateY(calc(-1 * var(--pull))); filter: drop-shadow(0 0 12px #fffba19c); }
+.sl-sun > img { transform-origin: 50% 53.125%; animation: sl-lighten 2.8s infinite alternate ease-in-out; }
+@keyframes sl-lighten { to { transform: translateY(-1.4cqw) scale(1.025); } }
+.hp-open > .sl-bsd { top: 5.8%; left: 0; width: 100%; max-width: none; font-size: 4.7cqw; letter-spacing: 0; }
+.sl-pre, .sl-caps, .sl-town { font-family: var(--sans); font-weight: 700; text-transform: uppercase; letter-spacing: .19em; }
+.sl-open > .sl-pre { top: 12%; left: 0; width: 100%; line-height: 1.3; white-space: nowrap; }
+.sl-open > .sl-cover-name { display: flex; left: 7%; top: 27.8cqw; width: 86%; height: 26cqw; transform: rotate(-5deg); font-family: var(--hand); filter: drop-shadow(.14cqw .48cqw #fff6cf) drop-shadow(.46cqw .65cqw #fc743e); }
+.sl-cover-name > .hp-ink { font-size: calc(21.5cqw * var(--name-k)); line-height: .95; font-weight: 700; font-style: italic; color: #093e38; -webkit-text-stroke: .61cqw #fff9d8; paint-order: stroke fill; stroke-linejoin: round; }
+.sl-open > .sl-cover-date { top: 29.3%; left: 6%; width: 88%; font: italic 5.3cqw/1.28 var(--plain); letter-spacing: -.03em; white-space: nowrap; }
+.sl-open > .sl-hint { top: 80%; left: 50%; transform: translateX(-50%); padding: 3.2cqw 5cqw; border-radius: 100px; background: #ffefb9; color: #083e33; box-shadow: 0 3px 4px #0e372533; font: 700 3.72cqw/1.17 var(--sans); white-space: nowrap; transition: opacity .28s; }
+.sl-open > .sl-guest { display: flex; left: 27%; top: 88.6%; width: 46%; height: 10cqw; font-family: var(--plain); }
+.sl-guest > .hp-ink { font-size: 5.2cqw; line-height: 1.2; font-style: italic; color: var(--cream); }
+/* Le grain du papier */
+.sl-film { opacity: .38; mix-blend-mode: multiply; background: url('/faire-part-770/grain.svg') top center / 100% auto repeat-y; }
+
+/* Le lever du soleil */
+.sl-root.is-opening .hp-outer { animation: sl-gone 1.4s both; }
+@keyframes sl-gone { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
+.is-opening .sl-sun { animation: sl-rise 1.49s cubic-bezier(.52, .01, .3, .92) both; }
+.is-opening .sl-hills { animation: sl-dip 1.4s ease-in both; }
+.is-opening .sl-field { animation: sl-dip 1.08s ease-in both; }
+.is-opening :is(.sl-cover-name, .sl-cover-date, .sl-bsd, .sl-pre, .sl-guest) { animation: sl-fade .54s both; }
+.is-opening .sl-open > .sl-hint { opacity: 0; }
+@keyframes sl-rise { 0% { transform: translateY(calc(-1 * var(--pull))); } 50% { transform: translateY(-17%) scale(1.19); } 100% { transform: translateY(-35%) scale(2.5); } }
+@keyframes sl-dip { to { transform: scale(1.13) translateY(57%); } }
+@keyframes sl-fade { to { opacity: 0; } }
+
+/* ── La carte en arche ──────────────────────────────────────────────────── */
+.sl-root .sl-main { position: relative; max-width: 590px; isolation: isolate; background: #073f38; box-shadow: 0 6px 45px #142b3927; }
+@media (min-width: 660px) { .sl-root .sl-main { max-width: min(590px, max(330px, 52.07vh)); } }
+/* Téléphone : la carte au milieu de l'écran, le ciel au-dessus, comme la maquette */
+@media (max-width: 590px) { .sl-root:not(.is-preview) .sl-main { margin-top: max(0px, calc((100dvh - 192vw) / 2)); } }
+.sl-letter { position: relative; min-height: 192cqw; background: #fef4d4; outline: none; }
+.sl-letter > * { position: absolute; }
+.sl-sky { top: -40cqw; left: 0; display: block; width: 100cqw; height: 192cqw; max-width: none; clip-path: inset(40cqw 0 0); pointer-events: none; }
+.sl-arch { left: 4.5cqw; top: 5.9cqw; width: 91cqw; bottom: 20cqw; border: .6cqw solid #f7a543; border-radius: 45.5cqw 45.5cqw 0 0; background: #fff5d9; }
+/* Les collines dépassent sous la carte : le paysage continue derrière la suite */
+.sl-land { z-index: 1; top: calc(100% - 134.8cqw); left: 0; width: 100cqw; height: 192cqw; pointer-events: none; }
+/* Prairie entière (500 × 1100) : les fleurs du bas ne sont pas coupées */
+.sl-land > img + img { top: 2.8cqw; bottom: auto; height: 220cqw; }
+.sl-flame { left: 50%; top: 13.96cqw; width: 13.28cqw; height: auto; transform: translateX(-50%); }
+.sl-logo { left: 50%; top: 12.5cqw; transform: translateX(-50%); }
+.sl-poppy { z-index: 2; height: auto; }
+.sl-poppy.is-left { left: -1.96cqw; bottom: 31cqw; width: 16.32cqw; transform: rotate(24deg); }
+.sl-poppy.is-right { left: 83.14cqw; bottom: 22.54cqw; width: 19.31cqw; }
+.sl-letter > .sl-inside { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.38cqw; width: 82%; min-height: 192cqw; margin: 0 auto; padding: 34.56cqw 0 38.4cqw; font-size: 4.7cqw; line-height: 1.35; }
+.sl-inside > * { max-width: 100%; overflow-wrap: break-word; }
+.sl-inside .sl-caps { font-size: 3.45cqw; line-height: 1.3; letter-spacing: .18em; }
+.sl-name { width: 78cqw; font-family: var(--hand); }
+.sl-name > .hp-ink { margin-block: -.11em; font-size: calc(16.35cqw * var(--name-k)); line-height: .95; font-weight: 700; font-style: italic; color: #093e38; }
+.sl-inside .sl-he { font-size: 5.6cqw; line-height: 1.2; }
+.sl-inside .sl-verse { font-size: 4.9cqw; text-wrap: balance; }
+.sl-note { font-size: 4.84cqw; white-space: pre-line; text-wrap: balance; }
+.sl-divider { display: flex; align-items: center; gap: 3cqw; width: 42cqw; margin: 0 auto; }
+.sl-divider::before, .sl-divider::after { content: ''; flex: 1; border-top: 1px dashed currentColor; opacity: .44; }
+.sl-snip { display: block; width: 11.2cqw; height: auto; overflow: visible; transform: rotate(-9deg); }
+.sl-blade { transform-origin: 0 0; animation: sl-snip 3.2s ease-in-out infinite; }
+@keyframes sl-snip { 0%, 14%, 29%, 44%, 100% { transform: rotate(0); } 21%, 36% { transform: rotate(20deg); } }
+.sl-date { font: italic 700 5.85cqw/1.22 var(--plain); letter-spacing: -.03em; white-space: nowrap; color: #b64520; }
+.sl-hour { margin: 1.7cqw 0 1.6cqw; font-size: 4.85cqw; }
+.sl-town { font-size: 3.12cqw; line-height: 1.28; letter-spacing: .14em; }
+.sl-root sup { font-size: .65em; line-height: 0; }
+.sl-actions { display: flex; align-items: center; justify-content: center; gap: 2cqw; margin-top: 1.6cqw; }
+.sl-root .sl-answer { display: grid; place-items: center; height: max(44px, 11.4cqw); padding: 0 6.8cqw; border-radius: 45px; background: var(--dark); color: var(--cream); font: 700 clamp(15px, 4cqw, 20px)/1 var(--sans); }
+.sl-root .sl-agenda { display: grid; place-items: center; width: max(44px, 11.4cqw); height: max(44px, 11.4cqw); border: 1px solid currentColor; border-radius: 50%; color: var(--dark); }
+.sl-agenda svg { width: 48%; }
+.sl-root :is(button, a):active { filter: brightness(.91); }
+
+/* ── La suite, dans la prairie ──────────────────────────────────────────── */
+.sl-more { position: relative; z-index: 2; padding: 82cqw 9% max(64px, env(safe-area-inset-bottom)); color: var(--cream); }
+.sl-more h2 { margin-bottom: 6cqw; font: italic 700 calc(8.4cqw * var(--title-k))/1.15 var(--title); overflow-wrap: break-word; }
+.sl-more .sl-caps { font-size: clamp(11px, 3cqw, 15px); line-height: 1.5; letter-spacing: .14em; color: #ffdc8c; }
+.sl-more article { overflow-wrap: break-word; font-size: clamp(16px, 4.5cqw, 22px); }
+.sl-more article p { white-space: pre-line; text-wrap: balance; }
+.sl-more .sl-time { margin-top: 2cqw; font: italic 700 7cqw/1.2 var(--plain); color: #ffb07f; }
+.sl-more h3 { margin: 1.6cqw 0; font: 700 clamp(19px, 5.4cqw, 26px)/1.25 var(--plain); }
+.sl-more .hp-links { margin-top: 3cqw; }
+.sl-more .sl-divider { margin: 7cqw auto; }
+.sl-photo { display: block; width: 100%; height: auto; margin-top: 8cqw; border: .6cqw solid #f7a543; border-radius: 45.5cqw 45.5cqw 0 0; }
+.sl-closing { margin-top: 9cqw; font-size: clamp(16px, 4.5cqw, 22px); font-style: italic; text-wrap: balance; }
+.sl-root[dir='rtl'] .sl-closing { font-style: normal; }
+.sl-closing p { white-space: pre-line; overflow-wrap: break-word; }
+.sl-closing p + p { margin-top: 3.4cqw; }
+.sl-more .sl-optional { margin: 9cqw -4% 0; padding: 4% 6% 8%; border-radius: 22px; background: var(--paper); color: var(--ink); }
+.sl-more .sl-sign { margin-top: 10cqw; letter-spacing: .35em; color: var(--cream); }
+
+/* ── La réponse ─────────────────────────────────────────────────────────── */
+.sl-main > .sl-film { z-index: 2; }
+.sl-sheet { color: var(--ink); background: var(--paper); border: 0; border-radius: 22px; font: 16px/1.38 var(--sans); text-align: start; }
+dialog.sl-sheet { position: fixed; width: min(91vw, 430px); max-height: 86vh; max-height: 86dvh; margin: auto; padding: 34px 25px 27px; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 12px 50px #14173132; }
+.sl-sheet::backdrop { background: #121e32a6; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sl-more div.sl-sheet { margin-top: 10cqw; padding: 28px 22px; }
+.sl-root .sl-sheet h2 { margin: 6px 0 26px; font: 700 25px/1.2 var(--title); font-style: normal; letter-spacing: -.03em; overflow-wrap: break-word; }
+.sl-root .sl-sheet h2:has(+ .sl-intro) { margin-bottom: 8px; }
+.sl-intro { margin-bottom: 24px; white-space: pre-line; overflow-wrap: break-word; }
+.sl-root .sl-leave { position: absolute; inset-inline-end: 5px; top: 3px; width: 44px; height: 44px; border-radius: 50%; font: 30px/1 var(--sans); }
+.sl-sheet .hp-form { font-size: 16px; }
+.sl-sheet .hp-form :is(input:not([type='radio'], [type='checkbox']), textarea, select) { font-size: 16px; border-bottom-color: currentColor; }
+.sl-sheet .hp-radios { gap: 9px; margin-top: 10px; }
+.sl-sheet .hp-form :is(.hp-radios, .hp-checks) span { min-height: 46px; padding: 10px 6px; font-size: 14px; border: 1px solid currentColor; border-radius: 13px; }
+.sl-sheet .hp-form .hp-checks span { padding: 10px 14px; }
+.sl-sheet .hp-form :is(.hp-radios, .hp-checks) input:checked + span { font-weight: 700; }
+.sl-sheet .hp-steps { gap: 18px; }
+.sl-sheet .hp-steps button { border-color: currentColor; }
+.sl-sheet .hp-submit { min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 600; }
+.sl-sheet .hp-summary { font-size: 16px; line-height: 1.5; }
+
+/* ── Boutons ronds ──────────────────────────────────────────────────────── */
+.sl-root .sl-close { position: fixed; z-index: 8; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--cream); box-shadow: 0 2px 6px #1a2e3b1a; }
+.sl-close::after { content: ''; position: absolute; inset: -4px; }
+.sl-close svg { width: 21px; height: 21px; }
+.sl-root .hp-sound button { border: 0 !important; width: 42px !important; height: 42px !important; box-shadow: 0 2px 6px #1a2e3b1a; }
+@media (min-width: 650px) {
+  .sl-root .hp-sound, .sl-root.is-open .hp-sound { right: max(14px, calc(50vw - 338px)); }
+  .sl-root .sl-close { left: max(14px, calc(50vw - 338px)); }
+}
+.sl-root.is-preview .hp-sound { right: 12px; }
+
+/* Pied de page Oheve, sous la carte */
+div:has(> .sl-root.is-open) + footer { background: #073f38; color: #fff7d9 !important; }
+
+@media (hover: hover) {
+  .sl-root .hp-submit:not(:disabled):hover, .sl-root .sl-answer:hover { background: #0d5a52; }
+  .sl-root .sl-agenda:hover { background: #ffdc8c; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-sun > img, .sl-blade, .sl-root.is-opening .hp-outer, .is-opening :is(.sl-sun, .sl-hills, .sl-field, .sl-cover-name, .sl-cover-date, .sl-bsd, .sl-pre, .sl-guest) { animation: none; }
+}

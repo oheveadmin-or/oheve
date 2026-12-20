@@ -415,6 +415,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-soleil',
+    label: 'Le Soleil',
+    description: 'Collines, cyprès et coquelicots : vos invités font lever le soleil et découvrent la carte en arche, aux petits ciseaux, avec la réponse et l’agenda (Coupe de cheveux)',
+    theme: {
+      style: 'faire-part-soleil',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fff5d9',
+      textColor: '#0b4538',
+      primaryColor: '#07433d',
+      secondaryColor: '#b64520',
+      mutedTextColor: '#41695d',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SERIF,
+      scriptFontFamily: FAIRE_PART_SERIF,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 22,
+    },
+  },
+  {
     id: 'faire-part-libellule',
     label: 'La Libellule',
     description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
@@ -1052,6 +1074,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-harpe',
   'faire-part-770',
   'faire-part-flamme',
+  'faire-part-soleil',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS
