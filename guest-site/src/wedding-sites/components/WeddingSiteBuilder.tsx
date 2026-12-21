@@ -540,7 +540,10 @@ export function WeddingSiteBuilder() {
         if (!acc) { applyEvent(pathEvent ?? 'mariage'); return; }
         setBrideName((v) => v || acc.brideName || '');
         setGroomName((v) => v || acc.groomName || '');
-        applyEvent(normalizeEventType(acc.eventType));
+        // Une adresse d'événement explicite (/bar-mitsva/build…) l'emporte sur le compte :
+        // un compte mariage qui ouvre /bar-mitsva veut les thèmes Bar Mitsva. L'app, elle,
+        // ouvre toujours /wedding/build : là, c'est le compte qui décide.
+        applyEvent(pathEvent && pathEvent !== 'mariage' ? pathEvent : normalizeEventType(acc.eventType));
       }).catch(() => { applyEvent(pathEvent ?? 'mariage'); /* hors app / hors ligne */ });
       return;
     }
