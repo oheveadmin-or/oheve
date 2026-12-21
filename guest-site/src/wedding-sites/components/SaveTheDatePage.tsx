@@ -5,9 +5,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { buildSiteStyle, type SiteLike } from '@print/site-style';
 import { renderSaveTheDatePage, saveTheDateCss, SAVE_THE_DATE_FONT_IMPORT } from '@print/save-the-date';
 
-import { getSiteAccessKey, getWeddingSiteBySlug, setSiteAccessKey } from '../services/weddingSiteService';
+import { getGuestViewOfSite, getSiteAccessKey, setSiteAccessKey } from '../services/weddingSiteService';
 import type { WeddingSite } from '../types';
-import { publicSitesFetchUrl } from '../utils/publicApiUrl';
 import { withPrettyNames } from '../utils/names';
 import { sitePath } from '../utils/eventRoutes';
 
@@ -28,6 +27,7 @@ export function SaveTheDatePage() {
 
   const [site, setSite] = useState<WeddingSite | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [premiumRequired, setPremiumRequired] = useState(false);
   const [vw, setVw] = useState(() => window.innerWidth);
 
   useEffect(() => {
@@ -41,15 +41,13 @@ export function SaveTheDatePage() {
     let alive = true;
     (async () => {
       try {
-        let s = await getWeddingSiteBySlug(slug).catch(() => null);
-        if (!s) {
-          const url = publicSitesFetchUrl(slug);
-          const res = url ? await fetch(url) : null;
-          const json = res ? ((await res.json().catch(() => ({}))) as { data?: WeddingSite; message?: string }) : null;
-          if (!res?.ok || !json?.data || !('theme' in json.data)) throw new Error(json?.message || 'Site introuvable.');
-          s = json.data;
-        }
-        if (alive) setSite(withPrettyNames(s));
+        // Réservé à Oheve Premium : chargé comme un invité, c'est le SERVEUR qui
+        // refuse un compte non Premium (le jeton du propriétaire le laisserait passer).
+        const r = await getGuestViewOfSite(slug);
+        if (!alive) return;
+        if (r.ok) setSite(withPrettyNames(r.site));
+        else if (r.premiumRequired) setPremiumRequired(true);
+        else setErr(r.message);
       } catch (e) {
         if (alive) setErr((e as Error).message || 'Impossible de charger le site.');
       }
@@ -79,6 +77,19 @@ export function SaveTheDatePage() {
   const key = k || getSiteAccessKey();
   const back = site && slug ? `${sitePath(site.eventType, slug)}${key ? `?k=${encodeURIComponent(key)}` : ''}` : '/';
 
+  if (premiumRequired) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: '#F6F2EA' }}>
+        <div style={{ maxWidth: 420, textAlign: 'center', fontFamily: "'Montserrat',-apple-system,sans-serif", color: '#343630' }}>
+          <div style={{ fontSize: 34, marginBottom: 10 }}>🔒</div>
+          <h1 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 24, margin: '0 0 10px' }}>Save the Date réservé à Oheve Premium</h1>
+          <p style={{ fontSize: 15, lineHeight: 1.55, color: '#5C5F57', margin: 0 }}>
+            Activez Oheve Premium depuis l’application Oheve pour télécharger votre Save the Date en PDF, aux couleurs de votre site.
+          </p>
+        </div>
+      </div>
+    );
+  }
   if (err) {
     return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center', background: '#F6F2EA', color: '#5a4a3a' }}>{err}</div>;
   }

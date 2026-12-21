@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { C, RADIUS } from '@/constants/OheveTheme';
+import { usePremiumAccess } from '@/hooks/use-premium-access';
 import { useSiteStyle } from '@/hooks/use-site-style';
 import { generateSaveTheDateHtml } from '@/lib/seating-plan/save-the-date';
 
@@ -39,7 +40,9 @@ type Props = { visible: boolean; onClose: () => void };
 export function SaveTheDateModal({ visible, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const { width: winW } = useWindowDimensions();
-  const site = useSiteStyle(visible);
+  // Réservé à Oheve Premium : sans Premium, rien n'est chargé ni généré.
+  const { hasPremiumAccess } = usePremiumAccess();
+  const site = useSiteStyle(visible && hasPremiumAccess);
   const [busy, setBusy] = useState<'share' | 'print' | null>(null);
 
   const info = site.status === 'ready'
@@ -106,7 +109,12 @@ export function SaveTheDateModal({ visible, onClose }: Props) {
           <View style={{ width: 24 }} />
         </View>
 
-        {site.status === 'ready' ? (
+        {!hasPremiumAccess ? (
+          <View style={styles.center}>
+            <Ionicons name="lock-closed-outline" size={28} color={C.sauge} />
+            <ThemedText style={[styles.msg, { marginTop: 10 }]}>Le Save the Date en PDF est réservé à Oheve Premium.</ThemedText>
+          </View>
+        ) : site.status === 'ready' ? (
           <>
             <ThemedText style={styles.sub}>Aux couleurs de votre site · {site.style.label}</ThemedText>
             {Platform.OS === 'web' ? (

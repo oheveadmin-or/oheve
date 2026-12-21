@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { InvitationSender } from '@/components/invitation-sender';
+import { PaywallModal } from '@/components/paywall-modal';
 import { SaveTheDateModal } from '@/components/save-the-date-modal';
 import { ThemedText } from '@/components/themed-text';
 import { C, RADIUS } from '@/constants/OheveTheme';
@@ -85,6 +86,7 @@ export default function SiteMariageScreen() {
   }, [wedding, user?.bride_name, user?.groom_name]);
   const [creating, setCreating] = useState(false);
   const [saveTheDateOpen, setSaveTheDateOpen] = useState(false);
+  const [saveTheDatePaywall, setSaveTheDatePaywall] = useState(false);
   // Jeton longue durée (30 j) pour la WebView du builder — évite l'expiration
   // « Session expirée » en pleine conception. Fallback : access token.
   const [builderToken, setBuilderToken] = useState<string | null>(null);
@@ -303,12 +305,14 @@ export default function SiteMariageScreen() {
 
               {/* Save the Date imprimable : même thème que le site (décor, couleurs, polices) */}
               {wedding && (
-                <Pressable style={[styles.btnOutline, styles.saveTheDateBtn]} onPress={() => setSaveTheDateOpen(true)}>
-                  <Ionicons name="calendar-outline" size={16} color={C.sauge} />
+                <Pressable style={[styles.btnOutline, styles.saveTheDateBtn]} onPress={() => (hasPremiumAccess ? setSaveTheDateOpen(true) : setSaveTheDatePaywall(true))}>
+                  <Ionicons name={hasPremiumAccess ? 'calendar-outline' : 'lock-closed-outline'} size={16} color={C.sauge} />
                   <ThemedText style={styles.btnOutlineTxt}>Save the Date en PDF</ThemedText>
                 </Pressable>
               )}
               <SaveTheDateModal visible={saveTheDateOpen} onClose={() => setSaveTheDateOpen(false)} />
+              {/* Réservé à Oheve Premium, comme l'export PDF du plan de table */}
+              <PaywallModal visible={saveTheDatePaywall} onClose={() => setSaveTheDatePaywall(false)} />
 
               <View style={styles.infoBox}>
                 <Ionicons name="information-circle-outline" size={15} color={C.sauge} />

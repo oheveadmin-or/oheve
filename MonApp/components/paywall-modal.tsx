@@ -17,6 +17,7 @@ type Props = {
 const featuresFor = (eventType?: string | null) => [
   `${premiumTexts(eventType).siteLabel} personnalisé`,
   'Faire-part numérique premium',
+  ...(isWedding(eventType) ? ['Save the Date en PDF'] : []),
   'RSVP intelligent',
   'Gestion invités illimitée',
   'Plan de table interactif',
