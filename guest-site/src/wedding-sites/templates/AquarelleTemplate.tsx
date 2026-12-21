@@ -585,7 +585,8 @@ function MainSection({ site, tk, S, lang, title }: { site: WeddingSite; tk: Tk; 
   const time = /^\d{1,2}:\d{2}/.test(site.time ?? '') ? site.time.slice(0, 5).replace(':', 'h') : '';
   const minutes = parseEventTime(site.time);
   const { ceremony, reception } = weddingPlaces(site);
-  const venuePhoto = site.content?.venue?.photoUrl;
+  // Pas de photo du lieu sur ce modèle : l'illustration de la houppa
+  const venuePhoto = '';
   const familyText = site.content?.texts?.familyText?.trim();
   const dateLine = longDate(date, lang);
 
@@ -732,7 +733,7 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
   }, [tabKey, stage]);
 
   const delegated: WeddingSite = useMemo(
-    () => ({ ...site, sections: { ...site.sections, program: false, rsvp: false, location: false, jewishSection: false, hero: false, qrCode: false } }),
+    () => ({ ...site, sections: { ...site.sections, program: false, rsvp: false, location: false, jewishSection: false, hero: false, qrCode: false, gallery: false } }),
     [site],
   );
   const surface = () => ({ background: tk.field, border: `1px solid ${tk.hair}`, borderRadius: 14, boxShadow: 'none', padding: '1.4rem 1.1rem' });

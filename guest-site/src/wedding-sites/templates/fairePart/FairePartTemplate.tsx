@@ -360,7 +360,7 @@ function Medaillon({ site, d }: P) {
                   </div>
                 ))}
               </div>
-              <div className="estate-art" aria-hidden="true" style={d.venuePhoto ? bg(d.venuePhoto) : undefined} />
+              <div className="estate-art" aria-hidden="true" />
             </section>
           ) : null}
           {d.stays.any ? (
@@ -573,7 +573,8 @@ function Olive({ site, d }: P) {
     ...(venue ? [{ id: 'main', title: d.ceremonyTitle, time: main?.time ?? d.time, lines: [venue.name, venue.address].filter(Boolean), google: venue.google, waze: venue.waze }] : []),
     ...d.venues.slice(1).map((v, i) => ({ id: `r${i}`, title: v.title, time: '', lines: [v.name, v.address].filter(Boolean), google: v.google, waze: v.waze })),
   ];
-  const arch = <div className="location-arch" key="arch" aria-hidden="true" style={d.venuePhoto ? bg(d.venuePhoto) : undefined} />;
+  // Décor du modèle seulement (pas de photo du lieu)
+  const arch = <div className="location-arch" key="arch" aria-hidden="true" />;
   const card = (c: (typeof cards)[number]) => (
     <div key={c.id}>
       <Fit as="h3">{c.title}</Fit>

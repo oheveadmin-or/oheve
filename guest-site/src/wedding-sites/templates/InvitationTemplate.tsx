@@ -389,8 +389,6 @@ function MainPage({ site, tk, S }: { site: WeddingSite; tk: InvitationTokens; S:
   const names = coupleNames(site);
   const columns = getFamilyColumns(site);
   const familyText = site.content?.texts?.familyText?.trim();
-  const venue = site.content?.venue;
-  const placeName = venue?.name?.trim() || site.venue?.trim() || '';
   const { ceremony, reception } = weddingPlaces(site);
   const fr = site.language === 'fr' || !site.language;
   // « Itinéraire au Domaine des Calanques » ; avec une soirée ailleurs, chaque
@@ -454,11 +452,6 @@ function MainPage({ site, tk, S }: { site: WeddingSite; tk: InvitationTokens; S:
       )}
       <InvitationDetails site={site} s={phraseStyle} style={{ marginTop: '0.6rem', width: '100%' }} />
       {site.mainText?.trim() ? <p className="ia-phrase">{site.mainText.trim()}</p> : null}
-      {venue?.photoUrl ? (
-        <div className="ia-photo">
-          <img src={venue.photoUrl} alt={placeName} loading="lazy" decoding="async" />
-        </div>
-      ) : null}
     </PageShell>
   );
 }
@@ -612,7 +605,7 @@ export function InvitationTemplate({ site }: WeddingTemplateProps) {
   // galerie, infos pratiques…) passe par les sections existantes.
   const delegated: WeddingSite = {
     ...site,
-    sections: { ...site.sections, program: false, rsvp: false, location: false, jewishSection: false, hero: false, qrCode: false },
+    sections: { ...site.sections, program: false, rsvp: false, location: false, jewishSection: false, hero: false, qrCode: false, gallery: false },
   };
   const surface = () => ({
     background: tk.colors.surface,

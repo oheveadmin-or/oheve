@@ -451,7 +451,6 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
     site.sections.rsvp ? { id: 'nc-rsvp', label: S.nav.rsvp } : null,
   ].filter((x): x is { id: string; label: string } => !!x);
 
-  const photo = ceremony?.photoUrl;
   const vars = {
     '--nc-ivory': paper,
     '--nc-brown': tone(t.textColor || '#4d2d27'),
@@ -534,7 +533,8 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
 
         {ceremony || reception ? (
           <section className="nc-venue" id="nc-lieu" aria-labelledby="nc-venue-title">
-            <div className={`nc-villa${photo ? ' is-photo' : ''}`} aria-hidden style={photo ? { backgroundImage: `url("${photo.replace(/["\\]/g, encodeURIComponent)}")` } : undefined} />
+            {/* Pas de photo du lieu sur ce modèle : la villa dessinée du modèle */}
+            <div className="nc-villa" aria-hidden />
             <div className="nc-venue-copy">
               <Heart />
               <h2 id="nc-venue-title">{ceremony && reception ? S.places : S.place}</h2>

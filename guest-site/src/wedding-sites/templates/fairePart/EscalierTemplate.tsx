@@ -239,7 +239,7 @@ export function EscalierTemplate({ site }: WeddingTemplateProps) {
       theme: { ...site.theme, primaryColor: '#8a5a22', textColor: INK },
       sections: {
         ...site.sections,
-        hero: false, program: false, location: false, jewishSection: false, rsvp: false, qrCode: false, guestMessage: false, dressCode: false,
+        hero: false, program: false, location: false, jewishSection: false, rsvp: false, qrCode: false, guestMessage: false, dressCode: false, gallery: false,
         giftRegistry: site.sections?.giftRegistry && !!(gifts && Object.entries(gifts).some(([k, v]) => k !== 'cagnotteLabel' && k !== 'introText' && `${v ?? ''}`.trim())),
       },
     }),

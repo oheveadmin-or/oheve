@@ -78,6 +78,8 @@ const EMBEDDED_RSVP: BuilderField[] = ['rsvpEventDetails', 'rsvpPreview'];
 const INVITATION_TEMPLATE: BuilderField[] = [
   ...FIXED_LAYOUT, ...EMBEDDED_RSVP,
   'welcomeText', 'venueDescription', 'mainEventDetails', 'titleFont', 'siteOpening', 'rsvpTitle',
+  // Ni galerie ni photo du lieu : le décor du modèle suffit
+  'gallery', 'venuePhoto',
 ];
 
 /**
@@ -116,13 +118,13 @@ const HIDDEN: Record<string, BuilderField[]> = {
   // Bleu poudré et Les Jardins de Minuit : ni photo du lieu, ni galerie
   'faire-part-bleu': [...FAIRE_PART_OHEVE, 'venuePhoto', 'gallery'],
   'faire-part-minuit': [...FAIRE_PART_OHEVE, 'venuePhoto', 'gallery'],
-  // Le Médaillon : photo du lieu dans l'arche, pas de galerie
-  'faire-part-medaillon': [...FAIRE_PART_OHEVE, 'gallery'],
+  // Le Médaillon : gravure du domaine du modèle, ni galerie ni photo du lieu
+  'faire-part-medaillon': [...FAIRE_PART_OHEVE, 'gallery', 'venuePhoto'],
   // Olive et Cire : polaroïds aux paysages du modèle (pas de galerie) ; boutons Google Maps et Waze sur chaque lieu
-  'faire-part-olive': [...FAIRE_PART_OHEVE, 'gallery'],
-  // Les portes de Jérusalem : pas de galerie photos
-  'faire-part-jerusalem': [...FAIRE_PART_PAGES, 'gallery'],
-  'faire-part-escalier': FAIRE_PART_PAGES,
+  'faire-part-olive': [...FAIRE_PART_OHEVE, 'gallery', 'venuePhoto'],
+  // Les portes de Jérusalem, Le Grand Escalier : ni galerie ni photo du lieu
+  'faire-part-jerusalem': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
+  'faire-part-escalier': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
   // ── Bar Mitsva (invitation-tefillin : cf. INVITATION_TEMPLATE plus bas) ──
   'faire-part-harpe': FIRST_PERSON_CARD,
   'faire-part-770': FIRST_PERSON_CARD,
@@ -144,12 +146,12 @@ const HIDDEN: Record<string, BuilderField[]> = {
   // ── Partagés mariage / Bat Mitsva ──
   'faire-part-nacre': [
     ...FIXED_LAYOUT, ...EMBEDDED_RSVP,
-    'welcomeText', 'phrasesHebrew', 'titleFont', 'scriptFont', 'titleSize', 'nameSize', 'navStyle', 'gallery',
+    'welcomeText', 'phrasesHebrew', 'titleFont', 'scriptFont', 'titleSize', 'nameSize', 'navStyle', 'gallery', 'venuePhoto',
   ],
   'invitation-aquarelle': [
     ...FIXED_LAYOUT, ...EMBEDDED_RSVP,
     'welcomeText', 'logo', 'venueDescription', 'mainEventDetails', 'titleFont', 'scriptFont', 'titleSize', 'nameSize',
-    'navStyle', 'siteOpening', 'rsvpTitle',
+    'navStyle', 'siteOpening', 'rsvpTitle', 'gallery', 'venuePhoto',
   ],
   'invitation-animee': INVITATION_TEMPLATE,
   'invitation-papillons': INVITATION_TEMPLATE,
