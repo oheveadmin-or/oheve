@@ -559,7 +559,6 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
                     const d = otherDay(ev);
                     const place = ev.place?.trim() ?? '';
                     const links = place || ev.googleMapsUrl || ev.wazeUrl ? directionsLinks(place, ev.googleMapsUrl, ev.wazeUrl) : {};
-                    const link = links.google ?? links.waze;
                     const time = prettyTime(ev.time, he);
                     return (
                       <li key={ev.id}>
@@ -569,8 +568,14 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
                             <p className="nc-day">{d ? d.toLocaleDateString(S.locale, { weekday: 'long', day: 'numeric', month: 'long' }) : ev.date.trim()}</p>
                           ) : null}
                           {time ? <span className="nc-time">{time}</span> : null}
-                          {place ? <p className="nc-hint">{link ? <a href={link} target="_blank" rel="noopener noreferrer">{place}</a> : place}</p> : null}
+                          {place ? <p className="nc-hint">{place}</p> : null}
                           {ev.description?.trim() ? <p className="nc-hint">{ev.description.trim()}</p> : null}
+                          {links.google || links.waze ? (
+                            <div className="nc-ev-links">
+                              {links.google ? <a className="nc-btn is-secondary" href={links.google} target="_blank" rel="noopener noreferrer">Google Maps</a> : null}
+                              {links.waze ? <a className="nc-btn is-secondary" href={links.waze} target="_blank" rel="noopener noreferrer">Waze</a> : null}
+                            </div>
+                          ) : null}
                         </div>
                       </li>
                     );
@@ -761,6 +766,8 @@ html:has(.nc-root) { scroll-padding-top: 72px; }
 
 .nc-btn { display: inline-flex; justify-content: center; align-items: center; min-height: 43px; background: var(--nc-btn); color: #fff4e5; border: 1px solid var(--nc-btn); padding: .52rem .88rem; font: 640 .7rem/1.35 var(--nc-sans); letter-spacing: .085em; text-transform: uppercase; text-decoration: none; }
 .nc-root a.nc-btn.is-secondary { background: transparent; color: #5f4137; border-color: #a47d646e; }
+.nc-ev-links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.nc-ev-links .nc-btn { min-height: 38px; padding: .35rem .7rem; font-size: .62rem; }
 .nc-root a.nc-btn:hover, .nc-calendar-day:hover { background: #9a6b55 !important; color: #fff7e7 !important; }
 
 /* Lieu */

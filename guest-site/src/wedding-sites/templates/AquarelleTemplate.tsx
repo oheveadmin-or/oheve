@@ -530,18 +530,18 @@ function PlaceBlock({ name, address, wazeUrl, googleMapsUrl, title, date, minute
       {address ? <p className="aq-address">{address}</p> : null}
       <hr className="aq-rule" />
       <div className="aq-actions">
+        {links.google ? (
+          <a className="aq-pill" href={links.google} target="_blank" rel="noopener noreferrer">
+            Google Maps
+          </a>
+        ) : null}
         {links.waze ? (
           <a className="aq-pill" href={links.waze} target="_blank" rel="noopener noreferrer">
-            {S.waze}
+            Waze
           </a>
         ) : null}
         <AgendaButton title={title} date={date} minutes={minutes} place={q} S={S} />
       </div>
-      {links.google ? (
-        <a className="aq-browser" href={links.google} target="_blank" rel="noopener noreferrer">
-          {S.browser}
-        </a>
-      ) : null}
     </>
   );
 }
@@ -1025,6 +1025,8 @@ const AQ_CSS = `
 .aq-memorial { font-style: italic; font-size: 14.5px; line-height: 1.75; max-width: 34ch; white-space: pre-wrap; margin-top: 0.6rem !important; }
 .aq-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 380px; }
 .aq-actions > :only-child { grid-column: 1 / -1; justify-self: center; min-width: 60%; }
+/* Google Maps et Waze côte à côte, l'agenda sur toute la largeur en dessous */
+.aq-actions > :nth-child(3) { grid-column: 1 / -1; }
 .aq-pill {
   display: block; width: 100%; text-align: center; cursor: pointer; text-decoration: none; color: var(--aq-ink);
   padding: 0.9rem 0.6rem; border-radius: 999px; background: transparent;
