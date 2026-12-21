@@ -382,7 +382,7 @@ function Medaillon({ site, d }: P) {
  * Carte bordeaux : dans la maquette, le texte est peint dans l'image. Ici il est
  * écrit par-dessus, aux mêmes places, et rétrécit si le couple a beaucoup de texte.
  */
-function MidnightCard({ d, unlock }: { d: FairePartData; unlock: boolean }) {
+function MidnightCard({ d, unlock, logo }: { d: FairePartData; unlock: boolean; logo: string | null }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
@@ -402,11 +402,12 @@ function MidnightCard({ d, unlock }: { d: FairePartData; unlock: boolean }) {
       alive = false;
       ro.disconnect();
     };
-  }, [d]);
+  }, [d, logo]);
   return (
     <figure className={`cover-frame${unlock ? ' unlock' : ''}`} id="fp-cover">
       <img src="/faire-part-oheve/minuit.webp" width={1024} height={1536} alt="" />
       <div className="cover-text" ref={box}><div className="cover-inner">
+        {logo ? <CoupleLogo svg={logo} className="couple-logo cv-logo" /> : null}
         <Hebrew className="cv-he">{d.verse}</Hebrew>
         <Families d={d} className="cv-families" />
         {d.phrases.thanks ? <p className="cv-text">{d.phrases.thanks}</p> : null}
@@ -429,7 +430,8 @@ function Minuit({ site, d }: P) {
   const { S } = d;
   const showCount = useShowCountdown(site);
   const [unlock, setUnlock] = useState(false);
-  const logo = logoFor(site, '#dcbf91', '#414329');
+  // Posé sur la carte bordeaux : or sur bordeaux
+  const logo = logoFor(site, '#e4c08a', '#4a1520');
   // Les portes du jardin s'ouvrent, puis la page descend au programme
   const enter = () => {
     if (prefersReducedMotion() || unlock) return true;
@@ -446,12 +448,9 @@ function Minuit({ site, d }: P) {
       <main id="fp-accueil">
         <header className="hero">
           <div className="shell hero-layout">
-            <MidnightCard d={d} unlock={unlock} />
+            {/* Logo, פסוק, prénoms et date sont sur la carte : on ne les répète pas dessous */}
+            <MidnightCard d={d} unlock={unlock} logo={logo} />
             <div className="hero-copy">
-              {logo ? <CoupleLogo svg={logo} className="couple-logo" style={logoSize(site)} /> : null}
-              <Hebrew>{d.verse}</Hebrew>
-              <Fit as="h1"><Names names={d.names.length ? d.names : [d.mainLabel]} /></Fit>
-              <p className="small">{[d.longDate, d.city || d.venues[0]?.name].filter(Boolean).join(' · ')}</p>
               {d.meet.map((m, i) => <p key={i}>{m}</p>)}
               {d.phrases.memorial ? <p>{d.phrases.memorial}</p> : null}
               {d.phrases.dressCode ? <p>{d.phrases.dressCode}</p> : null}

@@ -169,8 +169,8 @@ export function hiddenSteps(style: string | null | undefined): string[] {
     hides(style, 'families') ? 'familles' : '',
     hides(style, 'passouk') ? 'passouk' : '',
     hides(style, 'gallery') ? 'photos' : '',
-    // Le Médaillon : son ouverture fait partie du modèle, l'étape n'aurait rien d'autre
-    style === 'faire-part-medaillon' ? 'invitation' : '',
+    // Le Médaillon et Les Jardins de Minuit : leur ouverture fait partie du modèle, l'étape n'aurait rien d'autre
+    style === 'faire-part-medaillon' || style === 'faire-part-minuit' ? 'invitation' : '',
   ].filter(Boolean);
 }
 
