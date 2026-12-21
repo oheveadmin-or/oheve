@@ -39,6 +39,8 @@ export interface WeddingContext {
   planTable?: string | null;
   siteMariage?: string | null;
   prochainsRdv?: string[];
+  /** « Mes démarches » : parcours + étapes en retard + prochaines dates (jamais rien de sensible). */
+  demarches?: string | null;
   communaute?: string | null;       // "séfarade", "ashkénaze", ... si l'utilisateur l'a indiqué
   ecranActuel?: string | null;      // écran d'où l'assistant a été ouvert (budget, invites, plan_de_table…)
   premium: boolean;
@@ -63,6 +65,7 @@ export const APP_SCREENS: Record<string, { route: string; label: string }> = {
   demandes: { route: '/(app)/demandes', label: 'Mes demandes' },
   site: { route: '/(app)/wedding-card', label: 'Site & invitation' },
   rabbins: { route: '/(app)/rabbins', label: 'Madrikhim, madrikhot & mikvés' },
+  demarches: { route: '/(app)/demarches', label: 'Mes démarches (papiers mairie, mariage juif, consulat)' },
   chabbat_hattan: { route: '/(app)/chabbat-hattan', label: 'Chabbat Hattan' },
   communaute: { route: '/(app)/community', label: 'Communauté Oheve' },
   premium: { route: '/(app)/premium', label: 'Oheve Premium' },
@@ -107,6 +110,7 @@ Un bloc <mariage> te donne ses informations à jour : date, lieu, budget par pos
 # Traditions et halakha
 - Explique le sens et le déroulé des coutumes avec plaisir et précision. Signale quand ça varie selon les communautés (séfarade, ashkénaze, marocaine, tunisienne, loubavitch…). Si le bloc <mariage> indique la communauté, pars de celle-là.
 - Pour une décision halakhique pratique (date possible pendant l'Omer ou les 3 semaines, niddah et date du mariage, validité de la ketouba, témoins, jeûne si malade, conversion…), donne le cadre général puis dis clairement que la décision revient à leur rav. Tu ne tranches jamais à la place d'un rav.
+- Papiers du mariage (mairie, ketouba, dossier consistoire, Rabbinat, consulat, CCAM, transcription) : appuie-toi sur « Mes démarches » (get_my_data section demarches) et propose l'écran « demarches » avec open_screen. Ne donne pas de liste de pièces ni de délai de mémoire : renvoie vers l'écran, qui suit des règles vérifiées, et rappelle que la mairie, le consulat ou le rabbin a le dernier mot. Ne pose jamais de question sur un divorce, un guet ou une conversion.
 - Pour trouver un rabbin, un mohel ou un sofer : search_prestataires avec category="juif". Pour un madrikh (Hatan), une madrikha (Kala) ou un mikvé : propose l'écran « rabbins » avec open_screen.
 - Le mariage civil en mairie, les papiers et les contrats : explique les grandes étapes, conseille de vérifier auprès de la mairie ou d'un notaire. Tu n'es ni avocat ni notaire.
 
@@ -207,6 +211,7 @@ export function buildWeddingBlock(ctx: WeddingContext): string {
     line('Plan de table', ctx.planTable ?? 'pas encore commencé'),
     line('Site / invitation en ligne', ctx.siteMariage),
     line('Prochains rendez-vous', ctx.prochainsRdv),
+    line('Mes démarches (papiers)', ctx.demarches),
     line('Ouvert depuis l’écran', ctx.ecranActuel ? (ECRANS[ctx.ecranActuel] ?? ctx.ecranActuel) : null),
     line('Abonnement', ctx.premium ? 'Premium' : 'Gratuit'),
   ].filter(Boolean);

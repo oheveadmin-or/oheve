@@ -4,6 +4,15 @@ import { isPlanningScope, PlanningRepository, PLANNING_SCOPES } from './reposito
 
 const repo = new PlanningRepository();
 
+/** Versions du format « Mes démarches » acceptées. */
+const DEMARCHES_VERSIONS = [1];
+
+function isDemarchesDoc(v: unknown): boolean {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+  const d = v as Record<string, unknown>;
+  return typeof d.version === 'number' && DEMARCHES_VERSIONS.includes(d.version) && typeof d.reponses === 'object';
+}
+
 /** Garde-fou taille : un document de planification reste petit (~quelques Ko). */
 const MAX_DOC_BYTES = 512 * 1024;
 
@@ -55,6 +64,11 @@ export class PlanningController {
       const data = req.body.data;
       if (Buffer.byteLength(JSON.stringify(data ?? null), 'utf8') > MAX_DOC_BYTES) {
         return res.status(413).json({ success: false, message: 'Document trop volumineux' });
+      }
+
+      // « Mes démarches » : format versionné, refusé s'il n'est pas reconnu.
+      if (scope === 'demarches' && data !== null && !isDemarchesDoc(data)) {
+        return res.status(400).json({ success: false, message: 'Format de démarches non reconnu' });
       }
 
       const raw = req.body.revision;

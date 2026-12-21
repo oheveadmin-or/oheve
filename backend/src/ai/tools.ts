@@ -60,7 +60,7 @@ export const ASSISTANT_TOOLS: Anthropic.Beta.BetaToolUnion[] = [
   {
     name: 'get_my_data',
     description:
-      "Lit le détail des données de l'utilisateur connecté : taches (to-do complète), budget (postes et lignes), invites (liste, groupes, tables), plan_de_table (tables et qui est assis où), prestataires (épinglés et conversations), rendez_vous, site (site / invitation en ligne). À appeler dès qu'une réponse dépend du détail d'une de ces listes.",
+      "Lit le détail des données de l'utilisateur connecté : taches (to-do complète), budget (postes et lignes), invites (liste, groupes, tables), plan_de_table (tables et qui est assis où), prestataires (épinglés et conversations), rendez_vous, site (site / invitation en ligne), demarches (papiers du mariage : parcours, étapes en retard, prochaines dates). À appeler dès qu'une réponse dépend du détail d'une de ces listes.",
     eager_input_streaming: true,
     input_schema: {
       type: 'object',
@@ -312,7 +312,7 @@ export function toolStatusLabel(name: string, input: Record<string, unknown>): s
     const s = String(input.section ?? '');
     const lib: Record<string, string> = {
       taches: 'vos tâches', budget: 'votre budget', invites: 'vos invités', plan_de_table: 'votre plan de table',
-      prestataires: 'vos prestataires', rendez_vous: 'vos rendez-vous', site: 'votre site',
+      prestataires: 'vos prestataires', rendez_vous: 'vos rendez-vous', site: 'votre site', demarches: 'vos démarches',
     };
     return `Je regarde ${lib[s] ?? 'vos données'}…`;
   }

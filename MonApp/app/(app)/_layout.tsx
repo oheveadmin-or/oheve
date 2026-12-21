@@ -134,6 +134,7 @@ export default function AppLayout() {
       <Stack.Screen name="site-webview" />
       <Stack.Screen name="planning-day" />
       <Stack.Screen name="acte-mariage" />
+      <Stack.Screen name="demarches" />
       <Stack.Screen name="public-site/create" />
       <Stack.Screen name="seating-plan" />
       <Stack.Screen name="assistant" />
