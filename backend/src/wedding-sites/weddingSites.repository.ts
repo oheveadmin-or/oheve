@@ -188,6 +188,16 @@ export const weddingSitesRepo = {
     return rows[0] ?? null;
   },
 
+  /** Modèle (theme.style) enregistré sur un site que ce compte peut modifier, sinon null. */
+  async currentStyle(id: string, userId: number | null): Promise<string | null> {
+    if (userId == null) return null;
+    const { rows } = await pool.query(
+      `SELECT theme ->> 'style' AS style FROM wedding_sites WHERE id = $1 AND (user_id = $2 OR user_id IS NULL) LIMIT 1`,
+      [id, userId]
+    );
+    return (rows[0] as { style?: string | null } | undefined)?.style ?? null;
+  },
+
   /** Type d'événement et noms saisis à l'inscription, pour préremplir le builder. */
   async ownerAccount(userId: number): Promise<{ eventType: string | null; brideName: string; groomName: string }> {
     const { rows } = await pool.query(

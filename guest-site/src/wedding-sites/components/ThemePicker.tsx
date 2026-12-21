@@ -8,7 +8,8 @@ import type { ThemePreset } from '../data/weddingThemes';
 import { STYLE_PRESETS } from '../data/weddingThemes';
 import { isAnimatedInvitation } from '../themes/InvitationTheme';
 import { isFairePart } from '../themes/fairePart';
-import { isWeddingEvent, normalizeEventType } from '../utils/eventType';
+import { normalizeEventType } from '../utils/eventType';
+import { isModelAllowed } from '../utils/modelAccess';
 
 type Props = {
   onSelect: (preset: ThemePreset) => void;
@@ -334,38 +335,16 @@ export function ThemePicker({ onSelect, currentStyleId, isExisting = false, even
   const chosen = STYLE_PRESETS.find((p) => p.id === selected) ?? STYLE_PRESETS[0];
   // Thèmes de base (couleurs, polices et mise en page au choix) : présentés en bas de la page
   const customizable = STYLE_PRESETS.filter((p) => !isAnimatedInvitation(p.id) && !isFairePart(p.id) && p.id !== 'invitation-aquarelle');
-  // Décor tefillin : pour une Bar Mitsva (ou un site qui l'utilise déjà), présenté en premier
-  const showTefillin = eventType === 'bar_mitsva' || currentStyleId === 'invitation-tefillin';
-  // Décor papillons : pour une Bat Mitsva, juste en dessous de l'Invitation animée
-  const showPapillons = eventType === 'bat_mitsva' || currentStyleId === 'invitation-papillons';
-  const animatedList = (showTefillin ? ['invitation-tefillin', 'invitation-animee'] : ['invitation-animee'])
-    .concat(showPapillons ? ['invitation-papillons'] : [])
-    // Décor eucalyptus (arche dorée) : mariage, Bat Mitsva et Brit Mila, juste
-    // en dessous de l'Invitation animée (pas pour une Bar Mitsva : tefillin)
-    .concat(eventType !== 'bar_mitsva' || currentStyleId === 'invitation-eucalyptus' ? ['invitation-eucalyptus'] : [])
-    // Décor pivoines bordeaux : mariage et Bat Mitsva
-    .concat(isWeddingEvent(eventType) || eventType === 'bat_mitsva' || currentStyleId === 'invitation-pivoines' ? ['invitation-pivoines'] : [])
-    // Décor jardin bleu (logo hébreu) : retiré du choix (déc. 2026). Montré
-    // seulement à un site qui l'utilise déjà, pour qu'il garde son modèle.
-    .concat(currentStyleId === 'invitation-jardin' ? ['invitation-jardin'] : [])
-    // Faire-part Aquarelle : mariage et Bat Mitsva
-    .concat(isWeddingEvent(eventType) || eventType === 'bat_mitsva' || currentStyleId === 'invitation-aquarelle' ? ['invitation-aquarelle'] : [])
+  // Chaque événement ne voit que ses modèles (règles communes avec le serveur :
+  // utils/modelAccess.ts) ; un site qui utilise déjà un modèle le garde.
+  const offered = (id: string) => currentStyleId === id || isModelAllowed(id, eventType);
+  // Ordre : décor de l'événement en premier (tefillin pour la Bar Mitsva), puis
+  // l'Invitation animée et ses variantes
+  const animatedList = ['invitation-tefillin', 'invitation-animee', 'invitation-papillons', 'invitation-eucalyptus', 'invitation-pivoines', 'invitation-jardin', 'invitation-aquarelle']
+    .filter(offered)
     .map((id) => STYLE_PRESETS.find((p) => p.id === id))
     .filter((p): p is ThemePreset => Boolean(p));
-  // Faire-part Oheve (houppa, deux familles…) : mariage, ou site qui en utilise déjà un.
-  // « La Tulipe », « Le Sceau de Cire », « L’Orchidée », « La Libellule » et « Le Papillon » sont faits pour la Bat Mitsva : proposés aux Bat Mitsva seulement.
-  // « Un Fil de Nacre » n'est plus proposé aux Bat Mitsva ; un site de Bat Mitsva qui l'utilise déjà le garde, en lavande.
-  const BAT_MITSVA_ONLY = new Set(['faire-part-tulipe', 'faire-part-sceau', 'faire-part-orchidee', 'faire-part-libellule', 'faire-part-papillon']);
-  // « La Harpe de David », « Le 770 » et « La Flamme » : Bar Mitsva seulement.
-  const BAR_MITSVA_ONLY = new Set(['faire-part-harpe', 'faire-part-770', 'faire-part-flamme']);
-  // « Le Soleil », « Le Billet de Match » et « Le Taxi Jaune » : Coupe de cheveux (Halaké) seulement.
-  const HALAKE_ONLY = new Set(['faire-part-soleil', 'faire-part-basket', 'faire-part-taxi']);
-  const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && (
-    currentStyleId === p.id
-    || (HALAKE_ONLY.has(p.id) ? eventType === 'halake' : BAR_MITSVA_ONLY.has(p.id) ? eventType === 'bar_mitsva' : BAT_MITSVA_ONLY.has(p.id)
-      ? eventType === 'bat_mitsva'
-      : isWeddingEvent(eventType))
-  ));
+  const faireParts = STYLE_PRESETS.filter((p) => isFairePart(p.id) && offered(p.id));
   // Tous les modèles clé en main (décor et couleurs fixes), en haut de la page pour tous les événements
   const readyMade = [...faireParts, ...animatedList];
 
