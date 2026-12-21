@@ -114,12 +114,14 @@ export function Ornament() {
 
 /* ── Barre du haut ────────────────────────────────────────────────────────── */
 
-export function Nav({ d, inner, placeFirst }: { d: FairePartData; inner?: string; placeFirst?: boolean }) {
+/** `stays` : le modèle affiche les hébergements (section #fp-sejour) */
+export function Nav({ d, inner, placeFirst, stays }: { d: FairePartData; inner?: string; placeFirst?: boolean; stays?: boolean }) {
   const links = [
     d.program.length ? { id: 'fp-programme', label: d.S.nav.program } : null,
     d.venues.length ? { id: 'fp-lieu', label: d.S.nav.place } : null,
   ].filter((x): x is { id: string; label: string } => !!x);
   if (placeFirst) links.reverse();
+  if (stays && d.stays.any) links.push({ id: 'fp-sejour', label: d.S.nav.stays });
   links.push({ id: 'fp-rsvp', label: d.S.nav.rsvp });
   const content = (
     <>

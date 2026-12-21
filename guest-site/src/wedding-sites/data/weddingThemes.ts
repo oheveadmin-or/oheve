@@ -437,6 +437,50 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-basket',
+    label: 'Le Billet de Match',
+    description: 'Un billet de basket violet et orange : vos invités détachent le talon, le billet s’envole et découvre la carte au damier, avec la réponse et l’agenda (Coupe de cheveux)',
+    theme: {
+      style: 'faire-part-basket',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fff4d7',
+      textColor: '#221544',
+      primaryColor: '#241749',
+      secondaryColor: '#ff7f53',
+      mutedTextColor: '#5c5078',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SERIF,
+      scriptFontFamily: FAIRE_PART_SERIF,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 12,
+    },
+  },
+  {
+    id: 'faire-part-taxi',
+    label: 'Le Taxi Jaune',
+    description: 'Un taxi jaune devant le 770 de Brooklyn : vos invités le touchent, il démarre et découvre la carte « par avion » aux petits ciseaux, avec la réponse et l’agenda (Coupe de cheveux)',
+    theme: {
+      style: 'faire-part-taxi',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fff5da',
+      textColor: '#132d50',
+      primaryColor: '#133660',
+      secondaryColor: '#b83829',
+      mutedTextColor: '#4b5f7a',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SERIF,
+      scriptFontFamily: FAIRE_PART_SERIF,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 10,
+    },
+  },
+  {
     id: 'faire-part-libellule',
     label: 'La Libellule',
     description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
@@ -1119,6 +1163,8 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-flamme',
   'faire-part-soleil',
   'faire-part-papillon',
+  'faire-part-basket',
+  'faire-part-taxi',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

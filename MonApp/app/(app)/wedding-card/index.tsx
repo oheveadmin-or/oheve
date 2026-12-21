@@ -16,6 +16,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { InvitationSender } from '@/components/invitation-sender';
+import { PaywallModal } from '@/components/paywall-modal';
+import { SaveTheDateModal } from '@/components/save-the-date-modal';
 import { ThemedText } from '@/components/themed-text';
 import { C, RADIUS } from '@/constants/OheveTheme';
 import { API_ENDPOINTS } from '@/constants/config';
@@ -83,6 +85,8 @@ export default function SiteMariageScreen() {
     if (user?.groom_name) setGroomName((v) => v || user.groom_name!.trim());
   }, [wedding, user?.bride_name, user?.groom_name]);
   const [creating, setCreating] = useState(false);
+  const [saveTheDateOpen, setSaveTheDateOpen] = useState(false);
+  const [saveTheDatePaywall, setSaveTheDatePaywall] = useState(false);
   // Jeton longue durée (30 j) pour la WebView du builder — évite l'expiration
   // « Session expirée » en pleine conception. Fallback : access token.
   const [builderToken, setBuilderToken] = useState<string | null>(null);
@@ -299,6 +303,17 @@ export default function SiteMariageScreen() {
                 </Pressable>
               </View>
 
+              {/* Save the Date imprimable : même thème que le site (décor, couleurs, polices) */}
+              {wedding && (
+                <Pressable style={[styles.btnOutline, styles.saveTheDateBtn]} onPress={() => (hasPremiumAccess ? setSaveTheDateOpen(true) : setSaveTheDatePaywall(true))}>
+                  <Ionicons name={hasPremiumAccess ? 'calendar-outline' : 'lock-closed-outline'} size={16} color={C.sauge} />
+                  <ThemedText style={styles.btnOutlineTxt}>Save the Date en PDF</ThemedText>
+                </Pressable>
+              )}
+              <SaveTheDateModal visible={saveTheDateOpen} onClose={() => setSaveTheDateOpen(false)} />
+              {/* Réservé à Oheve Premium, comme l'export PDF du plan de table */}
+              <PaywallModal visible={saveTheDatePaywall} onClose={() => setSaveTheDatePaywall(false)} />
+
               <View style={styles.infoBox}>
                 <Ionicons name="information-circle-outline" size={15} color={C.sauge} />
                 <ThemedText style={styles.infoTxt}>
@@ -431,6 +446,8 @@ const styles = StyleSheet.create({
   coupleTitle: { fontSize: 24, fontWeight: '800', color: C.textDark },
   eventKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', color: C.sauge, marginBottom: -4 },
   actions: { flexDirection: 'row', gap: 10 },
+  // Pleine largeur sous les deux boutons : pas de flex:1 (la colonne l'étirerait en hauteur)
+  saveTheDateBtn: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', marginTop: 10 },
   btnOutline: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     borderWidth: 1.5, borderColor: C.sauge, borderRadius: RADIUS.sm, paddingVertical: 11,

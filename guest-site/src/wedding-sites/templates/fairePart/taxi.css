@@ -1,0 +1,93 @@
+/* « Le Taxi Jaune » — Coupe de cheveux. Valeurs reprises de la maquette, en cqw :
+   le dessin fait 500 × 960, soit 100cqw × 192cqw. S'ajoute à harpe.css et soleil.css. */
+.tx-root {
+  --ink: #132d50;
+  --dark: #133660;
+  --paper: #fff5da;
+  --cream: #fff6dd;
+  --tint: #ffd367;
+  --red: #b83829;
+  --type: 'Courier New', 'Courier Prime', monospace;
+  --poster: Rockwell, Arvo, 'Rockwell Nova', Georgia, serif;
+  --hand: 'Brush Script MT', Damion, cursive;
+  --backdrop: linear-gradient(125deg, #61bad6, #90d4f1 22%, #ece7c7 69%, #f7b347);
+  --shade: repeating-linear-gradient(45deg, #22589028 3%, #ffffff1c 6%, transparent 10%);
+}
+.tx-root[dir='rtl'] { --poster: Heebo, 'Arial Hebrew', sans-serif; --hand: var(--hebrew); --type: Heebo, 'Arial Hebrew', sans-serif; }
+.tx-root .hp-wall { background: var(--backdrop); }
+.tx-root .hp-outer::before { background: var(--shade); }
+
+/* Marge au-dessus du prénom (padding) : Safari coupe sinon l'accent des capitales, à cause de l'ombre */
+/* ── La couverture ──────────────────────────────────────────────────────── */
+.hp-root .tx-open { touch-action: pan-y; background: linear-gradient(#8bcef3 20%, #ccecff 60%, #fff4d7 75%); box-shadow: 0 12px 38px #12334c4d; }
+.tx-taxi { transform: translateX(var(--pull)); filter: drop-shadow(2px 6px 2px #151b351f); }
+.tx-taxi > img { animation: tx-chug .91s ease-in-out infinite alternate; }
+@keyframes tx-chug { to { transform: translateY(-.6cqw); } }
+.tx-open > .tx-pre { top: 8.4%; left: 0; width: 100%; font-family: var(--type); font-weight: 700; line-height: 1.3; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.tx-open > .tx-cover-name { display: flex; left: 16.4%; top: 14.05%; width: 68%; height: 27.5cqw; transform: rotate(-4deg); font-family: var(--poster); filter: drop-shadow(.31cqw .57cqw #fff4d4) drop-shadow(.41cqw .57cqw #143864); }
+.tx-cover-name > .hp-ink { padding: .25em 0 .05em; font-size: calc(21.35cqw * var(--name-k)); line-height: .95; font-weight: 700; letter-spacing: -.01em; color: #d63c27; -webkit-text-stroke: .52cqw #fff4d4; paint-order: stroke fill; stroke-linejoin: round; }
+.tx-root[dir='rtl'] .tx-cover-name > .hp-ink { font-size: calc(17cqw * var(--name-k)); font-weight: 900; }
+.tx-open > .tx-cover-date { top: 28.2%; left: 0; width: 100%; font: 700 4.35cqw/1.2 var(--type); letter-spacing: -.03em; color: var(--red); text-shadow: 1px 1px #fff3da; white-space: nowrap; }
+.tx-open > .tx-hint { top: 85%; left: 0; width: 100%; font: 700 4.36cqw/1.2 var(--type); text-decoration: underline; text-underline-offset: .35em; white-space: nowrap; transition: opacity .28s; }
+.tx-open > .tx-guest { display: flex; left: 10%; top: 90.2%; width: 80%; height: 9cqw; font-family: var(--hand); }
+.tx-guest > .hp-ink { font-size: 7.4cqw; line-height: 1.15; color: var(--red); }
+
+/* Le départ du taxi, puis l'immeuble qui s'approche */
+.is-opening .tx-taxi { animation: tx-drive .87s cubic-bezier(.58, .04, .45, .75) both; }
+.is-opening .tx-city { animation: tx-arrive 1.52s cubic-bezier(.64, .02, .36, .95) both; }
+.is-opening :is(.tx-pre, .tx-cover-date, .tx-cover-name, .tx-guest, .tx-frame) { animation: sl-fade .59s both; }
+.is-opening .tx-open > .tx-hint { opacity: 0; }
+@keyframes tx-drive { from { transform: translateX(var(--pull)); } to { transform: translateX(95%); } }
+@keyframes tx-arrive { to { transform: scale(2.84) translateY(-14%); } }
+
+/* ── La carte « par avion » ─────────────────────────────────────────────── */
+.tx-root .sl-main { overflow: visible; background: none; box-shadow: none; }
+.tx-root .tx-paper { position: relative; background: #fff4d7; box-shadow: 0 6px 45px #142b3927; }
+/* La bordure : le haut et la gauche, puis la même tournée pour le bas et la droite.
+   Les côtés gardent des bandes entières quelle que soit la hauteur (round). */
+.tx-paper::before, .tx-paper::after { content: ''; position: absolute; inset: 0; border: 0 solid transparent; border-width: 4.8cqw 0 1.2cqw; pointer-events: none;
+  background: url('/faire-part-taxi/bord-haut.svg') 0 0 / 100cqw 4.8cqw no-repeat border-box, url('/faire-part-taxi/bord-cote.svg') 0 0 / 4.8cqw 12.4cqw no-repeat round padding-box; }
+.tx-paper::after { transform: rotate(180deg); }
+.tx-root .tx-line { position: absolute; inset: 4.27cqw; border: .26cqw solid #12294a; border-radius: .2cqw; pointer-events: none; }
+.tx-stamp { left: 70.4cqw; top: 13cqw; width: 17.6cqw; height: auto; }
+.tx-house { left: 10cqw; bottom: 9.2cqw; width: 80cqw; height: auto; }
+/* Centré comme la maquette ; un contenu plus long allonge la carte sans toucher le timbre ni l'immeuble */
+.sl-letter > .tx-inside { gap: 3.2cqw; padding: 30cqw 0 60.4cqw; }
+.tx-kicker { font: 700 4.2cqw/1.3 var(--type); letter-spacing: .095em; text-transform: uppercase; }
+.tx-name { width: 78cqw; min-height: 15.5cqw; margin-top: 1.2cqw; transform: translateX(-2cqw) rotate(-6deg); font-family: var(--hand); }
+.tx-name > .hp-ink { margin-block: -.17em -.2em; font-size: calc(22.5cqw * var(--name-k)); line-height: 1; letter-spacing: -.015em; color: #c53d2d; }
+.tx-root[dir='rtl'] .tx-name > .hp-ink { font-size: calc(16cqw * var(--name-k)); font-weight: 700; letter-spacing: 0; }
+.tx-root .sl-divider { width: 41.8cqw; }
+.tx-root .sl-snip { width: 12.3cqw; }
+.tx-root .sl-blade :is(path, circle) { stroke: #193759; }
+.tx-root .sl-blade > path:first-child { fill: #73b5d4; }
+.tx-root .sl-blade > path + path { stroke: #fff2c4; }
+.tx-root .sl-blade > circle:nth-of-type(1) { fill: #d64432; }
+.tx-root .sl-snip > circle:nth-of-type(1) { stroke: #193759; }
+.tx-root .sl-snip > circle:nth-of-type(2) { fill: #193759; }
+.tx-root .sl-date { font: 700 5.85cqw/1.22 var(--plain); color: var(--red); }
+.tx-root .sl-answer { border-radius: 10px; background: #193a63; }
+.tx-root .sl-agenda { border-radius: 10px; }
+
+/* ── La seconde carte ───────────────────────────────────────────────────── */
+.tx-root .tx-more { z-index: auto; margin-top: 5cqw; padding: 15cqw 10% 14cqw; color: var(--ink); }
+.tx-more:not(:has(article, .sl-photo, .sl-closing, .hp-extras > *, .sl-sheet)) { display: none; }
+.tx-more > :not(.tx-line) { position: relative; }
+.tx-root .tx-more h2 { font-style: normal; color: var(--red); }
+.tx-root .tx-more .sl-caps { font-family: var(--type); font-size: clamp(13px, 3.7cqw, 18px); letter-spacing: .08em; color: inherit; }
+.tx-root .tx-more .sl-time { font-style: normal; color: var(--red); }
+.tx-more .sl-photo { border: .6cqw solid #12294a; border-radius: 10px; }
+.tx-root .tx-more .sl-optional { margin: 8cqw 0 0; padding: 0; border-radius: 0; background: none; }
+.tx-root .tx-more .sl-sheet { border: 1px solid #132d5055; }
+.tx-root .tx-sign { padding: 9cqw 0 max(40px, env(safe-area-inset-bottom)); font-size: clamp(11px, 3cqw, 15px); letter-spacing: .35em; }
+
+/* Pied de page Oheve, sur le dégradé */
+div:has(> .tx-root.is-open) + footer { background: none; color: #132d50 !important; }
+
+@media (hover: hover) {
+  .tx-root .hp-submit:not(:disabled):hover, .tx-root .sl-answer:hover { background: #23497a; }
+  .tx-root .sl-agenda:hover { background: #ffd367; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tx-taxi > img, .is-opening :is(.tx-taxi, .tx-city, .tx-pre, .tx-cover-date, .tx-cover-name, .tx-guest, .tx-frame) { animation: none; }
+}

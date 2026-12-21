@@ -16,7 +16,7 @@ import type { WeddingSite, WeddingTemplateProps } from '../../types';
 import { chosenLogo, CoupleLogo } from '../../components/CoupleLogo';
 import { prefersReducedMotion } from '../invitationParts';
 import { tintMonogram } from '../templateParts';
-import { fairePartData, type FairePartData, type FairePartVariant, type Venue } from './data';
+import { fairePartData, type FairePartData, type FairePartVariant, type Stay, type Venue } from './data';
 import { Anchor, bg, Count, Fit, Hebrew, Names, Nav, Ornament, Rsvp, rsvpIntro, scrollToId, useShowCountdown } from './parts';
 import './fairePart.css';
 
@@ -104,15 +104,61 @@ function BlueTimeline({ d }: { d: FairePartData }) {
   );
 }
 
+/**
+ * Hébergements (étape Invités) : un bloc par hôtel, aux classes du modèle
+ * (`.venue`, `.hint`, boutons) ; les hôtels « Chabbat » à part.
+ */
+function StayList({ list, btn, S }: { list: Stay[]; btn: string; S: FairePartData['S'] }) {
+  return (
+    <>
+      {list.map((h) => (
+        <div className="venue stay" key={h.id}>
+          <p className="stay-name"><strong>{h.name}</strong>{h.address ? <><br />{h.address}</> : null}</p>
+          {h.distance ? <p className="small stay-distance">{h.distance}</p> : null}
+          {h.description ? <p className="hint">{h.description}</p> : null}
+          <div className="actions">
+            {h.book ? <a className={btn} href={h.book} target="_blank" rel="noopener noreferrer">{S.book}</a> : null}
+            {h.google ? <a className={btn} href={h.google} target="_blank" rel="noopener noreferrer">Google Maps</a> : null}
+            {h.waze ? <a className={btn} href={h.waze} target="_blank" rel="noopener noreferrer">Waze</a> : null}
+            {h.phone ? <a className={btn} href={`tel:${h.phone.replace(/[^\d+]/g, '')}`}>{S.call}</a> : null}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+function Stays({ d, btn, heading }: { d: FairePartData; btn: string; heading: (text: string) => ReactNode }) {
+  const st = d.stays;
+  if (!st.any) return null;
+  const list = (l: Stay[]) => <StayList list={l} btn={btn} S={d.S} />;
+  return (
+    <>
+      {heading(d.S.stays)}
+      {st.intro ? <p className="stay-intro">{st.intro}</p> : null}
+      {list(st.hotels)}
+      {st.shabbat.length ? (
+        <>
+          <p className="day stay-group">{st.shabbatLabel}</p>
+          {list(st.shabbat)}
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** « Houppa à 19 h 30, suivie de la réception » ; « Houppa à 19 h 30 » si la phrase de réception le dit déjà */
+const ceremonyLine = (d: FairePartData) => (d.phrases.reception ? d.S.mainAt(d.mainLabel, d.time) : d.ceremonyLine);
+
 /* ══ Bleu poudré ═════════════════════════════════════════════════════════════ */
 
 function Bleu({ site, d }: P) {
   const { S } = d;
   const showCount = useShowCountdown(site);
   const logo = logoFor(site, '#263d55', '#fbf6ed');
+  const dressText = site.content?.dressCode?.text?.trim() || d.phrases.dressCode;
   return (
     <div className="stage">
-      <Nav d={d} />
+      <Nav d={d} stays />
       <main id="fp-accueil">
         <header className="hero">
           <div className="hero-frame" aria-hidden="true" dir="ltr"><span className="corner tl" /><span className="corner tr" /><span className="corner bl" /><span className="corner br" /></div>
@@ -120,22 +166,22 @@ function Bleu({ site, d }: P) {
             {logo ? <CoupleLogo svg={logo} className="couple-logo" style={logoSize(site)} /> : d.initials.length ? <div className={`monogram${wideInitials(d.initials) ? ' is-wide' : ''}`} aria-hidden="true">{d.initials.join(' ')}</div> : null}
             <Hebrew className="hebrew kicker">{d.verse}</Hebrew>
             <Families d={d} className="families" />
-            {d.thanks ? <p className="invite-line">{d.thanks}</p> : null}
+            {d.phrases.thanks ? <p className="invite-line">{d.phrases.thanks}</p> : null}
             <Fit as="h1" line><Names names={d.names.length ? d.names : [d.mainLabel]} /></Fit>
             <Hebrew className="names-he hebrew">{d.namesHe}</Hebrew>
             <Ornament />
-            {d.invitation ? <p className="invite-line">{d.invitation}</p> : null}
+            {d.phrases.invitation ? <p className="invite-line">{d.phrases.invitation}</p> : null}
             {d.longDate ? <p className="date day">{[d.longDate, d.time].filter(Boolean).join(' · ')}</p> : null}
             {d.heDate ? <span className="he-date" lang="he" dir="rtl">{d.heDate}</span> : null}
             {d.ceremonyShort ? <p className="place">{d.ceremonyTitle}<br /><em>{d.ceremonyShort}</em></p> : null}
-            {d.reception || d.receptionShort ? <p className="place">{d.reception || S.reception}{d.receptionShort ? <><br /><em>{d.receptionShort}</em></> : null}</p> : null}
+            {d.phrases.reception || d.receptionShort ? <p className="place">{d.phrases.reception || S.reception}{d.receptionShort ? <><br /><em>{d.receptionShort}</em></> : null}</p> : null}
             <div className="actions"><Anchor className="btn" to="fp-rsvp">{S.confirm}</Anchor></div>
           </div>
         </header>
         <section className="panel tint"><div className="message">
           <Ornament /><Fit>{S.dear}</Fit>
           {d.message.map((m, i) => <p key={i}>{m}</p>)}
-          {d.memorial ? <p>{d.memorial}</p> : null}
+          {d.phrases.memorial ? <p>{d.phrases.memorial}</p> : null}
         </div></section>
         {d.program.length ? (
           <section className="panel" id="fp-programme">
@@ -157,10 +203,10 @@ function Bleu({ site, d }: P) {
             ))}
           </div></section>
         ) : null}
-        {d.dress.text || d.dress.colors.length ? (
+        {dressText || d.dress.colors.length ? (
           <section className="panel">
             <Ornament /><Fit>{S.dress}</Fit>
-            {d.dress.text ? <p>{d.dress.text}</p> : null}
+            {dressText ? <p>{dressText}</p> : null}
             {d.dress.colors.length ? (
               <div className="swatches" aria-hidden="true">
                 {d.dress.colors.map((c, i) => <span key={i} style={{ '--swatch': c } as CSSProperties} />)}
@@ -170,6 +216,11 @@ function Bleu({ site, d }: P) {
         ) : null}
         {showCount ? (
           <section className="panel tint"><Ornament /><Fit>{S.soon}</Fit><Count site={site} d={d} /></section>
+        ) : null}
+        {d.stays.any ? (
+          <section className="panel tint" id="fp-sejour"><div className="message">
+            <Stays d={d} btn="btn secondary" heading={(t) => <><Ornament /><Fit>{t}</Fit></>} />
+          </div></section>
         ) : null}
         <section className="panel" id="fp-rsvp">
           <Ornament /><Fit>{S.rsvp}</Fit>
@@ -250,7 +301,7 @@ function Medaillon({ site, d }: P) {
   return (
     <div className="stage">
       <ScrollRibbon S={S} />
-      <Nav d={d} />
+      <Nav d={d} stays />
       <main>
         <header className="flow-hero" id="fp-accueil" data-chapter="">
           <span className="flower-wash flower-entrance" aria-hidden="true" />
@@ -258,14 +309,14 @@ function Medaillon({ site, d }: P) {
             {logo ? <CoupleLogo svg={logo} className="couple-logo" style={logoSize(site)} /> : <div className="cameo-crest" aria-hidden="true" />}
             <Hebrew>{d.verse}</Hebrew>
             <Families d={d} className="flow-families day" />
-            {d.thanks ? <p className="invitation-wording">{d.thanks}</p> : null}
+            {d.phrases.thanks ? <p className="invitation-wording">{d.phrases.thanks}</p> : null}
             <Fit as="h1" line><Names names={d.names.length ? d.names : [d.mainLabel]} /></Fit>
             <Hebrew>{d.namesHe}</Hebrew>
-            {d.invitation ? <p className="invitation-wording">{d.invitation}</p> : null}
+            {d.phrases.invitation ? <p className="invitation-wording">{d.phrases.invitation}</p> : null}
             {d.longDate ? <p className="hero-date day">{d.longDate}</p> : null}
             <Hebrew className="he-date">{d.heDate}</Hebrew>
-            <p className="hero-location">{d.ceremonyLine}{d.ceremonyShort ? <><br /><em>{d.ceremonyShort}</em></> : null}</p>
-            {d.reception || d.receptionShort ? <p className="hero-location">{d.reception || S.reception}{d.receptionShort ? <><br /><em>{d.receptionShort}</em></> : null}</p> : null}
+            <p className="hero-location">{ceremonyLine(d)}{d.ceremonyShort ? <><br /><em>{d.ceremonyShort}</em></> : null}</p>
+            {d.phrases.reception || d.receptionShort ? <p className="hero-location">{d.phrases.reception || S.reception}{d.receptionShort ? <><br /><em>{d.receptionShort}</em></> : null}</p> : null}
             <div className="actions">
               <Anchor className="btn" to="fp-rsvp">{S.confirm}</Anchor>
               {d.program.length ? <Anchor className="btn secondary" to="fp-programme">{S.seeProgram}</Anchor> : null}
@@ -277,8 +328,8 @@ function Medaillon({ site, d }: P) {
             <Ornament />
             <Fit>{S.dear}</Fit>
             {d.message.map((m, i) => <p key={i}>{m}</p>)}
-            {d.memorial ? <p className="remembrance">{d.memorial}</p> : null}
-            {d.dressCustom ? <p>{d.dressCustom}</p> : null}
+            {d.phrases.memorial ? <p className="remembrance">{d.phrases.memorial}</p> : null}
+            {d.phrases.dressCode ? <p>{d.phrases.dressCode}</p> : null}
           </section>
           {d.program.length ? (
             <section className="flow-story" id="fp-programme" data-chapter="">
@@ -301,6 +352,11 @@ function Medaillon({ site, d }: P) {
                 ))}
               </div>
               <div className="estate-art" aria-hidden="true" style={d.venuePhoto ? bg(d.venuePhoto) : undefined} />
+            </section>
+          ) : null}
+          {d.stays.any ? (
+            <section className="flow-story flow-stays" id="fp-sejour" data-chapter="">
+              <div><Stays d={d} btn="btn secondary" heading={(t) => <Fit className="flow-heading">{t}</Fit>} /></div>
             </section>
           ) : null}
           {showCount ? <section className="flow-count" data-chapter=""><Fit>{S.soon}</Fit><Count site={site} d={d} /></section> : null}
@@ -353,15 +409,15 @@ function MidnightCard({ d, unlock }: { d: FairePartData; unlock: boolean }) {
       <div className="cover-text" ref={box}><div className="cover-inner">
         <Hebrew className="cv-he">{d.verse}</Hebrew>
         <Families d={d} className="cv-families" />
-        {d.thanks ? <p className="cv-text">{d.thanks}</p> : null}
+        {d.phrases.thanks ? <p className="cv-text">{d.phrases.thanks}</p> : null}
         <Fit as="p" line className="cv-names"><Names names={d.names.length ? d.names : [d.mainLabel]} /></Fit>
         <Hebrew className="cv-he cv-names-he">{d.namesHe}</Hebrew>
-        {d.invitation ? <p className="cv-text">{d.invitation}</p> : null}
+        {d.phrases.invitation ? <p className="cv-text">{d.phrases.invitation}</p> : null}
         {d.longDate ? <p className="cv-date">{d.longDate}</p> : null}
         <Hebrew className="cv-he cv-date-he">{d.heDate}</Hebrew>
-        <p className="cv-text cv-line">{d.ceremonyLine}</p>
+        <p className="cv-text cv-line">{ceremonyLine(d)}</p>
         {d.ceremonyShort ? <p className="cv-place">{d.ceremonyShort}</p> : null}
-        {d.reception || d.receptionShort ? <p className="cv-text">{d.reception || d.S.reception}</p> : null}
+        {d.phrases.reception || d.receptionShort ? <p className="cv-text">{d.phrases.reception || d.S.reception}</p> : null}
         {d.receptionShort ? <p className="cv-place">{d.receptionShort}</p> : null}
       </div></div>
       <span className="door-leaf" aria-hidden="true" /><span className="door-leaf" aria-hidden="true" />
@@ -386,7 +442,7 @@ function Minuit({ site, d }: P) {
   };
   return (
     <>
-      <Nav d={d} inner="shell nav-inner" />
+      <Nav d={d} inner="shell nav-inner" stays />
       <main id="fp-accueil">
         <header className="hero">
           <div className="shell hero-layout">
@@ -397,8 +453,8 @@ function Minuit({ site, d }: P) {
               <Fit as="h1"><Names names={d.names.length ? d.names : [d.mainLabel]} /></Fit>
               <p className="small">{[d.longDate, d.city || d.venues[0]?.name].filter(Boolean).join(' · ')}</p>
               {d.meet.map((m, i) => <p key={i}>{m}</p>)}
-              {d.memorialCustom ? <p>{d.memorialCustom}</p> : null}
-              {d.dressCustom ? <p>{d.dressCustom}</p> : null}
+              {d.phrases.memorial ? <p>{d.phrases.memorial}</p> : null}
+              {d.phrases.dressCode ? <p>{d.phrases.dressCode}</p> : null}
               <div className="actions">
                 {d.program.length ? <Anchor className="btn" to="fp-programme" onClick={enter}>{S.discover}</Anchor> : null}
                 <Anchor className="btn secondary" to="fp-rsvp">{S.confirm}</Anchor>
@@ -434,6 +490,11 @@ function Minuit({ site, d }: P) {
               ) : null}
               {showCount ? <section className="count-block"><Fit>{S.before}</Fit><Count site={site} d={d} /></section> : null}
             </div>
+          ) : null}
+          {d.stays.any ? (
+            <section className="stays" id="fp-sejour">
+              <Stays d={d} btn="btn" heading={(t) => <Fit>{t}</Fit>} />
+            </section>
           ) : null}
           <section className="rsvp" id="fp-rsvp">
             <Fit>{S.rsvp}</Fit>
@@ -516,7 +577,7 @@ function Olive({ site, d }: P) {
   return (
     <>
       <Anchor className="fp-skip" to="fp-invitation" onClick={() => { document.getElementById('fp-invitation')?.focus({ preventScroll: true }); return true; }}>{SKIP[d.lang] ?? SKIP.fr}</Anchor>
-      <Nav d={d} inner="wrap nav-row" placeFirst />
+      <Nav d={d} inner="wrap nav-row" placeFirst stays />
       <main id="fp-accueil">
         <header className="opening">
           <div className="wrap">
@@ -542,17 +603,17 @@ function Olive({ site, d }: P) {
           <div className="letter-copy">
             <Hebrew>{d.verse}</Hebrew>
             <Families d={d} className="small families" />
-            {d.thanks ? <p>{d.thanks}</p> : null}
+            {d.phrases.thanks ? <p>{d.phrases.thanks}</p> : null}
             <Fit>{nameNode}</Fit>
             <Hebrew>{d.namesHe}</Hebrew>
-            {d.invitation ? <p>{d.invitation}</p> : null}
+            {d.phrases.invitation ? <p>{d.phrases.invitation}</p> : null}
             {d.longDate ? <p className="small">{d.longDate}</p> : null}
             <Hebrew>{d.heDate}</Hebrew>
-            <p>{d.ceremonyLine}{/[.!?]$/.test(d.ceremonyLine) ? '' : '.'}</p>
-            {d.reception ? <p>{d.reception}</p> : null}
+            <p>{ceremonyLine(d)}{/[.!?]$/.test(ceremonyLine(d)) ? '' : '.'}</p>
+            {d.phrases.reception ? <p>{d.phrases.reception}</p> : null}
             {d.own.map((m, i) => <p key={i}>{m}</p>)}
-            {d.memorialCustom ? <p>{d.memorialCustom}</p> : null}
-            {d.dressCustom ? <p>{d.dressCustom}</p> : null}
+            {d.phrases.memorial ? <p>{d.phrases.memorial}</p> : null}
+            {d.phrases.dressCode ? <p>{d.phrases.dressCode}</p> : null}
           </div>
         </section>
         {cards.length ? (
@@ -571,9 +632,19 @@ function Olive({ site, d }: P) {
             <Fit>{S.program}</Fit>
             <ol className={`timeline${n > 4 ? ' is-long' : ''}`} style={{ '--n': Math.min(n, n > 4 ? 3 : 4) } as CSSProperties}>
               {d.program.map((e) => (
-                <li key={e.id}><span className="symbol" aria-hidden="true">{symbolFor(e.type, e.title)}</span><Fit as="h3">{e.title}</Fit><span className="small"><When day={e.day} time={e.time} /></span></li>
+                <li key={e.id}>
+                  <span className="symbol" aria-hidden="true">{symbolFor(e.type, e.title)}</span><Fit as="h3">{e.title}</Fit><span className="small"><When day={e.day} time={e.time} /></span>
+                  {/* Lieu (s'il n'a pas déjà sa carte plus haut) et description de chaque événement */}
+                  {e.place && !stops.includes(e) && e.type !== 'houppa' ? <p className="ev-place">{e.directions ? <a href={e.directions} target="_blank" rel="noopener noreferrer">{e.place}</a> : e.place}</p> : null}
+                  {e.description ? <p className="ev-desc">{e.description}</p> : null}
+                </li>
               ))}
             </ol>
+          </div></section>
+        ) : null}
+        {d.stays.any ? (
+          <section className="wine stays" id="fp-sejour"><div className="wrap">
+            <Stays d={d} btn="btn light" heading={(t) => <Fit>{t}</Fit>} />
           </div></section>
         ) : null}
         <section className="rsvp wrap" id="fp-rsvp">

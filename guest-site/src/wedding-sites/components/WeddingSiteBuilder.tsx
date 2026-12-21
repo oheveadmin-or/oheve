@@ -51,6 +51,7 @@ import { defaultRSVPEvents } from '@guest/rsvp/types';
 import { applyThemePreset } from '../templates/themePresets';
 import { invitationEffects, isAnimatedInvitation } from '../themes/InvitationTheme';
 import { isFairePart } from '../themes/fairePart';
+import { hiddenSteps, hides, swapThemePhrases, themePhraseFields, type BuilderField } from '../data/themeFields';
 import { barMitsvaModel, BLESSING_FLAMME, CAPSULE_PAPILLON, modelTextFields, STYLE_770, STYLE_FLAMME, STYLE_PAPILLON, swapModelTexts, TSEDAKA_770 } from '../data/barMitsvaTexts';
 
 import { WeddingSitePreview } from './WeddingSitePreview';
@@ -205,8 +206,7 @@ const WIZARD_STEPS = [
 type WizardStepId = (typeof WIZARD_STEPS)[number]['id'];
 
 /** Onglet / titre de la 1re étape selon l'événement (« Les mariés » → « Le Bar Mitsva ») */
-function wizardStep(idx: number, eventType: SiteEventType) {
-  const st = WIZARD_STEPS[idx];
+function wizardStep(st: (typeof WIZARD_STEPS)[number], eventType: SiteEventType) {
   if (st.id !== 'maries' || isWeddingEvent(eventType)) return st;
   const n = eventSiteConfig(eventType).names;
   return { ...st, tab: n.step, title: n.title, sub: n.sub };
@@ -266,11 +266,9 @@ export function WeddingSiteBuilder() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const formColumnRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
-  const wiz: WizardStepId = WIZARD_STEPS[wizIdx].id;
-  const isLastStep = wizIdx === WIZARD_STEPS.length - 1;
 
   function goToStep(idx: number) {
-    const next = Math.max(0, Math.min(WIZARD_STEPS.length - 1, idx));
+    const next = Math.max(0, Math.min(steps.length - 1, idx));
     setWizIdx(next);
     // Chaque étape repart du haut : colonne scrollable (mobile) ou page (ordinateur)
     formColumnRef.current?.scrollTo({ top: 0 });
@@ -301,6 +299,12 @@ export function WeddingSiteBuilder() {
   );
   // « La Harpe de David », « Le 770 », « La Flamme », « Le Soleil » : on ne montre que les réglages qui changent vraiment le site
   const model = barMitsvaModel(theme.style);
+  // Champs et étapes que ce thème n'affiche pas : retirés du builder (cf. data/themeFields.ts)
+  const hide = (f: BuilderField) => hides(theme.style, f);
+  const steps = WIZARD_STEPS.filter((s) => !hiddenSteps(theme.style).includes(s.id));
+  const stepAt = steps[Math.min(wizIdx, steps.length - 1)];
+  const wiz: WizardStepId = stepAt.id;
+  const isLastStep = wizIdx >= steps.length - 1;
   /** Rejoue l'ouverture dans l'aperçu (« ▶ Voir ») */
   const [openingReplay, setOpeningReplay] = useState(0);
   // Nom d'invité de l'essai « ▶ Voir » d'un lien personnalisé ('' = enveloppe sans nom)
@@ -565,7 +569,12 @@ export function WeddingSiteBuilder() {
       if (site.content && typeof site.content === 'object') {
         const loaded = site.content as WeddingSiteContent;
         // Site d'avant les phrases du faire-part : préremplies (et « À la mémoire de… » repris)
-        setContent((prev) => withInvitationTexts({ ...prev, ...loaded, invitationTexts: loaded.invitationTexts }, siteEvent));
+        // Phrases jamais modifiées : celles du modèle du site (« La Libellule »…), comme sur la page publique
+        const style = (site.theme as WeddingTheme | undefined)?.style;
+        setContent((prev) => {
+          const next = withInvitationTexts({ ...prev, ...loaded, invitationTexts: loaded.invitationTexts }, siteEvent);
+          return { ...next, invitationTexts: swapThemePhrases(next.invitationTexts, null, style, siteEvent) };
+        });
       }
       // Source unique du lieu : récupère l'ancien champ « Lieu précis » des
       // sites publiés avant la fusion dans « Lieu principal ».
@@ -1059,7 +1068,8 @@ export function WeddingSiteBuilder() {
     setTheme(loadedStyle == null ? withEventPalette(next, eventType) : next);
     // « La Harpe de David », « Le 770 », « La Flamme » et « Le Soleil » parlent à la première personne : phrases jamais modifiées seulement
     const swapped = swapModelTexts({ content, welcomeText }, theme.style, preset.id, eventType);
-    setContent(swapped.content);
+    // Phrases jamais modifiées : celles du nouveau modèle (cf. data/themeFields.ts)
+    setContent({ ...swapped.content, invitationTexts: swapThemePhrases(swapped.content.invitationTexts, theme.style, preset.id, eventType) });
     setWelcomeText(swapped.welcomeText);
   }
 
@@ -1137,7 +1147,7 @@ export function WeddingSiteBuilder() {
         {/* ── Barre d'étapes : onglets défilants + barre de progression ── */}
         <nav style={stepNav} aria-label="Étapes de création">
           <div ref={tabsRef} className="wsb-step-tabs" style={stepTabs}>
-            {WIZARD_STEPS.map((s, i) => {
+            {steps.map((s, i) => {
               const done = i < wizIdx;
               const active = i === wizIdx;
               return (
@@ -1149,24 +1159,24 @@ export function WeddingSiteBuilder() {
                   onClick={() => goToStep(i)}
                   style={stepTab(active, done)}
                 >
-                  {done ? `✓ ${wizardStep(i, eventType).tab}` : `${i + 1}. ${wizardStep(i, eventType).tab}`}
+                  {done ? `✓ ${wizardStep(s, eventType).tab}` : `${i + 1}. ${wizardStep(s, eventType).tab}`}
                 </button>
               );
             })}
           </div>
           <div style={{ height: 3, background: '#F5F2ED' }}>
-            <div style={{ height: '100%', width: `${((wizIdx + 1) / WIZARD_STEPS.length) * 100}%`, background: '#929B83', transition: 'width 0.3s ease' }} />
+            <div style={{ height: '100%', width: `${((wizIdx + 1) / steps.length) * 100}%`, background: '#929B83', transition: 'width 0.3s ease' }} />
           </div>
         </nav>
 
         <div style={{ margin: '1.1rem 0 1rem' }}>
           <p style={{ margin: 0, fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#929B83' }}>
-            Étape {wizIdx + 1} sur {WIZARD_STEPS.length}
+            Étape {wizIdx + 1} sur {steps.length}
           </p>
           <h2 style={{ margin: '0.2rem 0 0.2rem', fontFamily: "'Fraunces', Georgia, serif", fontWeight: 500, fontSize: '1.9rem', color: '#343630' }}>
-            {wizardStep(wizIdx, eventType).title}
+            {wizardStep(stepAt, eventType).title}
           </h2>
-          <p style={{ margin: 0, fontSize: '0.9rem', color: '#7e8178' }}>{wizardStep(wizIdx, eventType).sub}</p>
+          <p style={{ margin: 0, fontSize: '0.9rem', color: '#7e8178' }}>{wizardStep(stepAt, eventType).sub}</p>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -1204,7 +1214,7 @@ export function WeddingSiteBuilder() {
                 )}
               </label>
             </div>
-            <label style={lab}>
+            {!hide('nameHe') && <label style={lab}>
               {eventCfg.names.firstHe}
               <input
                 style={{ ...inp, direction: 'rtl' }}
@@ -1214,7 +1224,7 @@ export function WeddingSiteBuilder() {
                 value={content.brideNameHe ?? ''}
                 onChange={(e) => setContent((c) => ({ ...c, brideNameHe: e.target.value }))}
               />
-            </label>
+            </label>}
             <p style={{ fontSize: '0.8rem', color: '#7e8178', margin: 0 }}>
               Affiché en grand sur le site : <strong>{eventHeroName({ brideName, groomName, coupleName: '', language }) || '—'}</strong>
               {eventCfg.names.firstOptional ? ' — ajoutez le prénom dès qu’il est annoncé, le site se met à jour.' : ''}
@@ -1254,7 +1264,7 @@ export function WeddingSiteBuilder() {
                 )}
               </label>
             </div>
-            <div style={grid2}>
+            {!hide('nameHe') && <div style={grid2}>
               <label style={lab}>
                 Prénom du marié en hébreu (facultatif)
                 <input
@@ -1277,7 +1287,7 @@ export function WeddingSiteBuilder() {
                   onChange={(e) => setContent((c) => ({ ...c, brideNameHe: e.target.value }))}
                 />
               </label>
-            </div>
+            </div>}
             {namesLocked && (
               <p style={{ fontSize: '0.78rem', color: '#92400e', background: '#fef3c7', borderRadius: 8, padding: '0.5rem 0.75rem', margin: 0 }}>
                 Les prénoms sont verrouillés — ils ont été définis depuis l'application Oheve.
@@ -1341,10 +1351,10 @@ export function WeddingSiteBuilder() {
           </section>
           )}
 
-          {wiz === 'textes' && (
+          {wiz === 'textes' && !(hide('welcomeText') && hide('mainText')) && (
           <section style={block}>
             <h2 style={h2}>L'accueil</h2>
-            <label style={lab}>
+            {!hide('welcomeText') && <label style={lab}>
               Phrase d'accueil
               <input style={inp} value={welcomeText} onChange={(e) => setWelcomeText(e.target.value)} />
               {model?.welcomeIdea && !welcomeText.trim() ? (
@@ -1352,11 +1362,11 @@ export function WeddingSiteBuilder() {
                   Utiliser la phrase du modèle : « {model.welcomeIdea} »
                 </button>
               ) : null}
-            </label>
-            <label style={lab}>
+            </label>}
+            {!hide('mainText') && <label style={lab}>
               Texte principal
               <textarea style={{ ...inp, minHeight: 88, resize: 'vertical' }} value={mainText} onChange={(e) => setMainText(e.target.value)} />
-            </label>
+            </label>}
           </section>
           )}
 
@@ -1461,7 +1471,7 @@ export function WeddingSiteBuilder() {
           {/* Les 50 modèles sont conçus pour deux initiales de couple : réservé au
               mariage. Bar/Bat Mitsva, Brit Mila : monogramme doré automatique
               (initiale du prénom, ou du nom de famille). */}
-          {wiz === 'maries' && (wedding || model) && (
+          {wiz === 'maries' && (wedding || model) && !hide('logo') && (
           <section style={block}>
             <h2 style={h2}>{model ? 'Le logo' : '💍 Logo monogramme (IA)'}</h2>
             <p style={{ fontSize: '0.83rem', color: '#64748b', marginBottom: '1rem', lineHeight: 1.5 }}>
@@ -1498,7 +1508,7 @@ export function WeddingSiteBuilder() {
           )}
 
           {/* Les faire-part Oheve ont leur propre arrivée : pas d'enveloppe à ajouter */}
-          {wiz === 'style' && !isFairePart(theme.style) && (
+          {wiz === 'style' && !isFairePart(theme.style) && !hide('siteOpening') && (
           <section style={block}>
             <h2 style={h2}>L'ouverture du site</h2>
             <p style={{ margin: '0 0 0.85rem', fontSize: '0.85rem', color: '#7e8178', lineHeight: 1.55 }}>
@@ -1827,34 +1837,34 @@ export function WeddingSiteBuilder() {
             </>)}
 
             {/* ── Typographie : trois rôles (Titres / Prénoms / Texte) ───────── */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
-              <FontRoleSelect
+            <div style={{ display: 'grid', gridTemplateColumns: hide('titleFont') || hide('scriptFont') ? '1fr' : '1fr 1fr', gap: '0.85rem' }}>
+              {!hide('titleFont') && <FontRoleSelect
                 label="Police des titres"
                 value={theme.titleFontFamily ?? ''}
                 onChange={(v) => setTheme({ ...theme, titleFontFamily: v || undefined })}
                 allowAuto
                 sample="Le Programme"
                 sampleSize="1.2rem"
-              />
-              <FontRoleSelect
+              />}
+              {!hide('scriptFont') && <FontRoleSelect
                 label="Police des prénoms (calligraphie)"
                 value={theme.scriptFontFamily ?? ''}
                 onChange={(v) => setTheme({ ...theme, scriptFontFamily: v || undefined })}
                 allowAuto
                 sample={wedding ? `${brideName || 'Myriam'} & ${groomName || 'Eden'}` : (brideName.trim() || `Famille ${groomName.trim() || eventCfg.names.secondPlaceholder}`)}
                 sampleSize="1.5rem"
-              />
+              />}
             </div>
-            <FontRoleSelect
+            {!hide('bodyFont') && <FontRoleSelect
               label="Police du texte"
               value={theme.fontFamily}
               onChange={(v) => setTheme({ ...theme, fontFamily: v })}
               sample="Nous serons heureux de vous compter parmi nous."
               sampleSize="0.98rem"
-            />
+            />}
 
-            <div style={{ display: 'grid', gridTemplateColumns: theme.style === 'vintage-blue' ? '1fr' : '1fr 1fr', gap: '0.85rem' }}>
-              {theme.style !== 'vintage-blue' && (
+            {!(hide('titleSize') && hide('nameSize')) && <div style={{ display: 'grid', gridTemplateColumns: theme.style === 'vintage-blue' || hide('titleSize') || hide('nameSize') ? '1fr' : '1fr 1fr', gap: '0.85rem' }}>
+              {theme.style !== 'vintage-blue' && !hide('titleSize') && (
                 <label style={lab}>
                   Taille du titre
                   <select style={inp} value={theme.titleSize} onChange={(e) => setTheme({ ...theme, titleSize: e.target.value as TitleSize })}>
@@ -1865,7 +1875,7 @@ export function WeddingSiteBuilder() {
                   </select>
                 </label>
               )}
-              <label style={lab}>
+              {!hide('nameSize') && <label style={lab}>
                 Taille des prénoms
                 <select style={inp} value={theme.nameSize ?? 'medium'} onChange={(e) => setTheme({ ...theme, nameSize: e.target.value as TitleSize })}>
                   <option value="small">Petit</option>
@@ -1873,10 +1883,10 @@ export function WeddingSiteBuilder() {
                   <option value="large">Grand</option>
                   <option value="huge">Très grand</option>
                 </select>
-              </label>
-            </div>
+              </label>}
+            </div>}
 
-            {theme.style !== 'vintage-blue' && !model && (
+            {theme.style !== 'vintage-blue' && !model && !hide('ambianceLayout') && (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
                 <label style={lab}>
                   Ambiance
@@ -1900,7 +1910,7 @@ export function WeddingSiteBuilder() {
               </div>
             )}
 
-            {!model && <label style={lab}>
+            {!model && !hide('borderRadius') && <label style={lab}>
               Rayon des angles
               <input
                 style={inp}
@@ -1923,7 +1933,7 @@ export function WeddingSiteBuilder() {
             </p>
 
             {/* ── Style de navigation ── */}
-            {!model && <div>
+            {!model && !hide('navStyle') && <div>
               <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#5c5f57', display: 'block', marginBottom: '0.6rem' }}>
                 Navigation des invités
               </span>
@@ -1998,24 +2008,24 @@ export function WeddingSiteBuilder() {
               Adresse complète
               <input style={inp} placeholder="ex. 167 rue François Mauriac, Marseille" value={content.venue?.address ?? ''} onChange={(e) => updateVenueField('address', e.target.value)} />
             </label>
-            <div style={grid2}>
+            <div style={hide('venueWaze') ? undefined : grid2}>
               <label style={lab}>
                 Lien Google Maps
                 <input style={inp} value={content.venue?.googleMapsUrl ?? ''} onChange={(e) => updateVenueField('googleMapsUrl', e.target.value)} />
               </label>
-              <label style={lab}>
+              {!hide('venueWaze') && <label style={lab}>
                 Lien Waze
                 <input style={inp} value={content.venue?.wazeUrl ?? ''} onChange={(e) => updateVenueField('wazeUrl', e.target.value)} />
-              </label>
+              </label>}
             </div>
-            <label style={lab}>
+            {!hide('venuePhoto') && <label style={lab}>
               Photo du lieu (URL)
               <input style={inp} value={content.venue?.photoUrl ?? ''} onChange={(e) => updateVenueField('photoUrl', e.target.value)} />
-            </label>
-            <label style={lab}>
+            </label>}
+            {!hide('venueDescription') && <label style={lab}>
               Description courte
               <textarea style={{ ...inp, minHeight: 72, resize: 'vertical' }} value={content.venue?.description ?? ''} onChange={(e) => updateVenueField('description', e.target.value)} />
-            </label>
+            </label>}
 
             {/* Soirée dans un autre lieu */}
             <div style={{ marginTop: '1.2rem', borderTop: '1px solid #F5F2ED', paddingTop: '1rem' }}>
@@ -2104,7 +2114,7 @@ export function WeddingSiteBuilder() {
           </section>
           )}
 
-          {wiz === 'invites' && (
+          {wiz === 'invites' && !hide('faq') && (
           <section style={block}>
             <h2 style={h2}>FAQ</h2>
             <div style={{ display: 'grid', gap: 10 }}>
@@ -2139,21 +2149,21 @@ export function WeddingSiteBuilder() {
               Tout est déjà rédigé : modifiez une phrase si vous le souhaitez, ou videz sa case pour la retirer du site.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              {(model ? modelTextFields(model, eventType) : invitationTextFields(eventType)).map((f) => {
+              {themePhraseFields(theme.style, model ? modelTextFields(model, eventType) : invitationTextFields(eventType)).map((f) => {
                 const value = content.invitationTexts?.[f.key] ?? { fr: '', he: '' };
                 const removed = !value.fr.trim();
                 return (
                   <div key={f.key} style={{ border: '1px solid #ece8e0', borderRadius: 14, padding: '0.95rem 1rem', background: removed ? '#faf9f6' : '#fff' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                       <strong style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.2rem', fontWeight: 600 }}>{f.title}</strong>
-                      {removed ? (
+                      {removed && f.fr ? (
                         <button type="button" onClick={() => setInvitationText(f.key, { fr: f.fr })} style={invitationLinkBtn}>
                           ↺ Remettre le texte proposé
                         </button>
                       ) : null}
                     </div>
                     <p style={{ margin: '0.15rem 0 0.6rem', fontSize: '0.78rem', color: '#7e8178' }}>
-                      {f.hint} {removed ? '— retirée du site' : '(videz pour retirer)'}
+                      {f.hint} {removed ? (f.fr ? '— retirée du site' : '— case vide, rien ne s’affiche') : '(videz pour retirer)'}
                     </p>
                     <textarea
                       style={{ ...inp, minHeight: 64, resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.5 }}
@@ -2161,7 +2171,7 @@ export function WeddingSiteBuilder() {
                       placeholder="Phrase retirée du site"
                       onChange={(e) => setInvitationText(f.key, { fr: e.target.value })}
                     />
-                    <details style={{ marginTop: '0.6rem', border: '1px dashed #d8d2c4', borderRadius: 10, padding: '0.5rem 0.75rem' }} open={!!value.he?.trim()}>
+                    {!hide('phrasesHebrew') && <details style={{ marginTop: '0.6rem', border: '1px dashed #d8d2c4', borderRadius: 10, padding: '0.5rem 0.75rem' }} open={!!value.he?.trim()}>
                       <summary style={{ cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, color: '#7a6a45' }}>Version hébraïque</summary>
                       <textarea
                         dir="rtl"
@@ -2176,19 +2186,19 @@ export function WeddingSiteBuilder() {
                           Insérer la proposition en hébreu
                         </button>
                       ) : null}
-                    </details>
+                    </details>}
                   </div>
                 );
               })}
             </div>
-            <label style={{ ...lab, marginTop: '1rem' }}>
+            {!hide('familyText') && <label style={{ ...lab, marginTop: '1rem' }}>
               {model ? `Juste avant les noms des parents (sinon « ${model.withParents} »)` : 'Autre texte pour les familles (optionnel)'}
               <textarea
                 style={{ ...inp, minHeight: 64, resize: 'vertical' }}
                 value={content.texts?.familyText ?? ''}
                 onChange={(e) => setContent((c) => ({ ...c, texts: { ...(c.texts ?? {}), familyText: e.target.value } }))}
               />
-            </label>
+            </label>}
             {theme.style === STYLE_770 && (
               <label style={{ ...lab, marginTop: '1rem' }}>
                 La rubrique « La tsédaka » (videz pour retirer le texte)
@@ -2233,7 +2243,7 @@ export function WeddingSiteBuilder() {
             const fx = invitationEffects(theme);
             const setFx = (key: keyof InvitationEffects, on: boolean) =>
               setTheme((t) => ({ ...t, invitation: { ...t.invitation, [key]: on } }));
-            const stepIndex = (id: WizardStepId) => WIZARD_STEPS.findIndex((s) => s.id === id);
+            const stepIndex = (id: WizardStepId) => steps.findIndex((s) => s.id === id);
             const enabledEvents = (content.jewishEvents ?? []).filter((e) => e.enabled);
             const pageCount = enabledEvents.filter((e) => e.type !== 'houppa').length + 1;
             const checks: { ok: boolean; label: string; hint: string; step: WizardStepId; optional?: boolean }[] = [
@@ -2604,6 +2614,9 @@ export function WeddingSiteBuilder() {
               {programDefs.map((def) => {
                 const existing = (content.jewishEvents ?? []).find((e) => e.type === def.type);
                 const enabled = existing?.enabled ?? false;
+                // Événement principal : certains thèmes reprennent l'heure, le lieu et la description de « La date » et « Les lieux »
+                const mainDetailsHidden = def.type === 'houppa' && hide('mainEventDetails');
+                const mainPlaceHidden = def.type === 'houppa' && (hide('mainEventDetails') || hide('mainEventPlace'));
                 return (
                   <div key={def.type} style={{ border: `1px solid ${enabled ? '#929B83' : '#F5F2ED'}`, borderRadius: 12, padding: '0.75rem', background: enabled ? '#F5F2ED' : '#fff' }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, marginBottom: enabled ? 10 : 0, cursor: 'pointer' }}>
@@ -2626,7 +2639,7 @@ export function WeddingSiteBuilder() {
                             value={eventDateTextToIso(existing.date)}
                             onChange={(e) => upsertJewishEvent(def.type, { date: isoToEventDateText(e.target.value) })}
                           />
-                          <input style={inp} placeholder="Heure (ex. 19h00)" value={existing.time} onChange={(e) => upsertJewishEvent(def.type, { time: e.target.value })} />
+                          {mainDetailsHidden ? null : <input style={inp} placeholder="Heure (ex. 19h00)" value={existing.time} onChange={(e) => upsertJewishEvent(def.type, { time: e.target.value })} />}
                         </div>
                         {existing.date && !eventDateTextToIso(existing.date) ? (
                           <span style={{ fontSize: '0.72rem', color: '#7e8178' }}>Date actuelle : « {existing.date} » — choisissez-la dans le calendrier pour la mettre au propre.</span>
@@ -2637,15 +2650,25 @@ export function WeddingSiteBuilder() {
                             <span dir="rtl" style={{ fontFamily: "'Frank Ruhl Libre', serif", unicodeBidi: 'isolate', whiteSpace: 'nowrap' }}>{hebrewDateFromIso(eventDateTextToIso(existing.date))?.he}</span>
                           </span>
                         ) : null}
+                        {mainPlaceHidden ? (
+                          <span style={{ fontSize: '0.74rem', color: '#7e8178', lineHeight: 1.45 }}>
+                            {mainDetailsHidden
+                              ? `Sur ce thème, l'heure et le lieu ${eventCfg.ofThe} viennent de « La date » et « Les lieux » ci-dessus.`
+                              : `Sur ce thème, le lieu ${eventCfg.ofThe} vient de « Les lieux » ci-dessus.`}
+                          </span>
+                        ) : <>
                         <input style={inp} placeholder="Lieu et adresse (ex. Synagogue Beth Haim, 12 rue Breteuil, Marseille)" value={existing.place} onChange={(e) => upsertJewishEvent(def.type, { place: e.target.value })} />
                         <span style={{ fontSize: '0.74rem', color: existing.place?.trim() || existing.googleMapsUrl?.trim() || existing.wazeUrl?.trim() ? '#7e8178' : '#9a6a1f', lineHeight: 1.45 }}>
                           {existing.place?.trim() || existing.googleMapsUrl?.trim() || existing.wazeUrl?.trim()
                             ? 'Boutons Waze et Google Maps ajoutés automatiquement sur le site (liens ci-dessous facultatifs).'
                             : `Sans lieu saisi, les boutons Waze et Google Maps de cet événement mènent au lieu ${eventCfg.ofThe}.`}
                         </span>
-                        <textarea style={{ ...inp, minHeight: 56, resize: 'vertical' }} placeholder="Description (optionnel)" value={existing.description} onChange={(e) => upsertJewishEvent(def.type, { description: e.target.value })} />
+                        </>}
+                        {mainDetailsHidden ? null : <textarea style={{ ...inp, minHeight: 56, resize: 'vertical' }} placeholder="Description (optionnel)" value={existing.description} onChange={(e) => upsertJewishEvent(def.type, { description: e.target.value })} />}
+                        {mainPlaceHidden ? null : <>
                         <input style={inp} placeholder="Google Maps URL (optionnel)" value={existing.googleMapsUrl ?? ''} onChange={(e) => upsertJewishEvent(def.type, { googleMapsUrl: e.target.value })} />
                         <input style={inp} placeholder="Waze URL (optionnel)" value={existing.wazeUrl ?? ''} onChange={(e) => upsertJewishEvent(def.type, { wazeUrl: e.target.value })} />
+                        </>}
                       </div>
                     ) : null}
                   </div>
@@ -2769,7 +2792,16 @@ export function WeddingSiteBuilder() {
           </section>
           )}
 
-          {wiz === 'invites' && <RSVPBuilder form={rsvpForm} onChange={setRsvpForm} />}
+          {wiz === 'invites' && (
+            <RSVPBuilder
+              form={rsvpForm}
+              onChange={setRsvpForm}
+              hideTitle={hide('rsvpTitle')}
+              hideExtras={hide('rsvpExtras')}
+              hideEventDetails={hide('rsvpEventDetails')}
+              embedded={hide('rsvpPreview')}
+            />
+          )}
 
           {/* ── Liens d'invitation ─────────────────────────────────────────── */}
           {wiz === 'fin' && (<>
@@ -3043,7 +3075,7 @@ export function WeddingSiteBuilder() {
               </a>
             </div>
 
-            <div style={{ marginBottom: '1rem' }}>
+            {hide('rsvpPreview') ? null : <div style={{ marginBottom: '1rem' }}>
               <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#166534', marginBottom: 6 }}>RSVP général</p>
               <a
                 href={`${eventBase}/${publishedSlug}/rsvp${publishedKey ? `?k=${publishedKey}` : ''}`}
@@ -3053,7 +3085,22 @@ export function WeddingSiteBuilder() {
               >
                 {window.location.origin}{eventBase}/{publishedSlug}/rsvp{publishedKey ? `?k=${publishedKey}` : ''}
               </a>
-            </div>
+            </div>}
+
+            {wedding && (
+              <div style={{ marginBottom: '1rem' }}>
+                <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#166534', marginBottom: 6 }}>Save the Date (PDF)</p>
+                {/* Même thème que le site : décor, couleurs et polices (cf. SaveTheDatePage) */}
+                <a
+                  href={`${eventBase}/${publishedSlug}/save-the-date${publishedKey ? `?k=${publishedKey}` : ''}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ display: 'inline-block', fontSize: '0.88rem', fontWeight: 700, color: '#fff', background: '#15803d', borderRadius: 999, padding: '0.55rem 1rem', textDecoration: 'none' }}
+                >
+                  📅 Télécharger le Save the Date
+                </a>
+              </div>
+            )}
 
             {inviteLinks.filter((l) => l.token).map((link) => (
               <div key={link.id} style={{ marginBottom: '1rem', padding: '0.75rem', background: '#fff', borderRadius: 10, border: '1px solid #d1fae5' }}>
@@ -3108,9 +3155,12 @@ export function WeddingSiteBuilder() {
           <button type="button" onClick={() => setPreviewOpen(false)}>Fermer ✕</button>
         </div>
         <WeddingSitePreview draft={draft} openingReplay={openingReplay} openingGuestName={openingGuest || undefined} />
-        <ErrorBoundary>
-          <RSVPPreview site={draft} form={rsvpForm} />
-        </ErrorBoundary>
+        {/* Formulaire déjà intégré au site (faire-part, invitations) : pas de second aperçu dessous */}
+        {hide('rsvpPreview') ? null : (
+          <ErrorBoundary>
+            <RSVPPreview site={draft} form={rsvpForm} />
+          </ErrorBoundary>
+        )}
       </aside>
     </div>
   );

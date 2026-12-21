@@ -7,6 +7,7 @@ import { adaptPhotoWithGemini, buildAdaptPrompt, isPhotoAIEnabled } from './phot
 import { signBuilderToken } from '../auth/jwt';
 import { reconcilePremiumFromStripe } from '../premium';
 import { persistFile } from '../utils/persistent-uploads';
+import { isModelAllowed, requestedStyle } from './modelAccess';
 
 const EVENT_TYPES = ['mariage', 'bar_mitsva', 'bat_mitsva', 'brit_mila', 'halake'];
 
@@ -55,6 +56,27 @@ const PREMIUM_BLOCKED: Record<string, string> = {
 export function premiumRequiredMessage(eventType?: string | null): string {
   return PREMIUM_BLOCKED[String(eventType ?? '')]
     ?? 'Ce site de mariage est momentanément indisponible. Les mariés doivent activer Oheve Premium pour le publier.';
+}
+
+const EVENT_LABEL: Record<string, string> = {
+  mariage: 'un mariage', bar_mitsva: 'une Bar Mitsva', bat_mitsva: 'une Bat Mitsva', brit_mila: 'une Brit Mila', halake: 'une coupe de cheveux',
+};
+
+/**
+ * Modèle réservé à un autre événement que celui du compte (ex. un faire-part
+ * de Bar Mitsva sur un compte mariage) : refusé. Le modèle déjà enregistré sur
+ * le site reste accepté (sites créés avant cette règle). Renvoie le message
+ * d'erreur, ou null si le modèle est autorisé.
+ */
+async function forbiddenModel(req: Request, theme: unknown, currentStyle: string | null): Promise<string | null> {
+  const style = requestedStyle(theme);
+  const userId = req.auth?.sub ?? null;
+  // L'équipe (admin) peut tout essayer
+  if (!style || style === currentStyle || userId == null || req.auth?.role === 'admin') return null;
+  const { eventType } = await weddingSitesRepo.ownerAccount(userId);
+  if (isModelAllowed(style, eventType)) return null;
+  const ev = EVENT_TYPES.includes(String(eventType)) ? String(eventType) : 'mariage';
+  return `Ce modèle n'est pas disponible pour ${EVENT_LABEL[ev]}. Choisissez un modèle proposé pour votre événement.`;
 }
 
 export async function getMySites(req: Request, res: Response): Promise<void> {
@@ -188,6 +210,9 @@ export async function createWeddingSite(req: Request, res: Response): Promise<vo
 
     const slug = String(b.slug ?? '').trim().toLowerCase();
     if (!slug) { res.status(400).json({ success: false, message: 'slug requis' }); return; }
+
+    const refused = await forbiddenModel(req, b.theme, null);
+    if (refused) { res.status(403).json({ success: false, code: 'MODEL_NOT_ALLOWED', message: refused }); return; }
 
     const exists = await weddingSitesRepo.checkSlugExists(slug);
     if (exists) { res.status(409).json({ success: false, message: 'Slug déjà utilisé' }); return; }
@@ -329,6 +354,11 @@ export async function updateWeddingSite(req: Request, res: Response): Promise<vo
     const id = String(req.params.id ?? '').trim();
     const userId = req.auth?.sub ?? null;
     const b = req.body as Record<string, unknown>;
+
+    if (requestedStyle(b.theme)) {
+      const refused = await forbiddenModel(req, b.theme, await weddingSitesRepo.currentStyle(id, userId));
+      if (refused) { res.status(403).json({ success: false, code: 'MODEL_NOT_ALLOWED', message: refused }); return; }
+    }
 
     const row = await weddingSitesRepo.update(id, userId, {
       slug: typeof b.slug === 'string' ? b.slug : undefined,

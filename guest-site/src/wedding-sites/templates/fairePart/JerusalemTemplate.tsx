@@ -254,7 +254,7 @@ export function JerusalemTemplate({ site }: WeddingTemplateProps) {
   const hasReception = d.wedding && !!(receptionText || schedule.length || reception);
 
   const isDefaultVerse = bare(d.verse) === bare('אני לדודי ודודי לי');
-  const dress = d.dressCustom || c.dressCode?.text?.trim() || '';
+  const dress = c.dressCode?.text?.trim() || d.phrases.dressCode;
 
   // Rubriques facultatives (hôtels, questions, photos…) : seulement si le couple les a remplies
   const gifts = c.giftRegistry;
@@ -297,14 +297,14 @@ export function JerusalemTemplate({ site }: WeddingTemplateProps) {
           {e.time ? <p className="jr-hour is-ink">{welcome ? <>{welcome}{'  ·  '}</> : null}{d.wedding ? t.houppaAt(e.time) : t.at(e.time)}</p> : null}
           {ceremony ? <Place name={ceremony.name} address={ceremony.address} google={ceremony.google} waze={ceremony.waze} /> : <Place name={e.place} google={e.directions} waze={e.waze} />}
           {ceremony?.description?.trim() ? <p className="jr-note">{ceremony.description.trim()}</p> : null}
-          {prayers.length || d.memorialCustom || dress ? <Star /> : null}
+          {prayers.length || d.phrases.memorial || dress ? <Star /> : null}
           {prayers.length ? (
             <div className="jr-prayers">
               <p className="jr-note">{t.prayers}</p>
               {prayers.map((n) => <Hebrew className="jr-he" key={n}>{n}</Hebrew>)}
             </div>
           ) : null}
-          {d.memorialCustom ? <p className="jr-note">{d.memorialCustom}</p> : null}
+          {d.phrases.memorial ? <p className="jr-note">{d.phrases.memorial}</p> : null}
           {dress ? <p className="jr-note is-gold">{dress}</p> : null}
           {hasReception ? null : replyLink}
         </Card>

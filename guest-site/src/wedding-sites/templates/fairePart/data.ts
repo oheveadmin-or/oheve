@@ -8,8 +8,9 @@
  */
 import type { BilingualText, InvitationTexts, JewishWeddingEvent, SiteLanguage, WeddingSite } from '../../types';
 import { defaultInvitationTexts } from '../../data/invitationTexts';
+import { themePhrase } from '../../data/themeFields';
 import { parseEventDate, parseEventTime, sortEventsChronologically, weddingYear } from '../../utils/eventOrder';
-import { isWeddingEvent, mainEventLabel } from '../../utils/eventType';
+import { isWeddingEvent, mainEventLabel, shabbatHotelLabel } from '../../utils/eventType';
 import { hebrewDateFromIso } from '../../utils/hebrewDate';
 import { directionsLinks } from '../../utils/directions';
 import { frenchAt, placeQuery, weddingPlaces, type WeddingPlace } from '../../utils/places';
@@ -19,7 +20,7 @@ import { getFamilyColumns } from '../templateParts';
 export type FairePartVariant = 'bleu' | 'medaillon' | 'minuit' | 'olive';
 
 const FR = {
-  nav: { program: 'Programme', place: 'Lieu', rsvp: 'RSVP' },
+  nav: { program: 'Programme', place: 'Lieu', stays: 'Hébergement', rsvp: 'RSVP' },
   confirm: 'Confirmer ma présence',
   seeProgram: 'Voir le programme',
   discover: 'Découvrir le programme',
@@ -33,6 +34,9 @@ const FR = {
   before: 'Avant de se retrouver',
   units: ['Jours', 'Heures', 'Minutes', 'Secondes'],
   countdown: 'Compte à rebours',
+  stays: 'Où dormir',
+  book: 'Réserver',
+  call: 'Appeler',
   rsvp: 'Serez-vous des nôtres\u00a0?',
   rsvpIntro: 'Merci de nous répondre dès que possible.',
   directions: 'Voir l’itinéraire',
@@ -60,7 +64,7 @@ const FR = {
 export type Strings = typeof FR;
 
 const HE: Strings = {
-  nav: { program: 'תוכנית', place: 'מקום', rsvp: 'אישור הגעה' },
+  nav: { program: 'תוכנית', place: 'מקום', stays: 'לינה', rsvp: 'אישור הגעה' },
   confirm: 'אישור הגעה',
   seeProgram: 'לתוכנית האירוע',
   discover: 'לתוכנית האירוע',
@@ -74,6 +78,9 @@ const HE: Strings = {
   before: 'עד שניפגש',
   units: ['ימים', 'שעות', 'דקות', 'שניות'],
   countdown: 'ספירה לאחור',
+  stays: 'היכן ללון',
+  book: 'להזמנה',
+  call: 'חיוג',
   rsvp: 'תהיו איתנו?',
   rsvpIntro: 'נשמח לתשובתכם בהקדם.',
   directions: 'הוראות הגעה',
@@ -100,7 +107,7 @@ const HE: Strings = {
 };
 
 const EN: Strings = {
-  nav: { program: 'Programme', place: 'Venue', rsvp: 'RSVP' },
+  nav: { program: 'Programme', place: 'Venue', stays: 'Stay', rsvp: 'RSVP' },
   confirm: 'Confirm my presence',
   seeProgram: 'See the programme',
   discover: 'See the programme',
@@ -114,6 +121,9 @@ const EN: Strings = {
   before: 'Until we meet',
   units: ['Days', 'Hours', 'Minutes', 'Seconds'],
   countdown: 'Countdown',
+  stays: 'Where to stay',
+  book: 'Book',
+  call: 'Call',
   rsvp: 'Will you join us?',
   rsvpIntro: 'Kindly reply as soon as you can.',
   directions: 'Directions',
@@ -143,7 +153,7 @@ const STRINGS: Record<SiteLanguage, Strings> = { fr: FR, he: HE, en: EN };
 const LOCALE: Record<SiteLanguage, string> = { fr: 'fr-FR', he: 'he-IL', en: 'en-GB' };
 
 /** Verset de la maquette de chaque modèle, quand un couple n'en a pas choisi */
-const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon', string> = {
+const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi', string> = {
   bleu: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   medaillon: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   minuit: 'קוֹל שָׂשׂוֹן וְקוֹל שִׂמְחָה',
@@ -155,6 +165,8 @@ const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'harpe
   flamme: '',
   soleil: '',
   papillon: '',
+  basket: '',
+  taxi: '',
 };
 
 const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -193,7 +205,10 @@ export type ProgramItem = {
 
 export type Venue = WeddingPlace & { title: string; google?: string; waze?: string };
 
-export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon') {
+/** Hôtel recommandé (étape Invités du builder), prêt à afficher */
+export type Stay = { id: string; name: string; address: string; description: string; distance: string; phone: string; book: string; google?: string; waze?: string };
+
+export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi') {
   const lang: SiteLanguage = site.language ?? 'fr';
   const S = STRINGS[lang] ?? FR;
   const c = site.content ?? {};
@@ -323,6 +338,45 @@ export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'je
     city,
     photos: (c.galleryPhotos ?? []).filter(Boolean).slice(0, 4),
     venuePhoto: ceremony?.photoUrl?.trim() ?? '',
+    stays: staysOf(site),
+    /**
+     * Les 5 phrases du faire-part, toujours affichées (sauf vidées par le
+     * couple) : texte du client, sinon le texte proposé par le modèle
+     * (themeFields.ts › PHRASES), sinon celui de l'événement.
+     */
+    phrases: {
+      thanks: themePhrase(site, 'thanks'),
+      invitation: themePhrase(site, 'invitation'),
+      reception: themePhrase(site, 'reception'),
+      memorial: themePhrase(site, 'memorial') || c.texts?.memorialText?.trim() || '',
+      dressCode: themePhrase(site, 'dressCode'),
+    },
+  };
+}
+
+/** Hébergements : les hôtels « Chabbat » à part (sauf Brit Mila : pas de Chabbat) */
+function staysOf(site: WeddingSite) {
+  const c = site.content ?? {};
+  const shabbatLabel = shabbatHotelLabel(site.eventType, site.language) ?? '';
+  const all: (Stay & { shabbat: boolean })[] = (c.accommodations ?? [])
+    .filter((h) => h.name?.trim())
+    .map((h) => ({
+      id: h.id,
+      name: h.name.trim(),
+      address: h.address?.trim() ?? '',
+      description: h.description?.trim() ?? '',
+      distance: h.distanceOrDuration?.trim() ?? '',
+      phone: h.phone?.trim() ?? '',
+      book: h.bookingUrl?.trim() ?? '',
+      ...directionsLinks([h.name, h.address].filter((x) => x?.trim()).join(', '), h.googleMapsUrl, h.wazeUrl),
+      shabbat: !!shabbatLabel && !!h.isShabbatHatan,
+    }));
+  return {
+    intro: c.accommodationsIntro?.trim() ?? '',
+    hotels: all.filter((h) => !h.shabbat),
+    shabbat: all.filter((h) => h.shabbat),
+    shabbatLabel,
+    any: all.length > 0,
   };
 }
 

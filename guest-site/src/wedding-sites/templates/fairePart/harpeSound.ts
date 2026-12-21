@@ -86,6 +86,26 @@ export const TUNE_SOLEIL: Tune = {
 
 /** Mélodie du « Papillon » : les mêmes accords que la harpe, plus lents */
 export const TUNE_PAPILLON: Tune = { chords: HARPE_TUNE.chords, beat: 442 };
+/** Mélodie du « Billet de Match » (Coupe de cheveux) */
+export const TUNE_BASKET: Tune = {
+  chords: [
+    [53, 60, 67, 69, 72, 79, 76, 74],
+    [55, 62, 69, 71, 74, 76, 71, 69],
+    [52, 59, 64, 67, 71, 74, 76, 71],
+    [57, 64, 69, 72, 79, 76, 72, 69],
+  ],
+  beat: 313,
+};
+/** Mélodie du « Taxi Jaune » (Coupe de cheveux) */
+export const TUNE_TAXI: Tune = {
+  chords: [
+    [60, 67, 72, 74, 75, 74, 72, 67],
+    [56, 63, 68, 72, 74, 75, 74, 72],
+    [53, 60, 65, 68, 70, 72, 75, 72],
+    [55, 62, 67, 71, 74, 80, 74, 71],
+  ],
+  beat: 331,
+};
 
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;

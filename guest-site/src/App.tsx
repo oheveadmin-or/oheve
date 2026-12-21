@@ -14,6 +14,7 @@ import { EVENT_PATH_PREFIXES } from '@guest/wedding-sites/utils/eventRoutes';
 const GuestSiteView = lazy(() => { loadSiteFonts(); return import('@guest/GuestSiteView'); });
 const WeddingPublicPage = lazy(() => { loadSiteFonts(); return import('@guest/wedding-sites/components/WeddingPublicPage').then((m) => ({ default: m.WeddingPublicPage })); });
 const WeddingSiteBuilder = lazy(() => { loadSiteFonts(); return import('@guest/wedding-sites/components/WeddingSiteBuilder').then((m) => ({ default: m.WeddingSiteBuilder })); });
+const SaveTheDatePage = lazy(() => { loadSiteFonts(); return import('@guest/wedding-sites/components/SaveTheDatePage').then((m) => ({ default: m.SaveTheDatePage })); });
 const WeddingRSVPPage = lazy(() => { loadSiteFonts(); return import('@guest/rsvp/WeddingRSVPPage').then((m) => ({ default: m.WeddingRSVPPage })); });
 const PresentationPage = lazy(() => import('@guest/presentation/PresentationPage'));
 const DemandePage = lazy(() => import('@guest/demandes/DemandePage'));
@@ -68,6 +69,8 @@ export default function App() {
             <Route path={`/${prefix}/build`} element={<WeddingSiteBuilder />} />
             {/* RSVP public — toutes les invitations ou via token */}
             <Route path={`/${prefix}/:slug/rsvp`} element={<WeddingRSVPPage />} />
+            {/* Save the Date imprimable (PDF) aux couleurs du thème */}
+            <Route path={`/${prefix}/:slug/save-the-date`} element={<SaveTheDatePage />} />
             {/* Lien d'invitation segmenté par événement */}
             <Route path={`/${prefix}/:slug/invite/:token`} element={<WeddingRSVPPage />} />
             {/* Builder depuis l'app mobile — charge le site existant, prénoms verrouillés */}

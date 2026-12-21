@@ -206,6 +206,32 @@ export async function getWeddingSiteBySlug(slug: string): Promise<WeddingSite | 
   return readAll().find((w) => w.slug.toLowerCase() === s) ?? null;
 }
 
+/**
+ * Site tel que le voit un invité : SANS le jeton du propriétaire, pour que le
+ * serveur applique ses règles (Premium payé, clé ?k=). Sert aux exports réservés
+ * aux comptes Premium (Save the Date) : le propriétaire non Premium est refusé
+ * par le serveur (403 PREMIUM_REQUIRED), pas par un bouton caché.
+ */
+export async function getGuestViewOfSite(slug: string): Promise<
+  { ok: true; site: WeddingSite } | { ok: false; premiumRequired: boolean; message: string }
+> {
+  const s = slug.trim().toLowerCase();
+  const key = _siteAccessKey ? `?k=${encodeURIComponent(_siteAccessKey)}` : '';
+  const url = apiUrl(`/api/wedding-sites/${encodeURIComponent(s)}${key}`);
+  if (url === null) {
+    const local = readAll().find((w) => w.slug.toLowerCase() === s);
+    return local ? { ok: true, site: local } : { ok: false, premiumRequired: false, message: 'Site introuvable.' };
+  }
+  const res = await fetch(url);
+  const json = (await res.json().catch(() => ({}))) as { success?: boolean; data?: WeddingSite; code?: string; message?: string };
+  if (res.ok && json.success && json.data) return { ok: true, site: json.data };
+  return {
+    ok: false,
+    premiumRequired: json.code === 'PREMIUM_REQUIRED',
+    message: json.message?.trim() || (res.status === 404 ? 'Site introuvable.' : `Erreur serveur (${res.status})`),
+  };
+}
+
 /** Compte connecté (builder ouvert depuis l'app) : type d'événement et noms
  *  saisis à l'inscription. null sans jeton, sans backend ou en cas d'erreur. */
 export async function getMyAccount(): Promise<{ eventType: string | null; brideName: string; groomName: string } | null> {

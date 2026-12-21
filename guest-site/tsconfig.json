@@ -16,7 +16,8 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@guest/*": ["src/*"]
+      "@guest/*": ["src/*"],
+      "@print/*": ["../MonApp/lib/seating-plan/*"]
     }
   },
   "include": ["src"]

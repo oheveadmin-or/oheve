@@ -9,7 +9,7 @@ export type SiteStyleState =
   | { status: 'loading'; style: null }
   | { status: 'none'; style: null }     // pas encore de site / invitation
   | { status: 'error'; style: null }
-  | { status: 'ready'; style: SiteStyle };
+  | { status: 'ready'; style: SiteStyle; site: SiteLike };
 
 // Les visuels sont convertis en data URI : l'impression (expo-print) n'attend
 // pas toujours les images distantes, un data URI est garanti dans le PDF.
@@ -57,7 +57,7 @@ export function useSiteStyle(enabled: boolean): SiteStyleState {
           try { return [k, await toDataUri(url)] as const; } catch { return [k, url] as const; }
         }));
         style.images = Object.fromEntries(entries);
-        if (alive) setState({ status: 'ready', style });
+        if (alive) setState({ status: 'ready', style, site });
       } catch {
         if (alive) setState({ status: 'error', style: null });
       }

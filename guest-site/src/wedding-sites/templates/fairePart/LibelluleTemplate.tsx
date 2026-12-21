@@ -22,6 +22,7 @@ import { orderRsvpEventsByProgram, weddingYear } from '../../utils/eventOrder';
 import { eventLabel, mainEventLabel } from '../../utils/eventType';
 import { prefersReducedMotion } from '../invitationParts';
 import { PublicMusicButton, renderOptionalSections } from '../templateParts';
+import { themePhrase, themePhraseDefault } from '../../data/themeFields';
 import { fairePartData, type FairePartData, type ProgramItem } from './data';
 import { Anchor, Fit, scrollToId } from './parts';
 import './libellule.css';
@@ -492,7 +493,13 @@ export function LibelluleTemplate({ site }: WeddingTemplateProps) {
   const acts = d.program.some((e) => e.type !== 'houppa') ? d.program.filter((e) => e.type !== 'houppa' || e.description) : d.program;
   const shortDay = date ? date.toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   const parents = d.families.flat();
-  const ownInvite = d.invitation;
+  // Les 5 phrases du faire-part, à la place que leur donne le modèle (cf. data/themeFields.ts)
+  const thanksText = themePhrase(site, 'thanks');
+  const modelThanks = thanksText === (themePhraseDefault(site.theme?.style, 'thanks') ?? '').trim();
+  const beforeDate = themePhrase(site, 'invitation');
+  const receptionText = themePhrase(site, 'reception');
+  const memorialText = themePhrase(site, 'memorial');
+  const dressText = themePhrase(site, 'dressCode');
 
   const [venue, ...others] = d.venues;
   const [venueA, venueB] = splitVenue(venue?.name || venue?.address || '');
@@ -549,14 +556,14 @@ export function LibelluleTemplate({ site }: WeddingTemplateProps) {
               <p className="lb-he lb-bsd" lang="he" dir="rtl">{t.bsd}</p>
               <p className="lb-caps">{t.help}</p>
               <div className="lb-lettering" translate="no"><Fit as="h1" line className="lb-lettering-name">{name || event}</Fit></div>
-              {ownInvite ? (
-                <p className="lb-text">{ownInvite}</p>
-              ) : parents.length ? (
-                <p className="lb-text">{t.parents}<br /><i>{parents.join(', ')},</i><br />{t.invite}</p>
-              ) : (
-                <p className="lb-text">{t.inviteAlone}</p>
-              )}
+              {/* Phrase du modèle : « ont » avec les parents, « a » sans eux ; phrase du client telle quelle */}
+              {parents.length ? (
+                <p className="lb-text">{t.parents}<br /><i>{parents.join(', ')},</i>{thanksText ? <><br />{modelThanks ? t.invite : thanksText}</> : null}</p>
+              ) : thanksText ? (
+                <p className="lb-text">{modelThanks ? t.inviteAlone : thanksText}</p>
+              ) : null}
               <p className="lb-bat">{event}</p>
+              {beforeDate ? <p className="lb-text">{beforeDate}</p> : null}
               {date ? <p className="lb-when"><i>{weekday}</i><br /><span className="lb-datey">{dayText}</span></p> : null}
               {d.heDate ? <p className="lb-he" lang="he" dir="rtl">{d.heDate}</p> : null}
               {d.city || d.time ? <p className="lb-caps">{[d.city, d.time].filter(Boolean).join(' · ')}</p> : null}
@@ -578,6 +585,7 @@ export function LibelluleTemplate({ site }: WeddingTemplateProps) {
               {venueA ? <h2 className="lb-venue">{venueA}{venueB ? <><br /><i>{venueB}</i></> : null}</h2> : <h2 className="lb-venue">{event}</h2>}
               {venueSub ? <p>{venueSub}</p> : null}
               {venue?.description?.trim() ? <p className="lb-small">{venue.description.trim()}</p> : null}
+              {receptionText ? <p className="lb-phrase">{receptionText}</p> : null}
               {venue?.google || ics ? (
                 <div className="lb-row">
                   {venue?.google ? <a href={venue.google} target="_blank" rel="noopener noreferrer">{t.directions}</a> : null}
@@ -594,7 +602,8 @@ export function LibelluleTemplate({ site }: WeddingTemplateProps) {
               </div>
             ))}
             <Program items={acts} />
-            {d.dressCustom || d.dress.text ? <p className="lb-dress">{d.dressCustom || d.dress.text}</p> : null}
+            {memorialText ? <p className="lb-dress lb-memorial">{memorialText}</p> : null}
+            {dressText ? <p className="lb-dress">{dressText}</p> : null}
           </section>
 
           <section className="lb-music" id="fp-piste">
@@ -642,7 +651,7 @@ export function LibelluleTemplate({ site }: WeddingTemplateProps) {
           <footer className="lb-footer">
             <span lang="he" dir="rtl">{t.joy}</span>
             {preview ? null : <button type="button" onClick={close}>{t.close}</button>}
-            <p className="lb-caps" translate="no">OHEVE</p>
+            {site.hideSignature ? null : <p className="lb-caps" translate="no">OHEVE</p>}
           </footer>
         </main>
       ) : null}
