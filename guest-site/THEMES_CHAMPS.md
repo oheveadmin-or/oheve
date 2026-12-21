@@ -62,9 +62,46 @@ Constats :
   (l'invitation sous les parents, la phrase « avant la date » sous « Bat
   Mitsva », la réception sous le lieu, la pensée et la tenue sous le programme).
 
+## Tableau — thèmes Mariage (vérifié le 21/12/2026)
+
+| Thème | Champs retirés |
+|---|---|
+| Éditorial Rayures | prénoms en hébreu, ambiance/mise en page, police des prénoms, taille du titre |
+| Vintage Bleu | prénoms en hébreu, ambiance/mise en page, police du texte, taille du titre |
+| Classique | prénoms en hébreu, ambiance/mise en page, police des prénoms, taille des prénoms |
+| Voile Ivoire | prénoms en hébreu, ambiance/mise en page |
+| Bleu poudré, Les Jardins de Minuit | autre texte familles, FAQ, photo du lieu, **étape Photos**, titre RSVP, tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
+| Le Médaillon | autre texte familles, FAQ, **étape Photos**, titre RSVP, tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
+| Olive et Cire | autre texte familles, FAQ, Waze du lieu (un seul bouton itinéraire), titre RSVP, tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
+| Les portes de Jérusalem, Le Grand Escalier | autre texte familles, lieu de la houppa dans le programme (repris de « Les lieux »), tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
+
+Constats et ajouts aux templates :
+- **Hébergements** : les 4 faire-part Oheve (Bleu, Médaillon, Minuit, Olive)
+  n'en avaient pas → rubrique « Où dormir » ajoutée dans le style de chacun
+  (hôtels Chabbat à part, boutons Réserver / Maps / Waze / Appeler, lien
+  « Hébergement » dans le menu, français/hébreu/anglais). Jérusalem et Escalier
+  les affichaient déjà.
+- **5 phrases** : Bleu, Médaillon, Minuit, Olive cachaient les phrases restées
+  au texte proposé (seule une phrase réécrite apparaissait) → elles sont
+  maintenant toujours affichées (`fairePartData().phrases`, via `themePhrase`).
+  Quand la phrase de réception est là, « Houppa à 19 h 30, suivie de la
+  réception » devient « Houppa à 19 h 30 » pour ne pas le dire deux fois.
+  Jérusalem : pensée et tenue toujours affichées ; invitation et réception
+  gardent le texte du faire-part d'origine, désormais proposé tel quel dans le
+  builder (`PHRASES`).
+- **Version hébraïque des phrases** : gardée sur les faire-part mariage, elle
+  s'affiche quand le site est en hébreu.
+- **Olive et Cire** : le programme affiche maintenant le lieu et la
+  description de chaque événement (ils étaient saisis mais jamais montrés).
+- **Formulaire de réponse** : intégré aux 6 faire-part → pas d'aperçu RSVP en
+  double sous le téléphone. Les 4 thèmes personnalisables renvoient vers la
+  page /rsvp : leur aperçu reste.
+- Site en hébreu sur un thème personnalisable : c'est un autre template
+  (HebrewElegantTemplate) qui s'affiche, non audité ici.
+- Jardin bleu : retiré du choix, même template que l'Invitation animée (entrée
+  partagée).
+
 ## Thèmes restant à passer
 
-Mariage (session dédiée) : Rayures, Vintage Bleu, Voile Ivoire, Classique,
-faire-part Bleu/Médaillon/Minuit/Olive, Jérusalem, Escalier, Jardin.
 Bar Mitsva : La Harpe, Le 770, La Flamme, Tefillin. Coupe de cheveux : Le
 Soleil, Le Billet de Match, Le Taxi Jaune. Brit Mila.

@@ -1,7 +1,8 @@
 import type { WeddingTemplateProps } from '../types';
 import { sectionLabels } from '../i18n';
 import { cardStyleSurface, titleFontSize } from './templateCardStyles';
-import { HeroMeta, PublicAudioToggle, PublicStickyNav, renderOptionalSections, SiteBodyTexts, hasSiteBodyTexts } from './templateParts';
+import { HebrewVerseArc } from '../components/HebrewVerseArc';
+import { HeroLead, HeroMeta, PublicAudioToggle, PublicStickyNav, renderOptionalSections, SiteBodyTexts, hasSiteBodyTexts } from './templateParts';
 
 export function HebrewElegantTemplate({ site }: WeddingTemplateProps) {
   const t = site.theme;
@@ -28,6 +29,26 @@ export function HebrewElegantTemplate({ site }: WeddingTemplateProps) {
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '3.25rem 1.35rem 4.5rem', textAlign: 'right' }}>
         {site.sections.hero ? (
           <header style={{ marginBottom: '2.75rem', minHeight: '68vh', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            {/* פסוק demandé dans le builder : en arc, comme sur les thèmes en français */}
+            {site.content?.hebrewQuote?.trim() ? (
+              <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
+                <HebrewVerseArc
+                  text={site.content.hebrewQuote.trim()}
+                  color={t.primaryColor}
+                  dotColor={t.primaryColor}
+                  font="'Frank Ruhl Libre', 'Noto Serif Hebrew', serif"
+                  width={500}
+                  rx={230}
+                  ry={42}
+                  maxFontSize={24}
+                  minFontSize={11}
+                  maxSpread={2.0}
+                  opacity={0.85}
+                />
+              </div>
+            ) : null}
+            {/* Familles puis phrase de remerciement, avant les prénoms (comme les autres thèmes) */}
+            <HeroLead site={site} />
             <p style={{ fontSize: '0.72rem', letterSpacing: '0.2em', color: t.primaryColor }}>{L.heroKicker}</p>
             <h1 style={{ fontSize: titleFontSize(t.titleSize), fontWeight: 600, margin: '0.6rem 0', lineHeight: 1.2 }}>
               {site.brideName} {site.groomName ? <span style={{ color: t.secondaryColor }}>&</span> : null} {site.groomName}

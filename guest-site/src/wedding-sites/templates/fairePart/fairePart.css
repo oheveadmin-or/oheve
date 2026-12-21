@@ -607,3 +607,25 @@
 @media (prefers-reduced-motion: reduce) {
   .fp-olive :is(.liner, .flap, .paper-invitation, .wax) { transition: none; }
 }
+
+/* ── Hébergements (étape Invités), dans le style de chaque modèle ── */
+.fp-root .stay-intro { margin: .4rem 0 1rem; }
+.fp-root .stay .stay-name { margin: 0; }
+.fp-root .stay .stay-distance { margin: .35rem 0 0; }
+.fp-root .stay .hint { margin-top: .45rem; }
+.fp-root .stay + .stay { margin-top: 1.6rem; }
+.fp-root .stay-group { margin: 2rem 0 .7rem; }
+.fp-medaillon .flow-stays { grid-template-columns: minmax(0, 1fr); }
+.fp-medaillon .flow-stays .actions { justify-content: flex-start; margin-top: .85rem; }
+.fp-medaillon .flow-stays .stay-group { color: var(--gold); margin: 2rem 0 .6rem; }
+.fp-minuit .stays { padding: 2rem 0 2.4rem; border-bottom: 1px solid var(--rule); }
+.fp-minuit .stays .actions { margin-top: .8rem; }
+.fp-minuit .stays .stay-group { font: 650 .69rem/1.35 system-ui; letter-spacing: .12em; text-transform: uppercase; color: #745440; }
+.fp-olive .stays { padding: 2.4rem 0 2.2rem; text-align: center; }
+.fp-olive .stays .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .85rem; }
+.fp-olive .stays .stay-name { line-height: 1.45; }
+.fp-olive .stays .stay-group { font: 640 .65rem/1.35 system-ui; letter-spacing: .12em; text-transform: uppercase; color: #f0d7c8; }
+.fp-olive .timeline .ev-place, .fp-olive .timeline .ev-desc { margin: .35rem 0 0; font: 400 .74rem/1.4 system-ui; color: #f2d4c3; overflow-wrap: anywhere; }
+.fp-olive .timeline .ev-place a { color: inherit; text-underline-offset: 2px; }
+.fp-olive .timeline .ev-desc { font-style: italic; opacity: .9; }
+.fp-minuit[dir=rtl] .stays { text-align: right; }

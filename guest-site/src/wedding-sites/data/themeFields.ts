@@ -80,6 +80,22 @@ const INVITATION_TEMPLATE: BuilderField[] = [
   'welcomeText', 'venueDescription', 'mainEventDetails', 'titleFont', 'siteOpening', 'rsvpTitle',
 ];
 
+/**
+ * Faire-part Oheve du mariage (FairePartTemplate : Bleu poudré, Le Médaillon,
+ * Les Jardins de Minuit, Olive et Cire) : pas de FAQ, pas d'« autre texte pour
+ * les familles », titre de réponse fixe, tailles et navigation du modèle.
+ * Les hébergements y sont affichés (section « Où dormir »).
+ */
+const FAIRE_PART_OHEVE: BuilderField[] = [
+  ...FIXED_LAYOUT, ...EMBEDDED_RSVP,
+  'familyText', 'faq', 'titleSize', 'nameSize', 'navStyle', 'rsvpTitle',
+];
+/** Les portes de Jérusalem, Le Grand Escalier : le lieu de la houppa vient de « Les lieux » */
+const FAIRE_PART_PAGES: BuilderField[] = [
+  ...FIXED_LAYOUT, ...EMBEDDED_RSVP,
+  'familyText', 'mainEventPlace', 'titleSize', 'nameSize', 'navStyle',
+];
+
 /** La Tulipe, Le Sceau de Cire, L'Orchidée : même structure */
 const BAT_MITSVA_CARD: BuilderField[] = [
   ...FIXED_LAYOUT, ...EMBEDDED_RSVP,
@@ -87,6 +103,22 @@ const BAT_MITSVA_CARD: BuilderField[] = [
 ];
 
 const HIDDEN: Record<string, BuilderField[]> = {
+  // ── Mariage ──
+  // Thèmes personnalisables : prénoms hébreux jamais affichés ; « Ambiance » et
+  // « Mise en page » sans effet visible ; polices/tailles relevées une à une.
+  'stripes-editorial': ['nameHe', 'ambianceLayout', 'scriptFont', 'titleSize'],
+  'vintage-blue': ['nameHe', 'ambianceLayout', 'bodyFont', 'titleSize'],
+  'classic': ['nameHe', 'ambianceLayout', 'scriptFont', 'nameSize'],
+  'voile-ivoire': ['nameHe', 'ambianceLayout'],
+  // Bleu poudré et Les Jardins de Minuit : ni photo du lieu, ni galerie
+  'faire-part-bleu': [...FAIRE_PART_OHEVE, 'venuePhoto', 'gallery'],
+  'faire-part-minuit': [...FAIRE_PART_OHEVE, 'venuePhoto', 'gallery'],
+  // Le Médaillon : photo du lieu dans l'arche, pas de galerie
+  'faire-part-medaillon': [...FAIRE_PART_OHEVE, 'gallery'],
+  // Olive et Cire : photos dans les polaroïds ; un seul bouton d'itinéraire (Google Maps)
+  'faire-part-olive': [...FAIRE_PART_OHEVE, 'venueWaze'],
+  'faire-part-jerusalem': FAIRE_PART_PAGES,
+  'faire-part-escalier': FAIRE_PART_PAGES,
   // ── Bat Mitsva ──
   'faire-part-papillon': [...FIXED_LAYOUT, ...EMBEDDED_RSVP, 'navStyle', 'phrasesHebrew'],
   'faire-part-libellule': [
@@ -136,6 +168,13 @@ type PhraseOverride = Partial<Pick<InvitationTextField, 'title' | 'hint' | 'fr' 
  * texte du modèle proposé d'office. Le template affiche la phrase à cet endroit.
  */
 const PHRASES: Record<string, Partial<Record<InvitationTextKey, PhraseOverride>>> = {
+  // Les portes de Jérusalem : les phrases du faire-part d'origine
+  'faire-part-jerusalem': {
+    invitation: { hint: 'Sous vos prénoms, sur le premier carton', fr: 'Ils seraient très honorés de vous compter parmi eux pour les accompagner sous la houppa.', he: 'נשמח ונתכבד לראותכם איתנו תחת החופה.' },
+    reception: { hint: 'Sur le carton « La Réception »', fr: 'À l’issue de la cérémonie, nous vous invitons à porter un premier « Le’haïm » à nos côtés.', he: 'בתום החופה נשמח להרים איתכם כוסית ״לחיים״.' },
+    memorial: { hint: 'Sous le lieu de la houppa' },
+    dressCode: { hint: 'Sous le lieu de la houppa, en doré' },
+  },
   'faire-part-libellule': {
     thanks: { title: "L'invitation", hint: 'Sous le prénom et les noms des parents', fr: 'ont la joie de vous inviter à célébrer sa' },
     invitation: { title: 'Avant la date', hint: 'Entre « Bat Mitsva » et la date (facultatif)', fr: '' },
