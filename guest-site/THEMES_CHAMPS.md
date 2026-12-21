@@ -101,7 +101,15 @@ Constats et ajouts aux templates :
 - Jardin bleu : retiré du choix, même template que l'Invitation animée (entrée
   partagée).
 
+## Tableau — thèmes Bar Mitsva (vérifié le 21/12/2026)
+
+| Thème | Champs retirés |
+|---|---|
+| La Harpe de David, Le 770, La Flamme | version hébraïque des phrases (navigation, ambiance/mise en page et angles l'étaient déjà), colonnes Jour/Heure/Lieu/Description/Icône du RSVP, aperçu RSVP du bas |
+| Invitation animée Tefillin | même template que l'Invitation animée : mêmes champs retirés (voir plus haut) |
+
+Constats : les trois faire-part affichent tout le reste (accueil, texte principal, familles, passouk, logo, prénom en hébreu, photo et description du lieu, programme complet, galerie, hébergements, FAQ, contacts WhatsApp, rubrique tsédaka du 770, question de La Flamme, boissons et restrictions). Polices et tailles : toutes utilisées.
+
 ## Thèmes restant à passer
 
-Bar Mitsva : La Harpe, Le 770, La Flamme, Tefillin. Coupe de cheveux : Le
-Soleil, Le Billet de Match, Le Taxi Jaune. Brit Mila.
+Coupe de cheveux : Le Soleil, Le Billet de Match, Le Taxi Jaune. Brit Mila.

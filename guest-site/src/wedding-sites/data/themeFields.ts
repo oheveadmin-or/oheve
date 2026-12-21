@@ -102,6 +102,9 @@ const BAT_MITSVA_CARD: BuilderField[] = [
   'welcomeText', 'nameHe', 'venuePhoto', 'venueWaze', 'phrasesHebrew', 'titleFont', 'titleSize', 'nameSize', 'navStyle',
 ];
 
+/** Faire-part à la première personne (Le Papillon, La Harpe de David, Le 770, La Flamme) : pas de version hébraïque des phrases */
+const FIRST_PERSON_CARD: BuilderField[] = [...FIXED_LAYOUT, ...EMBEDDED_RSVP, 'navStyle', 'phrasesHebrew'];
+
 const HIDDEN: Record<string, BuilderField[]> = {
   // ── Mariage ──
   // Thèmes personnalisables : prénoms hébreux jamais affichés ; « Ambiance » et
@@ -119,8 +122,12 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-olive': [...FAIRE_PART_OHEVE, 'venueWaze'],
   'faire-part-jerusalem': FAIRE_PART_PAGES,
   'faire-part-escalier': FAIRE_PART_PAGES,
+  // ── Bar Mitsva (invitation-tefillin : cf. INVITATION_TEMPLATE plus bas) ──
+  'faire-part-harpe': FIRST_PERSON_CARD,
+  'faire-part-770': FIRST_PERSON_CARD,
+  'faire-part-flamme': FIRST_PERSON_CARD,
   // ── Bat Mitsva ──
-  'faire-part-papillon': [...FIXED_LAYOUT, ...EMBEDDED_RSVP, 'navStyle', 'phrasesHebrew'],
+  'faire-part-papillon': FIRST_PERSON_CARD,
   'faire-part-libellule': [
     ...FIXED_LAYOUT, ...EMBEDDED_RSVP,
     'mainText', 'familyText', 'passouk', 'logo', 'venuePhoto', 'venueWaze', 'mainEventPlace', 'phrasesHebrew',
