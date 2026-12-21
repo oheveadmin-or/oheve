@@ -102,7 +102,7 @@ const BAT_MITSVA_CARD: BuilderField[] = [
   'welcomeText', 'nameHe', 'venuePhoto', 'venueWaze', 'phrasesHebrew', 'titleFont', 'titleSize', 'nameSize', 'navStyle',
 ];
 
-/** Faire-part à la première personne (Le Papillon, La Harpe de David, Le 770, La Flamme) : pas de version hébraïque des phrases */
+/** Faire-part à la première personne (Le Papillon, La Harpe de David, Le 770, La Flamme, Le Soleil, Le Billet de Match, Le Taxi Jaune) : pas de version hébraïque des phrases */
 const FIRST_PERSON_CARD: BuilderField[] = [...FIXED_LAYOUT, ...EMBEDDED_RSVP, 'navStyle', 'phrasesHebrew'];
 
 const HIDDEN: Record<string, BuilderField[]> = {
@@ -126,6 +126,10 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-harpe': FIRST_PERSON_CARD,
   'faire-part-770': FIRST_PERSON_CARD,
   'faire-part-flamme': FIRST_PERSON_CARD,
+  // ── Coupe de cheveux (Halaké) ; Brit Mila : seulement l'Invitation animée et l'Arche eucalyptus (INVITATION_TEMPLATE) ──
+  'faire-part-soleil': FIRST_PERSON_CARD,
+  'faire-part-basket': FIRST_PERSON_CARD,
+  'faire-part-taxi': FIRST_PERSON_CARD,
   // ── Bat Mitsva ──
   'faire-part-papillon': FIRST_PERSON_CARD,
   'faire-part-libellule': [
