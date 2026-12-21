@@ -8,6 +8,11 @@ import type { WeddingSections, WeddingSite } from '../types';
 
 type SiteLike = Pick<WeddingSite, 'content' | 'rsvpForm' | 'venue' | 'city'>;
 
+/** Questions vraiment remplies (question ET réponse) : une ligne vide n'affiche pas de FAQ */
+export function filledFaq(faq: { id: string; question: string; answer: string }[] | undefined) {
+  return (faq ?? []).filter((f) => f.question?.trim() && f.answer?.trim());
+}
+
 export function autoSections(site: SiteLike): WeddingSections {
   const c = site.content ?? {};
   const jewishEvents = (c.jewishEvents ?? []).some((e) => e.enabled);
@@ -23,7 +28,7 @@ export function autoSections(site: SiteLike): WeddingSections {
     location: !!(c.venue?.name?.trim() || c.venue?.address?.trim() || site.venue?.trim() || site.city?.trim() || reception),
     accommodations: (c.accommodations ?? []).some((h) => h.name?.trim()),
     rsvp: true,
-    faq: (c.faq ?? []).length > 0,
+    faq: filledFaq(c.faq).length > 0,
     gallery: (c.galleryPhotos ?? []).some(Boolean),
     giftRegistry: !!c.giftRegistry,
     practicalInfo: true,

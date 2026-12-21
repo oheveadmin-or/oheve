@@ -2332,6 +2332,8 @@ export function WeddingSiteBuilder() {
                     <p style={{ margin: '0 0 0.85rem', fontSize: '0.86rem', color: '#555', lineHeight: 1.55 }}>
                       {theme.style === 'faire-part-escalier'
                         ? "L'invité arrive sur la photo des mariés, devant l'enveloppe dorée fermée par votre cachet de cire (à votre logo, sinon à vos initiales). Il touche le cachet : vos prénoms s'écrivent, puis le carton au cadre doré monte."
+                        : theme.style === 'faire-part-nacre'
+                        ? "Vos invités arrivent d'abord sur une page avec seulement l'enveloppe nacrée, fermée par votre cachet de cire. Ils touchent le cachet : l'enveloppe s'ouvre, la carte sort, puis le faire-part s'affiche. Touchez « Voir l'ouverture » pour l'essayer dans l'aperçu."
                         : theme.style === 'faire-part-orchidee'
                         ? "L'invité arrive sur l'enveloppe prune aux orchidées, à votre prénom. Il tire le ruban au médaillon « 12 ans » : la carte sort de l'enveloppe et devient l'invitation."
                         : model

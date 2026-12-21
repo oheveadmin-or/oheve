@@ -19,6 +19,7 @@ import { resolveThemeColors } from '../utils/themeColors';
 import { vintageTokens } from '../themes/VintageTheme';
 import { isWeddingEvent, mainEventLabel, shabbatHotelLabel } from '../utils/eventType';
 import { sitePath } from '../utils/eventRoutes';
+import { filledFaq } from '../utils/autoSections';
 
 type GrandparentsData = {
   grandfather?: string;
@@ -663,7 +664,7 @@ export function PublicStickyNav({ site }: { site: WeddingSite }) {
 
   const isShabbatHotel = shabbatHotelFilter(site);
   const hasAccommodations = site.sections.accommodations && (site.content?.accommodations ?? []).some((h) => !isShabbatHotel(h));
-  const hasFaq = site.sections.faq && (site.content?.faq ?? []).length > 0;
+  const hasFaq = site.sections.faq && filledFaq(site.content?.faq).length > 0;
   const hasLocation = site.sections.location && !!(site.content?.venue?.name || site.content?.venue?.address || site.venue || site.city);
 
   const anchors = [
@@ -1180,7 +1181,7 @@ function OptionalSections({ site, useCard }: { site: WeddingSite; useCard: typeo
     );
   }
   if (site.sections.faq) {
-    const faq = site.content?.faq ?? [];
+    const faq = filledFaq(site.content?.faq);
     if (faq.length) {
       blocks.push(
         <section id="faq" key="faq" className="wedding-fade-in" style={{ marginTop: '2.25rem', scrollMarginTop: 88 }}>
@@ -1509,9 +1510,9 @@ function FAQAccordion({ site, items }: { site: WeddingSite; items: { id: string;
             onClick={() => setOpenIdx((p) => (p === idx ? null : idx))}
             style={{ width: '100%', textAlign: 'left', border: 'none', background: 'transparent', cursor: 'pointer', padding: '0.62rem 0.75rem', fontWeight: 700, color: site.theme.textColor }}
           >
-            {f.question || 'Question'}
+            {f.question}
           </button>
-          {openIdx === idx ? <div style={{ padding: '0 0.75rem 0.75rem', lineHeight: 1.6, opacity: 0.92 }}>{f.answer || 'Reponse a venir.'}</div> : null}
+          {openIdx === idx ? <div style={{ padding: '0 0.75rem 0.75rem', lineHeight: 1.6, opacity: 0.92 }}>{f.answer}</div> : null}
         </article>
       ))}
     </div>

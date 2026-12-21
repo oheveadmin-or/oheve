@@ -12,7 +12,7 @@
  * dans l'aperçu iPhone du builder, mis à l'échelle.
  */
 import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { JewishWeddingEvent, WeddingSite, WeddingTemplateProps } from '../types';
 import { parseEventDate, parseEventTime, sortEventsChronologically, weddingYear } from '../utils/eventOrder';
@@ -168,8 +168,9 @@ const Heart = () => (
   </div>
 );
 
-function Envelope({ logo, names, initials, dateText, S, onOpen }: { logo: string | null; names: string[]; initials: string[]; dateText: string; S: Strings; onOpen: () => void }) {
-  const [open, setOpen] = useState(false);
+function Envelope({ logo, names, initials, dateText, S, onOpen, startOpen = false }: { logo: string | null; names: string[]; initials: string[]; dateText: string; S: Strings; onOpen: () => void; startOpen?: boolean }) {
+  // startOpen : sur la 2e page, l'enveloppe est déjà ouverte (elle l'a été sur la 1re)
+  const [open, setOpen] = useState(startOpen);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const click = () => {
@@ -393,6 +394,19 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
   // Dans l'aperçu iPhone du builder, on ne touche ni à l'adresse ni à la couleur du navigateur
   const isPublicPage = () => !rootRef.current?.closest('.iphone-scroll');
 
+  // Deux pages : d'abord l'enveloppe seule (l'ouverture), puis le faire-part.
+  // Aperçu du builder : faire-part directement, sauf pendant « ▶ Voir l'ouverture » (.is-replay).
+  // Lien direct vers une rubrique (#nc-lieu…) : faire-part directement.
+  const [opened, setOpened] = useState(false);
+  useLayoutEffect(() => {
+    const scroller = rootRef.current?.closest('.iphone-scroll');
+    if (scroller ? !scroller.classList.contains('is-replay') : window.location.hash.startsWith('#nc-')) setOpened(true);
+  }, []);
+  const enter = () => {
+    setOpened(true);
+    if (isPublicPage()) window.scrollTo({ top: 0 });
+  };
+
   const go = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     // L'adresse suit la rubrique : un lien partagé (…#nc-lieu) mène directement au lieu
@@ -406,10 +420,12 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
 
   // Lien direct vers une rubrique (#nc-programme…) : la page est rendue après le chargement
   useEffect(() => {
+    if (!opened) return;
     if (!isPublicPage()) return;
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (id.startsWith('nc-')) document.getElementById(id)?.scrollIntoView({ block: 'start' });
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opened]);
 
   // Barre du navigateur (iPhone, Android) de la couleur du papier
   // Bat Mitsva : le fond (et la barre du navigateur) passent aussi en lavande
@@ -449,7 +465,12 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
       {/* Préchargement : police des titres et soie de l'accueil (évite le saut de police au 1er affichage) */}
       <link rel="preload" as="font" type="font/woff2" href={`${ART}/chancery.woff2`} crossOrigin="anonymous" />
       <link rel="preload" as="image" href={`${ART}/silk.webp`} />
-      <div className="nc-page" id="nc-top">
+      {!opened ? (
+        <div className="nc-page nc-gate">
+          <Envelope logo={logo ? tintMonogram(logo, tone('#573221'), tone('#d9a27d')) : null} names={names} initials={initials} dateText={shortDate} S={S} onOpen={enter} />
+        </div>
+      ) : (
+      <div className="nc-page nc-entered" id="nc-top">
         <a className="nc-skip" href="#nc-invitation" onClick={(e) => { if (newTabClick(e)) return; e.preventDefault(); openLetter(); }}>{S.skip}</a>
         <nav className="nc-nav" aria-label={S.navLabel}>
           <div className="nc-nav-row">
@@ -481,7 +502,7 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
               {longDate ? <p className="nc-day nc-cover-date">{longDate}</p> : null}
               {hebrewDate ? <p className="nc-verse" lang="he" dir="rtl">{hebrewDate}</p> : null}
             </div>
-            <Envelope logo={logo ? tintMonogram(logo, tone('#573221'), tone('#d9a27d')) : null} names={names} initials={initials} dateText={shortDate} S={S} onOpen={openLetter} />
+            <Envelope startOpen logo={logo ? tintMonogram(logo, tone('#573221'), tone('#d9a27d')) : null} names={names} initials={initials} dateText={shortDate} S={S} onOpen={openLetter} />
           </div>
         </header>
 
@@ -589,6 +610,7 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
           <a className="nc-back" href="#nc-top" onClick={navClick('nc-top')}>{S.back}</a>
         </footer>
       </div>
+      )}
 
       <div className="nc-music">
         <PublicMusicButton site={site} color={tone('#fff4e5')} background={tone(t.primaryColor || '#724938')} />
@@ -706,6 +728,14 @@ html:has(.nc-root) { scroll-padding-top: 72px; }
 .nc-stationery.is-open .nc-envelope-flap { transform: rotateX(180deg); opacity: 0; }
 .nc-stationery.is-open .nc-letter { opacity: 1; z-index: 3; transform: translateY(-56%) rotate(-1deg); clip-path: inset(0 0 44% 0); }
 .nc-stationery.is-open .nc-wax { transform: translate(24%, 83%) rotate(9deg) scale(.8); }
+/* Page 1 : l'ouverture seule, sur la soie, à la hauteur de l'écran */
+.nc-gate { min-height: var(--ia-vh, 100svh); display: grid; place-items: center; padding: 2rem 0; }
+.nc-gate::before { content: ''; position: absolute; inset: 0; z-index: -3; background: linear-gradient(90deg, #f8eddfb0, #f3e3d370 50%, #f1e4d780), url('${ART}/silk.webp') center / cover; }
+.nc-gate .nc-opening-art { width: min(calc(100% - 2.5rem), 560px); }
+.nc-gate .nc-stationery { width: min(100%, 480px); }
+/* Page 2 : le faire-part apparaît en fondu une fois l'enveloppe ouverte */
+.nc-entered { animation: nc-enter .7s ease both; }
+@keyframes nc-enter { from { opacity: 0; } to { opacity: 1; } }
 .nc-cover-label { position: relative; z-index: 4; margin: .92rem auto 0 !important; font-size: .7rem !important; }
 .nc-opening-accent { position: absolute; z-index: 3; pointer-events: none; right: -3%; bottom: -1%; width: 32%; aspect-ratio: 1.26; background: url('${ART}/shells.webp') center / contain no-repeat; transform: rotate(-9deg); filter: drop-shadow(0 7px 4px #6e50302b); }
 
