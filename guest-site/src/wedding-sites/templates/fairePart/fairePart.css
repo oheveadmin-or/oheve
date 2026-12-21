@@ -76,7 +76,7 @@
 .fp-base .timeline .time { padding-top: .32rem; color: #486781; }
 .fp-base .timeline strong { font-size: 1.35rem; font-weight: 500; line-height: 1.1; }
 .fp-base .timeline p { font-size: 1rem; margin: .3rem 0 0; }
-.fp-base .swatches { display: flex; justify-content: center; gap: .65rem; margin: 1.3rem 0 .6rem; }
+.fp-base .swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin: 1.3rem 0 .6rem; }
 .fp-base .swatches span { width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--swatch); outline: 1px solid #586f8466; outline-offset: 2px; }
 .fp-base .count { display: grid; grid-template-columns: repeat(4,1fr); gap: .65rem; max-width: 24rem; margin: 1.5rem auto 0; }
 .fp-base .count strong { display: block; font-size: 2rem; font-weight: 400; line-height: 1; }
