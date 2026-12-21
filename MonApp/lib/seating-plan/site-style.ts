@@ -12,7 +12,7 @@ import { PAGE_H, PAGE_W, bar, esc, initialsOf, renderPanel, type RenderArgs } fr
 import { flameSvg } from './site-decors-events';
 import { ART, SITE_FONT_FILES, STYLE_ART, type ArtSet, type ArtSpec } from './site-decors';
 
-const artOf = (d: SiteDecor): ArtSpec | null => (d.kind === 'art' ? ART[d.set] : null);
+export const artOf = (d: SiteDecor): ArtSpec | null => (d.kind === 'art' ? ART[d.set] : null);
 
 /** Les visuels du site sont servis par le guest-site (Cloudflare Pages). */
 export const SITE_ASSET_BASE = 'https://oheve.pages.dev';
@@ -42,6 +42,10 @@ export type SiteLike = {
   theme?: SiteThemeLike | null;
   /** Langue du site : « Famille Cohen » / « משפחת כהן » */
   language?: string;
+  /** Save the Date : « 2027-06-13 », ville et lieu du site */
+  date?: string;
+  city?: string;
+  venue?: string;
   content?: {
     monogramSvg?: string; monogramChosen?: boolean; monogramStyle?: string;
     hebrewMonogram?: string; groomNameHe?: string; brideNameHe?: string;
@@ -145,7 +149,7 @@ function siteFonts(stacks: string[]): Record<string, string> {
 const isCalligraphy = (stack: string) => /chancery|roundhand|anglaise|pinyon|vibes/i.test(stack);
 
 // Cormorant Garamond rend le « 1 » comme un « I » : jamais pour le numéro.
-function numberFont(stack: string): string {
+export function numberFont(stack: string): string {
   // Anglaise et chancellerie : un numéro lu de loin doit rester droit et net.
   return /cormorant/i.test(stack) || isCalligraphy(stack) ? "'Playfair Display','Bodoni Moda',Georgia,serif" : stack;
 }
@@ -350,7 +354,7 @@ export function siteDecorCss(s: SiteStyle): string {
 }
 
 /** Calque décor d'une page A4 (sous le contenu). */
-function decorLayer(s: SiteStyle): string {
+export function decorLayer(s: SiteStyle): string {
   const d = s.decor;
   const art = artOf(d);
   if (art) return art.layer?.(s.c, s.hebrewLogo) ?? '';
@@ -386,7 +390,7 @@ function decorLayer(s: SiteStyle): string {
 }
 
 /** Marges du bloc de contenu selon le décor : le texte reste DANS le cadre. */
-function insetFor(s: SiteStyle): [number, number, number, number] {
+export function insetFor(s: SiteStyle): [number, number, number, number] {
   const d = s.decor;
   const art = artOf(d);
   if (art) return art.inset;
@@ -410,7 +414,7 @@ function logoHtml(logo: string, size: number, color: string): string {
 }
 
 /** Emblème en tête : logo du couple, ou celui du modèle (cachet, logo hébreu, initiales). */
-function crestFor(s: SiteStyle, coupleName: string): { svg: string; h: number } | null {
+export function crestFor(s: SiteStyle, coupleName: string): { svg: string; h: number } | null {
   // L'arche eucalyptus porte déjà son étoile de David, les papillons leur cadre.
   if (s.decor.kind === 'frame') return null;
   const art = artOf(s.decor);
@@ -472,13 +476,13 @@ function crestFor(s: SiteStyle, coupleName: string): { svg: string; h: number } 
 }
 
 /** Corps des prénoms : réduit pour que les noms longs tiennent sans « … ». */
-function nameSize(s: SiteStyle, name: string, max: number): number {
+export function nameSize(s: SiteStyle, name: string, max: number): number {
   const [, ir, , il] = insetFor(s);
   const em = /chancery/i.test(s.f.script) ? 0.56 : /bodoni|didot|playfair|italiana|baskerv/i.test(s.f.script) ? 0.58 : 0.5;
   return Math.max(11, Math.min(max, Math.floor((PAGE_W - il - ir) / (name.length * em + 0.6))));
 }
 
-function fontVars(s: SiteStyle): string {
+export function fontVars(s: SiteStyle): string {
   return `--f-serif:${s.f.body};--f-script:${s.f.script};--f-display:${numberFont(s.f.title)};`;
 }
 

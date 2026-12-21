@@ -3085,6 +3085,21 @@ export function WeddingSiteBuilder() {
               </a>
             </div>}
 
+            {wedding && (
+              <div style={{ marginBottom: '1rem' }}>
+                <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#166534', marginBottom: 6 }}>Save the Date (PDF)</p>
+                {/* Même thème que le site : décor, couleurs et polices (cf. SaveTheDatePage) */}
+                <a
+                  href={`${eventBase}/${publishedSlug}/save-the-date${publishedKey ? `?k=${publishedKey}` : ''}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ display: 'inline-block', fontSize: '0.88rem', fontWeight: 700, color: '#fff', background: '#15803d', borderRadius: 999, padding: '0.55rem 1rem', textDecoration: 'none' }}
+                >
+                  📅 Télécharger le Save the Date
+                </a>
+              </div>
+            )}
+
             {inviteLinks.filter((l) => l.token).map((link) => (
               <div key={link.id} style={{ marginBottom: '1rem', padding: '0.75rem', background: '#fff', borderRadius: 10, border: '1px solid #d1fae5' }}>
                 <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#166534', marginBottom: 4 }}>
