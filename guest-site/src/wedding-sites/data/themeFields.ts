@@ -118,9 +118,10 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-minuit': [...FAIRE_PART_OHEVE, 'venuePhoto', 'gallery'],
   // Le Médaillon : photo du lieu dans l'arche, pas de galerie
   'faire-part-medaillon': [...FAIRE_PART_OHEVE, 'gallery'],
-  // Olive et Cire : photos dans les polaroïds ; boutons Google Maps et Waze sur chaque lieu
-  'faire-part-olive': FAIRE_PART_OHEVE,
-  'faire-part-jerusalem': FAIRE_PART_PAGES,
+  // Olive et Cire : polaroïds aux paysages du modèle (pas de galerie) ; boutons Google Maps et Waze sur chaque lieu
+  'faire-part-olive': [...FAIRE_PART_OHEVE, 'gallery'],
+  // Les portes de Jérusalem : pas de galerie photos
+  'faire-part-jerusalem': [...FAIRE_PART_PAGES, 'gallery'],
   'faire-part-escalier': FAIRE_PART_PAGES,
   // ── Bar Mitsva (invitation-tefillin : cf. INVITATION_TEMPLATE plus bas) ──
   'faire-part-harpe': FIRST_PERSON_CARD,
@@ -143,7 +144,7 @@ const HIDDEN: Record<string, BuilderField[]> = {
   // ── Partagés mariage / Bat Mitsva ──
   'faire-part-nacre': [
     ...FIXED_LAYOUT, ...EMBEDDED_RSVP,
-    'welcomeText', 'phrasesHebrew', 'titleFont', 'scriptFont', 'titleSize', 'nameSize', 'navStyle',
+    'welcomeText', 'phrasesHebrew', 'titleFont', 'scriptFont', 'titleSize', 'nameSize', 'navStyle', 'gallery',
   ],
   'invitation-aquarelle': [
     ...FIXED_LAYOUT, ...EMBEDDED_RSVP,

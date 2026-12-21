@@ -385,7 +385,7 @@ export function NacreTemplate({ site }: WeddingTemplateProps) {
   // Le programme, le lieu et la réponse sont déjà dans la mise en page ; seules
   // restent les rubriques facultatives que le couple a lui-même remplies.
   const optional: WeddingSite = useMemo(
-    () => ({ ...site, sections: { ...site.sections, hero: false, program: false, location: false, jewishSection: false, rsvp: false, qrCode: false } }),
+    () => ({ ...site, sections: { ...site.sections, hero: false, program: false, location: false, jewishSection: false, rsvp: false, qrCode: false, gallery: false } }),
     [site],
   );
   const surface = () => ({ background: 'transparent', border: 0, boxShadow: 'none', padding: '0.2rem 0' });

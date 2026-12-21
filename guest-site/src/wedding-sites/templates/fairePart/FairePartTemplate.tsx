@@ -583,6 +583,8 @@ function Olive({ site, d }: P) {
     </div>
   );
   const n = d.program.length;
+  // Pas de galerie sur ce modèle : les polaroïds gardent toujours les paysages du modèle
+  const photos: string[] = [];
   return (
     <>
       <Anchor className="fp-skip" to="fp-invitation" onClick={() => { document.getElementById('fp-invitation')?.focus({ preventScroll: true }); return true; }}>{SKIP[d.lang] ?? SKIP.fr}</Anchor>
@@ -592,8 +594,8 @@ function Olive({ site, d }: P) {
           <div className="wrap">
             <Fit as="h1" line className="opening-title">{nameNode}</Fit>
             <div className={`still-life${open ? ' open' : ''}`} dir="ltr">
-              <figure className="polaroid photo-left" aria-hidden="true"><Photo photos={d.photos} i={0} /></figure>
-              <figure className="polaroid photo-right" aria-hidden="true"><Photo photos={d.photos} i={1} /></figure>
+              <figure className="polaroid photo-left" aria-hidden="true"><Photo photos={photos} i={0} /></figure>
+              <figure className="polaroid photo-right" aria-hidden="true"><Photo photos={photos} i={1} /></figure>
               <span className="opening-flowers" aria-hidden="true" />
               {/* La carte est DANS l'enveloppe : derrière la poche et le rabat fermé, devant le rabat ouvert */}
               <div className="envelope" aria-hidden="true">
@@ -611,7 +613,7 @@ function Olive({ site, d }: P) {
         <section className="invitation wrap" id="fp-invitation" tabIndex={-1}>
           <div className="album" aria-hidden="true">
             {d.dateParts ? <aside className="date-label"><span>{d.dateParts.month}</span><strong>{d.dateParts.day}</strong><span>{d.dateParts.year}</span></aside> : null}
-            <div className="photo-strip"><Photo photos={d.photos} i={0} /><Photo photos={d.photos} i={2} /><Photo photos={d.photos} i={3} /></div>
+            <div className="photo-strip"><Photo photos={photos} i={0} /><Photo photos={photos} i={2} /><Photo photos={photos} i={3} /></div>
           </div>
           <div className="letter-copy">
             <Hebrew>{d.verse}</Hebrew>
