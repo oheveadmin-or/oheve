@@ -782,6 +782,19 @@ export default function DashboardScreen() {
                 onActionPress={() => router.push('/(app)/providers/categories/juif' as never)}
               />
               <View style={{ gap: 8 }}>
+                {/* Mes démarches : papiers de la mairie, du mariage juif, du consulat. */}
+                {weddingEv && (
+                  <Pressable style={styles.jewishRow} onPress={() => router.push('/(app)/demarches' as never)}>
+                    <View style={styles.jewishRowIcon}>
+                      <ThemedText style={{ fontSize: 20 }}>📜</ThemedText>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <ThemedText style={styles.jewishRowTitle} numberOfLines={1}>Mes démarches</ThemedText>
+                      <ThemedText style={styles.jewishRowSub} numberOfLines={1}>Mairie, ketouba, consulat : quels papiers et quand</ThemedText>
+                    </View>
+                    <Ionicons name="chevron-forward" size={16} color={C.sauge} />
+                  </Pressable>
+                )}
                 {/* Madrichot Kala, Hatan, mikvé : propres au mariage. */}
                 {weddingEv && JEWISH_LINKS.map((lien) => (
                   <Pressable

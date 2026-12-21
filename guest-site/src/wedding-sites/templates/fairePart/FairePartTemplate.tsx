@@ -16,7 +16,7 @@ import type { WeddingSite, WeddingTemplateProps } from '../../types';
 import { chosenLogo, CoupleLogo } from '../../components/CoupleLogo';
 import { prefersReducedMotion } from '../invitationParts';
 import { tintMonogram } from '../templateParts';
-import { fairePartData, type FairePartData, type FairePartVariant, type Stay, type Venue } from './data';
+import { fairePartData, type FairePartData, type FairePartVariant, type Stay } from './data';
 import { Anchor, bg, Count, Fit, Hebrew, Names, Nav, Ornament, Rsvp, rsvpIntro, scrollToId, useShowCountdown } from './parts';
 import './fairePart.css';
 
@@ -69,10 +69,10 @@ function Families({ d, className }: { d: FairePartData; className: string }) {
   );
 }
 
-function Directions({ v, className }: { v: Venue; className: string }) {
+function Directions({ v, className, extra = '' }: { v: { google?: string; waze?: string }; className: string; extra?: string }) {
   if (!v.google && !v.waze) return null;
   return (
-    <div className="actions">
+    <div className={`actions${extra}`}>
       {v.google ? <a className={className} href={v.google} target="_blank" rel="noopener noreferrer">Google Maps</a> : null}
       {v.waze ? <a className={className} href={v.waze} target="_blank" rel="noopener noreferrer">Waze</a> : null}
     </div>
@@ -91,13 +91,22 @@ function Detail({ place, description }: { place: string; description: string }) 
     </>
   );
 }
+/**
+ * Google Maps / Waze d'un événement du programme (liens saisis à l'étape Date & lieu,
+ * sinon recherche sur son lieu). La houppa a déjà les siens dans la rubrique du lieu.
+ */
+function EventLinks({ e, d, className }: { e: FairePartData['program'][number]; d: FairePartData; className: string }) {
+  if (e.type === 'houppa' && d.venues.length) return null;
+  return <Directions v={{ google: e.directions, waze: e.waze }} className={className} extra=" ev-links" />;
+}
 function BlueTimeline({ d }: { d: FairePartData }) {
+  /* Bleu poudré et Le Médaillon */
   return (
     <ol className="timeline">
       {d.program.map((e) => (
         <li key={e.id}>
           <span className="time"><When day={e.day} time={e.time} /></span>
-          <div><strong>{e.title}</strong><Detail place={e.place} description={e.description} /></div>
+          <div><strong>{e.title}</strong><Detail place={e.place} description={e.description} /><EventLinks e={e} d={d} className="btn secondary" /></div>
         </li>
       ))}
     </ol>
@@ -351,7 +360,7 @@ function Medaillon({ site, d }: P) {
                   </div>
                 ))}
               </div>
-              <div className="estate-art" aria-hidden="true" style={d.venuePhoto ? bg(d.venuePhoto) : undefined} />
+              <div className="estate-art" aria-hidden="true" />
             </section>
           ) : null}
           {d.stays.any ? (
@@ -382,7 +391,7 @@ function Medaillon({ site, d }: P) {
  * Carte bordeaux : dans la maquette, le texte est peint dans l'image. Ici il est
  * écrit par-dessus, aux mêmes places, et rétrécit si le couple a beaucoup de texte.
  */
-function MidnightCard({ d, unlock }: { d: FairePartData; unlock: boolean }) {
+function MidnightCard({ d, unlock, logo }: { d: FairePartData; unlock: boolean; logo: string | null }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
@@ -402,11 +411,12 @@ function MidnightCard({ d, unlock }: { d: FairePartData; unlock: boolean }) {
       alive = false;
       ro.disconnect();
     };
-  }, [d]);
+  }, [d, logo]);
   return (
     <figure className={`cover-frame${unlock ? ' unlock' : ''}`} id="fp-cover">
       <img src="/faire-part-oheve/minuit.webp" width={1024} height={1536} alt="" />
       <div className="cover-text" ref={box}><div className="cover-inner">
+        {logo ? <CoupleLogo svg={logo} className="couple-logo cv-logo" /> : null}
         <Hebrew className="cv-he">{d.verse}</Hebrew>
         <Families d={d} className="cv-families" />
         {d.phrases.thanks ? <p className="cv-text">{d.phrases.thanks}</p> : null}
@@ -429,7 +439,8 @@ function Minuit({ site, d }: P) {
   const { S } = d;
   const showCount = useShowCountdown(site);
   const [unlock, setUnlock] = useState(false);
-  const logo = logoFor(site, '#dcbf91', '#414329');
+  // Posé sur la carte bordeaux : or sur bordeaux
+  const logo = logoFor(site, '#e4c08a', '#4a1520');
   // Les portes du jardin s'ouvrent, puis la page descend au programme
   const enter = () => {
     if (prefersReducedMotion() || unlock) return true;
@@ -446,12 +457,9 @@ function Minuit({ site, d }: P) {
       <main id="fp-accueil">
         <header className="hero">
           <div className="shell hero-layout">
-            <MidnightCard d={d} unlock={unlock} />
+            {/* Logo, פסוק, prénoms et date sont sur la carte : on ne les répète pas dessous */}
+            <MidnightCard d={d} unlock={unlock} logo={logo} />
             <div className="hero-copy">
-              {logo ? <CoupleLogo svg={logo} className="couple-logo" style={logoSize(site)} /> : null}
-              <Hebrew>{d.verse}</Hebrew>
-              <Fit as="h1"><Names names={d.names.length ? d.names : [d.mainLabel]} /></Fit>
-              <p className="small">{[d.longDate, d.city || d.venues[0]?.name].filter(Boolean).join(' · ')}</p>
               {d.meet.map((m, i) => <p key={i}>{m}</p>)}
               {d.phrases.memorial ? <p>{d.phrases.memorial}</p> : null}
               {d.phrases.dressCode ? <p>{d.phrases.dressCode}</p> : null}
@@ -468,7 +476,7 @@ function Minuit({ site, d }: P) {
               <div><Fit>{S.programMinuit}</Fit>{d.weekday ? <p className="small">{d.weekday}</p> : null}</div>
               <ol className="timeline">
                 {d.program.map((e) => (
-                  <li key={e.id}><span className="small"><When day={e.day} time={e.time} /></span><Fit as="h3">{e.title}</Fit><Detail place={e.place} description={e.description} /></li>
+                  <li key={e.id}><span className="small"><When day={e.day} time={e.time} /></span><Fit as="h3">{e.title}</Fit><Detail place={e.place} description={e.description} /><EventLinks e={e} d={d} className="btn" /></li>
                 ))}
               </ol>
             </section>
@@ -535,7 +543,8 @@ function Olive({ site, d }: P) {
   useEffect(() => () => stopAuto.current?.(), []);
   const breakSeal = () => {
     if (timer.current !== null) return;
-    const wait = open || prefersReducedMotion() ? 0 : 900;
+    // Le rabat s'ouvre (0,65 s), puis la carte sort (jusqu'à 1,45 s) : on descend ensuite
+    const wait = open || prefersReducedMotion() ? 0 : 1700;
     setOpen(true);
     const events = ['wheel', 'touchmove', 'keydown'] as const;
     const cancel = () => {
@@ -560,20 +569,23 @@ function Olive({ site, d }: P) {
   const venue = d.venues[0];
   const main = stops.find((e) => e.type === 'houppa');
   const cards = [
-    ...stops.filter((e) => e !== main).map((e) => ({ id: e.id, title: e.title, time: e.time, lines: [e.place], href: e.directions })),
-    ...(venue ? [{ id: 'main', title: d.ceremonyTitle, time: main?.time ?? d.time, lines: [venue.name, venue.address].filter(Boolean), href: venue.google }] : []),
-    ...d.venues.slice(1).map((v, i) => ({ id: `r${i}`, title: v.title, time: '', lines: [v.name, v.address].filter(Boolean), href: v.google })),
+    ...stops.filter((e) => e !== main).map((e) => ({ id: e.id, title: e.title, time: e.time, lines: [e.place], google: e.directions, waze: e.waze })),
+    ...(venue ? [{ id: 'main', title: d.ceremonyTitle, time: main?.time ?? d.time, lines: [venue.name, venue.address].filter(Boolean), google: venue.google, waze: venue.waze }] : []),
+    ...d.venues.slice(1).map((v, i) => ({ id: `r${i}`, title: v.title, time: '', lines: [v.name, v.address].filter(Boolean), google: v.google, waze: v.waze })),
   ];
-  const arch = <div className="location-arch" key="arch" aria-hidden="true" style={d.venuePhoto ? bg(d.venuePhoto) : undefined} />;
+  // Décor du modèle seulement (pas de photo du lieu)
+  const arch = <div className="location-arch" key="arch" aria-hidden="true" />;
   const card = (c: (typeof cards)[number]) => (
     <div key={c.id}>
       <Fit as="h3">{c.title}</Fit>
       {c.time ? <span className="small">{c.time}</span> : null}
       <p><Lines lines={c.lines} /></p>
-      {c.href ? <a className="btn light" href={c.href} target="_blank" rel="noopener noreferrer">{S.directions}</a> : null}
+      <Directions v={c} className="btn light" />
     </div>
   );
   const n = d.program.length;
+  // Pas de galerie sur ce modèle : les polaroïds gardent toujours les paysages du modèle
+  const photos: string[] = [];
   return (
     <>
       <Anchor className="fp-skip" to="fp-invitation" onClick={() => { document.getElementById('fp-invitation')?.focus({ preventScroll: true }); return true; }}>{SKIP[d.lang] ?? SKIP.fr}</Anchor>
@@ -583,13 +595,17 @@ function Olive({ site, d }: P) {
           <div className="wrap">
             <Fit as="h1" line className="opening-title">{nameNode}</Fit>
             <div className={`still-life${open ? ' open' : ''}`} dir="ltr">
-              <figure className="polaroid photo-left" aria-hidden="true"><Photo photos={d.photos} i={0} /></figure>
-              <figure className="polaroid photo-right" aria-hidden="true"><Photo photos={d.photos} i={1} /></figure>
+              <figure className="polaroid photo-left" aria-hidden="true"><Photo photos={photos} i={0} /></figure>
+              <figure className="polaroid photo-right" aria-hidden="true"><Photo photos={photos} i={1} /></figure>
               <span className="opening-flowers" aria-hidden="true" />
-              <div className="paper-invitation" aria-hidden="true">
-                <span className="small">{d.longDate}</span><em>{d.label}</em><span className="small">{venue?.name}</span>
+              {/* La carte est DANS l'enveloppe : derrière la poche et le rabat fermé, devant le rabat ouvert */}
+              <div className="envelope" aria-hidden="true">
+                <span className="liner" />
+                <div className="paper-invitation">
+                  <span className="small">{d.longDate}</span><em>{d.label}</em><span className="small">{venue?.name}</span>
+                </div>
+                <span className="pocket" /><span className="flap" />
               </div>
-              <div className="envelope" aria-hidden="true"><span className="liner" /><span className="pocket" /><span className="flap" /></div>
               <button className={`wax${wideInitials(d.initials) ? ' is-wide' : ''}`} type="button" aria-label={open ? S.seeInvitation : S.openSealLabel} onClick={breakSeal}>{sealLogo ? <CoupleLogo svg={sealLogo} className="seal-logo" /> : <span aria-hidden="true">{monogram}</span>}</button>
             </div>
             <p className="open-label small">{open ? S.seeInvitation : S.openSeal}</p>
@@ -598,7 +614,7 @@ function Olive({ site, d }: P) {
         <section className="invitation wrap" id="fp-invitation" tabIndex={-1}>
           <div className="album" aria-hidden="true">
             {d.dateParts ? <aside className="date-label"><span>{d.dateParts.month}</span><strong>{d.dateParts.day}</strong><span>{d.dateParts.year}</span></aside> : null}
-            <div className="photo-strip"><Photo photos={d.photos} i={0} /><Photo photos={d.photos} i={2} /><Photo photos={d.photos} i={3} /></div>
+            <div className="photo-strip"><Photo photos={photos} i={0} /><Photo photos={photos} i={2} /><Photo photos={photos} i={3} /></div>
           </div>
           <div className="letter-copy">
             <Hebrew>{d.verse}</Hebrew>
@@ -635,8 +651,10 @@ function Olive({ site, d }: P) {
                 <li key={e.id}>
                   <span className="symbol" aria-hidden="true">{symbolFor(e.type, e.title)}</span><Fit as="h3">{e.title}</Fit><span className="small"><When day={e.day} time={e.time} /></span>
                   {/* Lieu (s'il n'a pas déjà sa carte plus haut) et description de chaque événement */}
-                  {e.place && !stops.includes(e) && e.type !== 'houppa' ? <p className="ev-place">{e.directions ? <a href={e.directions} target="_blank" rel="noopener noreferrer">{e.place}</a> : e.place}</p> : null}
+                  {e.place && !stops.includes(e) && e.type !== 'houppa' ? <p className="ev-place">{e.place}</p> : null}
                   {e.description ? <p className="ev-desc">{e.description}</p> : null}
+                  {/* Les lieux qui ont déjà leur carte plus haut y ont aussi leurs boutons */}
+                  {!stops.includes(e) ? <EventLinks e={e} d={d} className="btn light" /> : null}
                 </li>
               ))}
             </ol>

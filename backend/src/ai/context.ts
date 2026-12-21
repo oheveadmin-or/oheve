@@ -24,6 +24,25 @@ type BudgetEntry = { amount?: number; type?: string; note?: string; providerName
 type BudgetCategory = { key?: string; label?: string; planned?: number; entries?: BudgetEntry[] };
 type BudgetDoc = { totalBudget?: number; categories?: BudgetCategory[] };
 type PinnedProvider = { id?: string; nom?: string; categorie?: string; ville?: string };
+/**
+ * « Mes démarches » : le document contient des réponses très sensibles
+ * (divorce, guet, situation personnelle). L'assistant n'en lit QUE le champ
+ * `resume`, calculé par l'app sans aucune donnée sensible.
+ */
+type DemarchesResume = { parcours?: string; enRetard?: string[]; prochaines?: string[]; calculeLe?: string };
+function demarchesResume(doc: unknown): DemarchesResume | null {
+  const r = (doc as { resume?: unknown } | null)?.resume;
+  if (!r || typeof r !== 'object') return null;
+  const x = r as DemarchesResume;
+  const liste = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string').slice(0, 5) : []);
+  return {
+    parcours: typeof x.parcours === 'string' ? x.parcours : undefined,
+    enRetard: liste(x.enRetard),
+    prochaines: liste(x.prochaines),
+    calculeLe: typeof x.calculeLe === 'string' ? x.calculeLe : undefined,
+  };
+}
+
 type SeatingDoc = {
   tables?: { name?: string; seats?: number; guestIds?: string[] }[];
   guests?: { id?: string; name?: string; guestCount?: number }[];
@@ -184,6 +203,14 @@ export async function loadWeddingContext(userId: number, screen?: string | null)
     prestatairesSouhaites: Array.isArray(user?.needed_providers) ? user!.needed_providers! : [],
     planTable,
     siteMariage: s ? `créé (thème ${s.template ?? 'classique'})` : 'pas encore créé',
+    demarches: (() => {
+      const d = demarchesResume(docs.demarches);
+      if (!d?.parcours) return null;
+      const parts = [d.parcours];
+      if (d.enRetard?.length) parts.push(`en retard : ${d.enRetard.join(' ; ')}`);
+      if (d.prochaines?.length) parts.push(`prochaines : ${d.prochaines.join(' ; ')}`);
+      return parts.join(' · ');
+    })(),
     prochainsRdv: (rdv.rows as { title: string; d: string; t: string | null }[]).map(
       (r) => `${r.d}${r.t ? ` ${r.t}` : ''} — ${r.title}`,
     ),
@@ -194,7 +221,7 @@ export async function loadWeddingContext(userId: number, screen?: string | null)
 
 // ── Détail complet pour l'outil get_my_data ─────────────────────────────────
 
-export const MY_DATA_SECTIONS = ['taches', 'budget', 'invites', 'plan_de_table', 'prestataires', 'rendez_vous', 'site'] as const;
+export const MY_DATA_SECTIONS = ['taches', 'budget', 'invites', 'plan_de_table', 'prestataires', 'rendez_vous', 'site', 'demarches'] as const;
 export type MyDataSection = (typeof MY_DATA_SECTIONS)[number];
 
 export async function loadMyData(userId: number, section: MyDataSection): Promise<unknown> {
@@ -321,6 +348,19 @@ export async function loadMyData(userId: number, section: MyDataSection): Promis
         [userId],
       );
       return r.rows[0] ? { site: r.rows[0] } : { site: 'pas encore créé' };
+    }
+    case 'demarches': {
+      const docs = await planningDocs(userId);
+      const d = demarchesResume(docs.demarches);
+      if (!d?.parcours) return { demarches: 'questionnaire pas encore rempli', ecran: 'demarches' };
+      return {
+        parcours: d.parcours,
+        etapes_en_retard: d.enRetard,
+        prochaines_dates: d.prochaines,
+        calcule_le: d.calculeLe ?? null,
+        ecran: 'demarches',
+        rappel: 'La mairie, le consulat, le notaire ou le rabbin a le dernier mot.',
+      };
     }
     default:
       return { error: 'section inconnue' };

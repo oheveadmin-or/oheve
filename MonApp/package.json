@@ -10,6 +10,7 @@
     "ios:lan": "expo start --ios --lan",
     "web": "expo start --web",
     "lint": "expo lint",
+    "test:demarches": "../backend/node_modules/.bin/tsx --test lib/demarches/__tests__/engine.test.ts",
     "check:release": "node ./scripts/check-release.js",
     "eas-build-pre-install": "node ./scripts/check-release.js",
     "release:update": "node ./scripts/check-release.js && npx eas-cli update --channel production",

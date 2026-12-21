@@ -18,7 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { API_ENDPOINTS } from '@/constants/config';
 
-export type PlanningScope = 'todo' | 'budget' | 'providers' | 'seating';
+export type PlanningScope = 'todo' | 'budget' | 'providers' | 'seating' | 'demarches';
 
 type CacheEntry<T> = { data: T; revision: number };
 
@@ -99,6 +99,18 @@ async function authFetch(url: string, init: RequestInit): Promise<Response | nul
     });
   } catch {
     return null; // hors-ligne : on garde le cache, on retentera
+  }
+}
+
+/**
+ * Efface le cache local d'un domaine pour un compte (suppression du compte,
+ * « Effacer mes réponses »). Les données sensibles ne restent pas sur le téléphone.
+ */
+export async function clearScopeCache(scope: PlanningScope, userId: number): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(`@oheve:planning:${scope}:${userId}`);
+  } catch {
+    // rien à effacer
   }
 }
 

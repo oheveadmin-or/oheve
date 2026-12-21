@@ -135,3 +135,6 @@
 @media (prefers-reduced-motion: reduce) {
   .jr-leaf, .jr-opening::after { transition: none; }
 }
+
+/* Rubriques facultatives (FAQ, hôtels, photos…) : pas de carte vide si le couple n'a rien rempli */
+.jr-card.is-optional:has(.jr-optional:empty) { display: none; }

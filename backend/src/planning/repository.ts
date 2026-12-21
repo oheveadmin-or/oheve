@@ -5,8 +5,11 @@ import { pool } from '../config/database';
  * `todo` et `budget` alimentent la progression affichée sur l'accueil ;
  * `providers` garde les prestataires épinglés (dont la salle de réception) ;
  * `seating` porte le plan de table (tables, places, dimensions de la salle).
+ * `demarches` porte « Mes démarches » (papiers du mariage civil et religieux) :
+ * données SENSIBLES — jamais journalisées, jamais lues par le back-office ;
+ * l'assistant IA n'en lit que le champ `resume` (cf. ai/context.ts).
  */
-export const PLANNING_SCOPES = ['todo', 'budget', 'providers', 'seating'] as const;
+export const PLANNING_SCOPES = ['todo', 'budget', 'providers', 'seating', 'demarches'] as const;
 export type PlanningScope = (typeof PLANNING_SCOPES)[number];
 
 export function isPlanningScope(value: unknown): value is PlanningScope {

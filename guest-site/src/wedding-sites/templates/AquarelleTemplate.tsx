@@ -121,21 +121,6 @@ function scrollToStart(el: HTMLElement | null) {
   window.scrollTo(0, 0);
 }
 
-/** Largeur de l'invitation (pétales sur les côtés seulement en écran large) */
-function useWidth(ref: { current: HTMLElement | null }): number {
-  const [w, setW] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    setW(el.clientWidth);
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return w;
-}
-
 /** Verset proposé par défaut pour un mariage quand aucun n'a été choisi */
 const DEFAULT_VERSE = 'קול ששון וקול שמחה קול חתן וקול כלה';
 
@@ -382,89 +367,432 @@ function HouppaArt() {
   );
 }
 
-/* ── Liane qui pousse au défilement ───────────────────────────────────────── */
+/* ── Liane qui pousse au défilement ───────────────────────────────────────
+   Une tige fine le long du bord intérieur (à droite en hébreu), qui se trace
+   avec le défilement, une petite orange au bout. Feuilles et fleurs éclosent
+   quand l'orange arrive à leur hauteur, sans jamais recouvrir un mot. Juste
+   avant « Votre réponse », la tige vient dessiner un cœur au centre, puis
+   repart au bord et s'arrête au bouton d'envoi.
+   Tout ce qui mesure la page est calculé une fois (et à chaque changement de
+   mise en page) ; pendant le défilement, une seule boucle requestAnimationFrame
+   ne touche que stroke-dashoffset, transform et une classe. */
 
-function useScrollProgress(): number {
-  const [p, setP] = useState(0);
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      setP(1);
-      return;
-    }
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const doc = document.documentElement;
-      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      setP(Math.min(1, Math.max(0, window.scrollY / max)));
-    };
-    const on = () => {
-      if (!raf) raf = window.requestAnimationFrame(read);
-    };
-    read();
-    window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
-    return () => {
-      window.removeEventListener('scroll', on);
-      window.removeEventListener('resize', on);
-      if (raf) window.cancelAnimationFrame(raf);
-    };
-  }, []);
-  return p;
+const VINE_GREENS = ['#4E5A2C', '#7C8C5E', '#37431F', '#65763E'];
+const VINE_WINE = '#7A2E26';
+type FlowerKind = 'marguerite' | 'cinq' | 'bouton' | 'oranger' | 'clochettes';
+const VINE_FLOWERS: Record<FlowerKind, { p: string; c: string }[]> = {
+  marguerite: [{ p: '#FFF6E2', c: '#D9A21F' }, { p: '#F2B8B3', c: '#E9B53A' }, { p: '#F6E0A8', c: '#E2735A' }],
+  cinq: [{ p: '#E9A7B0', c: '#E9B53A' }, { p: '#E9806A', c: '#F1D184' }, { p: '#E8B04E', c: '#8C4A12' }, { p: '#F2D27C', c: '#B8651F' }, { p: VINE_WINE, c: '#F1D184' }],
+  bouton: [{ p: '#E2735A', c: '#C99A2E' }, { p: '#E9A7B0', c: '#C99A2E' }, { p: VINE_WINE, c: VINE_WINE }, { p: '#E8B04E', c: '#8C4A12' }],
+  oranger: [{ p: '#FFFFFF', c: '#D9A21F' }, { p: '#FFF9EC', c: '#D9A21F' }],
+  clochettes: [{ p: '#FFF6E2', c: '#D9A21F' }, { p: '#F2B8B3', c: '#E9806A' }, { p: '#E9806A', c: '#FFF6E2' }],
+};
+const FLOWER_KINDS = Object.keys(VINE_FLOWERS) as FlowerKind[];
+type Flower = { f: FlowerKind; p: string; c: string };
+
+/** Hasard stable : la même liane à chaque visite */
+function seeded(a: number) {
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const tag = (name: string, attrs: Record<string, string | number>) => `<${name}${Object.entries(attrs).map(([k, v]) => ` ${k}="${v}"`).join('')}/>`;
+
+/** Jamais deux fleurs pareilles à la suite (ni sorte ni couleur), le bordeaux reste rare */
+function pickFlower(prev: { kind: string; color: string; sinceWine: number }, rnd: () => number): Flower {
+  for (let i = 0; i < 40; i++) {
+    const f = FLOWER_KINDS[Math.floor(rnd() * FLOWER_KINDS.length)];
+    const tints = VINE_FLOWERS[f];
+    const t = tints[Math.floor(rnd() * tints.length)];
+    if (prev.kind === f || prev.color === t.p) continue;
+    if (t.p === VINE_WINE && prev.sinceWine < 4) continue;
+    return { f, p: t.p, c: t.c };
+  }
+  return { f: 'oranger', ...VINE_FLOWERS.oranger[0] };
 }
 
-/** Liane : une tige qui ondule, des feuilles et des fleurettes, une orange au bout */
-function Vine({ progress }: { progress: number }) {
-  // Une « vague » toutes les 260 px, sur une hauteur relative (viewBox étirée)
-  const d = 'M10 0 C 16 40, 4 80, 10 120 S 16 200, 10 240 S 4 320, 10 360 S 16 440, 10 480 S 4 560, 10 600 S 16 680, 10 720 S 4 800, 10 840 S 16 920, 10 960 S 4 1000, 10 1000';
-  const shown = 0.08 + progress * 0.92;
-  const deco = [0.06, 0.13, 0.21, 0.3, 0.38, 0.47, 0.55, 0.63, 0.72, 0.8, 0.88];
+/** Corps d'une fleur centrée en (0,0), de rayon R (texte SVG) */
+function flowerBody(c: Flower, R: number): string {
+  let s = '';
+  if (c.f === 'marguerite') {
+    for (let i = 0; i < 10; i++) s += tag('ellipse', { cx: r2(R * 0.62), cy: 0, rx: r2(R * 0.4), ry: r2(R * 0.14), fill: c.p, stroke: '#C9A66B', 'stroke-width': 0.3, transform: `rotate(${i * 36})` });
+    s += tag('circle', { r: r2(R * 0.24), fill: c.c });
+  } else if (c.f === 'cinq') {
+    for (let i = 0; i < 5; i++) s += tag('circle', { cx: r2(R * 0.5), cy: 0, r: r2(R * 0.44), fill: c.p, transform: `rotate(${i * 72 - 90})` });
+    s += tag('circle', { r: r2(R * 0.24), fill: c.c });
+  } else if (c.f === 'oranger') {
+    for (let i = 0; i < 5; i++) s += tag('ellipse', { cx: r2(R * 0.52), cy: 0, rx: r2(R * 0.5), ry: r2(R * 0.34), fill: c.p, stroke: '#D9C9A8', 'stroke-width': 0.35, transform: `rotate(${i * 72 - 90})` });
+    s += tag('circle', { r: r2(R * 0.2), fill: c.c });
+    for (let i = 0; i < 6; i++) s += tag('circle', { cx: r2(R * 0.3), cy: 0, r: r2(R * 0.05), fill: '#8C5A1C', transform: `rotate(${i * 60})` });
+  } else if (c.f === 'clochettes') {
+    s += tag('path', { d: `M${r2(-R)} ${r2(R * 0.05)}C${r2(-R * 0.3)} ${r2(-R * 0.35)} ${r2(R * 0.6)} ${r2(-R * 0.35)} ${r2(R)} ${r2(R * 0.1)}`, fill: 'none', stroke: '#65763E', 'stroke-width': 0.55, 'stroke-linecap': 'round' });
+    for (const [qx, qy] of [[-0.45, -0.18], [0.12, -0.26], [0.7, -0.12]]) {
+      const x = R * qx, y = R * qy, w = R * 0.3, h = R * 0.62;
+      s += tag('path', { d: `M${r2(x)} ${r2(y)}C${r2(x - w)} ${r2(y + h * 0.1)} ${r2(x - w * 1.5)} ${r2(y + h * 0.7)} ${r2(x - w * 1.5)} ${r2(y + h)}L${r2(x + w * 1.5)} ${r2(y + h)}C${r2(x + w * 1.5)} ${r2(y + h * 0.7)} ${r2(x + w)} ${r2(y + h * 0.1)} ${r2(x)} ${r2(y)}Z`, fill: c.p, stroke: '#C9A66B', 'stroke-width': 0.25 });
+      s += tag('ellipse', { cx: r2(x), cy: r2(y + h), rx: r2(w * 1.5), ry: r2(w * 0.4), fill: c.c, 'fill-opacity': 0.85 });
+    }
+  } else {
+    s += tag('path', { d: `M${r2(-R * 0.9)} 0C${r2(-R * 0.3)} ${r2(-R * 0.5)} ${r2(R * 0.6)} ${r2(-R * 0.4)} ${r2(R)} 0C${r2(R * 0.6)} ${r2(R * 0.4)} ${r2(-R * 0.3)} ${r2(R * 0.5)} ${r2(-R * 0.9)} 0Z`, fill: c.p });
+    s += tag('path', { d: `M${r2(-R * 0.9)} 0C${r2(-R * 0.7)} ${r2(-R * 0.45)} ${r2(-R * 0.3)} ${r2(-R * 0.55)} ${r2(-R * 0.1)} ${r2(-R * 0.3)}C${r2(-R * 0.4)} ${r2(-R * 0.2)} ${r2(-R * 0.6)} ${r2(-R * 0.1)} ${r2(-R * 0.9)} 0Z`, fill: '#65763E' });
+  }
+  return s;
+}
+function leafHtml(x: number, y: number, a: number, sc: number, t: number, on: boolean, col: string) {
+  const w = r2(15 * t * sc), h = r2(13 * t * sc);
+  return `<div class="aq-deco" style="transform:translate(${r2(x)}px,${r2(y)}px) rotate(${r2(a)}deg) translate(0,${r2(-h / 2)}px)"><div class="aq-pousse${on ? ' on' : ''}"><svg width="${w}" height="${h}" viewBox="0 -6.5 15 13"><path d="M0 0C3 -5.5 10 -6.5 15 0C10 6.5 3 5.5 0 0Z" fill="${col}" fill-opacity=".88"/></svg></div></div>`;
+}
+function flowerHtml(x: number, y: number, a: number, sc: number, R: number, c: Flower, on: boolean) {
+  const b = r2(2.3 * R * sc), dx = r2((1 - 0.15 * R) * sc), dy = r2(-1.15 * R * sc), v = r2(-1.15 * R), vw = r2(2.3 * R);
+  return `<div class="aq-deco" style="transform:translate(${r2(x)}px,${r2(y)}px) rotate(${r2(a)}deg) translate(${dx}px,${dy}px)"><div class="aq-pousse aq-pousse-fleur${on ? ' on' : ''}"><svg width="${b}" height="${b}" viewBox="${v} ${v} ${vw} ${vw}">${flowerBody(c, R)}</svg></div></div>`;
+}
+
+/** Conteneur qui défile (l'écran du téléphone dans l'aperçu), sinon la fenêtre */
+function scrollerOf(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p;
+  }
+  return null;
+}
+
+type Zone = { l: number; r: number; t: number; b: number };
+/** Un rectangle local, posé en (x,y) et tourné de a°, touche-t-il une zone occupée ? */
+function hits(x: number, y: number, a: number, rc: number[], Z: Zone[]) {
+  const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180);
+  const pts = [[rc[0], rc[1]], [rc[2], rc[1]], [rc[2], rc[3]], [rc[0], rc[3]]].map(([px, py]) => [x + px * c - py * s, y + px * s + py * c]);
+  const l = Math.min(...pts.map((p) => p[0])), r = Math.max(...pts.map((p) => p[0]));
+  const t = Math.min(...pts.map((p) => p[1])), b = Math.max(...pts.map((p) => p[1]));
+  return Z.some((z) => r > z.l && l < z.r && b > z.t && t < z.b);
+}
+
+function Vine({ active, rtl }: { active: boolean; rtl: boolean }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const decoRef = useRef<HTMLDivElement>(null);
+  const orangeRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const box = boxRef.current, svg = svgRef.current, trait = pathRef.current, gDeco = decoRef.current, orange = orangeRef.current;
+    const main = box?.parentElement;
+    if (!active || !box || !svg || !trait || !gDeco || !orange || !main) return;
+    const reduced = prefersReducedMotion();
+    const V = {
+      len: 0, n: 0, key: new Float32Array(0), ls: new Float32Array(0), xs: new Float32Array(0), ys: new Float32Array(0), keyMax: 1,
+      deco: [] as { l: number; el: Element }[], idx: 0, cur: 0, ready: false, raf: 0, lastT: 0, lastY: -1, lastScroll: 0,
+    };
+    let scroller: HTMLElement | null = null;
+    const metrics = () =>
+      scroller
+        ? { y: scroller.scrollTop, max: scroller.scrollHeight - scroller.clientHeight, vh: scroller.clientHeight }
+        : { y: window.scrollY, max: document.documentElement.scrollHeight - window.innerHeight, vh: window.innerHeight };
+    const target = () => {
+      if (reduced) return 1;
+      const m = metrics(), lead = m.vh * 0.3;
+      return Math.min(1, Math.max(0, (m.y + lead) / (Math.max(1, m.max) + lead)));
+    };
+    const indexOf = (k: number) => {
+      let lo = 0, hi = V.n - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (V.key[mid] < k) lo = mid + 1;
+        else hi = mid;
+      }
+      return lo;
+    };
+    const apply = (f: number) => {
+      if (!V.n) return;
+      const i = indexOf(f * V.keyMax), L = V.ls[i];
+      trait.style.strokeDashoffset = (V.len - L).toFixed(1);
+      const d = V.deco;
+      let j = V.idx;
+      while (j < d.length && d[j].l <= L) d[j++].el.classList.add('on');
+      while (j > 0 && d[j - 1].l > L) d[--j].el.classList.remove('on');
+      V.idx = j;
+      const rot = reduced ? 0 : Math.sin(f * Math.PI * 18) * 8;
+      orange.style.transform = `translate3d(${(V.xs[i] - 11).toFixed(1)}px,${(V.ys[i] - 3).toFixed(1)}px,0) rotate(${rot.toFixed(1)}deg)`;
+    };
+    const frame = (t: number) => {
+      V.raf = 0;
+      const y = metrics().y;
+      const goal = target();
+      const dt = V.lastT ? Math.min(64, t - V.lastT) : 16.67;
+      V.lastT = t;
+      const diff = goal - V.cur;
+      if (Math.abs(diff) < 0.00004) V.cur = goal;
+      else V.cur += diff * (1 - Math.pow(0.88, dt / 16.67));
+      if (V.ready) apply(V.cur);
+      if (V.cur !== goal || y !== V.lastY) {
+        V.lastY = y;
+        V.raf = requestAnimationFrame(frame);
+      } else V.lastT = 0;
+    };
+    const loop = () => {
+      if (!V.raf) V.raf = requestAnimationFrame(frame);
+    };
+
+    const build = () => {
+      scroller = scrollerOf(main);
+      const W = main.clientWidth;
+      const textW = Math.min(W - 24, 520), cx = W / 2;
+      const zoneEl = main.querySelector<HTMLElement>('.aq-heart-zone');
+      const heartOn = !!zoneEl;
+      let s = 30;
+      if (zoneEl) {
+        // Cœur ≈ 42 % de la largeur du texte ; sa zone : de quoi entrer, boucler et repartir
+        trait.setAttribute('d', `M0 90C-150 10 -87.5 -90 0 -35C87.5 -90 150 10 0 90`);
+        s = Math.max(20, (100 * (textW * 0.42)) / (trait.getBBox().width || 1));
+        const hz = `${Math.round(s * 1.9 + 150)}px`;
+        if (zoneEl.style.height !== hz) zoneEl.style.height = hz;
+      }
+      const H = main.offsetHeight;
+      const mr = main.getBoundingClientRect();
+      const k = mr.height / (H || 1) || 1; // échelle de l'aperçu (téléphone réduit)
+      const rel = (q: DOMRect): Zone => ({ l: (q.left - mr.left) / k, r: (q.right - mr.left) / k, t: (q.top - mr.top) / k, b: (q.bottom - mr.top) / k });
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const EX = 13;
+      const X = (y: number) => {
+        const x = EX + 1.5 * Math.sin(y / 70);
+        return rtl ? W - x : x;
+      };
+      const zone = zoneEl ? rel(zoneEl.getBoundingClientRect()) : { t: H, b: H, l: 0, r: 0 };
+      const cy = zone.t + 36 + s * 0.9 + 6, low = cy + 0.9 * s, yB = low + 96;
+      const start = 24;
+      let yEnd = H - 40;
+      const btn = main.querySelector<HTMLElement>('#aq-rsvp button[type="submit"]');
+      if (btn) {
+        const b = rel(btn.getBoundingClientRect());
+        yEnd = (b.t + b.b) / 2;
+      }
+      const step = 10;
+      let d = `M${X(start).toFixed(1)} ${start}`, lenA = 0, lenB = 0;
+      const measure = (dd: string) => {
+        trait.setAttribute('d', dd);
+        return trait.getTotalLength();
+      };
+      if (!heartOn) {
+        for (let y = start + step; y <= yEnd; y += step) d += `L${X(y).toFixed(1)} ${y}`;
+      } else {
+        for (let y = start + step; y <= zone.t + 6; y += step) d += `L${X(y).toFixed(1)} ${y}`;
+        const xa = X(zone.t + 6), sx = s * 1.25;
+        d += `C${xa.toFixed(1)} ${low + 34} ${cx + (rtl ? 70 : -70)} ${low + 34} ${cx} ${low}`;
+        lenA = measure(d);
+        d += `C${cx - 1.2 * sx} ${cy + 0.1 * s} ${cx - 0.7 * sx} ${cy - 0.9 * s} ${cx} ${cy - 0.35 * s}`;
+        d += `C${cx + 0.7 * sx} ${cy - 0.9 * s} ${cx + 1.2 * sx} ${cy + 0.1 * s} ${cx} ${low}`;
+        lenB = measure(d);
+        const xb = X(yB);
+        d += `C${cx + (rtl ? -40 : 40)} ${low + 50} ${xb.toFixed(1)} ${yB - 50} ${xb.toFixed(1)} ${yB}`;
+        for (let y = yB + step; y <= yEnd; y += step) d += `L${X(y).toFixed(1)} ${y}`;
+      }
+      trait.setAttribute('d', d);
+      V.len = trait.getTotalLength();
+      trait.style.strokeDasharray = `${V.len} ${V.len + 4}`;
+
+      // Échantillons : longueur, position, « clé de défilement » (le cœur prend un peu de défilement)
+      const stepL = 6, n = Math.ceil(V.len / stepL) + 1;
+      V.n = n;
+      V.key = new Float32Array(n);
+      V.ls = new Float32Array(n);
+      V.xs = new Float32Array(n);
+      V.ys = new Float32Array(n);
+      let key = 0;
+      let prev: DOMPoint | null = null;
+      for (let i = 0; i < n; i++) {
+        const l = Math.min(V.len, i * stepL), pt = trait.getPointAtLength(l);
+        if (prev) key += Math.max(Math.max(0, pt.y - prev.y), Math.hypot(pt.x - prev.x, pt.y - prev.y) * 0.45);
+        V.key[i] = key;
+        V.ls[i] = l;
+        V.xs[i] = pt.x;
+        V.ys[i] = pt.y;
+        prev = pt;
+      }
+      V.keyMax = key || 1;
+      if (!V.ready) V.cur = target();
+      const tipL = V.ls[indexOf(V.cur * V.keyMax)];
+
+      // Zones à ne pas recouvrir : chaque ligne de texte, champ, bouton, image
+      const Z: Zone[] = [{ l: -400, r: 0, t: -1e5, b: 1e5 }, { l: W, r: W + 400, t: -1e5, b: 1e5 }];
+      const push = (q: DOMRect) => {
+        if (!q.width || !q.height) return;
+        const z = rel(q);
+        Z.push({ l: z.l - 6, r: z.r + 6, t: z.t - 6, b: z.b + 6 });
+      };
+      const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+        acceptNode: (nd) => (!nd.textContent?.trim() || nd.parentElement?.closest('.aq-vine') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      });
+      const range = document.createRange();
+      for (let nd = walker.nextNode(); nd; nd = walker.nextNode()) {
+        range.selectNodeContents(nd);
+        for (const q of Array.from(range.getClientRects())) push(q);
+      }
+      main.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea,select,button,a,img,svg,label').forEach((el) => {
+        if (!el.closest('.aq-vine')) push(el.getBoundingClientRect());
+      });
+
+      // Feuilles et fleurs : plus de fleurs que de feuilles, rien sur un mot
+      const rnd = seeded(20270324);
+      const dens = 0.5, stepDeco = 40 * Math.pow(1 / dens, 0.43), flowerShare = Math.min(0.85, 0.3 + (1 - dens) * 0.64);
+      let acc = 0.5, side = 1, html = '';
+      let prevF = { kind: '', color: '', sinceWine: 9 };
+      const metas: number[] = [];
+      for (let lf = 56; lf < V.len - 14; ) {
+        const p0 = trait.getPointAtLength(lf), p1 = trait.getPointAtLength(lf + 3);
+        const inHeart = heartOn && lf > lenA && lf < lenB;
+        const base = (Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI;
+        acc += flowerShare;
+        const isFlower = acc >= 1;
+        if (isFlower) acc -= 1;
+        const sizeF = 5.1 + rnd() * 1.8, sizeL = 0.62 + rnd() * 0.28, jit = (rnd() - 0.5) * 28, ang0 = 58 + rnd() * 14;
+        const choice = isFlower ? pickFlower(prevF, rnd) : null;
+        const leafSeed = rnd();
+        const tries = [[side, 1, 0], [-side, 1, 0], [side, 1, 12], [-side, 1, -12], [side, 0.8, 0], [-side, 0.8, 0], [side, 0.6, 0], [-side, 0.6, 0], [-side, 0.45, 8]];
+        let got: { x: number; y: number; a: number; sc: number; L: number } | null = null;
+        for (const [sd, sc, off] of tries) {
+          const L2 = Math.max(0, Math.min(V.len, lf + off)), q0 = trait.getPointAtLength(L2);
+          const a2 = base + (sd > 0 ? ang0 : -ang0) + jit * (sd > 0 ? 1 : -1);
+          const rc = isFlower ? [0.5 * sc, -sizeF * sc * 1.2, (1.5 + 2 * sizeF) * sc, sizeF * sc * 1.2] : [0, -6.5 * sizeL * sc - 1, 15 * sizeL * sc + 1, 6.5 * sizeL * sc + 1];
+          if (!hits(q0.x, q0.y, a2, rc, Z)) {
+            got = { x: q0.x, y: q0.y, a: a2, sc, L: L2 };
+            break;
+          }
+        }
+        if (got) {
+          const on = got.L <= tipL;
+          if (choice) {
+            html += flowerHtml(got.x, got.y, got.a, got.sc, sizeF, choice, on);
+            prevF = { kind: choice.f, color: choice.p, sinceWine: choice.p === VINE_WINE ? 0 : prevF.sinceWine + 1 };
+          } else html += leafHtml(got.x, got.y, got.a, got.sc, sizeL, on, VINE_GREENS[Math.floor(leafSeed * VINE_GREENS.length)]);
+          metas.push(Math.max(got.L, 0));
+        }
+        side = -side;
+        lf += (inHeart ? stepDeco * 1.35 : stepDeco) + rnd() * 8;
+      }
+      gDeco.innerHTML = html;
+      V.deco = Array.from(gDeco.children)
+        .map((el, i) => ({ l: metas[i], el: el.firstElementChild as Element }))
+        .sort((a, b) => a.l - b.l);
+      V.idx = 0;
+      while (V.idx < V.deco.length && V.deco[V.idx].l <= tipL) V.idx++;
+      V.ready = true;
+      V.lastY = -1;
+      apply(V.cur);
+      loop();
+    };
+
+    // Reconstruction : jamais pendant le défilement, 250 ms après le dernier changement
+    let timer = 0;
+    const tryBuild = () => {
+      timer = 0;
+      if (performance.now() - V.lastScroll < 400) {
+        timer = window.setTimeout(tryBuild, 300);
+        return;
+      }
+      build();
+    };
+    const rebuild = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(tryBuild, 250);
+    };
+    const onScroll = () => {
+      V.lastScroll = performance.now();
+      loop();
+    };
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    window.addEventListener('resize', rebuild);
+    let lastH = 0;
+    const ro = new ResizeObserver((en) => {
+      const h = en[0].contentRect.height;
+      if (Math.abs(h - lastH) > 4) {
+        lastH = h;
+        rebuild();
+      }
+    });
+    ro.observe(main);
+    const mo = new MutationObserver((list) => {
+      if (list.some((m) => !box.contains(m.target))) rebuild();
+    });
+    mo.observe(main, { childList: true, subtree: true, characterData: true });
+    document.fonts?.ready.then(rebuild);
+    build();
+    return () => {
+      window.clearTimeout(timer);
+      if (V.raf) cancelAnimationFrame(V.raf);
+      document.removeEventListener('scroll', onScroll, { capture: true });
+      window.removeEventListener('resize', rebuild);
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, [active, rtl]);
+
   return (
-    <div className="aq-vine" aria-hidden>
-      <svg viewBox="0 0 20 1000" preserveAspectRatio="none" className="aq-vine-svg">
-        <path d={d} pathLength={1} stroke={FLORA.leafDark} strokeWidth="1" fill="none" vectorEffect="non-scaling-stroke" strokeDasharray="1" strokeDashoffset={1 - shown} />
+    <div ref={boxRef} className="aq-vine" aria-hidden>
+      <svg ref={svgRef}>
+        <path ref={pathRef} className="aq-vine-trait" />
       </svg>
-      {deco.map((y, k) =>
-        y < shown ? (
-          <span key={y} className="aq-vine-dot" style={{ top: `${y * 100}%`, left: k % 2 ? 1 : 9 }}>
-            {k % 3 === 0 ? (
-              <Bloom size={9} color={k % 2 ? FLORA.pink : FLORA.cream} heart={FLORA.gold} />
-            ) : (
-              <svg width="12" height="7" viewBox="0 0 12 7">
-                <ellipse cx="6" cy="3.5" rx="5.5" ry="2.4" fill={FLORA.leaf} transform={`rotate(${k % 2 ? -25 : 25} 6 3.5)`} />
-              </svg>
-            )}
-          </span>
-        ) : null,
-      )}
-      <span className="aq-vine-tip" style={{ top: `${shown * 100}%` }}>
-        <svg width="18" height="18" viewBox="0 0 18 18">
-          <ellipse cx="12" cy="4" rx="4.5" ry="1.8" fill={FLORA.leaf} transform="rotate(-30 12 4)" />
-          <circle cx="8" cy="10" r="5.2" fill={FLORA.orange} />
-          <circle cx="6.4" cy="8.4" r="1.3" fill="#F6BC84" />
+      <div ref={decoRef} className="aq-vine-deco" />
+      <span ref={orangeRef} className="aq-vine-orange">
+        <svg width="22" height="26" viewBox="0 0 22 26">
+          <path d="M11 6C11 4 11.6 2.4 12.6 1" stroke="#5F6B40" strokeWidth="1" fill="none" strokeLinecap="round" />
+          <path d="M12 3.4C14.6 .6 18.8 .8 20.6 2.6C17.8 4.8 14.4 5 12 3.4Z" fill="#65763E" />
+          <circle cx="11" cy="15" r="8.6" fill="#E08A3C" />
+          <circle cx="11" cy="15" r="8.6" fill="none" stroke="#C46A22" strokeWidth=".6" opacity=".5" />
+          <circle cx="8.2" cy="12" r="2.2" fill="#F6BC84" opacity=".8" />
         </svg>
       </span>
     </div>
   );
 }
 
-/* ── Pétales qui tombent sur les côtés (grand écran) ──────────────────────── */
-
-const PETALS: [number, number, number, number, string][] = [
-  // [côté %, taille, durée s, délai s, couleur]
-  [4, 14, 19, 0, FLORA.cream], [9, 10, 23, -8, FLORA.red], [3, 12, 21, -14, FLORA.orange],
-  [94, 14, 20, -3, FLORA.cream], [90, 11, 24, -11, FLORA.red], [96, 12, 22, -17, FLORA.pink],
+/* ── Fleurs qui tombent à l'ouverture ──────────────────────────────────────
+   Douze petites fleurs et feuilles naissent dans les coins, dérivent le long
+   de courbes en se balançant et s'éteignent avant le bas de l'écran. */
+const FALL_TYPES: (Flower | 'leaf')[] = [
+  { f: 'cinq', p: '#C9483A', c: '#F1D184' }, { f: 'oranger', p: '#FFF9EC', c: '#D9A21F' }, { f: 'marguerite', p: '#F6E0A8', c: '#E2735A' },
+  { f: 'cinq', p: '#E9806A', c: '#F1D184' }, { f: 'oranger', p: '#FFFFFF', c: '#D9A21F' }, 'leaf',
+  { f: 'marguerite', p: '#FFF6E2', c: '#D9A21F' }, { f: 'cinq', p: '#C9483A', c: '#F1D184' }, { f: 'cinq', p: '#E9A7B0', c: '#E9B53A' },
+  { f: 'oranger', p: '#FFF9EC', c: '#D9A21F' }, 'leaf', { f: 'cinq', p: '#E9806A', c: '#F1D184' },
 ];
-function Petals() {
-  return (
-    <div className="aq-petals" aria-hidden>
-      {PETALS.map(([x, s, dur, delay, color], k) => (
-        <span key={k} style={{ left: `${x}%`, animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
-          <Bloom size={s} color={color} heart={FLORA.gold} />
-        </span>
-      ))}
-    </div>
-  );
+function launchPetals(layer: HTMLElement) {
+  if (prefersReducedMotion() || !layer.animate) return;
+  layer.innerHTML = '';
+  const W = layer.clientWidth, Hh = layer.clientHeight, b = 24, n = FALL_TYPES.length;
+  const corners = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
+  let left = n;
+  for (let i = 0; i < n; i++) {
+    const [cxs, cys] = corners[i % 4], top = cys === 1, fromLeft = cxs === 1;
+    const kind = FALL_TYPES[i], w = 14 + ((i * 7) % 11);
+    const el = document.createElement('span');
+    el.innerHTML =
+      kind === 'leaf'
+        ? `<svg width="${w}" height="${r2(w * 0.87)}" viewBox="0 -6.5 15 13"><path d="M0 0C3 -5.5 10 -6.5 15 0C10 6.5 3 5.5 0 0Z" fill="#7C8C5E"/><path d="M1 0H13" stroke="#4E5A2C" stroke-width=".5"/></svg>`
+        : `<svg width="${w}" height="${w}" viewBox="-6 -6 12 12">${flowerBody(kind, 5)}</svg>`;
+    const x0 = (fromLeft ? b * 1.6 : W - b * 1.6) + ((i % 3) - 1) * 6;
+    const y0 = (top ? b * 1.6 : Hh - b * 2.9) + (((i >> 2) % 3) - 1) * 6;
+    el.style.left = `${x0 - w / 2}px`;
+    el.style.top = `${y0 - w / 2}px`;
+    layer.appendChild(el);
+    const dx = (fromLeft ? 1 : -1) * (W * (0.16 + ((i * 37) % 30) / 100));
+    const dy = top ? Hh * (0.34 + ((i * 53) % 24) / 100) : -Hh * (0.22 + ((i * 53) % 24) / 100);
+    const sens = i % 2 ? 1 : -1, arc = sens * (28 + ((i * 17) % 30)), rot = sens * (35 + ((i * 13) % 60));
+    const frames = [0, 0.15, 0.25, 0.4, 0.6, 0.8, 1].map((o) => {
+      const u = 1 - o;
+      const bx = 2 * u * o * (dx * 0.15 + arc * 2.2) + o * o * dx, by = 2 * u * o * (dy * 0.9) + o * o * dy;
+      const sway = Math.sin(o * Math.PI * 2.4) * 9 * sens;
+      const op = o < 0.25 ? 0.8 * (o / 0.25) : o < 0.6 ? 0.8 : 0.8 * (1 - (o - 0.6) / 0.4);
+      return { transform: `translate3d(${(bx + sway).toFixed(1)}px,${by.toFixed(1)}px,0) rotate(${(rot * o).toFixed(1)}deg)`, opacity: Math.max(0, op), offset: o };
+    });
+    const anim = el.animate(frames, { duration: 5000 + ((i * 331) % 2000), delay: Math.round((i / (n - 1)) * 1500 + ((i * 97) % 200)), easing: 'cubic-bezier(.3,.1,.5,1)', fill: 'both' });
+    anim.onfinish = () => {
+      el.remove();
+      if (--left <= 0) layer.innerHTML = '';
+    };
+  }
 }
 
 /* ── Compte à rebours (bandeau) ───────────────────────────────────────────── */
@@ -530,18 +858,18 @@ function PlaceBlock({ name, address, wazeUrl, googleMapsUrl, title, date, minute
       {address ? <p className="aq-address">{address}</p> : null}
       <hr className="aq-rule" />
       <div className="aq-actions">
+        {links.google ? (
+          <a className="aq-pill" href={links.google} target="_blank" rel="noopener noreferrer">
+            Google Maps
+          </a>
+        ) : null}
         {links.waze ? (
           <a className="aq-pill" href={links.waze} target="_blank" rel="noopener noreferrer">
-            {S.waze}
+            Waze
           </a>
         ) : null}
         <AgendaButton title={title} date={date} minutes={minutes} place={q} S={S} />
       </div>
-      {links.google ? (
-        <a className="aq-browser" href={links.google} target="_blank" rel="noopener noreferrer">
-          {S.browser}
-        </a>
-      ) : null}
     </>
   );
 }
@@ -585,7 +913,8 @@ function MainSection({ site, tk, S, lang, title }: { site: WeddingSite; tk: Tk; 
   const time = /^\d{1,2}:\d{2}/.test(site.time ?? '') ? site.time.slice(0, 5).replace(':', 'h') : '';
   const minutes = parseEventTime(site.time);
   const { ceremony, reception } = weddingPlaces(site);
-  const venuePhoto = site.content?.venue?.photoUrl;
+  // Pas de photo du lieu sur ce modèle : l'illustration de la houppa
+  const venuePhoto = '';
   const familyText = site.content?.texts?.familyText?.trim();
   const dateLine = longDate(date, lang);
 
@@ -699,8 +1028,8 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
   const S = STR[lang];
   const opening = site.theme.invitation?.opening !== false;
   const [stage, setStage] = useState<'cover' | 'leaving' | 'open'>(opening ? 'cover' : 'open');
-  const progress = useScrollProgress();
   const rootRef = useRef<HTMLDivElement>(null);
+  const petalsRef = useRef<HTMLDivElement>(null);
 
   const names = coupleNames(site);
   const wedding = isWeddingEvent(site.eventType);
@@ -732,7 +1061,7 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
   }, [tabKey, stage]);
 
   const delegated: WeddingSite = useMemo(
-    () => ({ ...site, sections: { ...site.sections, program: false, rsvp: false, location: false, jewishSection: false, hero: false, qrCode: false } }),
+    () => ({ ...site, sections: { ...site.sections, program: false, rsvp: false, location: false, jewishSection: false, hero: false, qrCode: false, gallery: false } }),
     [site],
   );
   const surface = () => ({ background: tk.field, border: `1px solid ${tk.hair}`, borderRadius: 14, boxShadow: 'none', padding: '1.4rem 1.1rem' });
@@ -746,7 +1075,6 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
     () => (lang === site.language ? baseForm : { ...baseForm, events: baseForm.events.map((e) => ({ ...e, label: eventLabelIn(e.label, lang, site) })) }),
     [baseForm, lang, site],
   );
-  const wide = useWidth(rootRef) >= 760;
 
   const openInvitation = () => {
     if (stage !== 'cover') return;
@@ -757,6 +1085,7 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
       return;
     }
     setStage('leaving');
+    if (petalsRef.current) launchPetals(petalsRef.current);
     window.setTimeout(() => setStage('open'), 1100);
   };
 
@@ -777,7 +1106,7 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
   return (
     <div ref={rootRef} className={`aq-root aq-stage-${stage}`} dir={lang === 'he' ? 'rtl' : 'ltr'} lang={lang} style={vars}>
       <style>{AQ_CSS}</style>
-      {wide ? <Petals /> : null}
+      <div ref={petalsRef} className="aq-petals" aria-hidden />
 
       {/* 1. Accueil */}
       {stage !== 'open' ? (
@@ -848,7 +1177,7 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
         </header>
 
         <main className="aq-main">
-          <Vine progress={progress} />
+          <Vine active={stage === 'open'} rtl={lang === 'he'} />
           <MainSection site={site} tk={tk} S={S} lang={lang} title={mainTitle} />
           {others.map((ev) => (
             <EventSection key={ev.id} ev={ev} site={site} S={S} lang={lang} />
@@ -856,6 +1185,7 @@ export function AquarelleTemplate({ site }: WeddingTemplateProps) {
 
           <div className="aq-delegated">{renderOptionalSections(delegated, surface as never)}</div>
 
+          {site.sections.rsvp ? <div className="aq-heart-zone" aria-hidden /> : null}
           {site.sections.rsvp ? (
             <section id="aq-rsvp" className="aq-section aq-rsvp">
               <OrnateTitle>{S.answerTitle}</OrnateTitle>
@@ -1024,6 +1354,8 @@ const AQ_CSS = `
 .aq-memorial { font-style: italic; font-size: 14.5px; line-height: 1.75; max-width: 34ch; white-space: pre-wrap; margin-top: 0.6rem !important; }
 .aq-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 380px; }
 .aq-actions > :only-child { grid-column: 1 / -1; justify-self: center; min-width: 60%; }
+/* Google Maps et Waze côte à côte, l'agenda sur toute la largeur en dessous */
+.aq-actions > :nth-child(3) { grid-column: 1 / -1; }
 .aq-pill {
   display: block; width: 100%; text-align: center; cursor: pointer; text-decoration: none; color: var(--aq-ink);
   padding: 0.9rem 0.6rem; border-radius: 999px; background: transparent;
@@ -1059,29 +1391,32 @@ const AQ_CSS = `
 .aq-sign { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 2.4rem 0 3.4rem; text-align: center; }
 .aq-sign-names { font-family: 'Italiana', 'Cormorant Garamond', serif; font-size: 34px; }
 
-/* Liane : marge gauche du texte */
-.aq-vine { position: absolute; top: 140px; bottom: 260px; inset-inline-start: -6px; width: 20px; pointer-events: none; }
-.aq-vine-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.aq-vine-svg path { transition: stroke-dashoffset 0.25s linear; }
-.aq-vine-dot { position: absolute; transform: translateY(-50%); }
-.aq-vine-tip { position: absolute; left: 1px; transform: translateY(-30%); transition: top 0.25s linear; }
+/* Liane qui pousse au défilement (le long du bord intérieur, cœur avant la réponse) */
+.aq-vine { position: absolute; inset: 0; z-index: 1; pointer-events: none; contain: layout style; }
+.aq-vine > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.aq-vine-trait { fill: none; stroke: #4E5A2C; stroke-opacity: 0.6; stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; }
+.aq-vine-deco { position: absolute; inset: 0; }
+.aq-deco { position: absolute; left: 0; top: 0; line-height: 0; }
+.aq-deco svg { display: block; }
+.aq-pousse { transform-origin: 0 50%; transform: scale(0); opacity: 0; transition: transform 0.7s cubic-bezier(0.2, 1.2, 0.35, 1), opacity 0.5s; }
+.aq-pousse-fleur { transform-origin: 50% 50%; transform: scale(0.3) rotate(-30deg); transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.25, 1), opacity 0.85s; }
+.aq-pousse.on { transform: scale(1); opacity: 1; }
+.aq-pousse-fleur.on { transform: scale(1) rotate(0deg); opacity: 1; }
+.aq-vine-orange { position: absolute; left: 0; top: 0; width: 22px; line-height: 0; opacity: 0.9; transform-origin: 50% 6%; will-change: transform; }
+.aq-heart-zone { height: 300px; }
 
 /* Musique */
 .aq-music { position: fixed; right: 16px; bottom: calc(16px + var(--cookie-banner-h, 0px)); z-index: 60; }
 .aq-music > button { width: 46px !important; height: 46px !important; box-shadow: 0 8px 20px -10px rgba(0,0,0,0.5); }
 
-/* Pétales sur les côtés (écran large) */
-.aq-petals { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-.aq-petals > span { position: absolute; top: -30px; opacity: 0.7; animation: aq-fall linear infinite; }
-@keyframes aq-fall {
-  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
-  10% { opacity: 0.75; }
-  100% { transform: translate(30px, 110vh) rotate(260deg); opacity: 0; }
-}
+/* Fleurs qui tombent des coins à l'ouverture */
+.aq-petals { position: fixed; inset: 0; pointer-events: none; z-index: 95; overflow: hidden; height: var(--ia-vh, 100svh); }
+.aq-petals > span { position: absolute; line-height: 0; will-change: transform, opacity; }
 
 @media (prefers-reduced-motion: reduce) {
   .aq-cover, .aq-cover-logo, .aq-cover-names, .aq-cover-date, .aq-open, .aq-column > * { animation: none !important; transition: none !important; }
   .aq-petals { display: none !important; }
+  .aq-pousse, .aq-pousse-fleur { transition: none !important; }
 }
 
 /* Logo aquarelle */

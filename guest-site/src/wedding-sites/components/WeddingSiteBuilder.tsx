@@ -540,7 +540,10 @@ export function WeddingSiteBuilder() {
         if (!acc) { applyEvent(pathEvent ?? 'mariage'); return; }
         setBrideName((v) => v || acc.brideName || '');
         setGroomName((v) => v || acc.groomName || '');
-        applyEvent(normalizeEventType(acc.eventType));
+        // Une adresse d'événement explicite (/bar-mitsva/build…) l'emporte sur le compte :
+        // un compte mariage qui ouvre /bar-mitsva veut les thèmes Bar Mitsva. L'app, elle,
+        // ouvre toujours /wedding/build : là, c'est le compte qui décide.
+        applyEvent(pathEvent && pathEvent !== 'mariage' ? pathEvent : normalizeEventType(acc.eventType));
       }).catch(() => { applyEvent(pathEvent ?? 'mariage'); /* hors app / hors ligne */ });
       return;
     }
@@ -2273,12 +2276,67 @@ export function WeddingSiteBuilder() {
               <>
                 {/* Faire-part Oheve : leur ouverture fait partie du modèle, on ne propose
                     jamais de basculer vers une ancienne invitation animée */}
-                {isFairePart(theme.style) ? (
+                {theme.style === 'faire-part-bleu' ? (
+                  /* Bleu poudré : pas de réglage d'ouverture, à la place les couleurs
+                     des tenues (pastilles de la rubrique « La tenue » du faire-part) */
+                  (() => {
+                    const colors = content.dressCode?.colors ?? [];
+                    const setColors = (next: string[]) =>
+                      setContent((c) => ({ ...c, dressCode: { text: c.dressCode?.text ?? '', colors: next } }));
+                    return (
+                      <section style={block}>
+                        <h2 style={h2}>Les couleurs des tenues</h2>
+                        <p style={{ margin: '0 0 0.85rem', fontSize: '0.86rem', color: '#555', lineHeight: 1.55 }}>
+                          Les couleurs que vous aimeriez voir portées par vos invités. Elles s'affichent en pastilles dans la rubrique « La tenue » du faire-part.
+                        </p>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+                          {colors.map((col, i) => (
+                            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                              <label
+                                aria-label={`Couleur ${i + 1}`}
+                                style={{ position: 'relative', width: 46, height: 46, borderRadius: '50%', background: col, border: '1px solid rgba(0,0,0,0.12)', boxShadow: '0 0 0 3px #fff, 0 0 0 4px #e2ded5', cursor: 'pointer', overflow: 'hidden' }}
+                              >
+                                <input
+                                  type="color"
+                                  value={/^#[0-9a-f]{6}$/i.test(col) ? col : '#cccccc'}
+                                  onChange={(e) => setColors(colors.map((x, j) => (j === i ? e.target.value : x)))}
+                                  style={{ position: 'absolute', inset: 0, opacity: 0, width: '100%', height: '100%', cursor: 'pointer' }}
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                aria-label={`Retirer la couleur ${i + 1}`}
+                                onClick={() => setColors(colors.filter((_, j) => j !== i))}
+                                style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '0.75rem', color: '#9a6a5f', padding: 2 }}
+                              >
+                                Retirer
+                              </button>
+                            </div>
+                          ))}
+                          {colors.length < 6 && (
+                            <button
+                              type="button"
+                              onClick={() => setColors([...colors, colors[colors.length - 1] ?? '#c9d6e3'])}
+                              style={{ ...inviteGhostBtn, alignSelf: 'flex-start' }}
+                            >
+                              + Ajouter une couleur
+                            </button>
+                          )}
+                        </div>
+                        <p style={{ margin: '0.85rem 0 0', fontSize: '0.78rem', color: '#7e8178', lineHeight: 1.5 }}>
+                          Touchez une pastille pour changer sa couleur. Sans couleur, seule la phrase sur la tenue (étape Textes) s'affiche.
+                        </p>
+                      </section>
+                    );
+                  })()
+                ) : isFairePart(theme.style) ? (
                   <section style={block}>
                     <h2 style={h2}>L'ouverture de votre faire-part</h2>
                     <p style={{ margin: '0 0 0.85rem', fontSize: '0.86rem', color: '#555', lineHeight: 1.55 }}>
                       {theme.style === 'faire-part-escalier'
                         ? "L'invité arrive sur la photo des mariés, devant l'enveloppe dorée fermée par votre cachet de cire (à votre logo, sinon à vos initiales). Il touche le cachet : vos prénoms s'écrivent, puis le carton au cadre doré monte."
+                        : theme.style === 'faire-part-nacre'
+                        ? "Vos invités arrivent d'abord sur une page avec seulement l'enveloppe nacrée, fermée par votre cachet de cire. Ils touchent le cachet : l'enveloppe s'ouvre, la carte sort, puis le faire-part s'affiche. Touchez « Voir l'ouverture » pour l'essayer dans l'aperçu."
                         : theme.style === 'faire-part-orchidee'
                         ? "L'invité arrive sur l'enveloppe prune aux orchidées, à votre prénom. Il tire le ruban au médaillon « 12 ans » : la carte sort de l'enveloppe et devient l'invitation."
                         : model

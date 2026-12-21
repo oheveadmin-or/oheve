@@ -264,7 +264,7 @@ export function JerusalemTemplate({ site }: WeddingTemplateProps) {
       theme: { ...site.theme, primaryColor: INK, textColor: INK },
       sections: {
         ...site.sections,
-        hero: false, program: false, location: false, jewishSection: false, rsvp: false, qrCode: false, guestMessage: false, dressCode: false,
+        hero: false, program: false, location: false, jewishSection: false, rsvp: false, qrCode: false, guestMessage: false, dressCode: false, gallery: false,
         giftRegistry: site.sections?.giftRegistry && !!(gifts && Object.entries(gifts).some(([k, v]) => k !== 'cagnotteLabel' && k !== 'introText' && `${v ?? ''}`.trim())),
       },
     }),

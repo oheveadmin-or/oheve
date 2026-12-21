@@ -37,6 +37,7 @@ import { getCoupleDisplayName, getCoupleInitials } from '@/lib/couple-utils';
 import { eventConfig, isWedding } from '@/lib/event-type';
 import { usePremiumPrice } from '@/lib/iap';
 import { requestWelcomeTour } from '@/lib/welcome-tour';
+import { forgetAccountOnDevice } from '@/lib/account-data';
 import { categoryLabel } from '@/lib/presta-categories';
 import { exportFichePdf, type FicheProfile } from '@/lib/presta-fiche-pdf';
 
@@ -64,7 +65,7 @@ type Photo = { id: number; url: string; is_cover: boolean; caption?: string | nu
  * l'App Store doivent être résiliés par l'utilisateur dans les Réglages iOS.
  */
 function confirmDeleteAccount(
-  user: { accessToken?: string; role?: string } | null,
+  user: { id?: number; accessToken?: string; role?: string } | null,
   signOut: () => void,
 ) {
   if (!user?.accessToken) return;
@@ -92,6 +93,7 @@ function confirmDeleteAccount(
                 onPress: async () => {
                   const res = await authApi.deleteAccount(user.accessToken!);
                   if (res?.success) {
+                    await forgetAccountOnDevice(user.id);
                     Alert.alert('Compte supprimé', 'Votre compte et toutes vos données ont été supprimés.');
                     signOut();
                   } else {
@@ -788,6 +790,14 @@ function ClientProfile() {
           <Pressable style={styles.itemCard} onPress={() => router.push('/(app)/community' as never)}>
             <Ionicons name="people-outline" size={18} color={C.moka} />
             <ThemedText style={styles.itemText}>Communauté Oheve</ThemedText>
+            <Ionicons name="chevron-forward" size={16} color={C.textLight} />
+          </Pressable>
+        )}
+
+        {role === 'client' && isWedding(user?.event_type) && (
+          <Pressable style={styles.itemCard} onPress={() => router.push('/(app)/demarches' as never)}>
+            <Ionicons name="document-text-outline" size={18} color={C.moka} />
+            <ThemedText style={styles.itemText}>Mes démarches</ThemedText>
             <Ionicons name="chevron-forward" size={16} color={C.textLight} />
           </Pressable>
         )}

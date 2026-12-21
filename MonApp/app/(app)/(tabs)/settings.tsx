@@ -7,6 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { C } from '@/constants/OheveTheme';
 import { API_ENDPOINTS } from '@/constants/config';
 import { useAuth } from '@/contexts/auth-context';
+import { forgetAccountOnDevice } from '@/lib/account-data';
 
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -51,6 +52,7 @@ export default function SettingsScreen() {
                 method: 'DELETE',
                 headers: { Authorization: `Bearer ${token}` },
               });
+              await forgetAccountOnDevice(user?.id);
               signOut();
             } catch {
               Alert.alert('Erreur', 'Impossible de supprimer le compte. Réessaie plus tard.');

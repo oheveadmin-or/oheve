@@ -19,7 +19,9 @@ import { ScreenLayout } from '@/components/screen-layout';
 import { ThemedText } from '@/components/themed-text';
 import { getTodoTasks, isTodoLoaded, loadTodoTasks, setTodoTasks, subscribeTodo, type TodoTask } from '@/lib/todo-store';
 import { useAuth } from '@/contexts/auth-context';
-import { eventConfig } from '@/lib/event-type';
+import { eventConfig, isWedding } from '@/lib/event-type';
+import { TACHES_DEMARCHES } from '@/lib/demarches/rules';
+import { router } from 'expo-router';
 
 type TaskStatus = 'todo' | 'in_progress' | 'done';
 
@@ -236,6 +238,16 @@ export default function TodoScreen() {
                         <ThemedText style={[styles.rowTitle, isDone && styles.rowTitleDone]} numberOfLines={2}>
                           {task.title}
                         </ThemedText>
+                        {isWedding(user?.event_type) && TACHES_DEMARCHES.includes(task.id) ? (
+                          <Pressable
+                            hitSlop={6}
+                            style={styles.dueDateChip}
+                            onPress={() => router.push(`/(app)/demarches?tache=${task.id}` as never)}
+                          >
+                            <Ionicons name="document-text-outline" size={11} color={C.sauge} />
+                            <ThemedText style={styles.dueDateText}>Voir dans Mes démarches</ThemedText>
+                          </Pressable>
+                        ) : null}
                         {task.dueDate && !isDone ? (
                           <View style={styles.dueDateChip}>
                             <Ionicons name="calendar-outline" size={11} color={C.sauge} />

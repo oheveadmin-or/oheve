@@ -102,11 +102,11 @@ function Frame({ id, className = '', children }: { id?: string; className?: stri
   );
 }
 
-function Links({ google, waze, label }: { google?: string; waze?: string; label: string }) {
+function Links({ google, waze }: { google?: string; waze?: string; label?: string }) {
   if (!google && !waze) return null;
   return (
     <p className="es-links">
-      {google ? <a href={google} target="_blank" rel="noopener noreferrer">{label}</a> : null}
+      {google ? <a href={google} target="_blank" rel="noopener noreferrer">Google Maps</a> : null}
       {waze ? <a href={waze} target="_blank" rel="noopener noreferrer">Waze</a> : null}
     </p>
   );
@@ -239,7 +239,7 @@ export function EscalierTemplate({ site }: WeddingTemplateProps) {
       theme: { ...site.theme, primaryColor: '#8a5a22', textColor: INK },
       sections: {
         ...site.sections,
-        hero: false, program: false, location: false, jewishSection: false, rsvp: false, qrCode: false, guestMessage: false, dressCode: false,
+        hero: false, program: false, location: false, jewishSection: false, rsvp: false, qrCode: false, guestMessage: false, dressCode: false, gallery: false,
         giftRegistry: site.sections?.giftRegistry && !!(gifts && Object.entries(gifts).some(([k, v]) => k !== 'cagnotteLabel' && k !== 'introText' && `${v ?? ''}`.trim())),
       },
     }),
@@ -347,7 +347,10 @@ export function EscalierTemplate({ site }: WeddingTemplateProps) {
                       {single ? null : <p className="es-it">{e.title}</p>}
                       {e.description ? <p className="es-small">{e.description}</p> : null}
                       {e.place && !(e.type === 'houppa' && ceremony) ? (
-                        <p className="es-small">{e.directions ? <a href={e.directions} target="_blank" rel="noopener noreferrer">{e.place}</a> : e.place}</p>
+                        <>
+                          <p className="es-small">{e.place}</p>
+                          <Links google={e.directions} waze={e.waze} />
+                        </>
                       ) : null}
                     </Reveal>
                   ))}

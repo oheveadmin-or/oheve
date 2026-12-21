@@ -7,7 +7,8 @@
  * dans le compte Bar Mitsva ouvert ensuite sur le même téléphone.
  */
 import { resetBudgetStore, setBudgetEvent } from './budget-store';
-import { configurePlanningSync } from './planning-sync';
+import { resetDemarchesStore } from './demarches/store';
+import { clearScopeCache, configurePlanningSync, type PlanningScope } from './planning-sync';
 import { resetHomeProviders } from './providers-store';
 import { resetTodoStore, setTodoEvent } from './todo-store';
 
@@ -27,6 +28,7 @@ export function activateAccount(user: AccountLike): void {
     resetTodoStore();
     resetBudgetStore();
     resetHomeProviders();
+    resetDemarchesStore();
   }
   setTodoEvent(user.event_type);
   setBudgetEvent(user.event_type, user.needed_providers);
@@ -44,4 +46,17 @@ export function deactivateAccount(): void {
   resetTodoStore();
   resetBudgetStore();
   resetHomeProviders();
+  resetDemarchesStore();
+}
+
+/**
+ * Compte supprimé : on efface aussi ses caches de planification sur ce
+ * téléphone (dont « Mes démarches », données sensibles). Le serveur, lui,
+ * supprime tout en cascade (wedding_planning ON DELETE CASCADE).
+ */
+export async function forgetAccountOnDevice(userId?: number | null): Promise<void> {
+  if (userId == null) return;
+  const scopes: PlanningScope[] = ['todo', 'budget', 'providers', 'seating', 'demarches'];
+  resetDemarchesStore();
+  await Promise.all(scopes.map((s) => clearScopeCache(s, userId)));
 }
