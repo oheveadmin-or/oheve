@@ -118,8 +118,8 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-minuit': [...FAIRE_PART_OHEVE, 'venuePhoto', 'gallery'],
   // Le Médaillon : photo du lieu dans l'arche, pas de galerie
   'faire-part-medaillon': [...FAIRE_PART_OHEVE, 'gallery'],
-  // Olive et Cire : photos dans les polaroïds ; un seul bouton d'itinéraire (Google Maps)
-  'faire-part-olive': [...FAIRE_PART_OHEVE, 'venueWaze'],
+  // Olive et Cire : photos dans les polaroïds ; boutons Google Maps et Waze sur chaque lieu
+  'faire-part-olive': FAIRE_PART_OHEVE,
   'faire-part-jerusalem': FAIRE_PART_PAGES,
   'faire-part-escalier': FAIRE_PART_PAGES,
   // ── Bar Mitsva (invitation-tefillin : cf. INVITATION_TEMPLATE plus bas) ──
@@ -169,8 +169,8 @@ export function hiddenSteps(style: string | null | undefined): string[] {
     hides(style, 'families') ? 'familles' : '',
     hides(style, 'passouk') ? 'passouk' : '',
     hides(style, 'gallery') ? 'photos' : '',
-    // Le Médaillon et Les Jardins de Minuit : leur ouverture fait partie du modèle, l'étape n'aurait rien d'autre
-    style === 'faire-part-medaillon' || style === 'faire-part-minuit' ? 'invitation' : '',
+    // Le Médaillon, Les Jardins de Minuit, Olive et Cire : leur ouverture fait partie du modèle, l'étape n'aurait rien d'autre
+    style === 'faire-part-medaillon' || style === 'faire-part-minuit' || style === 'faire-part-olive' ? 'invitation' : '',
   ].filter(Boolean);
 }
 

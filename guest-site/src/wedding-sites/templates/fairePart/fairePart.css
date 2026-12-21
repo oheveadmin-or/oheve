@@ -373,9 +373,10 @@
 .fp-olive .pocket,
 .fp-olive .flap { position: absolute; inset: 0; display: block; }
 .fp-olive .liner { background: var(--landscape) center/cover no-repeat; border: .38rem solid #939773; clip-path: polygon(0 0,100% 0,54% 76%,50% 80%,46% 76%); transform-origin: top; transition: transform .65s ease; }
-.fp-olive .pocket { background: linear-gradient(148deg,#a4a785 0%,#a4a785 33%,#91936f 34%,#a4a785 63%,#808463 64%,#9a9c7c 100%); clip-path: polygon(0 0,50% 64%,100% 0,100% 100%,0 100%); }
+.fp-olive .liner { z-index: 0; }
+.fp-olive .pocket { z-index: 2; background: linear-gradient(148deg,#a4a785 0%,#a4a785 33%,#91936f 34%,#a4a785 63%,#808463 64%,#9a9c7c 100%); clip-path: polygon(0 0,50% 64%,100% 0,100% 100%,0 100%); }
 .fp-olive .flap { z-index: 4; background: repeating-linear-gradient(45deg,#f3ebd209 0 1px,transparent 1px 5px),linear-gradient(148deg,#b2b494,#808662); clip-path: polygon(0 0,100% 0,53% 61%,50% 63%,47% 61%); transform-origin: top; transition: transform .65s ease,opacity .38s; }
-.fp-olive .paper-invitation { position: absolute; z-index: 1; left: 32%; bottom: 23%; width: 36%; height: 59%; display: grid; place-content: center; gap: .45rem; background: #fffaf0; border: 1px solid #8e9372; outline: 1px solid #8e937283; outline-offset: -6px; color: #303826; opacity: 0; box-shadow: 0 8px 18px #241e183a; transform: translateY(25%); transition: transform .65s ease,opacity .36s ease; }
+.fp-olive .paper-invitation { position: absolute; z-index: 1; left: 14%; top: -15.7%; width: 72%; height: 115.7%; display: grid; place-content: center; gap: .45rem; background: #fffaf0; border: 1px solid #8e9372; outline: 1px solid #8e937283; outline-offset: -6px; color: #303826; opacity: 0; box-shadow: 0 8px 18px #241e183a; transform: translateY(0); transition: transform .8s cubic-bezier(.3,.7,.3,1) .65s,opacity .25s ease .6s; }
 .fp-olive .paper-invitation em { font: italic clamp(1.05rem,3.8cqw,2.4rem)/1.1 var(--script); }
 .fp-olive .paper-invitation .small { font-size: clamp(.47rem,1.3cqw,.59rem); }
 .fp-olive .opening-flowers { position: absolute; z-index: 3; right: 13%; bottom: 4%; width: 26%; height: 67%; pointer-events: none; background: var(--flowers) center/contain no-repeat; filter: drop-shadow(0 5px 5px #31221728); }
@@ -386,7 +387,8 @@
 .fp-olive .still-life.open .liner,
 .fp-olive .still-life.open .flap { transform: rotateX(180deg); }
 .fp-olive .still-life.open .flap { opacity: 0; }
-.fp-olive .still-life.open .paper-invitation { opacity: 1; transform: translateY(-56%) rotate(-1deg); }
+/* La carte monte de 34 % de l'enveloppe : son bas reste dans la poche, son haut sous les prénoms */
+.fp-olive .still-life.open .paper-invitation { opacity: 1; transform: translateY(-29.4%) rotate(-1deg); }
 .fp-olive .still-life.open .wax { transform: translate(24%,89%) rotate(9deg) scale(.8); }
 .fp-olive .invitation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr); gap: clamp(1.05rem,6cqw,4.6rem); align-items: center; padding: 1.35rem 0 3.15rem; max-width: 825px; }
 .fp-olive .album { position: relative; text-align: center; padding: 1rem .5rem .3rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; justify-items: center; gap: .42rem; }
@@ -450,8 +452,8 @@
   .fp-olive .wrap { width: calc(100% - 2rem); }
   .fp-olive .opening { padding-top: 1.35rem; }
   .fp-olive .still-life { aspect-ratio: 1.43; }
-  .fp-olive .invitation { gap: .65rem; padding: 1.4rem 0 2rem; }
-  .fp-olive .album { padding-inline: 0; }
+  .fp-olive .invitation { grid-template-columns: minmax(0, 1fr); gap: .65rem; padding: 1.4rem 0 2rem; }
+  .fp-olive .album { padding-inline: 0; width: min(100%,235px); margin: auto; }
   .fp-olive .photo-strip { width: 93%; }
   .fp-olive .date-label { padding: .67rem .21rem; }
   .fp-olive .date-label strong { font-size: 2.1rem; }
@@ -630,3 +632,11 @@
 .fp-olive .timeline .ev-place a { color: inherit; text-underline-offset: 2px; }
 .fp-olive .timeline .ev-desc { font-style: italic; opacity: .9; }
 .fp-minuit[dir=rtl] .stays { text-align: right; }
+
+/* Google Maps / Waze : cartes des lieux (Olive et Cire) et événements du programme (4 modèles) */
+.fp-olive .locations-grid .actions,
+.fp-olive .ev-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin-top: .7rem; }
+.fp-root .ev-links { margin: .6rem 0 0; gap: .4rem; }
+.fp-base .timeline .ev-links { justify-content: inherit; }
+.fp-root .ev-links { gap: .3rem; }
+.fp-root .ev-links .btn { min-height: 36px; padding: .3rem .5rem; font-size: .54rem; letter-spacing: .05em; }
