@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ShoppingImport } from '@/components/admin/admin-shopping-import';
 import { ThemedText } from '@/components/themed-text';
 import { showActionSheet } from '@/components/ui/action-sheet';
 import { C } from '@/constants/OheveTheme';
@@ -26,6 +27,7 @@ import { shoppingApi } from '@/services/auth/api';
 // Sur chaque article : combien de couples l'ont mis dans leur liste / acheté.
 
 const MIN_PER_CATEGORY = 3;
+const PAGE = 40;
 
 function notify(title: string, message?: string) {
   if (Platform.OS === 'web') { window.alert(message ? `${title}\n\n${message}` : title); return; }
@@ -38,13 +40,14 @@ type Draft = {
   title: string;
   url: string;
   price_label: string;
+  old_price_label: string;
   description: string;
   image_url: string | null;
   is_active: boolean;
 };
 
 const emptyDraft = (category: ShoppingCategory): Draft => ({
-  category, title: '', url: '', price_label: '', description: '', image_url: null, is_active: true,
+  category, title: '', url: '', price_label: '', old_price_label: '', description: '', image_url: null, is_active: true,
 });
 
 export function AdminShopping({ token }: { token: string }) {
@@ -55,6 +58,8 @@ export function AdminShopping({ token }: { token: string }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [cats, setCats] = useState<ShoppingCategoryInfo[]>(SHOPPING_CATEGORIES);
   const [catDraft, setCatDraft] = useState<CatDraft | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
 
   const load = useCallback(async () => {
     const [res, catRes] = await Promise.all([shoppingApi.adminList(token), shoppingApi.adminCategories(token)]);
@@ -143,7 +148,7 @@ export function AdminShopping({ token }: { token: string }) {
   const openActions = (item: ShoppingItem) => {
     showActionSheet(item.title, undefined, [
       { text: 'Modifier', onPress: () => setDraft({
-        id: item.id, category: item.category, title: item.title, url: item.url, price_label: item.price_label,
+        id: item.id, category: item.category, title: item.title, url: item.url, price_label: item.price_label, old_price_label: item.old_price_label ?? '',
         description: item.description, image_url: item.image_url, is_active: item.is_active,
       }) },
       { text: item.is_active ? 'Masquer aux mariés' : 'Rendre visible', onPress: () => toggleActive(item) },
@@ -188,9 +193,13 @@ export function AdminShopping({ token }: { token: string }) {
         </Pressable>
       </View>
 
-      <Pressable style={styles.createBtn} onPress={() => setDraft(emptyDraft(filter === 'all' ? (cats[0]?.key ?? 'evjf') : filter))}>
-        <Ionicons name="add-circle-outline" size={18} color="#fff" />
-        <ThemedText style={styles.createTxt}>Ajouter un article</ThemedText>
+      <Pressable style={styles.createBtn} onPress={() => setImporting(true)}>
+        <Ionicons name="link" size={18} color="#fff" />
+        <ThemedText style={styles.createTxt}>Importer depuis des liens</ThemedText>
+      </Pressable>
+      <Pressable style={[styles.secondaryBtn, styles.manualBtn]} onPress={() => setDraft(emptyDraft(filter === 'all' ? (cats[0]?.key ?? 'evjf') : filter))}>
+        <Ionicons name="add-circle-outline" size={18} color={C.saugeDark} />
+        <ThemedText style={styles.secondaryTxt}>Ajouter un article à la main</ThemedText>
       </Pressable>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -206,7 +215,7 @@ export function AdminShopping({ token }: { token: string }) {
 
       {shown.length === 0 ? (
         <ThemedText style={styles.empty}>Aucun article ici pour l&apos;instant.</ThemedText>
-      ) : shown.map((item) => {
+      ) : shown.slice(0, limit).map((item) => {
         const cat = shoppingCategory(item.category, cats);
         return (
           <Pressable key={item.id} style={[styles.card, !item.is_active && { opacity: 0.55 }]} onPress={() => openActions(item)}>
@@ -229,6 +238,14 @@ export function AdminShopping({ token }: { token: string }) {
           </Pressable>
         );
       })}
+
+      {shown.length > limit && (
+        <Pressable style={[styles.secondaryBtn, styles.manualBtn]} onPress={() => setLimit((n) => n + PAGE)}>
+          <ThemedText style={styles.secondaryTxt}>Afficher plus ({shown.length - limit})</ThemedText>
+        </Pressable>
+      )}
+
+      <ShoppingImport token={token} cats={cats} visible={importing} onClose={() => { setImporting(false); load(); }} />
 
       <CategoryEditor
         token={token}
@@ -295,7 +312,7 @@ function ItemEditor({ token, cats, draft, onClose, onSaved }: {
     if (!d.title.trim()) { notify('Nom manquant', 'Donnez un nom à l\'article.'); return; }
     setSaving(true);
     const body = {
-      category: d.category, title: d.title.trim(), url: d.url.trim(), price_label: d.price_label.trim(),
+      category: d.category, title: d.title.trim(), url: d.url.trim(), price_label: d.price_label.trim(), old_price_label: d.old_price_label.trim(),
       description: d.description.trim(), image_url: d.image_url, is_active: d.is_active,
     };
     const res = d.id ? await shoppingApi.adminUpdate(token, d.id, body) : await shoppingApi.adminCreate(token, body);
@@ -338,9 +355,13 @@ function ItemEditor({ token, cats, draft, onClose, onSaved }: {
                 <TextInput style={styles.input} value={d.price_label} onChangeText={(v) => set('price_label', v)} maxLength={60}
                   placeholder="Ex. 49 € · à partir de 20 €" placeholderTextColor={C.textLight} />
 
+                <ThemedText style={styles.label}>Ancien prix (barré, facultatif)</ThemedText>
+                <TextInput style={styles.input} value={d.old_price_label} onChangeText={(v) => set('old_price_label', v)} maxLength={60}
+                  placeholder="Ex. 79 €" placeholderTextColor={C.textLight} />
+
                 <ThemedText style={styles.label}>Description</ThemedText>
                 <TextInput style={[styles.input, { minHeight: 80, textAlignVertical: 'top' }]} value={d.description}
-                  onChangeText={(v) => set('description', v)} multiline maxLength={1000}
+                  onChangeText={(v) => set('description', v)} multiline maxLength={5000}
                   placeholder="Pourquoi on l'aime, tailles, conseils…" placeholderTextColor={C.textLight} />
 
                 <ThemedText style={styles.label}>Photo</ThemedText>
@@ -496,6 +517,7 @@ const styles = StyleSheet.create({
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   photo: { width: 96, height: 96, borderRadius: 12, backgroundColor: C.saugePale },
   secondaryBtn: { borderWidth: 1, borderColor: C.saugeDark, borderRadius: 12, paddingVertical: 11, alignItems: 'center' },
+  manualBtn: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   secondaryTxt: { color: C.saugeDark, fontWeight: '700', fontSize: 14 },
   removeTxt: { color: '#9a4a4a', fontSize: 13, textAlign: 'center' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16 },

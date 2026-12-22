@@ -1,4 +1,7 @@
 import { pool } from '../config/database';
+import { parseLink } from './import/links';
+import type { Variant } from './import/normalize';
+import { IMPORT_SCHEMA } from './import/store';
 
 // ── Shopping mariage ──────────────────────────────────────────────────────────
 // Catalogue d'articles à acheter (liens, photos, prix) choisi par l'équipe
@@ -92,7 +95,14 @@ export const SHOPPING_SCHEMA = [
 ];
 
 export async function ensureShoppingSchema(): Promise<void> {
-  for (const sql of SHOPPING_SCHEMA) await pool.query(sql);
+  for (const sql of [...SHOPPING_SCHEMA, ...IMPORT_SCHEMA]) await pool.query(sql);
+  // Articles ajoutés à la main avant l'importateur : on retient leur lien pour
+  // ne pas les importer une seconde fois.
+  const old = await pool.query(`SELECT id, url FROM shopping_items WHERE source_key IS NULL AND url <> ''`);
+  for (const row of old.rows) {
+    const key = parseLink(row.url)?.key;
+    if (key) await pool.query('UPDATE shopping_items SET source_key=$2 WHERE id=$1', [row.id, key]);
+  }
   // Les 5 catégories d'origine (une catégorie supprimée par l'admin n'est pas
   // recréée : seulement si la table est encore vide).
   const n = await pool.query('SELECT COUNT(*)::int AS n FROM shopping_categories');
@@ -117,6 +127,11 @@ export interface ShoppingItem {
   price_label: string;
   url: string;
   image_url: string | null;
+  old_price_label: string;
+  images: string[];
+  colors: string[];
+  sizes: string[];
+  variants: Variant[];
   is_active: boolean;
   sort_order: number;
   created_at: string;
@@ -145,9 +160,14 @@ export type ItemInput = {
   image_url: string | null;
   is_active: boolean;
   sort_order: number;
+  old_price_label?: string;
+  images?: string[];
+  colors?: string[];
+  sizes?: string[];
 };
 
-const ITEM_COLS = 'i.id, i.category, i.title, i.description, i.price_label, i.url, i.image_url, i.is_active, i.sort_order, i.created_at';
+const RETURNING = 'id, category, title, description, price_label, url, image_url, is_active, sort_order, created_at, old_price_label, images, colors, sizes, variants';
+const ITEM_COLS = 'i.id, i.category, i.title, i.description, i.price_label, i.url, i.image_url, i.is_active, i.sort_order, i.created_at, i.old_price_label, i.images, i.colors, i.sizes, i.variants';
 
 export class ShoppingRepository {
   // ── Catégories ──────────────────────────────────────────────────────────────
@@ -282,10 +302,11 @@ export class ShoppingRepository {
 
   async createItem(input: ItemInput, adminId: number): Promise<ShoppingItem> {
     const r = await pool.query(
-      `INSERT INTO shopping_items (category, title, description, price_label, url, image_url, is_active, sort_order, created_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-       RETURNING id, category, title, description, price_label, url, image_url, is_active, sort_order, created_at`,
-      [input.category, input.title, input.description, input.price_label, input.url, input.image_url, input.is_active, input.sort_order, adminId],
+      `INSERT INTO shopping_items (category, title, description, price_label, url, image_url, is_active, sort_order, created_by, old_price_label, images, colors, sizes, source_key)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+       RETURNING ${RETURNING}`,
+      [input.category, input.title, input.description, input.price_label, input.url, input.image_url, input.is_active, input.sort_order, adminId,
+        input.old_price_label ?? '', JSON.stringify(input.images ?? []), JSON.stringify(input.colors ?? []), JSON.stringify(input.sizes ?? []), parseLink(input.url)?.key ?? null],
     );
     return r.rows[0];
   }
@@ -295,8 +316,12 @@ export class ShoppingRepository {
     const values: unknown[] = [];
     for (const [k, v] of Object.entries(input)) {
       if (v === undefined) continue;
-      values.push(v);
+      values.push(Array.isArray(v) ? JSON.stringify(v) : v);
       fields.push(`${k} = $${values.length}`);
+      if (k === 'url') {
+        values.push(parseLink(String(v))?.key ?? null);
+        fields.push(`source_key = $${values.length}`);
+      }
     }
     if (!fields.length) {
       const cur = await pool.query(`SELECT ${ITEM_COLS} FROM shopping_items i WHERE i.id=$1`, [id]);
@@ -305,7 +330,7 @@ export class ShoppingRepository {
     values.push(id);
     const r = await pool.query(
       `UPDATE shopping_items SET ${fields.join(', ')}, updated_at = NOW() WHERE id = $${values.length}
-       RETURNING id, category, title, description, price_label, url, image_url, is_active, sort_order, created_at`,
+       RETURNING ${RETURNING}`,
       values,
     );
     return r.rows[0] ?? null;

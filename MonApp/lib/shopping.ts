@@ -37,7 +37,15 @@ export function shoppingCategory(key: string, cats: ShoppingCategoryInfo[] = SHO
 
 export type ShoppingStatus = 'wanted' | 'bought';
 
+export type ShoppingVariant = { name: string; price_label?: string; image?: string; available?: boolean };
+
 export type ShoppingItem = {
+  /** Absents tant que le serveur n'est pas à jour. */
+  old_price_label?: string;
+  images?: string[];
+  colors?: string[];
+  sizes?: string[];
+  variants?: ShoppingVariant[];
   id: number;
   category: ShoppingCategory;
   title: string;
@@ -63,6 +71,50 @@ export type ShoppingCustomItem = {
   bought: boolean;
   created_at: string;
 };
+
+// ── Importateur de produits (admin) ───────────────────────────────────────────
+export type ImportStatus = 'pending' | 'reading' | 'phone' | 'ready' | 'queued' | 'importing' | 'imported' | 'duplicate' | 'failed';
+
+export type ImportSummary = {
+  id: number;
+  url: string;
+  source: string;
+  status: ImportStatus;
+  error: string;
+  category: string | null;
+  item_id: number | null;
+  title: string | null;
+  price_label: string | null;
+  old_price_label: string | null;
+  currency: string | null;
+  image: string | null;
+  image_count: number;
+  color_count: number;
+  size_count: number;
+};
+
+export type ImportDetail = {
+  id: number;
+  url: string;
+  source: string;
+  status: ImportStatus;
+  error: string;
+  category: string | null;
+  data: {
+    title: string; description: string; price_label: string; old_price_label: string; currency: string;
+    images: string[]; colors: string[]; sizes: string[]; variants: ShoppingVariant[];
+  } | null;
+};
+
+const SOURCE_NAMES: Record<string, string> = { aliexpress: 'AliExpress', shein: 'SHEIN', amazon: 'Amazon', temu: 'Temu' };
+export function sourceName(source: string, url: string): string {
+  return SOURCE_NAMES[source] ?? linkHost(url);
+}
+
+/** Toutes les photos d'un article, la principale d'abord. */
+export function itemImages(item: Pick<ShoppingItem, 'image_url' | 'images'>): string[] {
+  return [...new Set([item.image_url, ...(item.images ?? [])])].filter((u): u is string => !!u);
+}
 
 /** « https://www.amazon.fr/dp/… » → « amazon.fr » (affiché sous l'article). */
 export function linkHost(url: string): string {
