@@ -143,6 +143,7 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-tulipe': BAT_MITSVA_CARD,
   'faire-part-sceau': BAT_MITSVA_CARD,
   'faire-part-orchidee': BAT_MITSVA_CARD,
+  'faire-part-grenat': BAT_MITSVA_CARD,
   // ── Partagés mariage / Bat Mitsva ──
   'faire-part-nacre': [
     ...FIXED_LAYOUT, ...EMBEDDED_RSVP,

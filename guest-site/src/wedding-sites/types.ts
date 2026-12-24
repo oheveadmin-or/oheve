@@ -74,6 +74,8 @@ export type ThemeStyle =
   | 'faire-part-orchidee'
   /** Faire-part « La Libellule » (Bat Mitsva) : arche verte aux orchidées, libellule à toucher, carton ivoire, piste du DJ */
   | 'faire-part-libellule'
+  /** Faire-part « La Lettre Grenat » (Bat Mitsva) : enveloppe grenat au sceau à toucher, lettre festonnée, capsule du temps */
+  | 'faire-part-grenat'
   /** Faire-part « La Harpe de David » (Bar Mitsva) : carton bleu à faire glisser, faire-part ovale rayé, harpe à treize cordes */
   | 'faire-part-harpe'
   /** Faire-part « Le 770 » (Bar Mitsva) : carte sur enveloppe bleu nuit fleurie, médaillon à toucher, boîte de tsédaka */

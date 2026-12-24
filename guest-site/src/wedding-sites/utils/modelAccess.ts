@@ -31,6 +31,7 @@ const EVENTS_BY_MODEL: Record<string, readonly SiteEventType[]> = {
   'faire-part-orchidee': ['bat_mitsva'],
   'faire-part-libellule': ['bat_mitsva'],
   'faire-part-papillon': ['bat_mitsva'],
+  'faire-part-grenat': ['bat_mitsva'],
   'invitation-papillons': ['bat_mitsva'],
   // Coupe de cheveux
   'faire-part-soleil': ['halake'],
