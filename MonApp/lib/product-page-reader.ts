@@ -40,7 +40,7 @@ export const READ_PRODUCT_JS = String.raw`(function () {
     var price = '', oldPrice = '';
     if (amazon) {
       // Zones officielles du prix : ailleurs, ce sont d'autres articles.
-      var zone = '#corePriceDisplay_mobile_feature_div,#corePriceDisplay_desktop_feature_div,#corePrice_feature_div,#corePrice_mobile_feature_div,#apex_desktop,#apex_mobile_feature_div';
+      var zone = '#corePriceDisplay_mobile_feature_div,#corePriceDisplay_desktop_feature_div,#corePrice_feature_div,#corePrice_mobile_feature_div,#apex_desktop,#apex_mobile_feature_div,[id^="corePrice"],[id^="apex"],#mobile_buybox,#buybox';
       zone.split(',').forEach(function (z) {
         var root = one(z); if (!root) return;
         var p = all('.priceToPay .a-offscreen,.apexPriceToPay .a-offscreen,.priceToPay,.a-price:not(.a-text-price) .a-offscreen,.a-price:not(.a-text-price)', root).map(function (e) { return e.textContent; }).filter(function (t) { return MONEY.test(t); })[0];
@@ -150,7 +150,19 @@ export const READ_PRODUCT_JS = String.raw`(function () {
 
     var h1 = '';
     if (amazon) h1 = text(one('#productTitle,#title')); else all('h1').forEach(function (h) { var v = clip(text(h), 400); if (!h1 && v.length > 5) h1 = v; });
-    if (!h1) { var tt = one('[class*="product-title" i],[class*="productTitle" i],[class*="goods-name" i],[class*="title--wrap" i]'); h1 = clip(text(tt), 400); }
+    if (!h1) { var tt = one('[class*="product-title" i],[class*="productTitle" i],[class*="goods-name" i],[class*="title--wrap" i],[class*="titleText" i]'); h1 = clip(text(tt), 400); }
+    // AliExpress mobile n'a pas de <h1> : le nom est dans le titre de la page.
+    if (!h1 && !amazon) {
+      var named = [metas['og:title'], metas['twitter:title'], document.title].map(function (x) { return clip(x, 400); })
+        .filter(function (x) { return x.length > 12 && !/^(aliexpress|shein|temu)\b/i.test(x); })[0];
+      if (named) h1 = named;
+    }
+
+    // Amazon : la page change souvent de présentation ; le nom reste dans son titre.
+    if (!h1 && amazon && /\/(dp|gp\/product|gp\/aw\/d)\//.test(location.pathname)) {
+      var at = clip(document.title, 400).replace(/^Amazon\.[a-z.]+\s*:\s*/i, '').replace(/\s*:\s*Amazon\.[a-z.]+.*$/i, '');
+      if (at.length > 12 && !/^amazon/i.test(at)) h1 = at;
+    }
 
     // Le site demande une vérification ou une connexion : à l'admin de la faire.
     var top = clip(document.body ? document.body.innerText : '', 1500);
@@ -158,10 +170,14 @@ export const READ_PRODUCT_JS = String.raw`(function () {
       || /(êtes humain|suis humain|are human|not a robot|pas un robot|faites glisser|slide to verify|verify you|saisissez les caract|enter the characters)/i.test(top)
       || !!one('iframe[src*="captcha" i],iframe[src*="punish" i],iframe[src*="challenge" i]');
 
+    // Amazon demande parfois un simple appui sur « Continuer les achats ».
+    if (amazon && !h1 && /(continuer (les|vos) achats|continue shopping)/i.test(top)) challenge = true;
+
     var hasPrice = !!price || !!metas['product:price:amount'] || !!metas['og:price:amount'] || /"(low)?price"\s*:/i.test(jsonld.join(''));
     var payload = {
       type: 'product-page',
       challenge: challenge,
+      missing: [!clip(h1, 400) && !jsonld.length ? 'le nom' : '', hasPrice ? '' : 'le prix', images.length || jsonld.length ? '' : 'la photo'].filter(Boolean),
       ready: !!(clip(h1, 400) || jsonld.length) && hasPrice && (images.length > 0 || jsonld.length > 0),
       page: {
         url: location.href, title: document.title, h1: clip(h1, 400), metas: metas, jsonld: jsonld,

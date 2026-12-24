@@ -66,12 +66,23 @@ export function ProductPageReader({ token, queue, onChanged }: {
   );
 }
 
+/** Adresse courte d'un article Amazon (« …/dp/B097DT9CS6 »), sans les paramètres de partage. */
+function directUrl(url: string): string | null {
+  const m = url.match(/^https:\/\/((?:[a-z0-9-]+\.)*amazon\.[a-z.]{2,6})\/(?:.*\/)?(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?=[/?#]|$)/i);
+  return m ? `https://${m[1]}/dp/${m[2]}` : null;
+}
+
 function OnePage({ token, item, onDone }: { token: string; item: ImportSummary; onDone: () => void }) {
   const web = useRef<WebView>(null);
   const deadline = useRef(0);
   const busy = useRef(false);
   const closed = useRef(false);
   const lastError = useRef('');
+  const missing = useRef<string[]>([]);
+  // 2e essai automatique, sur l'adresse directe de l'article si on la connaît.
+  const retried = useRef(false);
+  const seenUrl = useRef('');
+  const [page, setPage] = useState({ url: item.url, essai: 1 });
   const [challenge, setChallenge] = useState(false);
   const challengeRef = useRef(false);
 
@@ -91,18 +102,26 @@ function OnePage({ token, item, onDone }: { token: string; item: ImportSummary; 
       if (closed.current || busy.current) return;
       // Pendant une vérification, on attend l'admin sans limite de temps.
       if (!challengeRef.current && Date.now() > deadline.current) {
-        finishRef.current(lastError.current || 'La page n’a pas montré le nom, le prix et la photo. Réessayez, ou connectez-vous au site dans la page.');
+        if (!retried.current) {
+          retried.current = true;
+          deadline.current = Date.now() + GIVE_UP_MS;
+          setPage({ url: directUrl(seenUrl.current) ?? item.url, essai: 2 });
+          return;
+        }
+        finishRef.current(lastError.current || `La page n’a pas montré ${missing.current.join(' ni ') || 'le produit'}. Touchez « Réessayer », ou connectez-vous au site dans la page.`);
         return;
       }
       web.current?.injectJavaScript(READ_PRODUCT_JS);
     }, POLL_MS);
     return () => { clearInterval(t); closed.current = true; };
-  }, []);
+  }, [item.url]);
 
   const onMessage = async (e: WebViewMessageEvent) => {
-    let msg: { type?: string; ready?: boolean; challenge?: boolean; page?: object };
+    let msg: { type?: string; ready?: boolean; challenge?: boolean; missing?: string[]; page?: { url?: string } };
     try { msg = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (msg?.type !== 'product-page' || closed.current || busy.current) return;
+    if (Array.isArray(msg.missing)) missing.current = msg.missing;
+    if (msg.page?.url) seenUrl.current = msg.page.url;
     const asks = !!msg.challenge && !msg.ready;
     if (asks !== challengeRef.current) {
       challengeRef.current = asks;
@@ -130,8 +149,9 @@ function OnePage({ token, item, onDone }: { token: string; item: ImportSummary; 
       )}
       <View style={[styles.page, challenge && { height: 460 }]} onTouchStart={() => { deadline.current = Date.now() + GIVE_UP_MS; }}>
         <WebView
+          key={page.essai}
           ref={web}
-          source={{ uri: item.url }}
+          source={{ uri: page.url }}
           style={{ flex: 1 }}
           originWhitelist={['http://*', 'https://*', 'about:*']}
           // Les sites essaient d'ouvrir leur propre app : on reste dans la page.
