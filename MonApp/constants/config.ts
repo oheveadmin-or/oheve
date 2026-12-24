@@ -227,6 +227,9 @@ export const API_ENDPOINTS = {
   // Planification partagée (to-do, budget, prestataires épinglés) — mêmes
   // données sur tous les appareils d'un compte, comme les invités.
   planning: `${API_BASE_URL}/api/planning`,
+  demarcheDocuments: `${API_BASE_URL}/api/planning/demarches/documents`,
+  demarcheDocument: (id: number) => `${API_BASE_URL}/api/planning/demarches/documents/${id}`,
+  demarcheDocumentFichier: (id: number) => `${API_BASE_URL}/api/planning/demarches/documents/${id}/fichier`,
   planningScope: (scope: string) => `${API_BASE_URL}/api/planning/${scope}`,
   // Communauté Oheve (salon commun des mariés)
   community: `${API_BASE_URL}/api/community`,

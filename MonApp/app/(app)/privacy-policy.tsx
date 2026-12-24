@@ -30,14 +30,14 @@ export default function PrivacyPolicyScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        <ThemedText style={styles.date}>Dernière mise à jour : août 2026</ThemedText>
+        <ThemedText style={styles.date}>Dernière mise à jour : décembre 2026</ThemedText>
 
         <Section title="1. Responsable du traitement">
           {"La société Oheve, responsable de l'application Oheve Wedding Planner, est le responsable du traitement de vos données personnelles au sens du RGPD (Règlement Général sur la Protection des Données).\n\nContact : oheveadmin@gmail.com"}
         </Section>
 
         <Section title="2. Données collectées">
-          {"Nous collectons les données suivantes :\n\n• Identité : prénom, nom, adresse email\n• Données de mariage : date, lieu, noms des mariés, budget\n• Invités : liste nominative, réponses RSVP\n• Prestataires : contacts et échanges de messages\n• Données techniques : tokens d'authentification, logs de connexion\n• Achats : état de votre accès Premium ou de votre abonnement (statut, échéance) — aucune donnée bancaire\n• Connexion Apple ou Google : identifiant de compte et adresse email transmis par le fournisseur, si vous choisissez ce mode de connexion\n• Données de paiement : traitées directement par Apple (App Store) ou Stripe — nous ne stockons aucun numéro de carte"}
+          {"Nous collectons les données suivantes :\n\n• Identité : prénom, nom, adresse email\n• Données de mariage : date, lieu, noms des mariés, budget\n• Invités : liste nominative, réponses RSVP\n• Démarches du mariage (facultatif) : vos réponses et les PDF que vous choisissez d'ajouter, accessibles uniquement depuis votre compte et supprimables à tout moment\n• Prestataires : contacts et échanges de messages\n• Données techniques : tokens d'authentification, logs de connexion\n• Achats : état de votre accès Premium ou de votre abonnement (statut, échéance) — aucune donnée bancaire\n• Connexion Apple ou Google : identifiant de compte et adresse email transmis par le fournisseur, si vous choisissez ce mode de connexion\n• Données de paiement : traitées directement par Apple (App Store) ou Stripe — nous ne stockons aucun numéro de carte"}
         </Section>
 
         <Section title="3. Finalités du traitement">

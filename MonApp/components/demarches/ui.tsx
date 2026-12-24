@@ -4,7 +4,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { C, RADIUS, SERIF } from '@/constants/OheveTheme';
@@ -14,7 +14,25 @@ import { STATUT_LABELS } from '@/lib/demarches/types';
 export const MENTION_LEGALE =
   'Oheve vous aide à vous organiser. La mairie, le consulat, le notaire ou le rabbin a le dernier mot.';
 
-export function Entete({ titre, surtitre, onBack }: { titre: string; surtitre?: string; onBack?: () => void }) {
+/** Croix : quitter Mes démarches d'un coup, retour à l'onglet d'où on vient. */
+export function quitterDemarches(): void {
+  Keyboard.dismiss(); // une note en cours de saisie s'enregistre à la perte du focus
+  if (router.canDismiss()) router.dismissAll();
+  else router.replace('/(app)/(tabs)' as never);
+}
+
+export function Entete({
+  titre,
+  surtitre,
+  onBack,
+  onFermer,
+}: {
+  titre: string;
+  surtitre?: string;
+  onBack?: () => void;
+  /** À faire avant de quitter avec la croix (enregistrer les réponses). */
+  onFermer?: () => void;
+}) {
   return (
     <View style={s.entete}>
       <Pressable
@@ -32,6 +50,18 @@ export function Entete({ titre, surtitre, onBack }: { titre: string; surtitre?: 
           {titre}
         </ThemedText>
       </View>
+      <Pressable
+        hitSlop={12}
+        style={s.retour}
+        onPress={() => {
+          onFermer?.();
+          quitterDemarches();
+        }}
+        accessibilityRole="button"
+        accessibilityLabel="Quitter"
+      >
+        <Ionicons name="close" size={22} color={C.saugeDark} />
+      </Pressable>
     </View>
   );
 }
@@ -112,13 +142,32 @@ export function BlocAlerte({
   );
 }
 
-export function LigneDemarche({ d, onPress, compacte }: { d: Demarche; onPress: () => void; compacte?: boolean }) {
+export function LigneDemarche({
+  d,
+  onPress,
+  onCocher,
+  compacte,
+}: {
+  d: Demarche;
+  onPress: () => void;
+  /** Case à cocher, comme dans la to-do : fait / à faire. */
+  onCocher?: () => void;
+  compacte?: boolean;
+}) {
   const echeance = d.dernierDelai ?? d.idealementAvant;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.ligne, pressed && { opacity: 0.8 }]}>
-      <View style={[s.puce, d.fait ? s.puceFaite : d.bloquant ? s.puceBloquante : null]}>
-        {d.fait ? <Ionicons name="checkmark" size={12} color="#fff" /> : null}
-      </View>
+      <Pressable
+        disabled={!onCocher}
+        onPress={onCocher}
+        hitSlop={12}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: d.fait }}
+        accessibilityLabel={`${d.titre}, ${d.pourQui}`}
+        style={[s.puce, d.fait ? s.puceFaite : d.bloquant ? s.puceBloquante : null]}
+      >
+        {d.fait ? <Ionicons name="checkmark" size={14} color="#fff" /> : null}
+      </Pressable>
       <View style={{ flex: 1, gap: 2 }}>
         <ThemedText style={[s.ligneTitre, d.fait && s.ligneFaite]} numberOfLines={2}>
           {d.titre}
@@ -134,7 +183,7 @@ export function LigneDemarche({ d, onPress, compacte }: { d: Demarche; onPress: 
             : ''}
         </ThemedText>
       </View>
-      {d.statut !== 'a_faire' && !compacte ? <PastilleStatut statut={d.statut} /> : null}
+      {d.statut !== 'a_faire' && d.statut !== 'valide' && !compacte ? <PastilleStatut statut={d.statut} /> : null}
       <Ionicons name="chevron-forward" size={16} color={C.textLight} />
     </Pressable>
   );
@@ -244,7 +293,7 @@ export const s = StyleSheet.create({
   alerteTitre: { fontSize: 15, fontWeight: '700', marginBottom: 2 },
   alerteTexte: { fontSize: 13.5, color: C.textMid, lineHeight: 19 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  puce: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: C.taupe, alignItems: 'center', justifyContent: 'center' },
+  puce: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: C.taupe, alignItems: 'center', justifyContent: 'center' },
   puceFaite: { backgroundColor: C.sauge, borderColor: C.sauge },
   puceBloquante: { borderColor: C.error },
   ligneTitre: { fontSize: 15, color: C.textDark, fontWeight: '600' },

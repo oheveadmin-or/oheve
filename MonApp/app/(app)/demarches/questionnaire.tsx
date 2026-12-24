@@ -305,14 +305,6 @@ export default function Questionnaire() {
   const [index, setIndex] = useState(0);
   const charge = useRef(false);
 
-  // Le document arrive du serveur après l'ouverture : on reprend ses réponses une fois.
-  useEffect(() => {
-    if (ready && !charge.current) {
-      charge.current = true;
-      setR(getDemarchesDoc().reponses ?? {});
-    }
-  }, [ready]);
-
   const paysProfil = normaliserPays(profil.pays);
   const nomHatan = profil.prenomHatan?.trim() || 'le hatan';
   const nomKala = profil.prenomKala?.trim() || 'la kala';
@@ -447,6 +439,20 @@ export default function Questionnaire() {
     [paysProfil, profil.ville, profil.dateMariage, nomHatan, nomKala],
   );
 
+  // Le document arrive du serveur après l'ouverture : on reprend ses réponses
+  // une fois, à la question où le couple s'était arrêté.
+  useEffect(() => {
+    if (!ready || charge.current) return;
+    charge.current = true;
+    const doc = getDemarchesDoc();
+    const reponses = doc.reponses ?? {};
+    setR(reponses);
+    if (!doc.questionnaireFini && doc.etapeId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- une seule fois, à l'arrivée du document serveur
+      setIndex(Math.max(0, toutes.filter((e) => e.visible(reponses)).findIndex((e) => e.id === doc.etapeId)));
+    }
+  }, [ready, toutes]);
+
   const etapes = toutes.filter((e) => e.visible(r));
   const i = Math.min(index, etapes.length - 1);
   const etape = etapes[i];
@@ -456,7 +462,7 @@ export default function Questionnaire() {
   const set = (patch: Partial<Reponses>) => setR((prev) => ({ ...prev, ...patch }));
 
   /** Les réponses préremplies (profil) sont enregistrées telles quelles. */
-  const enregistrer = (fini: boolean) => {
+  const enregistrer = (fini: boolean, etapeId?: string) => {
     const rr = { ...r };
     if (civil(rr)) {
       rr.mairie = {
@@ -464,30 +470,37 @@ export default function Questionnaire() {
         ...rr.mairie,
       };
     }
-    updateDemarches((doc) => ({ ...doc, reponses: rr, questionnaireFini: doc.questionnaireFini || fini }));
+    updateDemarches((doc) => ({ ...doc, reponses: rr, questionnaireFini: doc.questionnaireFini || fini, etapeId }));
   };
+
+  /** Retour à la page d'où viennent les questions (to-do ou Mes démarches). */
+  const sortir = () => (router.canGoBack() ? router.back() : router.replace('/(app)/demarches' as never));
+
+  /** Quitter en route : on garde les réponses et la question en cours. */
+  const garder = () => enregistrer(false, etape.id);
 
   const suivant = () => {
     if (i >= etapes.length - 1) {
       enregistrer(true);
-      router.replace('/(app)/demarches' as never);
+      sortir();
       return;
     }
-    enregistrer(false);
+    enregistrer(false, etapes[i + 1].id);
     setIndex(i + 1);
   };
   const precedent = () => {
     if (i === 0) {
-      router.back();
+      garder();
+      sortir();
       return;
     }
-    enregistrer(false);
+    enregistrer(false, etapes[i - 1].id);
     setIndex(i - 1);
   };
 
   return (
     <ScreenLayout edges={['top', 'left', 'right', 'bottom']}>
-      <Entete titre="Vos réponses" surtitre={`Question ${i + 1} sur ${etapes.length}`} onBack={precedent} />
+      <Entete titre="Vos réponses" surtitre={`Question ${i + 1} sur ${etapes.length}`} onBack={precedent} onFermer={garder} />
       <View style={st.barre}>
         <View style={[st.barreFill, { width: `${((i + 1) / etapes.length) * 100}%` }]} />
       </View>

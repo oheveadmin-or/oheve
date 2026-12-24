@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { DateJour } from '@/components/demarches/date-jour';
+import { CartePdf } from '@/components/demarches/pdfs';
 import { BadgeType, Bouton, Carte, Entete, Mention, fmtCourt } from '@/components/demarches/ui';
 import { ScreenLayout } from '@/components/screen-layout';
 import { ThemedText } from '@/components/themed-text';
@@ -78,7 +79,7 @@ export default function FicheDemarche() {
       d.perso ? 'Supprimer cette démarche ?' : 'Retirer cette démarche ?',
       d.perso
         ? 'Elle disparaîtra de votre liste.'
-        : 'Votre mairie ou votre rabbin ne la demande pas ? Elle disparaîtra de votre liste. Vous pourrez la remettre depuis « Ma mairie demande autre chose ».',
+        : 'Votre mairie ou votre rabbin ne la demande pas ? Elle disparaîtra de votre liste. Vous pourrez la remettre depuis « Ajouter une démarche demandée en plus ».',
       [
         { text: 'Annuler', style: 'cancel' },
         {
@@ -129,6 +130,21 @@ export default function FicheDemarche() {
           {d.ou ? <Ligne icone="location-outline" label="Où" valeur={d.ou} /> : null}
           {!d.perso ? <Ligne icone="business-outline" label="Qui décide" valeur={AUTORITE_LABELS[d.autorite]} /> : null}
           <ThemedText style={st.pourquoi}>{d.pourquoi}</ThemedText>
+        </Carte>
+
+        <Carte>
+          <ThemedText style={st.h}>Où en êtes-vous ?</ThemedText>
+          <View style={st.statuts}>
+            {STATUTS.map((s) => (
+              <Pressable
+                key={s}
+                onPress={() => setAvancement({ statut: s })}
+                style={[st.statut, d.statut === s && st.statutActif]}
+              >
+                <ThemedText style={[st.statutTxt, d.statut === s && { color: '#fff' }]}>{STATUT_LABELS[s]}</ThemedText>
+              </Pressable>
+            ))}
+          </View>
         </Carte>
 
         {d.aPartirDu || d.idealementAvant || d.dernierDelai ? (
@@ -236,6 +252,8 @@ export default function FicheDemarche() {
           )}
         </Carte>
 
+        <CartePdf demarcheId={d.id} />
+
         {d.erreurs.length > 0 ? (
           <Carte>
             <ThemedText style={st.h}>Erreurs fréquentes</ThemedText>
@@ -255,21 +273,6 @@ export default function FicheDemarche() {
             <Ionicons name="chevron-forward" size={16} color={C.textLight} />
           </Pressable>
         ) : null}
-
-        <Carte>
-          <ThemedText style={st.h}>Où en êtes-vous ?</ThemedText>
-          <View style={st.statuts}>
-            {STATUTS.map((s) => (
-              <Pressable
-                key={s}
-                onPress={() => setAvancement({ statut: s })}
-                style={[st.statut, d.statut === s && st.statutActif]}
-              >
-                <ThemedText style={[st.statutTxt, d.statut === s && { color: '#fff' }]}>{STATUT_LABELS[s]}</ThemedText>
-              </Pressable>
-            ))}
-          </View>
-        </Carte>
 
         <Carte>
           <ThemedText style={st.h}>Note</ThemedText>

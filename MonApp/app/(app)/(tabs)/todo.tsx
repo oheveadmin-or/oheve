@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -15,13 +15,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C } from '@/constants/OheveTheme';
+import { DemarchesContenu } from '@/components/demarches/accueil';
 import { ScreenLayout } from '@/components/screen-layout';
 import { ThemedText } from '@/components/themed-text';
 import { getTodoTasks, isTodoLoaded, loadTodoTasks, setTodoTasks, subscribeTodo, type TodoTask } from '@/lib/todo-store';
 import { useAuth } from '@/contexts/auth-context';
 import { eventConfig, isWedding } from '@/lib/event-type';
 import { TACHES_DEMARCHES } from '@/lib/demarches/rules';
-import { router } from 'expo-router';
 
 type TaskStatus = 'todo' | 'in_progress' | 'done';
 
@@ -33,6 +33,12 @@ export default function TodoScreen() {
   const CAT_ICONS: Record<string, string> = { ...ev.todoCategories, 'Autre': '📌' };
   const BASE_CATEGORIES = [...Object.keys(ev.todoCategories), 'Autre'];
   const firstCategory = BASE_CATEGORIES[0];
+  // Deux sous-onglets pour un mariage : la to-do et les papiers à préparer.
+  const mariage = isWedding(user?.event_type);
+  const [vue, setVue] = useState<'todo' | 'demarches'>('todo');
+  const surDemarches = mariage && vue === 'demarches';
+  const [tacheLiee, setTacheLiee] = useState<string | undefined>(undefined);
+  const tacheOuverte = useCallback(() => setTacheLiee(undefined), []);
   const [tasks, setTasks] = useState<TodoTask[]>(() => getTodoTasks());
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -155,7 +161,34 @@ export default function TodoScreen() {
   return (
     <ScreenLayout edges={['top', 'left', 'right']}>
       <View style={styles.root}>
-        <ThemedText style={styles.title}>Ma to-do list</ThemedText>
+        <ThemedText style={styles.title}>{surDemarches ? 'Mes démarches' : 'Ma to-do list'}</ThemedText>
+
+        {mariage ? (
+          <View style={styles.segments} accessibilityRole="tablist">
+            {(
+              [
+                ['todo', 'To-do', 'checkbox-outline'],
+                ['demarches', 'Démarches', 'document-text-outline'],
+              ] as const
+            ).map(([cle, label, icone]) => (
+              <Pressable
+                key={cle}
+                style={[styles.segment, vue === cle && styles.segmentActif]}
+                onPress={() => setVue(cle)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: vue === cle }}
+              >
+                <Ionicons name={icone} size={16} color={vue === cle ? C.saugeDark : C.textLight} />
+                <ThemedText style={[styles.segmentTxt, vue === cle && styles.segmentTxtActif]}>{label}</ThemedText>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
+        {surDemarches ? (
+          <DemarchesContenu tache={tacheLiee} onTacheOuverte={tacheOuverte} />
+        ) : (
+          <>
 
         {/* Status tabs */}
         <View style={styles.tabsRow}>
@@ -238,11 +271,14 @@ export default function TodoScreen() {
                         <ThemedText style={[styles.rowTitle, isDone && styles.rowTitleDone]} numberOfLines={2}>
                           {task.title}
                         </ThemedText>
-                        {isWedding(user?.event_type) && TACHES_DEMARCHES.includes(task.id) ? (
+                        {mariage && TACHES_DEMARCHES.includes(task.id) ? (
                           <Pressable
                             hitSlop={6}
                             style={styles.dueDateChip}
-                            onPress={() => router.push(`/(app)/demarches?tache=${task.id}` as never)}
+                            onPress={() => {
+                              setTacheLiee(task.id);
+                              setVue('demarches');
+                            }}
                           >
                             <Ionicons name="document-text-outline" size={11} color={C.sauge} />
                             <ThemedText style={styles.dueDateText}>Voir dans Mes démarches</ThemedText>
@@ -284,6 +320,8 @@ export default function TodoScreen() {
             <ThemedText style={styles.primaryBtnText}>+ Ajouter une tâche</ThemedText>
           </Pressable>
         </View>
+          </>
+        )}
       </View>
 
       {/* Add modal */}
@@ -402,6 +440,15 @@ export default function TodoScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.ivoire },
   title: { fontSize: 32, fontFamily: 'OheveSerif-Medium', color: C.textDark, marginBottom: 14 },
+
+  segments: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: C.saugePale, marginBottom: 14 },
+  segment: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    paddingVertical: 10, borderRadius: 11,
+  },
+  segmentActif: { backgroundColor: C.card },
+  segmentTxt: { fontSize: 14, fontWeight: '600', color: C.textMid },
+  segmentTxtActif: { color: C.textDark, fontWeight: '700' },
 
   tabsRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   statusTab: {
