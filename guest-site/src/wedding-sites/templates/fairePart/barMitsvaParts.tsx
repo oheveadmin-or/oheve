@@ -261,7 +261,7 @@ export const goTo = (id: string) => () => {
  * puis se réduit encore (`fixed` : sans jamais dépasser la hauteur de sa boîte).
  * `label` : le nom tel qu'on le dit, quand il est écrit en capitales.
  */
-export function Lettering({ as: Tag = 'h2', className, fixed = false, label, children }: { as?: 'h1' | 'h2' | 'p' | 'span'; className: string; fixed?: boolean; label?: string; children: string }) {
+export function Lettering({ as: Tag = 'h2', className, fixed = false, translatable = false, label, children }: { as?: 'h1' | 'h2' | 'p' | 'span'; className: string; fixed?: boolean; /** Titre ordinaire (« Votre réponse ») : le navigateur peut le traduire, pas les noms */ translatable?: boolean; label?: string; children: string }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const box = ref.current;
@@ -308,8 +308,8 @@ export function Lettering({ as: Tag = 'h2', className, fixed = false, label, chi
   const inside = <Tag className="hp-ink" aria-label={label}>{children}</Tag>;
   // Dans un bouton, seules des balises <span> sont permises
   return Tag === 'span'
-    ? <span ref={ref} className={`hp-lettering ${className}`} translate="no">{inside}</span>
-    : <div ref={ref as RefObject<HTMLDivElement>} className={`hp-lettering ${className}`} translate="no">{inside}</div>;
+    ? <span ref={ref} className={`hp-lettering ${className}`} translate={translatable ? undefined : 'no'}>{inside}</span>
+    : <div ref={ref as RefObject<HTMLDivElement>} className={`hp-lettering ${className}`} translate={translatable ? undefined : 'no'}>{inside}</div>;
 }
 
 /* ── Petits textes ───────────────────────────────────────────────────────── */

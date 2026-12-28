@@ -96,6 +96,8 @@ export type ThemeStyle =
   | 'faire-part-taxi'
   /** Faire-part « Petit roi de la savane » (Brit Mila) : couverture au lionceau qui s'ouvre en deux, cartes en arche */
   | 'faire-part-savane'
+  /** Faire-part « Le petit cirque » (Brit Mila) : billet d'entrée au chapiteau qui s'ouvre comme un rideau, cartes rayées */
+  | 'faire-part-cirque'
   /** Faire-part « Dolce vita » (Brit Mila) : damier jaune et citrons, la couverture glisse comme une carte */
   | 'faire-part-dolce-vita'
   /** Faire-part « Petit matelot » (Brit Mila) : carte postale au voilier emportée par une vague, liseré « par avion » */

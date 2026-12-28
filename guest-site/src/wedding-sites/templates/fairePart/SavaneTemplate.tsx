@@ -10,8 +10,8 @@
  * avec leur contenu (arche, papier répété, bas de carte).
  * Styles : harpe.css (bases communes et formulaire), puis savane.css, en cqw.
  *
- * Les cartes servent aussi à « Dolce vita » et « Petit matelot » : même déroulé,
- * autre habillage (cf. BritMilaLook).
+ * Les cartes servent aussi à « Dolce vita », « Petit matelot » et « Le petit cirque » :
+ * même déroulé, autre habillage (cf. BritMilaLook).
  */
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -42,6 +42,8 @@ const TOUR: [string, number, number][] = [['fp-programme', 5.6, 9], ['fp-compte'
 
 const FR = {
   cover: 'Le carnet de naissance',
+  /** Ligne de plus sur la couverture, propre à certains modèles */
+  seat: '',
   king: 'Petit roi',
   savanna: 'de la savane',
   lure: 'Touchez le lion',
@@ -89,6 +91,7 @@ const WORDS: Record<SiteLanguage, Words> = {
   fr: FR,
   he: {
     cover: 'נולד לנו בן',
+    seat: '',
     king: 'מלך קטן',
     savanna: 'של הסוואנה',
     lure: 'געו באריה',
@@ -126,6 +129,7 @@ const WORDS: Record<SiteLanguage, Words> = {
   },
   en: {
     cover: 'The baby book',
+    seat: '',
     king: 'Little king',
     savanna: 'of the savanna',
     lure: 'Tap the lion',
@@ -173,7 +177,7 @@ export const Img = ({ src, className, w = 312, h = w, lazy = false, first = fals
 
 /** Ce qui change d'un faire-part de Brit Mila à l'autre : couleurs, dessins, mélodie et quelques mots */
 export type BritMilaLook = {
-  variant: 'savane' | 'dolce-vita' | 'matelot';
+  variant: 'savane' | 'dolce-vita' | 'matelot' | 'cirque';
   style: string;
   /** Classe ajoutée à la racine : elle porte les styles propres au modèle */
   className: string;
@@ -192,6 +196,8 @@ export type BritMilaLook = {
   rowArt: string[];
   moreArt: ReactNode;
   replyArt: ReactNode;
+  /** Images de l'invitation (chemins complets) à charger pendant que l'invité regarde la couverture */
+  preload?: string[];
 };
 
 const SAVANE: BritMilaLook = {
@@ -383,6 +389,9 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
     return () => { meta.content = before; };
   }, [root, INK]);
 
+  // L'invitation se découvre dès le premier toucher : son papier et ses dessins sont déjà là
+  useEffect(() => { look.preload?.forEach((src) => { new Image().src = src; }); }, [look]);
+
   // ── La réponse, dans une fenêtre ───────────────────────────────────────────
   const dialog = useRef<HTMLDialogElement>(null);
   const [asked, setAsked] = useState(false);
@@ -473,7 +482,7 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
               {logo
                 ? <CoupleLogo svg={tintMonogram(logo, INK, PAPER)} className="sv-logo" style={{ width: `${logoSize.toFixed(1)}cqw`, aspectRatio: '1' }} />
                 : look.programArt}
-              <Lettering as="h2" className="sv-heading">{programTitle}</Lettering>
+              <Lettering as="h2" translatable className="sv-heading">{programTitle}</Lettering>
               {d.longDate && !d.multiDay ? <p className="sv-caps sv-copper sv-day">{d.longDate}</p> : null}
               <div className="sv-rows">
                 {list.map((e, i) => (
@@ -533,7 +542,7 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
             {look.replyArt}
             {showRsvp ? (
               <>
-                <Lettering as="h2" className="sv-heading">{site.rsvpForm?.title?.trim() || t.reply}</Lettering>
+                <Lettering as="h2" translatable className="sv-heading">{site.rsvpForm?.title?.trim() || t.reply}</Lettering>
                 <p className="sv-ask">{t.coming}</p>
                 <p className="sv-by">{site.rsvpForm?.introText?.trim() || t.by}</p>
                 {/* Aperçu du builder, sans clic : le formulaire se voit sans ouvrir la fenêtre */}

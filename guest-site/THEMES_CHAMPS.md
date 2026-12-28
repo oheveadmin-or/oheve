@@ -120,6 +120,7 @@ Constats : les trois faire-part affichent tout le reste (accueil, texte principa
 | Le Soleil, Le Billet de Match, Le Taxi Jaune | version hébraïque des phrases (navigation, ambiance/mise en page et angles l'étaient déjà), colonnes Jour/Heure/Lieu/Description/Icône du RSVP, aperçu RSVP du bas |
 | Invitation animée, Arche eucalyptus (Coupe de cheveux et Brit Mila) | même template que l'Invitation animée : mêmes champs retirés, vérifiés aussi avec les programmes de ces deux événements |
 | Petit roi de la savane (Brit Mila, vérifié le 28/12/2026) | version hébraïque des phrases, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
+| Le petit cirque (Brit Mila, vérifié le 28/12/2026) | mêmes cartes que Petit roi de la savane (`BritMilaCards`) : mêmes champs retirés |
 | Dolce vita (Brit Mila, vérifié le 28/12/2026) | mêmes cartes que Petit roi de la savane (`BritMilaCards`) : mêmes champs retirés |
 | Petit matelot (Brit Mila, vérifié le 28/12/2026) | mêmes cartes que Petit roi de la savane (`BritMilaCards`) : mêmes champs retirés |
 

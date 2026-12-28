@@ -140,6 +140,17 @@ export const TUNE_DOLCE_VITA: Tune = {
   beat: 270,
 };
 
+/** Mélodie du « petit cirque » (Brit Mila) : une boîte à musique, plus sautillante */
+export const TUNE_CIRQUE: Tune = {
+  chords: [
+    [53, 65, 69, 72, 77, 72, 69, 72],
+    [50, 62, 65, 69, 74, 69, 65, 69],
+    [46, 58, 65, 70, 74, 70, 65, 70],
+    [48, 60, 64, 70, 72, 76, 72, 67],
+  ],
+  beat: 300,
+};
+
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;
 

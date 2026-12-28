@@ -18,6 +18,7 @@ export const STYLE_BASKET = 'faire-part-basket';
 export const STYLE_TAXI = 'faire-part-taxi';
 /** Brit Mila : ici ce sont les parents qui parlent */
 export const STYLE_SAVANE = 'faire-part-savane';
+export const STYLE_CIRQUE = 'faire-part-cirque';
 export const STYLE_DOLCE_VITA = 'faire-part-dolce-vita';
 export const STYLE_MATELOT = 'faire-part-matelot';
 
@@ -139,6 +140,17 @@ const MODELS: Record<string, BarMitsvaModel> = {
     logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place du nœud, en haut de la carte du programme.',
     openingHelp: "L'invité arrive sur une arche ivoire au lionceau, « Petit roi de la savane ». Il touche le lion : la couverture s'ouvre en deux comme une porte et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez le lion ».",
+  },
+  [STYLE_CIRQUE]: {
+    welcome: '',
+    thanks: 'ont la joie de vous inviter à la\nBrit Mila de leur petit garçon.',
+    thanksHe: 'שמחים להזמינכם לברית המילה\nשל בנם הקטן.',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place du tambour, en haut de la carte du programme.',
+    openingHelp: "L'invité reçoit un billet d'entrée pour « Le petit cirque ». Il touche le chapiteau : le billet s'ouvre en deux comme un rideau et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Place réservée », puis « Pour » et son nom sur le billet.",
   },
   [STYLE_MATELOT]: {
     welcome: '',

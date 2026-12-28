@@ -140,6 +140,7 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-taxi': FIRST_PERSON_CARD,
   // ── Brit Mila ──
   'faire-part-savane': FIRST_PERSON_CARD,
+  'faire-part-cirque': FIRST_PERSON_CARD,
   'faire-part-dolce-vita': FIRST_PERSON_CARD,
   'faire-part-matelot': FIRST_PERSON_CARD,
   // ── Bat Mitsva ──

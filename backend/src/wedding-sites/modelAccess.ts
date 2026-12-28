@@ -41,6 +41,7 @@ const EVENTS_BY_MODEL: Record<string, readonly SiteEventType[]> = {
   'faire-part-taxi': ['halake'],
   // Brit Mila
   'faire-part-savane': ['brit_mila'],
+  'faire-part-cirque': ['brit_mila'],
   'faire-part-dolce-vita': ['brit_mila'],
   'faire-part-matelot': ['brit_mila'],
   // Plusieurs événements

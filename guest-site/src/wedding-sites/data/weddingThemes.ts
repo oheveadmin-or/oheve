@@ -585,6 +585,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-cirque',
+    label: 'Le petit cirque',
+    description: 'Un billet d’entrée rayé au chapiteau rouge et or : vos invités le touchent, il s’ouvre comme un rideau sur l’éléphant, le tambour et les fanions, puis la matinée et la réponse avec l’ourson (Brit Mila)',
+    theme: {
+      style: 'faire-part-cirque',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fff2dc',
+      textColor: '#853625',
+      primaryColor: '#853625',
+      secondaryColor: '#96602c',
+      mutedTextColor: '#94584a',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SERIF,
+      scriptFontFamily: FAIRE_PART_SERIF,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 0,
+    },
+  },
+  {
     id: 'faire-part-matelot',
     label: 'Petit matelot',
     description: 'Une carte postale au voilier : vos invités le touchent, une vague emporte la carte et découvre le phare, l’ancre et le crabe, puis la matinée et la réponse (Brit Mila)',
@@ -1274,6 +1296,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-basket',
   'faire-part-taxi',
   'faire-part-savane',
+  'faire-part-cirque',
   'faire-part-dolce-vita',
   'faire-part-matelot',
 ];
