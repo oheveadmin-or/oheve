@@ -238,6 +238,8 @@ div:has(> .sv-root.is-open) + footer { background: none; color: #f9f4e3 !importa
   .sv-root .sv-leave:hover { background: var(--tint); }
   .sv-foot button:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
+/* Couverture fermée : le pied de page est caché derrière, le clavier ne s'y perd pas */
+div:has(> .sv-root:is(.is-closed, .is-opening)) + footer { visibility: hidden; }
 /* Bouton pause : tous les dessins s'arrêtent où ils sont */
 .sv-root.is-still .sv-main * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {

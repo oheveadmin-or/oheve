@@ -97,7 +97,9 @@ export type ThemeStyle =
   /** Faire-part « Petit roi de la savane » (Brit Mila) : couverture au lionceau qui s'ouvre en deux, cartes en arche */
   | 'faire-part-savane'
   /** Faire-part « Dolce vita » (Brit Mila) : damier jaune et citrons, la couverture glisse comme une carte */
-  | 'faire-part-dolce-vita';
+  | 'faire-part-dolce-vita'
+  /** Faire-part « Petit matelot » (Brit Mila) : carte postale au voilier emportée par une vague, liseré « par avion » */
+  | 'faire-part-matelot';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

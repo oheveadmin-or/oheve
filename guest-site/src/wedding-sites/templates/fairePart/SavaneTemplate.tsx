@@ -10,7 +10,7 @@
  * avec leur contenu (arche, papier répété, bas de carte).
  * Styles : harpe.css (bases communes et formulaire), puis savane.css, en cqw.
  *
- * Les cartes servent aussi à « Dolce vita » (DolceVitaTemplate.tsx) : même déroulé,
+ * Les cartes servent aussi à « Dolce vita » et « Petit matelot » : même déroulé,
  * autre habillage (cf. BritMilaLook).
  */
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
@@ -22,6 +22,7 @@ import { STYLE_SAVANE, barMitsvaModel } from '../../data/barMitsvaTexts';
 import { chosenFont } from '../../utils/chosenFonts';
 import { parseEventTime } from '../../utils/eventOrder';
 import { eventHeroName, eventLabel } from '../../utils/eventType';
+import { atEventTime, eventZone } from '../../utils/eventZone';
 import { prefersReducedMotion, useCountdown } from '../invitationParts';
 import { PublicMusicButton, tintMonogram } from '../templateParts';
 import { calendarHref, familyWords, Lettering, Lullaby, modelVars, moments, oneLine, optionalExtras, pad, Reply, STR, useOpening } from './barMitsvaParts';
@@ -172,7 +173,7 @@ export const Img = ({ src, className, w = 312, h = w, lazy = false, first = fals
 
 /** Ce qui change d'un faire-part de Brit Mila à l'autre : couleurs, dessins, mélodie et quelques mots */
 export type BritMilaLook = {
-  variant: 'savane' | 'dolce-vita';
+  variant: 'savane' | 'dolce-vita' | 'matelot';
   style: string;
   /** Classe ajoutée à la racine : elle porte les styles propres au modèle */
   className: string;
@@ -182,7 +183,7 @@ export type BritMilaLook = {
   tune: Tune;
   words?: Record<SiteLanguage, Partial<Words>>;
   /** La couverture ; `split` : dessinée deux fois, un battant par moitié */
-  cover: (t: Words, guest: string) => ReactNode;
+  cover: (t: Words, guest: string, place: { city: string; lang: SiteLanguage }) => ReactNode;
   split: boolean;
   letterArt: ReactNode;
   road: ReactNode;
@@ -250,7 +251,7 @@ const Card = ({ id, className = '', label, children }: { id: string; className?:
 function Clock({ iso, caption, units, names }: { iso: string; caption: string; units: string[]; names: string }) {
   const c = useCountdown(iso);
   if (!c.valid || c.past) return null;
-  if (c.done) return names ? <p className="sv-today" dir="auto">{names}</p> : null;
+  if (c.done) return names ? <p className="sv-today" dir="auto" translate="no">{names}</p> : null;
   return (
     <>
       <p className="sv-before">{caption}</p>
@@ -357,7 +358,9 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
     : first >= 17 * 60 ? t.evening
     : t.program;
   const minutes = parseEventTime(site.time);
-  const iso = d.date ? `${site.date.slice(0, 10)}T${minutes === null ? '00:00' : `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`}:00` : '';
+  const local = d.date ? `${site.date.slice(0, 10)}T${minutes === null ? '00:00' : `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`}:00` : '';
+  // À l'heure du lieu : le compte à rebours ne dépend pas du pays de l'invité
+  const iso = local ? atEventTime(local, eventZone(d.city, venue?.address)) : '';
   const agenda = useMemo(() => calendarHref(site, d, event, baby || surname), [site, d, event, baby, surname]);
   const wazeLink = c.venue?.wazeUrl?.trim() ? venue?.waze : undefined;
 
@@ -395,12 +398,12 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
   };
   const reply = (
     <>
-      <h2 id="sv-title" dir="auto">{signature || t.reply}</h2>
+      <h2 id="sv-title" dir="auto" translate={signature ? 'no' : undefined}>{signature || t.reply}</h2>
       <Reply site={site} d={d} t={words} name={signature} event={event} askComing />
     </>
   );
 
-  const cover = look.cover(t, guest);
+  const cover = look.cover(t, guest, { city: d.city, lang: d.lang });
 
   return (
     <div ref={root} className={`hp-root sv-root ${look.className} is-${preview ? 'preview' : phase}${still ? ' is-still' : ''}`} dir={d.rtl ? 'rtl' : 'ltr'} lang={d.lang} style={vars}>
@@ -447,7 +450,7 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
             <Lettering as="h1" className="sv-title">{event}</Lettering>
             {welcome ? <p className="sv-note">{welcome}</p> : null}
             {parentsIntro ? <p className="sv-note">{parentsIntro}</p> : null}
-            {hosts.map((p, i) => <p className="sv-hosts" key={i} dir="auto" style={p.length > 34 ? { fontSize: '5cqw' } : oneLine(p, 7.4, 76, 0.5)}>{p}</p>)}
+            {hosts.map((p, i) => <p className="sv-hosts" key={i} dir="auto" translate="no" style={p.length > 34 ? { fontSize: '5cqw' } : oneLine(p, 7.4, 76, 0.5)}>{p}</p>)}
             {invite ? <p className="sv-invite">{invite}</p> : null}
             {baby ? <Lettering as="p" className="sv-baby">{baby}</Lettering> : null}
             {d.namesHe ? <p className="hp-he sv-he" lang="he" dir="rtl" translate="no">{d.namesHe}</p> : null}
@@ -498,7 +501,7 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
               {venueName ? (
                 <>
                   <Star />
-                  <p className="sv-venue" dir="auto">{venueName}</p>
+                  <p className="sv-venue" dir="auto" translate="no">{venueName}</p>
                   {venue?.name && street ? <p className="sv-address" dir="auto">{street}</p> : null}
                   {venue?.description?.trim() ? <p className="sv-address" dir="auto">{venue.description.trim()}</p> : null}
                   {d.city && !`${venue?.name} ${street}`.toLowerCase().includes(d.city.toLowerCase()) ? <p className="sv-caps sv-copper sv-city">{d.city}</p> : null}

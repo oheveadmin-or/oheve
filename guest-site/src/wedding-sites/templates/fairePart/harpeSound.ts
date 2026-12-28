@@ -118,6 +118,17 @@ export const TUNE_SAVANE: Tune = {
   beat: 410,
 };
 
+/** Mélodie de « Petit matelot » (Brit Mila) : une barcarolle, au rythme des vagues */
+export const TUNE_MATELOT: Tune = {
+  chords: [
+    [55, 62, 67, 71, 74, 71, 67, 62],
+    [52, 59, 64, 67, 71, 67, 64, 59],
+    [48, 55, 60, 64, 67, 64, 60, 55],
+    [50, 57, 62, 66, 69, 66, 62, 57],
+  ],
+  beat: 390,
+};
+
 /** Mélodie de « Dolce vita » (Brit Mila) : les arpèges de la maquette */
 export const TUNE_DOLCE_VITA: Tune = {
   chords: [

@@ -585,6 +585,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-matelot',
+    label: 'Petit matelot',
+    description: 'Une carte postale au voilier : vos invités le touchent, une vague emporte la carte et découvre le phare, l’ancre et le crabe, puis la matinée et la réponse (Brit Mila)',
+    theme: {
+      style: 'faire-part-matelot',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fff8e9',
+      textColor: '#1d4461',
+      primaryColor: '#1d4461',
+      secondaryColor: '#99352a',
+      mutedTextColor: '#54707f',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SERIF,
+      scriptFontFamily: FAIRE_PART_SERIF,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 0,
+    },
+  },
+  {
     id: 'faire-part-libellule',
     label: 'La Libellule',
     description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
@@ -1253,6 +1275,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-taxi',
   'faire-part-savane',
   'faire-part-dolce-vita',
+  'faire-part-matelot',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS
