@@ -21,6 +21,7 @@ export const STYLE_SAVANE = 'faire-part-savane';
 export const STYLE_CIRQUE = 'faire-part-cirque';
 export const STYLE_DOLCE_VITA = 'faire-part-dolce-vita';
 export const STYLE_MATELOT = 'faire-part-matelot';
+export const STYLE_LUNE = 'faire-part-lune';
 
 export const HARPE_WELCOME = 'Treize ans, treize cordes, et une mélodie à écrire avec vous.';
 export const THANKS_770 = 'et moi avons la joie de vous inviter à célébrer ma Bar Mitsva.';
@@ -173,6 +174,17 @@ const MODELS: Record<string, BarMitsvaModel> = {
     logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place des citrons, en haut de la carte du programme.',
     openingHelp: "L'invité arrive sur un damier jaune, « Dolce vita » et sa branche de citrons. Il touche les citrons : la couverture glisse vers le haut comme une carte qu'on retire et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom au-dessus de « Touchez les citrons ».",
+  },
+  [STYLE_LUNE]: {
+    welcome: '',
+    thanks: 'ont la joie de vous inviter à la\nBrit Mila de leur petit garçon.',
+    thanksHe: 'שמחים להזמינכם לברית המילה\nשל בנם הקטן.',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place de Saturne, en haut de la carte du programme.',
+    openingHelp: "L'invité arrive sous une nuit étoilée où un ourson dort dans la lune, « Au clair de la lune ». Il touche la lune : un cercle s'ouvre autour d'elle et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez la lune ».",
   },
 };
 

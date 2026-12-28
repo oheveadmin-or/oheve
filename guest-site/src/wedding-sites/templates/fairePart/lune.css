@@ -1,0 +1,111 @@
+/* « Au clair de la lune » — Brit Mila. Valeurs reprises de la maquette, en cqw (planche de
+   432 × 864 = 100cqw × 200cqw). S'ajoute à harpe.css et savane.css (.sv-*). */
+.ln-root {
+  --ink: #24385b;
+  --dark: #24385b;
+  --paper: #f1eadc;
+  --cream: #fff8e9;
+  --tint: #24385b26;
+  --copper: #8c5c1f;
+  --gold: #cfae6c;
+  /* Les planches sont en Didot, les boutons et le compte à rebours en Baskerville */
+  --text: Didot, 'Bodoni Moda', 'Baskervville', Georgia, serif;
+  --slant: var(--text);
+  --title: var(--script);
+}
+.ln-root[dir='rtl'] { --text: var(--plain); }
+.ln-root .sv-card, .ln-root .sv-half { font-family: var(--text); }
+.ln-root .sv-cta { font-family: var(--plain); }
+/* Traits fins sur le papier, plus appuyés sur la nuit, comme la maquette */
+.ln-root .sv-band { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
+
+/* Trois mouvements indépendants, comme la maquette : balancement (rotate, savane.css),
+   dérive de gauche à droite (translate) et flottement (transform) */
+@keyframes ln-drift { from { translate: calc(-50% - var(--dx)) -50%; } to { translate: calc(-50% + var(--dx)) -50%; } }
+@keyframes ln-float { from { transform: translateY(calc(var(--dy) * -1)); } to { transform: translateY(var(--dy)); } }
+
+/* ── La couverture ──────────────────────────────────────────────────────── */
+.ln-root .sv-half > .sv-cover-pre { top: 19.85%; font-size: 2.95cqw; color: var(--gold); }
+.ln-root .sv-half > .ln-title { top: 29.7%; left: 10%; width: 80%; color: #f5efe2; }
+.ln-root .sv-half > .ln-title.is-second { top: 38.1%; }
+.ln-title > .hp-ink { font-size: 15.6cqw; line-height: 1.25; }
+.ln-moon { --a: 3.44deg; --dx: 1.85cqw; --dy: 2.08cqw; left: 50%; top: 58.9%; width: 64.35cqw; animation: sv-sway 3.14s ease-in-out infinite alternate, ln-float 3.14s ease-in-out infinite alternate, ln-drift 4.49s ease-in-out infinite alternate; }
+.ln-root .sv-half > .ln-sparks { inset: 0; width: auto; translate: none; }
+.ln-root .sv-half > .sv-lure { top: 85.2%; font-size: 2.9cqw; color: #f5efe2; }
+.ln-root .sv-guest > .hp-ink { color: #ecd6a4; }
+
+/* Un cercle s'ouvre autour de la lune */
+@property --ln-hole { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.ln-root.is-opening .sv-open { box-shadow: none; }
+.ln-root.is-opening .sv-half {
+  -webkit-mask-image: radial-gradient(circle 140.3cqw at 50% 56.25%, #0000 var(--ln-hole), #000 calc(var(--ln-hole) + .2%));
+  mask-image: radial-gradient(circle 140.3cqw at 50% 56.25%, #0000 var(--ln-hole), #000 calc(var(--ln-hole) + .2%));
+  animation-name: ln-open;
+}
+/* Sans @property, le cercle sauterait d'un coup : la couverture s'efface en fondu */
+.ln-root.is-simple.is-opening .sv-half { -webkit-mask-image: none; mask-image: none; animation-name: ln-fade; }
+@keyframes ln-fade { to { opacity: 0; } }
+@keyframes ln-open { from { --ln-hole: 0%; } to { --ln-hole: 100%; } }
+
+/* ── Les cartes : l'arche de papier devant la nuit ───────────────────────── */
+.ln-root .sv-card {
+  isolation: isolate;
+  background:
+    url('/faire-part-lune/carte-haut.webp') top / 100cqw 69.45cqw no-repeat,
+    url('/faire-part-lune/carte-bas.webp') bottom / 100cqw 34.26cqw no-repeat,
+    url('/faire-part-lune/etoiles.webp') top / 100cqw 200cqw repeat-y,
+    linear-gradient(#0c1c39, #132342 12.5%, #192a49 25%, #1d3151 37.5%, #233659 50%, #283e60 62.5%, #314a68 75%, #3a5470 87.5%, #435f78);
+}
+/* Le milieu de l'arche se répète entre le haut et le bas : la nuit reste visible autour */
+.ln-root .sv-card::before { content: ''; position: absolute; z-index: -1; inset: 69.35cqw 0 34.16cqw; background: url('/faire-part-lune/carte-milieu.webp') top / 100cqw 49.77cqw repeat-y; }
+
+/* L'invitation */
+.ln-l-cloud { --a: 3.44deg; --dx: 1.85cqw; left: 30.56%; top: 36.1cqw; width: 31cqw; animation: sv-sway 3.14s ease-in-out infinite alternate, ln-drift 3.93s ease-in-out infinite alternate; }
+.ln-l-moon { --a: 2.8deg; --dy: 1.39cqw; left: 58.56%; top: 37.5cqw; width: 51.4cqw; animation: sv-sway 3.14s ease-in-out infinite alternate, ln-float 3.74s ease-in-out infinite alternate; }
+.sv-root .ln-l-saturn { --a: 5.73deg; left: 50.2%; bottom: 24.3cqw; width: 29.4cqw; translate: -50% 50%; animation: sv-sway 3.14s ease-in-out infinite alternate; }
+
+/* Saturne flotte sur place : pas de piste à parcourir */
+.ln-root .sv-road { display: contents; }
+
+/* La matinée et la réponse */
+.ln-p-saturn { --a: 3.72deg; --dy: .93cqw; left: 50%; top: 24.5cqw; width: 28.9cqw; animation: sv-sway 3.14s ease-in-out infinite alternate, ln-float 3.14s ease-in-out infinite alternate; }
+.ln-r-rocket { --a: 3.15deg; --dx: 1.39cqw; --dy: 1.16cqw; left: 50%; top: 40.3cqw; width: 51.85cqw; animation: sv-sway 3.14s ease-in-out infinite alternate, ln-float 3.14s ease-in-out infinite alternate, ln-drift 4.36s ease-in-out infinite alternate; }
+.ln-m-cloud { --a: 2deg; left: 50%; top: 36cqw; width: 38cqw; animation: sv-sway 3.14s ease-in-out infinite alternate; }
+
+@media (hover: hover) {
+  .ln-root .hp-submit:not(:disabled):hover, .ln-root .sv-cta:hover { background: #344c77; }
+}
+
+/* Tailles et écarts mesurés sur les planches. Capitales espacées : le retrait rattrape l'espace de la dernière lettre */
+.ln-root[dir='ltr'] .sv-caps { text-indent: .15em; }
+.ln-root .sv-kicker { font-size: 2.95cqw; }
+.ln-root .sv-title { margin-top: 3.4cqw; }
+.ln-root .sv-title + .sv-hosts { margin-top: 2.2cqw; }
+.ln-root .sv-invite { margin-top: 2.5cqw; font-size: 4.48cqw; line-height: 1.446; }
+.ln-root .sv-letter > .sv-star { margin-top: 6.7cqw; }
+.ln-root .sv-when { margin-top: 4.4cqw; font-size: 3.1cqw; }
+.ln-root .sv-program { padding-top: 39.3cqw; padding-bottom: 10.6cqw; }
+.ln-root .sv-day { margin-top: 3.3cqw; font-size: 2.88cqw; }
+.ln-root .sv-rows { margin-top: 8.7cqw; }
+.ln-root .sv-row + .sv-row { margin-top: 7.7cqw; }
+.ln-root .sv-row .sv-copper { font-size: 3.4cqw; }
+.ln-root .sv-row h3 { margin-top: 2.9cqw; }
+.ln-root .sv-program > .sv-star { margin-top: 4.1cqw; }
+.ln-root .sv-venue { margin-top: 4.1cqw; }
+.ln-root .sv-address { margin-top: 2.5cqw; }
+.ln-root .sv-city { margin-top: 3.2cqw; font-size: 3.05cqw; }
+.ln-root .sv-by { margin-top: 4.9cqw; }
+.ln-root .sv-reply { padding-bottom: 13.5cqw; }
+.ln-root .sv-reply > .sv-cta { margin-top: 8.9cqw; }
+.ln-root .sv-sign { margin-top: 3.3cqw; }
+.ln-root .sv-letter { padding-bottom: 40cqw; }
+/* L'hébreu n'a pas de capitales : mêmes lignes, un peu plus grandes pour rester lisibles */
+.ln-root[dir='rtl'] :is(.sv-kicker, .sv-when, .sv-day, .sv-city) { font-size: 3.9cqw; }
+.ln-root[dir='rtl'] .sv-half > :is(.sv-cover-pre, .sv-lure) { font-size: 4.2cqw; }
+
+/* Téléphone à l'horizontale : du surtitre à « Touchez la lune », en lettres lisibles */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ln-root .sv-open { width: 240px; margin-top: calc(50vh - 278px); margin-top: calc(50svh - 278px); }
+  .ln-root .sv-half > .sv-cover-pre { top: 23.4%; font-size: 4.6cqw; }
+  .ln-root .sv-half > .sv-lure { font-size: 4.9cqw; }
+}

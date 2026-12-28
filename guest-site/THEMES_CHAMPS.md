@@ -123,6 +123,7 @@ Constats : les trois faire-part affichent tout le reste (accueil, texte principa
 | Le petit cirque (Brit Mila, vérifié le 28/12/2026) | mêmes cartes que Petit roi de la savane (`BritMilaCards`) : mêmes champs retirés |
 | Dolce vita (Brit Mila, vérifié le 28/12/2026) | mêmes cartes que Petit roi de la savane (`BritMilaCards`) : mêmes champs retirés |
 | Petit matelot (Brit Mila, vérifié le 28/12/2026) | mêmes cartes que Petit roi de la savane (`BritMilaCards`) : mêmes champs retirés |
+| Au clair de la lune (Brit Mila, vérifié le 28/12/2026) | version hébraïque des phrases, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
 
 Constats : les trois faire-part affichent tout le reste, polices et tailles comprises. Le Billet de Match ne coche ni « oui » ni « non » d'avance : boissons et restrictions n'apparaissent qu'après « Avec joie ! » (elles sont donc bien utilisées). La Brit Mila a ses faire-part dédiés, « Petit roi de la savane » et « Dolce vita » : la phrase d'invitation du modèle s'accorde quand les parents ne sont pas saisis (« La famille Cohen a la joie… »).
 

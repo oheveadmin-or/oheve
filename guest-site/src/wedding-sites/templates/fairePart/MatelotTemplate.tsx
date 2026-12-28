@@ -72,6 +72,7 @@ const LOOK: BritMilaLook = {
   rowArt: ['/faire-part-savane/coupe', '/faire-part-savane/halla', `${ART}/ancre`, `${ART}/phare`],
   moreArt: <Img src={`${ART}/phare`} className="sv-art mt-m-tower" lazy />,
   replyArt: <Img src={`${ART}/crabe`} className="sv-art mt-r-crab" lazy />,
+  preload: ['papier.webp', 'phare.webp', 'crabe.webp', 'vague.svg', 'bord.svg', 'cote.svg'].map((n) => `${ART}/${n}`),
 };
 
 export const MatelotTemplate = (props: WeddingTemplateProps) => <BritMilaCards {...props} look={LOOK} />;

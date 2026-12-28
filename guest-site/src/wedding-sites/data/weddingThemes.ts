@@ -629,6 +629,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-lune',
+    label: 'Au clair de la lune',
+    description: 'Un ourson endormi dans la lune, sous les étoiles : vos invités la touchent, un cercle s’ouvre sur l’invitation en arche, puis la matinée et la réponse avec la fusée (Brit Mila)',
+    theme: {
+      style: 'faire-part-lune',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fff8e9',
+      textColor: '#24385b',
+      primaryColor: '#24385b',
+      secondaryColor: '#8c5c1f',
+      mutedTextColor: '#5a6884',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 0,
+    },
+  },
+  {
     id: 'faire-part-libellule',
     label: 'La Libellule',
     description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
@@ -1299,6 +1321,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-cirque',
   'faire-part-dolce-vita',
   'faire-part-matelot',
+  'faire-part-lune',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

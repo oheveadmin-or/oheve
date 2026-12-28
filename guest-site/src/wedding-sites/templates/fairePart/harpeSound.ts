@@ -151,6 +151,17 @@ export const TUNE_CIRQUE: Tune = {
   beat: 300,
 };
 
+/** Mélodie d'« Au clair de la lune » (Brit Mila) : une berceuse plus lente, à la manière d'une boîte à musique */
+export const TUNE_LUNE: Tune = {
+  chords: [
+    [65, 72, 77, 81, 84, 81, 77, 72],
+    [62, 69, 74, 77, 81, 77, 74, 69],
+    [58, 65, 70, 74, 77, 74, 70, 65],
+    [60, 67, 72, 76, 79, 76, 72, 67],
+  ],
+  beat: 450,
+};
+
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;
 

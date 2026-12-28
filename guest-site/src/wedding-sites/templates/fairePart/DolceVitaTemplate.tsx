@@ -57,6 +57,7 @@ const LOOK: BritMilaLook = {
   rowArt: ['/faire-part-savane/coupe', '/faire-part-savane/halla', `${ART}/panier`, `${ART}/arbre`],
   moreArt: <Img src={`${ART}/arbre`} w={311} h={312} className="sv-art sv-m-giraffe" lazy />,
   replyArt: <Img src={`${ART}/panier`} className="sv-art dv-basket" lazy />,
+  preload: ['carte-haut', 'carte-milieu', 'carte-bas', 'arbre', 'vespa'].map((n) => `${ART}/${n}.webp`),
 };
 
 export const DolceVitaTemplate = (props: WeddingTemplateProps) => <BritMilaCards {...props} look={LOOK} />;

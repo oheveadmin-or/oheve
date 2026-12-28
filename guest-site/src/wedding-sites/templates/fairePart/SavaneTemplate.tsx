@@ -10,8 +10,8 @@
  * avec leur contenu (arche, papier répété, bas de carte).
  * Styles : harpe.css (bases communes et formulaire), puis savane.css, en cqw.
  *
- * Les cartes servent aussi à « Dolce vita », « Petit matelot » et « Le petit cirque » :
- * même déroulé, autre habillage (cf. BritMilaLook).
+ * Les cartes servent aussi à « Dolce vita », « Petit matelot », « Le petit cirque » et
+ * « Au clair de la lune » : même déroulé, autre habillage (cf. BritMilaLook).
  */
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -177,7 +177,7 @@ export const Img = ({ src, className, w = 312, h = w, lazy = false, first = fals
 
 /** Ce qui change d'un faire-part de Brit Mila à l'autre : couleurs, dessins, mélodie et quelques mots */
 export type BritMilaLook = {
-  variant: 'savane' | 'dolce-vita' | 'matelot' | 'cirque';
+  variant: 'savane' | 'dolce-vita' | 'matelot' | 'cirque' | 'lune';
   style: string;
   /** Classe ajoutée à la racine : elle porte les styles propres au modèle */
   className: string;
@@ -196,8 +196,8 @@ export type BritMilaLook = {
   rowArt: string[];
   moreArt: ReactNode;
   replyArt: ReactNode;
-  /** Images de l'invitation (chemins complets) à charger pendant que l'invité regarde la couverture */
-  preload?: string[];
+  /** Images découvertes par l'ouverture : chargées pendant que l'invité regarde la couverture */
+  preload: string[];
 };
 
 const SAVANE: BritMilaLook = {
@@ -235,6 +235,7 @@ const SAVANE: BritMilaLook = {
   rowArt: ['coupe', 'halla', 'girafe', 'palmier'].map((n) => `${ART}/${n}`),
   moreArt: <Img src={`${ART}/girafe`} className="sv-art sv-m-giraffe" lazy />,
   replyArt: <Img src={`${ART}/lion`} className="sv-art sv-r-lion" lazy />,
+  preload: ['carte-haut', 'carte-milieu', 'carte-bas', 'girafe', 'jeep'].map((n) => `${ART}/${n}.webp`),
 };
 
 /** L'étoile entre deux filets */
@@ -244,7 +245,7 @@ const Star = () => (
   </div>
 );
 
-const Spark = ({ x, y, s, delay }: { x: number; y: number; s: number; delay: number }) => (
+export const Spark = ({ x, y, s, delay }: { x: number; y: number; s: number; delay: number }) => (
   <svg className="sv-spark" style={{ left: `${x}%`, top: `${y}cqw`, width: `${2.8 * s}cqw`, animationDelay: `${delay}s` }} viewBox="-6 -8 12 16" fill="#e7ae4c" aria-hidden="true" focusable="false"><path d="M0-8Q.8-.4 6 0-.8.4 0 8-.8-.4-6 0 .8.4 0-8Z" /></svg>
 );
 
@@ -266,6 +267,25 @@ function Clock({ iso, caption, units, names }: { iso: string; caption: string; u
       </div>
     </>
   );
+}
+
+/** Charge les images de l'invitation d'avance ; `whenReady` attend la fin (au plus `max` ms) */
+function usePreload(urls: string[]) {
+  const ready = useRef(false);
+  const images = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => {
+    let alive = true;
+    images.current = Promise.all(urls.map((u) => {
+      const img = new Image();
+      img.src = u;
+      return img.decode().catch(() => undefined);
+    })).then(() => { if (alive) ready.current = true; });
+    return () => { alive = false; };
+  }, [urls]);
+  return useCallback((then: () => void, max: number) => {
+    if (ready.current) { then(); return; }
+    void Promise.race([images.current, new Promise((r) => { window.setTimeout(r, max); })]).then(then);
+  }, []);
 }
 
 /** La page avance seule de rubrique en rubrique ; le premier geste de l'invité l'arrête */
@@ -320,6 +340,8 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
 
   const { root, opener, phase, seen, preview, open, close, finish } = useOpening(OPENING_MS);
   const openedAt = useRef(0);
+  const whenReady = usePreload(look.preload);
+  const waiting = useRef(false);
   const [lullaby, setLullaby] = useState(false);
   const [, stopTour] = useTour(phase === 'open' && !preview);
   // Le bouton reste après le défilement : il arrête aussi les dessins qui bougent sans fin
@@ -389,9 +411,6 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
     return () => { meta.content = before; };
   }, [root, INK]);
 
-  // L'invitation se découvre dès le premier toucher : son papier et ses dessins sont déjà là
-  useEffect(() => { look.preload?.forEach((src) => { new Image().src = src; }); }, [look]);
-
   // ── La réponse, dans une fenêtre ───────────────────────────────────────────
   const dialog = useRef<HTMLDialogElement>(null);
   const [asked, setAsked] = useState(false);
@@ -435,9 +454,11 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
             onClick={() => {
               // Un second toucher passe l'ouverture ; un double toucher involontaire, non
               if (phase === 'opening') { if (performance.now() - openedAt.current > 700) finish(); return; }
-              openedAt.current = performance.now();
+              if (waiting.current) return;
               if (phase === 'closed' && !preview && !c.musicUrl?.trim()) { wakeAudio(); setLullaby(true); }
-              open();
+              // Réseau lent : on laisse arriver le papier de la carte, sans faire attendre plus de 3 s
+              waiting.current = true;
+              whenReady(() => { waiting.current = false; openedAt.current = performance.now(); open(); }, 3000);
             }}
           >
             {look.split ? (
@@ -521,7 +542,7 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
           ) : null}
 
           {/* Masqué s'il est vide (cf. :has dans savane.css) : date passée et aucun lieu */}
-          <section className="sv-band" id="fp-compte">
+          <section className="sv-band" id="fp-compte" aria-label={iso ? t.before(event) : t.map}>
             {iso ? <Clock iso={iso} caption={t.before(event)} units={t.units} names={signature} /> : null}
             {venue?.google ? <a className="sv-map" href={venue.google} target="_blank" rel="noopener noreferrer">{t.map} <span aria-hidden="true">↗</span><span className="hp-sr">{t.newTab}</span></a> : null}
             {wazeLink ? <a className="sv-map" href={wazeLink} target="_blank" rel="noopener noreferrer">{t.waze} <span aria-hidden="true">↗</span><span className="hp-sr">{t.newTab}</span></a> : null}

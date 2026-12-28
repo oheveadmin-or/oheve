@@ -1,6 +1,6 @@
 /**
  * Morceaux communs aux faire-part de Bar Mitsva « La Harpe de David », « Le 770 » et « La Flamme »,
- * ceux de la Coupe de cheveux (« Le Soleil »…), de la Brit Mila (« Petit roi de la savane ») et celui de Bat Mitsva « Le Papillon » :
+ * ceux de la Coupe de cheveux (« Le Soleil »…), de la Brit Mila (« Petit roi de la savane », « Au clair de la lune ») et celui de Bat Mitsva « Le Papillon » :
  * textes des trois langues, réponse enregistrée par Oheve, agenda, horaires et lieux,
  * musique, ouverture et réglages du builder. Styles : harpe.css.
  */

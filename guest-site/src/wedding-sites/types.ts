@@ -101,7 +101,9 @@ export type ThemeStyle =
   /** Faire-part « Dolce vita » (Brit Mila) : damier jaune et citrons, la couverture glisse comme une carte */
   | 'faire-part-dolce-vita'
   /** Faire-part « Petit matelot » (Brit Mila) : carte postale au voilier emportée par une vague, liseré « par avion » */
-  | 'faire-part-matelot';
+  | 'faire-part-matelot'
+  /** Faire-part « Au clair de la lune » (Brit Mila) : nuit étoilée, un cercle s'ouvre autour de la lune, cartes en arche */
+  | 'faire-part-lune';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

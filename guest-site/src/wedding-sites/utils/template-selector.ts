@@ -30,6 +30,7 @@ import { CirqueTemplate } from '@guest/wedding-sites/templates/fairePart/CirqueT
 import { SavaneTemplate } from '@guest/wedding-sites/templates/fairePart/SavaneTemplate';
 import { DolceVitaTemplate } from '@guest/wedding-sites/templates/fairePart/DolceVitaTemplate';
 import { MatelotTemplate } from '@guest/wedding-sites/templates/fairePart/MatelotTemplate';
+import { LuneTemplate } from '@guest/wedding-sites/templates/fairePart/LuneTemplate';
 import { TaxiTemplate } from '@guest/wedding-sites/templates/fairePart/TaxiTemplate';
 import { FlammeTemplate } from '@guest/wedding-sites/templates/fairePart/FlammeTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
@@ -92,6 +93,8 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-dolce-vita') return DolceVitaTemplate;
   // Petit matelot (Brit Mila) : mêmes cartes, carte postale au voilier
   if (theme?.style === 'faire-part-matelot') return MatelotTemplate;
+  // Au clair de la lune (Brit Mila) : même déroulé, couverture à la lune
+  if (theme?.style === 'faire-part-lune') return LuneTemplate;
   // Les portes de Jérusalem : gère lui-même l'hébreu et sa porte
   if (theme?.style === 'faire-part-jerusalem') return JerusalemTemplate;
   // Le Grand Escalier : gère lui-même l'hébreu et son enveloppe
