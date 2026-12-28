@@ -2339,6 +2339,8 @@ export function WeddingSiteBuilder() {
                         ? "L'invité arrive devant deux battants de velours olive, fermés par une plaque rose à vos initiales (ou à votre logo). Il touche la plaque : les battants s'écartent sur le château, puis la page défile toute seule jusqu'à la réponse, tant qu'il n'y touche pas."
                         : theme.style === 'faire-part-lettre'
                         ? "L'invité arrive sur l'enveloppe grenat posée sur du satin, à vos prénoms. Il la touche : le rabat se lève, la lettre sort et devient la première page, puis le faire-part défile tout seul jusqu'à la réponse (il s'arrête dès que l'invité touche l'écran)."
+                        : theme.style === 'faire-part-lys'
+                        ? "L'invité arrive devant deux battants fleuris de lys, fermés par un sceau olive (à votre logo, sinon à vos initiales). Il touche le sceau : les battants s'ouvrent sur vos prénoms et la serre, puis le faire-part défile doucement, carte après carte."
                         : theme.style === 'faire-part-nacre'
                         ? "Vos invités arrivent d'abord sur une page avec seulement l'enveloppe nacrée, fermée par votre cachet de cire. Ils touchent le cachet : l'enveloppe s'ouvre, la carte sort, puis le faire-part s'affiche. Touchez « Voir l'ouverture » pour l'essayer dans l'aperçu."
                         : theme.style === 'faire-part-orchidee'

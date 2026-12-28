@@ -349,6 +349,26 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-lys',
+    label: 'Le Jardin des Lys',
+    description: 'Deux battants fleuris de lys au sceau olive, puis des cartes ivoire à l’arche dorée et une serre à l’aquarelle',
+    theme: {
+      style: 'faire-part-lys',
+      // Couleurs de la carte : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#efe7d9',
+      textColor: '#2c4a3b',
+      primaryColor: '#2c4a3b',
+      secondaryColor: '#92641f',
+      mutedTextColor: '#5c6b5f',
+      fontFamily: "'Bodoni 72', 'Bodoni Moda', Didot, Georgia, serif",
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'faire-part-tulipe',
     label: 'La Tulipe',
     description: 'Carte rose aux fleurs gravées et sa tulipe à toucher, le jardin, une fleur aux douze pétales à effeuiller',
@@ -1174,6 +1194,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-escalier',
   'faire-part-chateau',
   'faire-part-lettre',
+  'faire-part-lys',
   // Faire-part Bat Mitsva seulement (cf. ThemePicker)
   'faire-part-tulipe',
   'faire-part-sceau',

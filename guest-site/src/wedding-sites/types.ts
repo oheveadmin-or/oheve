@@ -70,6 +70,8 @@ export type ThemeStyle =
   | 'faire-part-chateau'
   /** Faire-part « Lettre grenat » (mariage) : enveloppe au cachet d'or sur satin, lettre au double filet, colombes */
   | 'faire-part-lettre'
+  /** Faire-part « Le Jardin des Lys » (mariage) : battants fleuris au sceau olive, cartes à l'arche dorée, serre et lys */
+  | 'faire-part-lys'
   /** Faire-part « La Tulipe » (Bat Mitsva) : carte rose aux fleurs gravées, tulipe à toucher, fleur aux douze pétales */
   | 'faire-part-tulipe'
   /** Faire-part « Le Sceau de Cire » (Bat Mitsva) : ruban et sceau à toucher, sceau souvenir */

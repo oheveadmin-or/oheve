@@ -1,0 +1,206 @@
+/*
+ * « Le Jardin des Lys » — tailles relevées sur la maquette (cartes de 1080 × 2160),
+ * en cqw de la colonne : l'aperçu iPhone du builder est donc fidèle.
+ */
+@font-face { font-family: 'Oheve Roundhand'; src: url('/faire-part-escalier/anglaise.woff2') format('woff2'); font-display: swap; }
+.ly-root { --ink: #2c4a3b; --cream: #faf2e3; --gold: #92641f; --vh: var(--ia-vh, 100svh); --w: 100vw; position: relative; min-height: var(--vh); color: var(--ink); background: var(--ink); font-family: var(--ly-serif); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+.ly-root *, .ly-root *::before, .ly-root *::after { box-sizing: border-box; }
+.ly-root :where(p, h1, h2, h3, ul, li) { margin: 0; padding: 0; font-weight: 400; color: inherit; list-style: none; }
+.ly-root a, .ly-root button { color: inherit; touch-action: manipulation; }
+.ly-root :is(a, button, input, textarea):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+/* Contour du clavier toujours visible : vert sur les cartes, crème + vert sur les boutons flottants */
+.ly-root :is(.ly-card, .ly-form) :focus-visible { outline-color: var(--ink); }
+.ly-root .ly-tools button:focus-visible { outline-color: var(--ink); box-shadow: 0 0 0 3px var(--cream); }
+.ly-root .ly-names:focus { outline: none; }
+.ly-page { container: ly / inline-size; position: relative; width: 100%; margin-inline: auto; background: var(--cream); box-shadow: 0 0 46px #0004; }
+/* Ordinateur : la carte entière (1 × 2) tient dans la fenêtre, comme la maquette */
+@media (min-width: 561px), (orientation: landscape) {
+  .ly-root { --w: max(calc(var(--vh) * .52), min(100vw, 360px)); }
+  .ly-page { width: var(--w); }
+  .iphone-scroll .ly-page { width: 100%; }
+}
+.ly-root.is-closed, .ly-root.is-opening { height: var(--vh); overflow: hidden; }
+
+/* ── Cartes ivoire à l'arche ── */
+.ly-card { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 200cqw; padding: 0 11cqw 12cqw; text-align: center; background: url('/faire-part-lys/papier.webp') top / 74cqw auto; }
+.ly-card > * { position: relative; max-width: 100%; }
+.ly-card > .ly-traits { position: absolute; inset: 0; max-width: none; pointer-events: none; }
+.ly-traits::before, .ly-traits::after { content: ''; position: absolute; inset-inline: 0; background: url('/faire-part-lys/cadre.webp') top / 100% auto no-repeat; }
+.ly-traits::before { top: 0; height: 57cqw; }
+.ly-traits::after { top: 57cqw; bottom: 0; background: url('/faire-part-lys/traits.webp') top / 100% auto repeat-y; }
+.ly-lily { display: block; width: 22.8cqw; height: auto; margin: 12.4cqw 0 0; }
+.ly-root .ly-script { width: 100%; padding: .14em .12em .2em; font: 12.9cqw/1.2 var(--ly-script); }
+.ly-lily + .ly-script { margin-top: 3.4cqw; }
+.ly-root .ly-text { font-size: 4.4cqw; line-height: 1.48; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.ly-root .ly-text.is-it { font: italic 4.12cqw/1.58 var(--ly-ital); }
+.ly-root .ly-it { font: italic 4.45cqw/1.35 var(--ly-ital); overflow-wrap: anywhere; }
+.ly-root .ly-small { font-size: 4cqw; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.ly-root .ly-caps { font: 2.85cqw/1.6 var(--ly-ital); font-variant-numeric: lining-nums; letter-spacing: .17em; text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
+.ly-root .is-gold { color: var(--gold); }
+.ly-root .ly-verse { font: 5.2cqw/1.4 'Frank Ruhl Libre', 'Times New Roman', serif; text-wrap: balance; }
+.ly-flourish { display: block; width: 36.3cqw; height: auto; color: var(--gold); }
+.ly-card > .ly-text, .ly-card > .ly-place, .ly-card > .ly-verse, .ly-card > .ly-families { margin-top: 4.6cqw; }
+.ly-card > .ly-flourish { margin-top: 7cqw; }
+#fp-lieu > .ly-script + .ly-text { margin-top: .8cqw; }
+.ly-root .ly-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 52cqw; min-height: max(44px, 11.8cqw); padding: .7em 1.3em; font: 4cqw/1.2 Baskerville, 'Baskervville', Georgia, serif; letter-spacing: .04em; text-decoration: none; color: var(--cream); background: var(--ink); border: 0; border-radius: 40px; cursor: pointer; }
+.ly-root .ly-btn:hover { background: #38604c; }
+.ly-root .ly-btn:focus-visible { outline-color: var(--ink); }
+
+/* ── Les prénoms et la serre ── */
+.ly-hero { position: relative; overflow: hidden; }
+.ly-card.is-hero { min-height: max(200cqw, var(--vh)); justify-content: center; padding-bottom: 13cqw; }
+.is-hero .ly-lily { width: 29.4cqw; margin-top: 14cqw; }
+.ly-root .ly-verse.is-hero { margin-top: 2cqw; }
+.ly-root .ly-under { margin-top: 6.8cqw; }
+.ly-root .ly-names { width: 100%; margin-top: 6.8cqw; }
+.ly-root .ly-names h1 { padding: .02em 0; font: 13.7cqw/1.16 var(--ly-names); letter-spacing: .035em; text-indent: .035em; text-transform: uppercase; }
+.ly-root.is-own-names .ly-names h1 { letter-spacing: 0; text-indent: 0; text-transform: none; }
+.ly-amp { display: block; font: normal 14.6cqw/1 'Snell Roundhand', 'Oheve Roundhand', 'Pinyon Script', cursive; margin: -.6cqw 0 2.3cqw; }
+.ly-serre { display: block; width: 75.4cqw; height: auto; margin-top: 3.9cqw; }
+.ly-root .ly-date { width: 100%; margin-top: 7.6cqw; letter-spacing: .125em; }
+.ly-date + .ly-verse { margin-top: 1.4cqw; }
+.ly-root .is-hero .ly-it { margin-top: 3.7cqw; }
+
+/* ── Les deux battants et le sceau ── */
+/* Comme la maquette : l'image (1080 × 2160) couvre l'écran ; --u = 1 % de sa largeur */
+.ly-doors { --u: calc(max(100cqw, var(--vh) / 2) / 100); position: absolute; inset: 0 0 auto; height: var(--vh); z-index: 5; overflow: hidden; }
+.ly-door { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; background: var(--cream); }
+.ly-door i { position: absolute; inset: 0; overflow: hidden; }
+.ly-door i::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 200%; background: url('/faire-part-lys/portes.webp') center / cover no-repeat; }
+.ly-door i::after { content: ''; position: absolute; inset: 0; background: #170c03; opacity: 0; }
+.ly-door.is-droite { left: 50%; }
+.ly-door.is-droite i::before { left: -100%; }
+.ly-door.is-gauche { transform-origin: 0 50%; }
+.ly-door.is-droite { transform-origin: 100% 50%; }
+.ly-root .ly-open { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.ly-open:focus-visible { outline: none; }
+.ly-open:focus-visible .ly-seal { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 50%; }
+.ly-seal { position: absolute; left: 50%; top: calc(50% - var(--u) * 3.24); width: calc(var(--u) * 37.04); aspect-ratio: 400 / 410; transform: translate(-50%, -50%); background: url('/faire-part-lys/sceau.webp') center / contain no-repeat; filter: drop-shadow(0 calc(var(--u) * 1.3) calc(var(--u) * 1.7) #5a35208c); }
+.ly-root .ly-initials { position: absolute; left: 20%; right: 20%; top: 49%; padding: .1em 0; transform: translateY(-50%); font: calc(var(--u) * 12.8)/1 Baskerville, 'Baskervville', 'Frank Ruhl Libre', Georgia, serif; letter-spacing: -.02em; color: #88814c; text-shadow: calc(var(--u) * -.13) calc(var(--u) * -.13) calc(var(--u) * .1) #d3cb95, calc(var(--u) * .17) calc(var(--u) * .2) calc(var(--u) * .18) #3b3a18; }
+.ly-initials small { font-size: .62em; position: relative; top: -.12em; }
+.ly-seal-logo { position: absolute; left: 24%; top: 25%; width: 52%; height: 50%; filter: drop-shadow(-.5px -.5px .3px #ded6a0) drop-shadow(.7px .8px .6px #38370f); }
+.ly-hint { position: absolute; inset-inline: 0; top: calc(50% + var(--u) * 76); transform: translateY(-50%); font: calc(var(--u) * 2.75)/1.3 var(--ly-ital); letter-spacing: .17em; text-transform: uppercase; color: var(--ink); }
+/* Rien derrière la porte tant qu'elle est fermée (lecteurs d'écran, tabulation) */
+.ly-root.is-closed .ly-card.is-hero { visibility: hidden; }
+
+.is-opening .ly-card.is-hero { transform-origin: 50% calc(var(--vh) / 2); animation: ly-page 4.35s .35s cubic-bezier(.33, 0, .67, 1) both; }
+.is-opening .ly-door { box-shadow: 0 0 30px #210d0470; animation: 2.71s .47s linear both; }
+.is-opening .ly-door.is-gauche { animation-name: ly-gauche; }
+.is-opening .ly-door.is-droite { animation-name: ly-droite; }
+.is-opening .ly-door i::after { animation: ly-ombre 2.71s .47s cubic-bezier(.33, 0, .67, 1) both; }
+.is-opening .ly-seal { animation: ly-sceau .74s .04s cubic-bezier(.33, 0, .67, 1) both; }
+.is-opening .ly-hint { opacity: 0; transition: opacity .4s; }
+@keyframes ly-page { from { transform: scale(1.07); } to { transform: none; } }
+@keyframes ly-ombre { to { opacity: .28; } }
+@keyframes ly-sceau { to { opacity: 0; transform: translate(-50%, -50%) translateY(calc(var(--u) * -10.6)) rotate(-9.2deg) scale(1.24); } }
+@keyframes ly-gauche { 0.0% { transform: matrix(1.0000, -0.0000, 0, 1.0000, 0, 0); } 8.3% { transform: matrix(0.9995, -0.0033, 0, 1.0014, 0, 0); } 16.7% { transform: matrix(0.9932, -0.0126, 0, 1.0052, 0, 0); } 25.0% { transform: matrix(0.9700, -0.0266, 0, 1.0109, 0, 0); } 33.3% { transform: matrix(0.9182, -0.0441, 0, 1.0181, 0, 0); } 41.7% { transform: matrix(0.8305, -0.0639, 0, 1.0263, 0, 0); } 50.0% { transform: matrix(0.7071, -0.0850, 0, 1.0350, 0, 0); } 58.3% { transform: matrix(0.5571, -0.1061, 0, 1.0437, 0, 0); } 66.7% { transform: matrix(0.3961, -0.1259, 0, 1.0519, 0, 0); } 75.0% { transform: matrix(0.2430, -0.1434, 0, 1.0591, 0, 0); } 83.3% { transform: matrix(0.1161, -0.1574, 0, 1.0648, 0, 0); } 91.7% { transform: matrix(0.0309, -0.1667, 0, 1.0686, 0, 0); } 100.0% { transform: matrix(0.0000, -0.1700, 0, 1.0700, 0, 0); } }
+@keyframes ly-droite { 0.0% { transform: matrix(1.0000, 0.0000, 0, 1.0000, 0, 0); } 8.3% { transform: matrix(0.9995, 0.0033, 0, 1.0014, 0, 0); } 16.7% { transform: matrix(0.9932, 0.0126, 0, 1.0052, 0, 0); } 25.0% { transform: matrix(0.9700, 0.0266, 0, 1.0109, 0, 0); } 33.3% { transform: matrix(0.9182, 0.0441, 0, 1.0181, 0, 0); } 41.7% { transform: matrix(0.8305, 0.0639, 0, 1.0263, 0, 0); } 50.0% { transform: matrix(0.7071, 0.0850, 0, 1.0350, 0, 0); } 58.3% { transform: matrix(0.5571, 0.1061, 0, 1.0437, 0, 0); } 66.7% { transform: matrix(0.3961, 0.1259, 0, 1.0519, 0, 0); } 75.0% { transform: matrix(0.2430, 0.1434, 0, 1.0591, 0, 0); } 83.3% { transform: matrix(0.1161, 0.1574, 0, 1.0648, 0, 0); } 91.7% { transform: matrix(0.0309, 0.1667, 0, 1.0686, 0, 0); } 100.0% { transform: matrix(0.0000, 0.1700, 0, 1.0700, 0, 0); } }
+
+/* ── L'invitation (familles, passouk, textes du couple) ── */
+.ly-families { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; width: 100%; }
+.ly-families.is-one { grid-template-columns: 1fr; }
+.ly-families > div { min-width: 0; }
+.ly-families p { font-size: 4.2cqw; line-height: 1.45; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+
+/* ── Le lieu et le calendrier ── */
+.ly-place { display: grid; justify-items: center; gap: 2.4cqw; width: 100%; }
+.ly-place > * { max-width: 100%; }
+.ly-text + .ly-place { margin-top: 8.4cqw; }
+.ly-root .ly-venue { width: 100%; font-size: 7.4cqw; line-height: 1.2; text-wrap: balance; }
+.ly-calendar { width: 73cqw; margin-top: 7.4cqw; }
+.ly-root .ly-month { font: 3.45cqw/1.3 var(--ly-ital); font-variant-numeric: lining-nums; letter-spacing: .16em; text-transform: uppercase; }
+.ly-days { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 4.4cqw; font-size: 4.5cqw; line-height: 8.55cqw; font-variant-numeric: lining-nums; }
+.ly-days b { font-size: 3.4cqw; font-weight: 400; color: var(--gold); }
+.ly-days span { position: relative; }
+.ly-days svg { position: absolute; left: 50%; top: 50%; width: 8.5cqw; height: auto; transform: translate(-50%, -52%); fill: none; stroke: var(--gold); stroke-width: 3.6; stroke-linecap: round; overflow: visible; }
+.ly-calendar + .ly-btn { margin-top: 5cqw; }
+
+/* ── Bandeau vert : compte à rebours et carte ── */
+.ly-band { padding: 9cqw 7cqw 12cqw; text-align: center; color: var(--cream); background: var(--ink); }
+.ly-root .ly-caption { margin-bottom: 6cqw; font: 3.1cqw/1.3 Baskerville, 'Baskervville', Georgia, serif; letter-spacing: .18em; text-transform: uppercase; }
+.ly-clock { display: flex; justify-content: center; gap: 7cqw; font: 7.8cqw/1.15 Baskerville, 'Baskervville', Georgia, serif; font-variant-numeric: tabular-nums lining-nums; }
+.ly-clock small { display: block; font-size: 3cqw; line-height: 1.4; font-style: italic; letter-spacing: .04em; }
+.ly-root .ly-clock-names { padding: .14em .1em; font: 10cqw/1.2 var(--ly-sign); }
+.ly-root .ly-maps { display: flex; flex-direction: column; align-items: center; gap: 3.4cqw; margin-top: 8cqw; font: 4.2cqw/1.3 Baskerville, 'Baskervville', Georgia, serif; }
+.ly-maps span { font-style: italic; }
+.ly-maps a { padding-block: 6px 4px; text-decoration: none; border-bottom: 1px solid; }
+
+/* ── Le programme : illustration et texte en quinconce ── */
+.is-program .ly-lily { width: 26.7cqw; margin-top: 10.5cqw; }
+.is-program .ly-lily + .ly-script { margin-top: -6cqw; font-size: 12.8cqw; }
+.ly-program { width: 78cqw; margin-top: 6.6cqw; }
+.ly-root .ly-program li { position: relative; display: grid; grid-template-columns: 28.4cqw minmax(0, 1fr); gap: 8cqw; align-items: center; min-height: 38.4cqw; padding-bottom: 9.6cqw; }
+.ly-program li.is-flip { grid-template-columns: minmax(0, 1fr) 28.4cqw; }
+.ly-program li.is-flip img { order: 2; }
+.ly-program img { display: block; width: 100%; height: auto; }
+.ly-program li > div { min-width: 0; display: grid; gap: 1.8cqw; }
+.ly-program li > div > * { min-width: 0; }
+.ly-root .ly-time { font: 3.3cqw/1.4 var(--ly-ital); font-variant-numeric: lining-nums; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.ly-root .ly-event { font: italic 5.45cqw/1.25 var(--ly-ital); }
+.ly-curve { position: absolute; bottom: .8cqw; left: 16cqw; width: 27.8cqw; height: auto; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; }
+.ly-program li.is-flip .ly-curve { left: auto; right: 16cqw; transform: scaleX(-1); }
+[dir='rtl'] .ly-curve { left: auto; right: 16cqw; transform: scaleX(-1); }
+[dir='rtl'] .ly-program li.is-flip .ly-curve { right: auto; left: 16cqw; transform: none; }
+.ly-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4cqw; font-size: 3.6cqw; }
+.ly-links a { display: inline-flex; align-items: center; min-height: 36px; color: var(--gold); text-underline-offset: .25em; }
+.ly-root .ly-dress { margin-top: auto; padding-top: 6cqw; white-space: pre-line; }
+
+/* ── Rubriques facultatives : pas de carte vide si le couple n'a rien rempli ── */
+.ly-card.is-optional { min-height: 0; padding-top: 30cqw; }
+.ly-card.is-optional:has(.ly-optional:empty) { display: none; }
+.ly-optional { width: 100%; font-size: 4cqw; }
+.ly-optional button { font-family: inherit; }
+.ly-card.is-short { min-height: 0; padding-bottom: 20cqw; }
+.ly-optional > section:first-child { margin-top: 0 !important; }
+
+/* ── La réponse ── */
+.is-reply .ly-lily { width: 38.5cqw; margin-top: 13.7cqw; }
+.is-reply .ly-lily + .ly-script { margin-top: 5.6cqw; }
+.ly-root .ly-join { width: 100%; margin-top: 3cqw; font: italic 5.5cqw/1.35 var(--ly-ital); }
+.is-reply > .ly-btn { margin-top: 11cqw; letter-spacing: .1em; }
+.is-reply > .ly-flourish { margin-top: 10cqw; }
+.ly-root .ly-memorial { margin-top: 7cqw; font-style: italic; }
+.ly-lily + .ly-text { margin-top: 12cqw; }
+.ly-root .ly-sign { width: 100%; margin-top: 4.4cqw; padding: .16em .14em .24em; font: 11.8cqw/1.2 var(--ly-sign); }
+.ly-sign i { font-style: normal; }
+.ly-logo { width: 24cqw; aspect-ratio: 1; margin-top: 2cqw; }
+.ly-footer { padding: 26px 0 55px; text-align: center; font: italic 16px Baskerville, 'Baskervville', Georgia, serif; }
+.ly-footer button { min-height: 44px; padding: 0 16px; border: 0; background: none; font: inherit; cursor: pointer; }
+
+.ly-dialog { width: min(90%, 395px); max-height: 90svh; padding: 0; color: var(--ink); background: var(--cream); border: 1px solid var(--ink); overscroll-behavior: contain; }
+.ly-dialog::backdrop { background: #21180db5; }
+.ly-form { position: relative; padding: 27px 24px; text-align: start; font: 16px/1.4 Baskerville, 'Baskervville', 'Frank Ruhl Libre', Georgia, serif; }
+.ly-form.is-inline { width: 100%; margin-top: 5cqw; padding: 0; }
+.ly-root .ly-form h2 { margin: 12px 28px 18px; font-size: 31px; line-height: 1.2; font-style: italic; text-align: center; overflow-wrap: anywhere; }
+.ly-close { position: absolute; inset-inline-end: 6px; top: 4px; width: 44px; height: 44px; border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; }
+.ly-form .fields { display: grid; gap: 16px; }
+.ly-form .fields label, .ly-form .guests { display: grid; gap: 5px; }
+.ly-form .guests { margin-top: 14px; }
+/* 16 px minimum : sinon l'iPhone zoome dans la page à la saisie */
+.ly-root .ly-form :is(input[type='text'], textarea) { width: 100%; min-width: 0; padding: 10px; font: inherit; color: inherit; background: #ffffff80; border: 1px solid #2c4a3b70; border-radius: 0; }
+.ly-form fieldset { min-width: 0; margin: 20px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid #2c4a3b40; }
+.ly-form legend { float: inline-start; width: 100%; margin-bottom: 4px; padding: 0; font-size: 19px; font-style: italic; }
+.ly-form legend + * { clear: both; }
+.ly-form .choices { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.ly-form .choices label { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
+.ly-form .choices input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.ly-form .field-error, .ly-form .hint { color: #9c2b22; font-size: 14px; }
+.ly-form .form-footer { margin-top: 22px; text-align: center; }
+.ly-form .btn { min-height: 48px; padding: 12px 26px; font: inherit; letter-spacing: .04em; color: var(--cream); background: var(--ink); border: 0; border-radius: 40px; cursor: pointer; }
+.ly-root .ly-form .btn { color: var(--cream); }
+.ly-form .btn:hover { background: #38604c; }
+.ly-form .result { margin-top: 16px; text-align: center; font-style: italic; }
+
+.ly-tools { position: fixed; z-index: 20; right: max(10px, calc((100vw - var(--w)) / 2 + 10px)); bottom: max(15px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.iphone-scroll .ly-tools { right: 12px; }
+.is-closed .ly-tools { visibility: hidden; }
+.ly-root .ly-pause { display: flex; align-items: center; justify-content: center; gap: 5px; width: 44px; height: 44px; border: 1.5px solid #faf2e388; border-radius: 50%; color: var(--cream); background: var(--ink); cursor: pointer; }
+.ly-pause i { width: 2px; height: 14px; background: currentColor; }
+
+/* Hébreu : pas d'italique ni de grand interlettrage */
+.ly-root[dir='rtl'] :is(.ly-it, .ly-text, .ly-event, .ly-join, .ly-memorial, .ly-clock small, .ly-footer, .ly-form legend, .ly-form h2, .ly-form .result, .ly-maps span) { font-style: normal; }
+.ly-root[dir='rtl'] :is(.ly-caps, .ly-caption, .ly-month, .ly-hint, .ly-time, .ly-btn) { letter-spacing: .04em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ly-root *, .ly-root *::before, .ly-root *::after { animation-duration: .01s !important; animation-delay: 0s !important; }
+}

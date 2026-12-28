@@ -439,6 +439,8 @@ const PRESETS: Record<ThemeStyle, PresetOverride> = {
   'faire-part-chateau': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   // Modèle autonome : routé directement vers LettreTemplate
   'faire-part-lettre': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
+  // Modèle autonome : routé directement vers LysTemplate
+  'faire-part-lys': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   // Modèle autonome : routé directement vers TulipeTemplate (Bat Mitsva)
   'faire-part-tulipe': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-sceau': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },

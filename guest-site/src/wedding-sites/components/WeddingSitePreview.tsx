@@ -102,7 +102,7 @@ export function WeddingSitePreview({ draft, openingReplay = 0, openingGuestName 
     scrollRef.current?.scrollTo({ top: 0 });
     // L'aperçu ne reçoit pas les clics : on « touche » le cachet / le ruban à la place de l'invité
     const timer = window.setTimeout(() => {
-      scrollRef.current?.querySelector<HTMLElement>('.es-open, .cht-open, .lg-open, .hp-open, .jr-knock, .or-scene, .tl-scene, .sc-scene, .nc-gate .nc-wax')?.click();
+      scrollRef.current?.querySelector<HTMLElement>('.es-open, .cht-open, .lg-open, .ly-open, .hp-open, .jr-knock, .or-scene, .tl-scene, .sc-scene, .nc-gate .nc-wax')?.click();
     }, 1400);
     // Lettre grenat : l'enveloppe met plus longtemps à s'ouvrir
     const done = window.setTimeout(() => setReplayDoneFor(openingReplay), draft.theme.style === 'faire-part-lettre' ? 6400 : 4000);
