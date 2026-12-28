@@ -66,6 +66,8 @@ export type ThemeStyle =
   | 'faire-part-jerusalem'
   /** Faire-part « Le Grand Escalier » (mariage) : mariés de dos au palais, cachet de cire, cartons au cadre doré */
   | 'faire-part-escalier'
+  /** Faire-part « Les Portes du Château » (mariage) : battants de velours olive, plaque aux initiales, gravures du château */
+  | 'faire-part-chateau'
   /** Faire-part « La Tulipe » (Bat Mitsva) : carte rose aux fleurs gravées, tulipe à toucher, fleur aux douze pétales */
   | 'faire-part-tulipe'
   /** Faire-part « Le Sceau de Cire » (Bat Mitsva) : ruban et sceau à toucher, sceau souvenir */

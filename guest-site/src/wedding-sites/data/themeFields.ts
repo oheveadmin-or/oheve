@@ -125,6 +125,7 @@ const HIDDEN: Record<string, BuilderField[]> = {
   // Les portes de Jérusalem, Le Grand Escalier : ni galerie ni photo du lieu
   'faire-part-jerusalem': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
   'faire-part-escalier': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
+  'faire-part-chateau': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
   // ── Bar Mitsva (invitation-tefillin : cf. INVITATION_TEMPLATE plus bas) ──
   'faire-part-harpe': FIRST_PERSON_CARD,
   'faire-part-770': FIRST_PERSON_CARD,
@@ -190,6 +191,13 @@ const PHRASES: Record<string, Partial<Record<InvitationTextKey, PhraseOverride>>
     reception: { hint: 'Sur le carton « La Réception »', fr: 'À l’issue de la cérémonie, nous vous invitons à porter un premier « Le’haïm » à nos côtés.', he: 'בתום החופה נשמח להרים איתכם כוסית ״לחיים״.' },
     memorial: { hint: 'Sous le lieu de la houppa' },
     dressCode: { hint: 'Sous le lieu de la houppa, en doré' },
+  },
+  // Les Portes du Château : les phrases de la maquette
+  'faire-part-chateau': {
+    invitation: { hint: 'Sous le titre « Le rendez-vous »', fr: 'Venez traverser les jardins avec nous,\ndu premier oui à la dernière valse.', he: 'בואו לפסוע איתנו בין הגנים,\nמן החופה ועד הריקוד האחרון.' },
+    reception: { hint: 'Sous le titre « La réception » (facultatif)', fr: '' },
+    memorial: { hint: 'Sur le carton « L’invitation »' },
+    dressCode: { hint: 'En bas du carton « La réception »', fr: 'Tenue de soirée', he: 'לבוש ערב' },
   },
   'faire-part-libellule': {
     thanks: { title: "L'invitation", hint: 'Sous le prénom et les noms des parents', fr: 'ont la joie de vous inviter à célébrer sa' },

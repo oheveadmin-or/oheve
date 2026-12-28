@@ -309,6 +309,26 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-chateau',
+    label: 'Les Portes du Château',
+    description: 'Deux battants de velours olive et leurs perles s’ouvrent sur un château gravé, un calendrier et une réception illustrée',
+    theme: {
+      style: 'faire-part-chateau',
+      // Couleurs du carton : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#eee8dc',
+      textColor: '#514626',
+      primaryColor: '#514626',
+      secondaryColor: '#95672f',
+      mutedTextColor: '#865a26',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'faire-part-tulipe',
     label: 'La Tulipe',
     description: 'Carte rose aux fleurs gravées et sa tulipe à toucher, le jardin, une fleur aux douze pétales à effeuiller',
@@ -1132,6 +1152,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-nacre',
   'faire-part-jerusalem',
   'faire-part-escalier',
+  'faire-part-chateau',
   // Faire-part Bat Mitsva seulement (cf. ThemePicker)
   'faire-part-tulipe',
   'faire-part-sceau',

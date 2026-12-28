@@ -538,7 +538,7 @@ export function renderOptionalSections(site: WeddingSite, useCard: typeof cardSt
 }
 
 /** Musique du site : lecture au 1er geste de l'invité (toucher, clavier, défilement). */
-function usePublicMusic(site: WeddingSite) {
+export function usePublicMusic(site: WeddingSite) {
   const { hasMusic, playing, toggle, requestPlay } = useMusicPlayer(site.content?.musicUrl);
   useEffect(() => {
     if (!hasMusic || playing) return;

@@ -2335,6 +2335,8 @@ export function WeddingSiteBuilder() {
                     <p style={{ margin: '0 0 0.85rem', fontSize: '0.86rem', color: '#555', lineHeight: 1.55 }}>
                       {theme.style === 'faire-part-escalier'
                         ? "L'invité arrive sur la photo des mariés, devant l'enveloppe dorée fermée par votre cachet de cire (à votre logo, sinon à vos initiales). Il touche le cachet : vos prénoms s'écrivent, puis le carton au cadre doré monte."
+                        : theme.style === 'faire-part-chateau'
+                        ? "L'invité arrive devant deux battants de velours olive, fermés par une plaque rose à vos initiales (ou à votre logo). Il touche la plaque : les battants s'écartent sur le château, puis la page défile toute seule jusqu'à la réponse, tant qu'il n'y touche pas."
                         : theme.style === 'faire-part-nacre'
                         ? "Vos invités arrivent d'abord sur une page avec seulement l'enveloppe nacrée, fermée par votre cachet de cire. Ils touchent le cachet : l'enveloppe s'ouvre, la carte sort, puis le faire-part s'affiche. Touchez « Voir l'ouverture » pour l'essayer dans l'aperçu."
                         : theme.style === 'faire-part-orchidee'

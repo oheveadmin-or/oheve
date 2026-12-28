@@ -43,7 +43,7 @@ export function Anchor({ to, className, children, onClick }: { to: string; class
  * d'un titre) sont trop longs pour la largeur disponible.
  * `line` : tout sur une ligne ; sous 55 % de la taille, on passe à la ligne.
  */
-export function Fit({ as: Tag = 'h2', line = false, className, id, children }: { as?: 'h1' | 'h2' | 'h3' | 'p'; line?: boolean; className?: string; id?: string; children: ReactNode }) {
+export function Fit({ as: Tag = 'h2', line = false, className, id, children }: { as?: 'h1' | 'h2' | 'h3' | 'p' | 'span'; line?: boolean; className?: string; id?: string; children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -194,6 +194,10 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [errors]);
 
+  /** Champ modifié : son message d'erreur disparaît tout de suite */
+  const clear = (...keys: string[]) =>
+    setErrors((p) => (keys.some((k) => p[k]) ? Object.fromEntries(Object.entries(p).filter(([k]) => !keys.includes(k))) : p));
+
   const has = (f: RSVPForm['activeFields'][number]) => cfg.activeFields.includes(f);
   const errId = (k: string) => `fp-err-${k.replace(/[^\w-]/g, '-')}`;
   const err = (k: string) => (errors[k] ? <span className="field-error" id={errId(k)} role="alert">{errors[k]}</span> : null);
@@ -203,16 +207,18 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
     has(key) ? (
       <label>
         {label}
-        <input type="text" name={key} dir={extra.inputMode ? 'ltr' : undefined} value={draft[key] ?? ''} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} {...extra} {...(extra.inputMode ? { spellCheck: false, autoCapitalize: 'none' } : {})} {...invalid(key)} />
+        <input type="text" name={key} dir={extra.inputMode ? 'ltr' : undefined} value={draft[key] ?? ''} onChange={(e) => { clear(key); setDraft({ ...draft, [key]: e.target.value }); }} {...extra} {...(extra.inputMode ? { spellCheck: false, autoCapitalize: 'none' } : {})} {...invalid(key)} />
         {err(key)}
       </label>
     ) : null;
-  const setEvent = (id: string, patch: { attending?: boolean; guestCount?: number }) =>
+  const setEvent = (id: string, patch: { attending?: boolean; guestCount?: number }) => {
+    clear(`event:${id}`, `eventCount:${id}`);
     setDraft((p) => {
       const next = { ...(p.events[id] ?? { attending: true }), ...patch };
       if (next.attending === false) delete next.guestCount;
       return { ...p, events: { ...p.events, [id]: next } };
     });
+  };
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -318,7 +324,7 @@ export function Rsvp({ site, d }: { site: WeddingSite; d: FairePartData }) {
       {has('message') && cfg.settings?.showMessage !== false ? (
         <label className="guests">
           {messageLabel}
-          <textarea rows={3} name="message" value={draft.message} {...invalid('message')} onChange={(e) => setDraft({ ...draft, message: e.target.value })} />
+          <textarea rows={3} name="message" value={draft.message} {...invalid('message')} onChange={(e) => { clear('message'); setDraft({ ...draft, message: e.target.value }); }} />
           {err('message')}
         </label>
       ) : null}
