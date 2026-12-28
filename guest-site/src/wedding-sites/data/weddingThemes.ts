@@ -541,6 +541,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-savane',
+    label: 'Petit roi de la savane',
+    description: 'Un lionceau au nœud vert sous une arche : vos invités le touchent, la couverture s’ouvre en deux sur la girafe, le palmier et la jeep, puis la matinée et la réponse (Brit Mila)',
+    theme: {
+      style: 'faire-part-savane',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#f9f4e3',
+      textColor: '#3c5a42',
+      primaryColor: '#3c5a42',
+      secondaryColor: '#9c5f31',
+      mutedTextColor: '#5f7562',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SERIF,
+      scriptFontFamily: FAIRE_PART_SERIF,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 0,
+    },
+  },
+  {
     id: 'faire-part-libellule',
     label: 'La Libellule',
     description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
@@ -1207,6 +1229,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-papillon',
   'faire-part-basket',
   'faire-part-taxi',
+  'faire-part-savane',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

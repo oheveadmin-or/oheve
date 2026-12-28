@@ -1,6 +1,6 @@
 /**
  * Morceaux communs aux faire-part de Bar Mitsva « La Harpe de David », « Le 770 » et « La Flamme »,
- * celui de la Coupe de cheveux « Le Soleil » et celui de Bat Mitsva « Le Papillon » :
+ * ceux de la Coupe de cheveux (« Le Soleil »…), de la Brit Mila (« Petit roi de la savane ») et celui de Bat Mitsva « Le Papillon » :
  * textes des trois langues, réponse enregistrée par Oheve, agenda, horaires et lieux,
  * musique, ouverture et réglages du builder. Styles : harpe.css.
  */
@@ -688,8 +688,9 @@ const NoteIcon = () => (
   <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10 22V8l14-4v15M10 12l14-4" strokeWidth="1.7" fill="none" stroke="currentColor" /><g fill="currentColor"><ellipse cx="6.8" cy="22.2" rx="4.1" ry="3" transform="rotate(-20 6.8 22.2)" /><ellipse cx="20.7" cy="19.3" rx="4" ry="3" transform="rotate(-20 20.7 19.3)" /></g></svg>
 );
 
-export function Lullaby({ t, tune }: { t: HarpeStrings; tune?: Tune }) {
-  const [on, setOn] = useState(false);
+/** `auto` : la mélodie commence avec l'ouverture (l'invité vient de toucher la couverture) */
+export function Lullaby({ t, tune, auto = false }: { t: HarpeStrings; tune?: Tune; auto?: boolean }) {
+  const [on, setOn] = useState(auto);
   useEffect(() => {
     if (!on) return;
     const stop = playLullaby(tune);

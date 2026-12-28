@@ -16,6 +16,8 @@ export const STYLE_SOLEIL = 'faire-part-soleil';
 export const STYLE_PAPILLON = 'faire-part-papillon';
 export const STYLE_BASKET = 'faire-part-basket';
 export const STYLE_TAXI = 'faire-part-taxi';
+/** Brit Mila : ici ce sont les parents qui parlent */
+export const STYLE_SAVANE = 'faire-part-savane';
 
 export const HARPE_WELCOME = 'Treize ans, treize cordes, et une mélodie à écrire avec vous.';
 export const THANKS_770 = 'et moi avons la joie de vous inviter à célébrer ma Bar Mitsva.';
@@ -124,6 +126,17 @@ const MODELS: Record<string, BarMitsvaModel> = {
     logoHelp: 'Facultatif. Le logo choisi (ou importé) s’affiche en haut de la carte, au-dessus du prénom.',
     openingHelp: "L'invité arrive devant le 770 de Brooklyn, au prénom de votre fils et à la date. Il touche le taxi jaune (ou le fait glisser vers la droite) : le taxi démarre, on s'approche de l'immeuble et la carte « par avion » apparaît.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez le taxi jaune ».",
+  },
+  [STYLE_SAVANE]: {
+    welcome: '',
+    thanks: 'ont la joie de vous inviter à la\nBrit Mila de leur petit garçon.',
+    thanksHe: 'שמחים להזמינכם לברית המילה\nשל בנם הקטן.',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place du nœud, en haut de la carte du programme.',
+    openingHelp: "L'invité arrive sur une arche ivoire au lionceau, « Petit roi de la savane ». Il touche le lion : la couverture s'ouvre en deux comme une porte et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez le lion ».",
   },
 };
 

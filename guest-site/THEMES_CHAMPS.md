@@ -119,8 +119,9 @@ Constats : les trois faire-part affichent tout le reste (accueil, texte principa
 |---|---|
 | Le Soleil, Le Billet de Match, Le Taxi Jaune | version hébraïque des phrases (navigation, ambiance/mise en page et angles l'étaient déjà), colonnes Jour/Heure/Lieu/Description/Icône du RSVP, aperçu RSVP du bas |
 | Invitation animée, Arche eucalyptus (Coupe de cheveux et Brit Mila) | même template que l'Invitation animée : mêmes champs retirés, vérifiés aussi avec les programmes de ces deux événements |
+| Petit roi de la savane (Brit Mila, vérifié le 28/12/2026) | version hébraïque des phrases, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
 
-Constats : les trois faire-part affichent tout le reste, polices et tailles comprises. Le Billet de Match ne coche ni « oui » ni « non » d'avance : boissons et restrictions n'apparaissent qu'après « Avec joie ! » (elles sont donc bien utilisées). La Brit Mila n'a pas de faire-part dédié.
+Constats : les trois faire-part affichent tout le reste, polices et tailles comprises. Le Billet de Match ne coche ni « oui » ni « non » d'avance : boissons et restrictions n'apparaissent qu'après « Avec joie ! » (elles sont donc bien utilisées). La Brit Mila a son faire-part dédié, « Petit roi de la savane » : la phrase d'invitation du modèle s'accorde quand les parents ne sont pas saisis (« La famille Cohen a la joie… »).
 
 ## Thèmes restant à passer
 

@@ -107,6 +107,17 @@ export const TUNE_TAXI: Tune = {
   beat: 331,
 };
 
+/** Mélodie de « Petit roi de la savane » (Brit Mila) : une berceuse */
+export const TUNE_SAVANE: Tune = {
+  chords: [
+    [60, 67, 72, 76, 79, 76, 72, 67],
+    [57, 64, 69, 72, 76, 72, 69, 64],
+    [53, 60, 65, 69, 72, 69, 65, 60],
+    [55, 62, 67, 71, 74, 71, 67, 62],
+  ],
+  beat: 410,
+};
+
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;
 

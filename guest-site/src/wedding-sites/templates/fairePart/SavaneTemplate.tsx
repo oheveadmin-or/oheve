@@ -1,0 +1,493 @@
+/**
+ * « Petit roi de la savane » (style `faire-part-savane`), réservé à la Brit Mila.
+ * Reprend la maquette fournie : une couverture en arche au lionceau ; on le touche,
+ * elle s'ouvre en deux comme une porte et découvre l'invitation (girafe, palmier,
+ * jeep), la matinée (coupe de Kiddouch et halla), le compte à rebours et la réponse.
+ * La page défile ensuite toute seule, jusqu'au premier geste de l'invité.
+ *
+ * Ici ce sont les parents qui parlent. Les dessins (public/faire-part-savane) ne
+ * contiennent aucun texte : tout ce qui est écrit vient du site. Les cartes grandissent
+ * avec leur contenu (arche, papier répété, bas de carte).
+ * Styles : harpe.css (bases communes et formulaire), puis savane.css, en cqw.
+ */
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import type { SiteLanguage, WeddingTemplateProps } from '../../types';
+import { chosenLogo, CoupleLogo } from '../../components/CoupleLogo';
+import { STYLE_SAVANE, barMitsvaModel } from '../../data/barMitsvaTexts';
+import { chosenFont } from '../../utils/chosenFonts';
+import { parseEventTime } from '../../utils/eventOrder';
+import { eventHeroName, eventLabel } from '../../utils/eventType';
+import { prefersReducedMotion, useCountdown } from '../invitationParts';
+import { PublicMusicButton, tintMonogram } from '../templateParts';
+import { calendarHref, familyWords, Lettering, Lullaby, modelVars, moments, oneLine, optionalExtras, pad, Reply, STR, useOpening } from './barMitsvaParts';
+import type { HarpeStrings } from './barMitsvaParts';
+import { fairePartData } from './data';
+import { TUNE_SAVANE, wakeAudio } from './harpeSound';
+import { Hebrew } from './parts';
+import './harpe.css';
+import './savane.css';
+
+const ART = '/faire-part-savane';
+const INK = '#3c5a42';
+const PAPER = '#eae6d5';
+const CREAM = '#f9f4e3';
+/** Durée de l'ouverture (cf. savane.css) */
+const OPENING_MS = 4150;
+/** Défilement automatique de la maquette : rubrique, début et fin (en secondes après l'ouverture) */
+const TOUR: [string, number, number][] = [['fp-programme', 5.6, 9], ['fp-compte', 14.4, 16.6], ['fp-reponse', 18.6, 22.4]];
+
+const FR = {
+  cover: 'Le carnet de naissance',
+  king: 'Petit roi',
+  savanna: 'de la savane',
+  lure: 'Touchez le lion',
+  open: 'Touchez le lion pour ouvrir le faire-part.',
+  kicker: 'Notre petit lion',
+  family: (n: string) => `La famille ${n}`,
+  // La phrase du modèle s'accorde quand les parents ne sont pas saisis
+  thanksFamily: 'a la joie de vous inviter à la\nBrit Mila de son petit garçon.',
+  thanksAlone: 'Nous avons la joie de vous inviter à la\nBrit Mila de notre petit garçon.',
+  morning: 'La matinée',
+  afternoon: 'L’après-midi',
+  evening: 'La soirée',
+  program: 'Le programme',
+  agenda: 'Ajouter à mon agenda',
+  before: (ev: string) => `Avant la ${ev}`,
+  units: ['jours', 'heures', 'minutes', 'secondes'],
+  map: 'Voir le lieu sur la carte',
+  waze: 'Y aller avec Waze',
+  words: 'Quelques mots',
+  reply: 'Votre réponse',
+  coming: 'Serez-vous des nôtres\u00a0?',
+  by: 'Merci de nous répondre\ndès que possible.',
+  answer: 'Je réponds',
+  love: 'Avec toute notre affection,',
+  again: 'Revoir l’ouverture',
+  leave: 'Fermer',
+  pause: 'Arrêter le défilement',
+  form: {
+    yes: 'Oui, avec joie\u00a0!',
+    no: 'Je ne pourrai pas venir',
+    coming: 'Serez-vous des nôtres\u00a0?',
+    message: 'Un petit mot',
+    replyBy: '',
+    dear: (n: string) => (!n ? 'Bonjour' : /^la famille /i.test(n) ? `Chère ${n.slice(3)}` : `Chers ${n}`),
+    thanks: (ev: string, day: string) => `Merci pour votre invitation à la ${ev}${day ? ` du ${day}` : ''}\u00a0!`,
+    absent: 'Je ne pourrai malheureusement pas être des vôtres.',
+  } as Partial<HarpeStrings>,
+};
+
+const WORDS: Record<SiteLanguage, typeof FR> = {
+  fr: FR,
+  he: {
+    cover: 'נולד לנו בן',
+    king: 'מלך קטן',
+    savanna: 'של הסוואנה',
+    lure: 'געו באריה',
+    open: 'געו באריה כדי לפתוח את ההזמנה.',
+    kicker: 'האריה הקטן שלנו',
+    family: (n) => `משפחת ${n}`,
+    thanksFamily: 'שמחה להזמינכם לברית המילה\nשל בנה הקטן.',
+    thanksAlone: 'אנו שמחים להזמינכם לברית המילה\nשל בננו הקטן.',
+    morning: 'סדר הבוקר',
+    afternoon: 'אחר הצהריים',
+    evening: 'סדר הערב',
+    program: 'סדר האירוע',
+    agenda: 'הוספה ליומן',
+    before: (ev) => `עד ה${ev}`,
+    units: ['ימים', 'שעות', 'דקות', 'שניות'],
+    map: 'לצפייה במיקום על המפה',
+    waze: 'ניווט ב־Waze',
+    words: 'כמה מילים',
+    reply: 'אישור הגעה',
+    coming: 'תגיעו לשמוח איתנו?',
+    by: 'נשמח לתשובתכם\nבהקדם האפשרי.',
+    answer: 'לאישור הגעה',
+    love: 'באהבה רבה,',
+    again: 'לצפות שוב בפתיחה',
+    leave: 'סגירה',
+    pause: 'עצירת הגלילה',
+    form: {
+      yes: 'כן, בשמחה!',
+      no: 'לא אוכל להגיע',
+      coming: 'תגיעו לשמוח איתנו?',
+      dear: (n) => (n ? `${n} היקרים` : 'שלום'),
+    },
+  },
+  en: {
+    cover: 'The baby book',
+    king: 'Little king',
+    savanna: 'of the savanna',
+    lure: 'Tap the lion',
+    open: 'Tap the lion to open the invitation.',
+    kicker: 'Our little lion',
+    family: (n) => `The ${n} family`,
+    thanksFamily: 'joyfully invites you to the\nBrit Milah of their baby boy.',
+    thanksAlone: 'We joyfully invite you to the\nBrit Milah of our baby boy.',
+    morning: 'The morning',
+    afternoon: 'The afternoon',
+    evening: 'The evening',
+    program: 'The schedule',
+    agenda: 'Add to calendar',
+    before: (ev) => `Until the ${ev}`,
+    units: ['days', 'hours', 'minutes', 'seconds'],
+    map: 'See the venue on the map',
+    waze: 'Go with Waze',
+    words: 'A few words',
+    reply: 'Your reply',
+    coming: 'Will you join us?',
+    by: 'Please reply\nas soon as you can.',
+    answer: 'Reply',
+    love: 'With all our love,',
+    again: 'See the opening again',
+    leave: 'Close',
+    pause: 'Stop scrolling',
+    form: {
+      yes: 'Yes, with joy!',
+      no: 'I can’t make it',
+      coming: 'Will you join us?',
+      message: 'A few words',
+      thanks: (ev, day) => `Thank you for the invitation to the ${ev}${day ? ` on ${day}` : ''}!`,
+    },
+  },
+};
+
+const Img = ({ src, className, w = 312, h = w, lazy = false, first = false }: { src: string; className: string; w?: number; h?: number; lazy?: boolean; first?: boolean }) => (
+  <img className={className} src={`${ART}/${src}.webp`} width={w} height={h} alt="" draggable={false} decoding="async" loading={lazy ? 'lazy' : undefined} fetchPriority={first ? 'high' : undefined} />
+);
+
+/** L'étoile entre deux filets */
+const Star = () => (
+  <div className="sv-star" aria-hidden="true">
+    <svg viewBox="-10 -10 20 20" fill="none" stroke="currentColor" strokeWidth="1" focusable="false"><path d="M0-9 7.8 4.5H-7.8ZM0 9-7.8-4.5H7.8Z" /></svg>
+  </div>
+);
+
+const Spark = ({ x, y, s, delay }: { x: number; y: number; s: number; delay: number }) => (
+  <svg className="sv-spark" style={{ left: `${x}%`, top: `${y}cqw`, width: `${2.8 * s}cqw`, animationDelay: `${delay}s` }} viewBox="-6 -8 12 16" fill="#e7ae4c" aria-hidden="true" focusable="false"><path d="M0-8Q.8-.4 6 0-.8.4 0 8-.8-.4-6 0 .8.4 0-8Z" /></svg>
+);
+
+/** Une carte en arche : elle s'allonge avec son contenu */
+const Card = ({ id, className = '', label, children }: { id: string; className?: string; label: string; children: ReactNode }) => (
+  <section className={`sv-card ${className}`} id={id} tabIndex={-1} aria-label={label}>{children}</section>
+);
+
+/** Jours, heures, minutes et secondes ; le jour J, les noms ; ensuite, plus rien */
+function Clock({ iso, caption, units, names }: { iso: string; caption: string; units: string[]; names: string }) {
+  const c = useCountdown(iso);
+  if (!c.valid || c.past) return null;
+  if (c.done) return names ? <p className="sv-today" dir="auto">{names}</p> : null;
+  return (
+    <>
+      <p className="sv-before">{caption}</p>
+      <div className="sv-clock" role="timer" aria-live="off" aria-label={`${c.d} ${units[0]}, ${c.h} ${units[1]}, ${c.m} ${units[2]}`}>
+        {[c.d, c.h, c.m, c.s].map((n, i) => <div key={units[i]} aria-hidden="true">{pad(n)}<small>{units[i]}</small></div>)}
+      </div>
+    </>
+  );
+}
+
+/** La page avance seule de rubrique en rubrique ; le premier geste de l'invité l'arrête */
+function useTour(active: boolean): [boolean, () => void] {
+  const [running, setRunning] = useState(false);
+  const stop = useCallback(() => setRunning(false), []);
+  useEffect(() => {
+    if (!active) { setRunning(false); return; }
+    // Une carte bien plus haute que l'écran ne se lirait pas en défilant
+    const tall = TOUR.some(([id]) => (document.getElementById(id)?.offsetHeight ?? 0) > window.innerHeight * 1.3);
+    setRunning(!prefersReducedMotion() && !tall);
+  }, [active]);
+  useEffect(() => {
+    if (!running) return;
+    const began = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const t = (now - began) / 1000;
+      let y = 0;
+      for (const [id, a, b] of TOUR) {
+        if (t < a) break;
+        const box = document.getElementById(id)?.getBoundingClientRect();
+        if (!box) continue;
+        const u = Math.min(1, (t - a) / (b - a));
+        y += (box.top + window.scrollY + (box.height - window.innerHeight) / 2 - y) * u * u * (3 - 2 * u);
+      }
+      if (t >= TOUR[0][1]) window.scrollTo({ top: Math.round(y), behavior: 'instant' as ScrollBehavior });
+      if (t < TOUR[TOUR.length - 1][2]) frame = requestAnimationFrame(step);
+      else setRunning(false);
+    };
+    frame = requestAnimationFrame(step);
+    const events = ['touchstart', 'pointerdown', 'wheel', 'keydown'] as const;
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => {
+      cancelAnimationFrame(frame);
+      events.forEach((e) => window.removeEventListener(e, stop));
+    };
+  }, [running, stop]);
+  return [running, stop];
+}
+
+export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
+  const d = useMemo(() => fairePartData(site, 'savane'), [site]);
+  const s = STR[d.lang] ?? STR.fr;
+  const t = WORDS[d.lang] ?? FR;
+  const c = site.content ?? {};
+  const event = eventLabel(site.eventType, d.lang);
+  const guest = guestName?.trim() ? s.forGuest(guestName.trim()) : '';
+
+  const { root, opener, phase, seen, preview, open, close, finish } = useOpening(OPENING_MS);
+  const openedAt = useRef(0);
+  const [lullaby, setLullaby] = useState(false);
+  const [touring, stopTour] = useTour(phase === 'open' && !preview);
+
+  // ── Les noms : les parents en grand, le prénom du bébé seulement s'il est connu ──
+  const { thanks: written, surname, parents, parentsIntro, welcome, mainText, invitation, closing } = familyWords(site, d, s, '');
+  const hero = d.names[0] ?? '';
+  const baby = hero && hero !== eventHeroName({ brideName: '', groomName: surname, coupleName: '', language: d.lang }) ? hero : '';
+  const lines = d.families.flat();
+  const signature = lines[0] ?? (surname ? t.family(surname) : '');
+  const hosts = lines.length ? parents : signature ? [signature] : [];
+  const model = barMitsvaModel(STYLE_SAVANE);
+  // Site enregistré avant les phrases du faire-part : celle du modèle
+  const thanks = c.invitationTexts ? written : model?.thanks ?? '';
+  const invite = lines.length || thanks !== model?.thanks ? thanks : surname ? t.thanksFamily : t.thanksAlone;
+
+  // ── La date, le programme et le lieu ───────────────────────────────────────
+  const venue = d.venues[0];
+  const venueName = venue?.name || venue?.address || '';
+  // « 44, rue de la Victoire, Paris » : la ville passe sur sa propre ligne, comme la maquette
+  const cityAtEnd = !!d.city && !!venue?.name && venue.address.toLowerCase().endsWith(`, ${d.city.toLowerCase()}`);
+  const street = cityAtEnd ? venue.address.slice(0, -d.city.length - 2) : venue?.address ?? '';
+  const list = useMemo(() => {
+    const own = [venue?.name, venue?.address].filter(Boolean);
+    // « Dans les salons » : sans adresse ni lien saisi, un itinéraire mènerait n'importe où
+    const mapped = new Set((site.content?.jewishEvents ?? []).filter((e) => e.googleMapsUrl?.trim() || e.wazeUrl?.trim()).map((e) => e.id));
+    // Le lieu principal est écrit en bas de la carte : il ne se répète pas dans les horaires
+    return moments(d, site)
+      .filter((e) => !(e.id.startsWith('lieu-') && own.includes(e.place)))
+      .map((e) => (own.includes(e.place) ? { ...e, place: '', address: '', google: undefined, waze: undefined, texts: e.texts.filter((x) => x !== venue?.description?.trim()) } : e))
+      .map((e) => ({ ...e, linked: !!e.address || mapped.has(e.id) || (e.id.startsWith('lieu-') && !!e.place) }));
+  }, [d, site, venue]);
+  const hours = list.map((e) => parseEventTime(e.time)).filter((n): n is number => n !== null);
+  const [first, last] = [Math.min(...hours), Math.max(...hours)];
+  const programTitle = d.multiDay || !hours.length ? t.program
+    : last < 14 * 60 && first < 12 * 60 ? t.morning
+    : first >= 12 * 60 && last < 18 * 60 ? t.afternoon
+    : first >= 17 * 60 ? t.evening
+    : t.program;
+  const minutes = parseEventTime(site.time);
+  const iso = d.date ? `${site.date.slice(0, 10)}T${minutes === null ? '00:00' : `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`}:00` : '';
+  const agenda = useMemo(() => calendarHref(site, d, event, baby || surname), [site, d, event, baby, surname]);
+  const wazeLink = c.venue?.wazeUrl?.trim() ? venue?.waze : undefined;
+
+  const showRsvp = site.sections?.rsvp !== false;
+  const extras = useMemo(() => optionalExtras(site, INK, PAPER, CREAM), [site]);
+  const logo = chosenLogo(site);
+  // Taille choisie dans le builder (96 à 320 px) : 19 à 29 cqw, sans toucher le titre
+  const logoSize = 19 + (10 * (Math.min(320, Math.max(96, c.monogramSizePx ?? 190)) - 96)) / 224;
+  const words = useMemo<HarpeStrings>(() => ({ ...s, ...t.form }), [s, t]);
+  // Une police de texte choisie à l'étape « Style » vaut aussi pour les italiques
+  const plain = d.rtl ? undefined : chosenFont(site.theme, 'fontFamily');
+  const vars = { ...modelVars(site, d.rtl), ...(plain ? { '--slant': plain } : {}) } as CSSProperties;
+
+  // Barre du navigateur du vert de la couverture, comme la maquette
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta || root.current?.closest('.iphone-scroll')) return;
+    const before = meta.content;
+    meta.content = INK;
+    return () => { meta.content = before; };
+  }, [root]);
+
+  // ── La réponse, dans une fenêtre ───────────────────────────────────────────
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [asked, setAsked] = useState(false);
+  const ask = () => {
+    setAsked(true);
+    dialog.current?.showModal();
+  };
+  const outside = (e: MouseEvent<HTMLDialogElement>) => {
+    const box = dialog.current;
+    if (!box || e.target !== box) return;
+    const r = box.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close();
+  };
+  const reply = (
+    <>
+      <h2 id="sv-title" dir="auto">{signature || t.reply}</h2>
+      <Reply site={site} d={d} t={words} name={signature} event={event} askComing />
+    </>
+  );
+
+  /** La couverture, dessinée deux fois : une moitié par battant */
+  const cover = (
+    <>
+      <Img src="couverture" w={864} h={1728} className="hp-art" first />
+      <Img src="noeud" w={360} className="sv-art sv-bow" />
+      <Img src="palmier" className="sv-art sv-palm" />
+      <Img src="lion" className="sv-art sv-lion" />
+      <span className="sv-caps sv-cover-pre">{t.cover}</span>
+      <Lettering as="span" className="sv-king">{t.king}</Lettering>
+      <span className="sv-caps sv-savanna">{t.savanna}</span>
+      <span className="sv-cover-star"><Star /></span>
+      <span className="sv-caps sv-lure">{t.lure}</span>
+      {guest ? <Lettering as="span" fixed className="sv-guest">{guest}</Lettering> : null}
+    </>
+  );
+
+  return (
+    <div ref={root} className={`hp-root sv-root is-${preview ? 'preview' : phase}`} dir={d.rtl ? 'rtl' : 'ltr'} lang={d.lang} style={vars}>
+      <div className="hp-wall" aria-hidden="true" />
+      {preview || phase !== 'closed' ? (
+        <div className="hp-sound">
+          {c.musicUrl?.trim() ? <PublicMusicButton site={site} color={CREAM} background={INK} className="hp-song" /> : preview ? null : <Lullaby t={s} tune={TUNE_SAVANE} auto={lullaby} />}
+          {touring ? <button type="button" className="sv-pause" aria-label={t.pause} title={t.pause} onClick={stopTour}>Ⅱ</button> : null}
+        </div>
+      ) : null}
+
+      {preview || phase !== 'open' ? (
+        <div className="sv-outer" id="fp-accueil">
+          {phase === 'closed' && !preview ? <h1 className="hp-sr">{[event, baby || signature].filter(Boolean).join(' · ')}</h1> : null}
+          <button
+            ref={opener}
+            type="button"
+            className="sv-open"
+            aria-label={[guest && `${guest}.`, t.open].filter(Boolean).join(' ')}
+            onClick={() => {
+              // Un second toucher passe l'ouverture ; un double toucher involontaire, non
+              if (phase === 'opening') { if (performance.now() - openedAt.current > 700) finish(); return; }
+              openedAt.current = performance.now();
+              if (phase === 'closed' && !preview && !c.musicUrl?.trim()) { wakeAudio(); setLullaby(true); }
+              open();
+            }}
+          >
+            <span className="sv-half is-left" aria-hidden="true">{cover}</span>
+            <span className="sv-half is-right" aria-hidden="true">{cover}</span>
+          </button>
+        </div>
+      ) : null}
+
+      {preview || seen ? (
+        <main className="sv-main" hidden={!preview && phase === 'closed'}>
+          <Card id="fp-invitation" className="sv-letter" label={s.letter(baby)}>
+            <Img src="palmier" className="sv-art sv-l-palm" />
+            <Img src="girafe" className="sv-art sv-l-giraffe" />
+            <Img src="lion" className="sv-art sv-l-lion" />
+            {d.verse ? <Hebrew className="hp-he sv-verse">{d.verse}</Hebrew> : null}
+            <p className="sv-caps sv-copper sv-kicker">{t.kicker}</p>
+            <Lettering as="h1" className="sv-title">{event}</Lettering>
+            {welcome ? <p className="sv-note">{welcome}</p> : null}
+            {parentsIntro ? <p className="sv-note">{parentsIntro}</p> : null}
+            {hosts.map((p, i) => <p className="sv-hosts" key={i} dir="auto" style={p.length > 34 ? { fontSize: '5cqw' } : oneLine(p, 7.4, 76, 0.5)}>{p}</p>)}
+            {invite ? <p className="sv-invite">{invite}</p> : null}
+            {baby ? <Lettering as="p" className="sv-baby">{baby}</Lettering> : null}
+            {d.namesHe ? <p className="hp-he sv-he" lang="he" dir="rtl" translate="no">{d.namesHe}</p> : null}
+            {mainText ? <p className="sv-note">{mainText}</p> : null}
+            {invitation ? <p className="sv-note">{invitation}</p> : null}
+            {d.longDate || d.time || d.city ? <Star /> : null}
+            {d.longDate ? <p className="sv-date" style={oneLine(d.longDate, 5.55, 78, 0.5)}>{d.longDate}</p> : null}
+            {d.time || d.city ? (
+              <p className="sv-caps sv-when">
+                {d.time ? <bdi>{d.time}</bdi> : null}
+                {d.time && d.city ? <span aria-hidden="true">•</span> : null}
+                {d.city ? <bdi>{d.city}</bdi> : null}
+              </p>
+            ) : null}
+            <span className="sv-road" aria-hidden="true"><Img src="jeep" className="sv-jeep" /></span>
+          </Card>
+
+          {list.length || venueName ? (
+            <Card id="fp-programme" className="sv-program" label={programTitle}>
+              {logo
+                ? <CoupleLogo svg={tintMonogram(logo, INK, PAPER)} className="sv-logo" style={{ width: `${logoSize.toFixed(1)}cqw`, aspectRatio: '1' }} />
+                : <Img src="noeud" w={360} className="sv-art sv-p-bow" lazy />}
+              <Lettering as="h2" className="sv-heading">{programTitle}</Lettering>
+              {d.longDate && !d.multiDay ? <p className="sv-caps sv-copper sv-day">{d.longDate}</p> : null}
+              <div className="sv-rows">
+                {list.map((e, i) => (
+                  <article className={i % 2 ? 'sv-row is-odd' : 'sv-row'} key={e.id}>
+                    {i === 0 ? <Spark x={36.6} y={0.5} s={0.82} delay={-0.5} /> : null}
+                    {i === 1 ? <><Spark x={62.7} y={1.4} s={1.1} delay={-1} /><Spark x={79.4} y={32.7} s={0.83} delay={-2.4} /></> : null}
+                    <Img src={['coupe', 'halla', 'girafe', 'palmier'][i % 4]} w={360} className="sv-row-art" lazy />
+                    <div>
+                      {e.day ? <p className="sv-caps sv-copper">{e.day}</p> : null}
+                      {e.time ? <p className="sv-caps sv-copper sv-time"><bdi>{e.time}</bdi></p> : null}
+                      <h3 dir="auto">{e.title}</h3>
+                      {e.place ? <p dir="auto">{e.place}</p> : null}
+                      {e.address ? <p dir="auto"><i>{e.address}</i></p> : null}
+                      {e.texts.map((x, k) => <p key={k} dir="auto">{x}</p>)}
+                      {e.linked && (e.google || e.waze) ? (
+                        <p className="hp-links">
+                          {e.google ? <a href={e.google} target="_blank" rel="noopener noreferrer" aria-label={`Google Maps · ${e.title}`}>Maps</a> : null}
+                          {e.waze ? <a href={e.waze} target="_blank" rel="noopener noreferrer" aria-label={`Waze · ${e.title}`}>Waze</a> : null}
+                        </p>
+                      ) : null}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {venueName ? (
+                <>
+                  <Star />
+                  <p className="sv-venue" dir="auto">{venueName}</p>
+                  {venue?.name && street ? <p className="sv-address" dir="auto">{street}</p> : null}
+                  {venue?.description?.trim() ? <p className="sv-address" dir="auto">{venue.description.trim()}</p> : null}
+                  {d.city && !`${venue?.name} ${street}`.toLowerCase().includes(d.city.toLowerCase()) ? <p className="sv-caps sv-copper sv-city">{d.city}</p> : null}
+                </>
+              ) : null}
+              {agenda ? <a className="sv-cta" href={agenda} download="Brit-Mila.ics">{t.agenda}</a> : null}
+            </Card>
+          ) : null}
+
+          {/* Masqué s'il est vide (cf. :has dans savane.css) : date passée et aucun lieu */}
+          <section className="sv-band" id="fp-compte">
+            {iso ? <Clock iso={iso} caption={t.before(event)} units={t.units} names={signature} /> : null}
+            {venue?.google ? <a className="sv-map" href={venue.google} target="_blank" rel="noopener noreferrer">{t.map} <span aria-hidden="true">↗</span></a> : null}
+            {wazeLink ? <a className="sv-map" href={wazeLink} target="_blank" rel="noopener noreferrer">{t.waze} <span aria-hidden="true">↗</span></a> : null}
+          </section>
+
+          {/* Petits mots et rubriques remplies (hôtels, photos, questions…) : rien = pas de carte */}
+          <Card id="fp-suite" className="sv-more" label={t.words}>
+            <Img src="girafe" className="sv-art sv-m-giraffe" lazy />
+            {closing.length ? <div className="sv-closing">{closing.map((x, i) => <p key={i} dir="auto">{x}</p>)}</div> : null}
+            {d.venuePhoto ? <img className="sv-photo" src={d.venuePhoto} alt={venue?.name ?? ''} width={1200} height={900} loading="lazy" /> : null}
+            <div className="hp-extras">{extras}</div>
+          </Card>
+
+          <Card id="fp-reponse" className="sv-reply" label={t.reply}>
+            <Spark x={26.2} y={25} s={1.2} delay={0} />
+            <Spark x={74.3} y={29.2} s={1} delay={-1.7} />
+            <Spark x={24} y={33.3} s={0.72} delay={-2.7} />
+            <Img src="lion" className="sv-art sv-r-lion" lazy />
+            {showRsvp ? (
+              <>
+                <Lettering as="h2" className="sv-heading">{site.rsvpForm?.title?.trim() || t.reply}</Lettering>
+                <p className="sv-ask">{t.coming}</p>
+                <p className="sv-by">{site.rsvpForm?.introText?.trim() || t.by}</p>
+                {/* Aperçu du builder, sans clic : le formulaire se voit sans ouvrir la fenêtre */}
+                {preview ? <div className="sv-sheet">{reply}</div> : <button type="button" className="sv-cta" aria-haspopup="dialog" onClick={ask}>{t.answer}</button>}
+                {signature ? <Star /> : null}
+              </>
+            ) : null}
+            {signature ? (
+              <>
+                <p className="sv-love">{t.love}</p>
+                <Lettering as="p" className="sv-sign">{signature}</Lettering>
+              </>
+            ) : null}
+            {site.hideSignature ? null : <p className="sv-caps sv-copper sv-oheve" translate="no">OHEVE</p>}
+          </Card>
+          {preview ? null : <div className="sv-foot"><button type="button" onClick={close}>{t.again}</button></div>}
+        </main>
+      ) : null}
+
+      {showRsvp && !preview ? (
+        <dialog ref={dialog} className="sv-sheet" aria-labelledby="sv-title" onClick={outside}>
+          <button type="button" className="sv-leave" aria-label={t.leave} onClick={() => dialog.current?.close()}>×</button>
+          {asked ? reply : null}
+        </dialog>
+      ) : null}
+    </div>
+  );
+}

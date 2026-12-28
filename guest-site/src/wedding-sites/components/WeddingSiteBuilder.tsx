@@ -1422,7 +1422,7 @@ export function WeddingSiteBuilder() {
           <section style={block}>
             <h2 style={h2}>👨‍👩‍👧 Familles (affiché sur le site)</h2>
             <p style={{ fontSize: '0.83rem', color: '#64748b', marginBottom: '1rem', lineHeight: 1.5 }}>
-              {model ? `Une personne ou un couple par ligne, après « ${model.withParents} ». Écrivez librement` : 'Une colonne par famille, côte à côte sur le site. Écrivez les lignes librement'}{' '}
+              {model ? `Une personne ou un couple par ligne${model.withParents ? `, après « ${model.withParents} »` : ''}. Écrivez librement` : 'Une colonne par famille, côte à côte sur le site. Écrivez les lignes librement'}{' '}
               (« M. et Mme Attia », « Mamie Simone »…).
             </p>
             {(content.familyColumns ?? []).map((col, ci) => (
@@ -2195,7 +2195,7 @@ export function WeddingSiteBuilder() {
               })}
             </div>
             {!hide('familyText') && <label style={{ ...lab, marginTop: '1rem' }}>
-              {model ? `Juste avant les noms des parents (sinon « ${model.withParents} »)` : 'Autre texte pour les familles (optionnel)'}
+              {model ? `Juste avant les noms des parents (${model.withParents ? `sinon « ${model.withParents} »` : 'facultatif'})` : 'Autre texte pour les familles (optionnel)'}
               <textarea
                 style={{ ...inp, minHeight: 64, resize: 'vertical' }}
                 value={content.texts?.familyText ?? ''}

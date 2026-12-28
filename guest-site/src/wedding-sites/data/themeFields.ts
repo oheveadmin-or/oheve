@@ -134,10 +134,12 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-harpe': FIRST_PERSON_CARD,
   'faire-part-770': FIRST_PERSON_CARD,
   'faire-part-flamme': FIRST_PERSON_CARD,
-  // ── Coupe de cheveux (Halaké) ; Brit Mila : seulement l'Invitation animée et l'Arche eucalyptus (INVITATION_TEMPLATE) ──
+  // ── Coupe de cheveux (Halaké) ; Brit Mila : aussi l'Invitation animée et l'Arche eucalyptus (INVITATION_TEMPLATE) ──
   'faire-part-soleil': FIRST_PERSON_CARD,
   'faire-part-basket': FIRST_PERSON_CARD,
   'faire-part-taxi': FIRST_PERSON_CARD,
+  // ── Brit Mila ──
+  'faire-part-savane': FIRST_PERSON_CARD,
   // ── Bat Mitsva ──
   'faire-part-papillon': FIRST_PERSON_CARD,
   'faire-part-libellule': [

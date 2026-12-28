@@ -93,7 +93,9 @@ export type ThemeStyle =
   /** Faire-part « Le Billet de Match » (Coupe de cheveux) : billet de basket au talon à détacher */
   | 'faire-part-basket'
   /** Faire-part « Le Taxi Jaune » (Coupe de cheveux) : taxi à toucher devant le 770, carte « par avion » */
-  | 'faire-part-taxi';
+  | 'faire-part-taxi'
+  /** Faire-part « Petit roi de la savane » (Brit Mila) : couverture au lionceau qui s'ouvre en deux, cartes en arche */
+  | 'faire-part-savane';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
