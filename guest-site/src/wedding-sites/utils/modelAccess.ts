@@ -21,6 +21,7 @@ const EVENTS_BY_MODEL: Record<string, readonly SiteEventType[]> = {
   'faire-part-jerusalem': ['mariage'],
   'faire-part-escalier': ['mariage'],
   'faire-part-chateau': ['mariage'],
+  'faire-part-lettre': ['mariage'],
   // Bar Mitsva
   'faire-part-harpe': ['bar_mitsva'],
   'faire-part-770': ['bar_mitsva'],

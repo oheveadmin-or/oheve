@@ -68,6 +68,8 @@ export type ThemeStyle =
   | 'faire-part-escalier'
   /** Faire-part « Les Portes du Château » (mariage) : battants de velours olive, plaque aux initiales, gravures du château */
   | 'faire-part-chateau'
+  /** Faire-part « Lettre grenat » (mariage) : enveloppe au cachet d'or sur satin, lettre au double filet, colombes */
+  | 'faire-part-lettre'
   /** Faire-part « La Tulipe » (Bat Mitsva) : carte rose aux fleurs gravées, tulipe à toucher, fleur aux douze pétales */
   | 'faire-part-tulipe'
   /** Faire-part « Le Sceau de Cire » (Bat Mitsva) : ruban et sceau à toucher, sceau souvenir */

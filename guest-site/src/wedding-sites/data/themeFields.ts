@@ -126,6 +126,8 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-jerusalem': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
   'faire-part-escalier': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
   'faire-part-chateau': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
+  // Lettre grenat : même structure, décor du modèle seulement
+  'faire-part-lettre': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
   // ── Bar Mitsva (invitation-tefillin : cf. INVITATION_TEMPLATE plus bas) ──
   'faire-part-harpe': FIRST_PERSON_CARD,
   'faire-part-770': FIRST_PERSON_CARD,
