@@ -128,6 +128,8 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-chateau': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
   // Lettre grenat : même structure, décor du modèle seulement
   'faire-part-lettre': [...FAIRE_PART_PAGES, 'gallery', 'venuePhoto'],
+  // Le Jardin des Lys : la serre du modèle, ni galerie ni photo du lieu ; le lieu de la houppa s'affiche au programme
+  'faire-part-lys': [...FIXED_LAYOUT, ...EMBEDDED_RSVP, 'familyText', 'titleSize', 'nameSize', 'navStyle', 'gallery', 'venuePhoto'],
   // ── Bar Mitsva (invitation-tefillin : cf. INVITATION_TEMPLATE plus bas) ──
   'faire-part-harpe': FIRST_PERSON_CARD,
   'faire-part-770': FIRST_PERSON_CARD,
@@ -201,6 +203,14 @@ const PHRASES: Record<string, Partial<Record<InvitationTextKey, PhraseOverride>>
     reception: { hint: 'Sous le titre « La réception » (facultatif)', fr: '' },
     memorial: { hint: 'Sur le carton « L’invitation »' },
     dressCode: { hint: 'En bas du carton « La réception »', fr: 'Tenue de soirée', he: 'לבוש ערב' },
+  },
+  // Le Jardin des Lys : les phrases de la maquette ; réception et pensée, absentes de la maquette, sont facultatives
+  'faire-part-lys': {
+    thanks: { hint: 'Sur la carte « L’invitation », sous les noms des familles' },
+    invitation: { hint: 'Sur la carte « Le lieu », sous le titre', fr: 'Entre les palmes et les lys,\nnous unirons nos vies sous la houppa.', he: 'בין הדקלים לחבצלות,\nנאחד את חיינו תחת החופה.' },
+    reception: { hint: 'Sur la carte « Le lieu », sous l’adresse (facultatif)', fr: '' },
+    memorial: { hint: 'Pour les proches disparus, au-dessus de votre signature (facultatif)', fr: '' },
+    dressCode: { hint: 'En bas du programme', fr: 'Élégance de jardin', he: 'אלגנטיות של גן' },
   },
   'faire-part-libellule': {
     thanks: { title: "L'invitation", hint: 'Sous le prénom et les noms des parents', fr: 'ont la joie de vous inviter à célébrer sa' },

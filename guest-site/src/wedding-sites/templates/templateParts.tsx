@@ -567,7 +567,8 @@ export function usePublicMusic(site: WeddingSite) {
  * Bouton rond lecture / pause, seul (sans barre de navigation) — pour les
  * modèles plein écran. Même lecture automatique que `PublicStickyNav`.
  */
-export function PublicMusicButton({ site, color, background, className }: { site: WeddingSite; color: string; background: string; className?: string }) {
+/** `note` : une note de musique au lieu de lecture / pause (estompée quand la musique est coupée) */
+export function PublicMusicButton({ site, color, background, className, note }: { site: WeddingSite; color: string; background: string; className?: string; note?: boolean }) {
   const { hasMusic, playing, toggle } = usePublicMusic(site);
   if (!hasMusic) return null;
   const label = {
@@ -584,10 +585,12 @@ export function PublicMusicButton({ site, color, background, className }: { site
       aria-label={label}
       aria-pressed={playing}
       title={label}
-      style={{ width: 44, height: 44, borderRadius: '50%', border: `1.5px solid ${color}`, background, color, display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0 }}
+      style={{ width: 44, height: 44, borderRadius: '50%', border: `1.5px solid ${color}`, background, color, display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0, opacity: note && !playing ? 0.65 : 1 }}
     >
-      <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-        {playing ? (
+      <svg aria-hidden width={note ? 20 : 16} height={note ? 20 : 16} viewBox="0 0 24 24" fill="currentColor">
+        {note ? (
+          <path d="M9 4.6 19 2.5v12.9a3 2.4 0 1 1-1.6-2.1V7.2l-6.8 1.5v8.9A3 2.4 0 1 1 9 15.5z" />
+        ) : playing ? (
           <>
             <rect x="6.5" y="5" width="3.6" height="14" rx="1" />
             <rect x="13.9" y="5" width="3.6" height="14" rx="1" />

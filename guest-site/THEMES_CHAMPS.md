@@ -76,6 +76,7 @@ Constats :
 | Les portes de Jérusalem, Le Grand Escalier | autre texte familles, lieu de la houppa dans le programme (repris de « Les lieux »), tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
 | Les Portes du Château (vérifié le 28/12/2026) | autre texte familles, **étape Photos**, photo du lieu, lieu de la houppa dans le programme (repris de « Les lieux »), tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
 | Lettre grenat | mêmes champs que Le Grand Escalier, plus l'étape Photos et la photo du lieu (test des repères du 28/12/2026) |
+| Le Jardin des Lys (vérifié le 28/12/2026) | autre texte familles, photo du lieu, **étape Photos**, tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
 
 Constats et ajouts aux templates :
 - **Hébergements** : les 4 faire-part Oheve (Bleu, Médaillon, Minuit, Olive)
