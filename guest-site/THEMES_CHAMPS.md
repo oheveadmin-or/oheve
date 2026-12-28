@@ -74,6 +74,7 @@ Constats :
 | Le Médaillon | autre texte familles, FAQ, **étape Photos**, titre RSVP, tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
 | Olive et Cire | autre texte familles, FAQ, Waze du lieu (un seul bouton itinéraire), titre RSVP, tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
 | Les portes de Jérusalem, Le Grand Escalier | autre texte familles, lieu de la houppa dans le programme (repris de « Les lieux »), tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
+| Les Portes du Château (vérifié le 28/12/2026) | autre texte familles, **étape Photos**, photo du lieu, lieu de la houppa dans le programme (repris de « Les lieux »), tailles, navigation, ambiance/mise en page, angles, colonnes du RSVP, aperçu RSVP du bas |
 
 Constats et ajouts aux templates :
 - **Hébergements** : les 4 faire-part Oheve (Bleu, Médaillon, Minuit, Olive)

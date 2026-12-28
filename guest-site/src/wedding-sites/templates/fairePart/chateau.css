@@ -1,0 +1,211 @@
+/*
+ * « Les Portes du Château » — tailles relevées sur la maquette (cartons de
+ * 1080 × 2160), en cqw de la colonne : l'aperçu iPhone du builder est fidèle.
+ */
+/* Anglaise proche de Snell Roundhand (Pinyon Script, licence libre OFL) pour les appareils qui ne l'ont pas */
+@font-face { font-family: 'Oheve Roundhand'; src: url('/faire-part-escalier/anglaise.woff2') format('woff2'); font-display: swap; }
+.cht-root { --ink: #514626; --gold: #95672f; --gold-text: #865a26; --paper: #eee8dc; --vh: var(--ia-vh, 100svh); --col: min(100vw, calc(var(--vh) * .52)); position: relative; min-height: var(--vh); color: var(--ink); font-family: var(--cht-serif); background: var(--ink); -webkit-font-smoothing: antialiased; }
+@media (max-width: 560px) and (orientation: portrait) { .cht-root { --col: 100vw; } }
+.iphone-scroll .cht-root { --col: 100%; }
+.cht-root *, .cht-root *::before, .cht-root *::after { box-sizing: border-box; }
+.cht-root :is(p, h1, h2, h3, ul) { margin: 0; padding: 0; font-weight: 400; color: inherit; list-style: none; }
+.cht-root a { color: inherit; }
+.cht-root button { font: inherit; cursor: pointer; }
+.cht-root :is(a, button) { touch-action: manipulation; }
+.cht-root :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* Sur l'olive et le velours, un contour doré ne se voit pas */
+.cht-root :is(.cht-band a, .cht-open):focus-visible { outline-color: #fff4dc; }
+.cht-root .cht-tools button:focus-visible { box-shadow: 0 0 0 3px #fbf4e7; }
+/* svh * .52 : comme la maquette ; jamais trop étroit sur un écran très bas */
+.cht-page { container: cht / inline-size; position: relative; width: 100%; max-width: max(var(--col), min(100%, 300px)); margin-inline: auto; background: var(--paper); box-shadow: 0 0 46px #0004; overflow: clip; }
+
+/* ── Carton : papier et double filet aux coins rentrés ── */
+.cht-card { position: relative; scroll-margin-top: 0; background: var(--paper) url('/faire-part-chateau/papier.webp') 0 0 / 55.556cqw; }
+.cht-card::before { content: ''; position: absolute; inset: 0; border: 14.815cqw solid transparent; border-image: url('/faire-part-chateau/cadre.svg') 160 / 14.815cqw stretch; pointer-events: none; }
+.cht-body { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 200cqw; padding: 14cqw 12.5cqw 15cqw; text-align: center; }
+.cht-body > * { max-width: 100%; }
+.cht-stop { position: absolute; inset: 0; pointer-events: none; }
+
+.cht-flourish { flex: none; display: block; width: 36.3cqw; color: var(--gold); }
+.cht-root .cht-caps { color: var(--gold-text); font-size: max(11px, 3.15cqw); line-height: 1.5; letter-spacing: .15em; text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
+.cht-root .cht-script { width: calc(100% + 6cqw); max-width: none; padding: .16em .1em .2em; font: 13cqw/1.1 var(--cht-script); }
+.cht-root .cht-quote { font-size: 5cqw; line-height: 1.34; font-style: italic; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.cht-root .cht-quote.is-small { font-size: 4.4cqw; }
+.cht-root .cht-text { font-size: 4.05cqw; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.cht-root .cht-it { font-size: 5cqw; line-height: 1.3; font-style: italic; overflow-wrap: anywhere; }
+.cht-root .cht-he, .cht-root .cht-verse { font: 5.8cqw/1.4 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.cht-btn { display: inline-flex; justify-content: center; align-items: center; min-width: 52cqw; min-height: 44px; padding: .9em 1.3em; border: 0; border-radius: 2px; background: var(--ink); color: #fbf4e7; font: max(14px, 4cqw)/1.3 var(--cht-serif); letter-spacing: .04em; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.cht-root .cht-btn { color: #fbf4e7; font: max(14px, 4cqw)/1.3 var(--cht-serif); }
+.cht-btn:hover { background: #645733; }
+.cht-root .cht-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 5cqw; font-size: max(13px, 3.5cqw); }
+.cht-links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--gold-text); text-underline-offset: .25em; text-decoration-thickness: 1px; }
+
+/* ── Blason couronné, initiales dans l'ovale ── */
+.cht-crest { position: relative; container-type: inline-size; width: 38.52cqw; aspect-ratio: 416 / 456; background: url('/faire-part-chateau/blason.webp') center / contain no-repeat; }
+.cht-crest .cht-letters { position: absolute; left: 48.8%; top: 57.4%; transform: translate(-50%, -50%); display: flex; gap: .46em; font: 22cqw/1 Baskerville, 'Baskervville', Georgia, serif; white-space: nowrap; }
+.cht-crest .cht-letters.is-wide { font-size: 17cqw; gap: .24em; }
+.cht-crest .cht-letters.is-he { font-family: 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.cht-crest .cht-logo { position: absolute; left: 33%; top: 42%; width: 32%; height: 29%; }
+
+.cht-heart { position: absolute; left: 41%; top: 53%; width: 15%; overflow: visible; }
+.cht-plaque .cht-heart { left: 44%; top: 46%; width: 12%; }
+
+/* ── Premier carton : tient toujours dans l'écran (--u = 1 % de la maquette) ── */
+.cht-hero { --u: clamp(.72cqw, calc(var(--vh) / 200), 1cqw); min-height: var(--vh); display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; overflow: hidden; }
+.cht-hero-body { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-height: calc(200 * var(--u)); padding: calc(12.4 * var(--u)) 9cqw calc(13.5 * var(--u)); text-align: center; }
+.cht-hero .cht-crest { width: calc(26.8 * var(--u)); }
+.cht-root .cht-hero .cht-caps { margin-top: calc(7 * var(--u)); font-size: calc(3.15 * var(--u)); }
+.cht-root .cht-names { width: 100%; outline: none; margin-top: calc(1.6 * var(--u)); }
+.cht-names > span { display: block; }
+.cht-root .cht-name { display: block; padding: .14em .12em .12em; font: calc(20.7 * var(--u))/1.05 var(--cht-names); }
+.cht-amp { display: block; margin-block: calc(-2.6 * var(--u)) calc(-3.4 * var(--u)); font: calc(8.2 * var(--u))/1.2 Baskerville, 'Baskervville', Georgia, serif; transform: skewX(-12deg); }
+.cht-castle { display: block; width: calc(76.9 * var(--u)); height: auto; margin-top: auto; }
+.cht-root .cht-date { width: 100%; margin-top: calc(6.6 * var(--u)); font-size: calc(3.75 * var(--u)); line-height: 1.5; letter-spacing: .09em; text-transform: uppercase; }
+.cht-root .cht-city { margin-top: calc(2 * var(--u)); font-size: calc(5.2 * var(--u)); line-height: 1.25; font-style: italic; overflow-wrap: anywhere; }
+
+/* ── L'invitation (familles, passouk, phrases) ── */
+.is-invitation .cht-body { min-height: 0; gap: 6.5cqw; padding-block: 14cqw 18cqw; }
+.cht-families { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; width: 100%; }
+.cht-families.is-one { grid-template-columns: 1fr; }
+.cht-families > div { min-width: 0; }
+.cht-root .cht-families p { font-size: 4.05cqw; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* ── Le rendez-vous ── */
+.is-meet .cht-body { padding-block: 18.2cqw 11cqw; }
+.cht-art { flex: none; display: block; background: center / contain no-repeat; }
+.cht-art.is-cushion { width: 24.3cqw; aspect-ratio: 310 / 220; background-image: url('/faire-part-chateau/coussin.webp'); }
+.is-meet .cht-script { margin-top: 3.4cqw; }
+.is-meet .cht-quote { margin-top: 3.4cqw; }
+.cht-place { width: 100%; margin-top: 9cqw; }
+.cht-root .cht-venue { padding: .1em 0; font: 6.9cqw/1.25 var(--cht-serif); }
+.cht-place .cht-caps { margin-top: 2.6cqw; }
+.cht-place .cht-text { margin-top: 2.6cqw; }
+.cht-other { width: 100%; }
+.cht-other .cht-place { margin-top: 8cqw; }
+.is-meet .cht-flourish { margin-top: 6.6cqw; }
+.cht-calendar { width: 100%; margin-top: 8cqw; }
+.cht-root .cht-month { font-size: 3.9cqw; line-height: 1.4; letter-spacing: .13em; text-transform: uppercase; }
+.cht-days { display: grid; grid-template-columns: repeat(7, 1fr); width: calc(100% + 4cqw); margin: 4.6cqw -2cqw 0; font-size: 4.3cqw; line-height: 8.6cqw; }
+.cht-days b { font-weight: 400; font-size: 3.6cqw; color: var(--gold-text); }
+.cht-days span { position: relative; }
+.cht-days svg { position: absolute; left: 50%; top: 50%; width: 8.5cqw; transform: translate(-50%, -52%); color: var(--gold); overflow: visible; }
+.cht-root .cht-he.is-date { margin-top: 3cqw; font-size: 4.6cqw; }
+.is-meet .cht-btn { margin-top: 5cqw; }
+
+/* ── Compte à rebours ── */
+.cht-band { padding: 8.6cqw 6cqw 11cqw; background: var(--ink); color: #fbf4e7; text-align: center; }
+.cht-root .cht-band .cht-caps { color: inherit; font-size: 3.3cqw; }
+.cht-clock { display: flex; justify-content: center; gap: 7%; margin-top: 5.4cqw; font-size: 7.8cqw; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cht-clock small { display: block; font-size: 3cqw; font-style: italic; letter-spacing: .04em; }
+.cht-map { display: inline-block; margin-top: 8%; padding: 8px 0 4px; border-bottom: 1px solid; font-size: 4.2cqw; text-decoration: none; }
+.cht-map.is-waze { margin-inline-start: 7cqw; }
+.cht-band > .cht-map:first-child { margin-top: 0; }
+
+/* ── La réception ── */
+.is-day .cht-body { padding: 12.6cqw 10.5cqw 15cqw; }
+.is-day .cht-flourish + .cht-caps { margin-top: 7.6cqw; }
+.is-day .cht-script { margin-top: 6.6cqw; }
+.is-day .cht-quote { margin-top: 3cqw; }
+.cht-root .is-day ul { width: 100%; margin-top: 7.6cqw; }
+.cht-root .is-day li { position: relative; display: grid; grid-template-columns: 30cqw 1fr; align-items: center; gap: 5cqw; min-height: 38.4cqw; padding-bottom: 9cqw; text-align: center; }
+.cht-root .is-day li.is-flip { grid-template-columns: 1fr 30cqw; }
+.cht-root .is-day li:last-child { min-height: 0; padding-bottom: 0; }
+.is-day li > div { min-width: 0; }
+.is-day li .cht-art { width: 27cqw; max-height: 29cqw; margin-inline: auto; }
+.is-day li.is-flip .cht-art { order: 2; }
+.cht-root .cht-time { color: var(--gold-text); font-size: 3.7cqw; line-height: 1.4; letter-spacing: .16em; text-transform: uppercase; }
+.cht-root .cht-event { margin-top: 2.2cqw; font-size: 6.7cqw; line-height: 1.15; font-style: italic; }
+.is-day li .cht-text { margin-top: 1.8cqw; }
+.cht-root .cht-note { margin-top: 1.4cqw; font-size: 3.6cqw; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.cht-curve { position: absolute; bottom: 1.8cqw; inset-inline-start: 17cqw; width: 28cqw; color: var(--gold); overflow: visible; }
+.is-flip .cht-curve { inset-inline: auto 17cqw; transform: scaleX(-1); }
+.cht-dress { margin-top: auto; padding-top: 10cqw; }
+.cht-root .cht-dress .cht-caps { color: var(--ink); }
+.cht-root .cht-dress .is-long { font-size: 4cqw; font-style: italic; letter-spacing: 0; text-transform: none; }
+.cht-dress div { display: flex; justify-content: center; gap: 2cqw; margin-top: 3cqw; }
+.cht-dress div i { width: 6cqw; height: 6cqw; border-radius: 50%; border: 1px solid #95672f66; }
+/* Un seul événement ce jour-là : le carton se resserre, sans grand vide */
+.is-short .cht-body { min-height: 0; padding-bottom: 18cqw; }
+
+/* ── Rubriques facultatives : pas de carton vide ── */
+.cht-card.is-optional .cht-body { min-height: 0; padding-block: 17cqw; }
+.cht-card.is-optional:has(.cht-optional:empty) { display: none; }
+.cht-optional { width: 100%; font-size: 4cqw; }
+.cht-optional > section:first-child { margin-top: 0 !important; }
+
+/* ── Votre réponse ── */
+.is-reply .cht-script { margin-top: 5.6cqw; }
+.cht-root .cht-ask { margin-top: 2.6cqw; font-size: 6.7cqw; line-height: 1.15; font-style: italic; }
+.is-reply .cht-text { margin-top: 6.4cqw; font-size: 4.3cqw; }
+.is-reply .cht-btn { margin-top: 11cqw; }
+.is-reply .cht-flourish { margin-top: 14cqw; }
+.cht-crest + .cht-flourish { margin-top: 6cqw; }
+.cht-root .cht-love { margin-top: 9cqw; font-size: 5.5cqw; font-style: italic; }
+.cht-root .cht-sign { width: calc(100% + 8cqw); max-width: none; margin-top: 5cqw; padding: .14em .1em; font: 11.4cqw/1.15 var(--cht-names); }
+.cht-sign i { font-style: normal; }
+.cht-footer { padding: 26px 0 55px; text-align: center; font-style: italic; background: #fbf4e7; }
+.cht-footer button { min-height: 44px; padding: 0 1em; border: 0; background: none; color: var(--ink); }
+
+.cht-dialog { width: min(90vw, 395px); max-height: 90svh; padding: 0; border: 1px solid var(--ink); background: #fbf4e7; color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+.cht-dialog > div { position: relative; padding: 27px 24px; }
+.cht-dialog::backdrop { background: #21180db5; }
+.cht-root .cht-dialog h2 { margin: 12px 30px; font: italic 30px/1.25 var(--cht-serif); text-align: center; overflow-wrap: anywhere; }
+.cht-close { position: absolute; inset-inline-end: 4px; top: 2px; width: 44px; height: 44px; border: 0; background: none; color: inherit; }
+.cht-root .cht-close { font-size: 28px; line-height: 1; }
+.cht-form { font-size: 16px; line-height: 1.4; }
+.is-reply .cht-form { width: 100%; margin-top: 8cqw; }
+.cht-form form { text-align: start; }
+.cht-form .fields { display: grid; gap: 16px; }
+.cht-form .fields label, .cht-form .guests { display: grid; gap: 5px; }
+.cht-form .guests { margin-top: 12px; }
+/* 16 px minimum : sinon l'iPhone zoome dans la page à la saisie */
+.cht-root .cht-form input[type='text'], .cht-root .cht-form textarea { width: 100%; min-width: 0; padding: 10px; font: 16px/1.3 var(--cht-serif); color: var(--ink); background: #ffffff80; border: 1px solid #51462699; border-radius: 0; }
+.cht-form fieldset { min-width: 0; margin: 20px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid #95672f66; }
+.cht-form legend { float: inline-start; width: 100%; margin-bottom: 6px; padding: 0; font-size: 19px; font-style: italic; overflow-wrap: anywhere; }
+.cht-form legend + * { clear: both; }
+.cht-form .choices { display: flex; flex-wrap: wrap; gap: 2px 22px; }
+.cht-form .choices label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.cht-form .choices input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.cht-root .cht-form .field-error, .cht-root .cht-form .hint { color: #9c2b22; font-size: 14.5px; }
+.cht-form .form-footer { margin-top: 22px; text-align: center; }
+.cht-root .cht-form .btn { min-width: 60%; min-height: 48px; padding: .8em 1.3em; border: 0; border-radius: 2px; background: var(--ink); color: #fbf4e7; letter-spacing: .04em; }
+.cht-root .cht-form .result { margin-top: 18px; text-align: center; font-style: italic; }
+
+/* ── L'ouverture : deux battants de velours et la plaque aux initiales ── */
+.cht-cover { --c: max(1cqw, calc(var(--vh) / 200)); position: absolute; inset: 0 0 auto; height: var(--vh); overflow: hidden; z-index: 5; }
+.cht-door { position: absolute; top: 0; bottom: 0; width: 50.05%; background: url('/faire-part-chateau/velours.webp') no-repeat; background-size: calc(100 * var(--c)) calc(200 * var(--c)); }
+.cht-door.is-left { left: 0; background-position: calc(100% + 50 * var(--c)) 50%; }
+.cht-door.is-right { right: 0; background-position: calc(0% - 50 * var(--c)) 50%; }
+.cht-door::after { content: ''; position: absolute; inset: 0; background: #170c03; opacity: 0; }
+.cht-open { position: absolute; left: 50%; top: 50%; width: calc(65.185 * var(--c)); aspect-ratio: 704 / 570; margin: calc(-32.41 * var(--c)) 0 0 calc(-32.41 * var(--c)); padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.cht-plaque { position: absolute; inset: 0; container-type: inline-size; background: url('/faire-part-chateau/plaque.webp') center / contain no-repeat; filter: drop-shadow(-.4cqw 1.8cqw 1.5cqw #1a1005a8); }
+.cht-plaque .cht-letters { position: absolute; left: 50%; top: 49%; transform: translate(-50%, -50%); display: flex; align-items: baseline; font: 22.5cqw/1.2 'Snell Roundhand', 'Oheve Roundhand', 'Pinyon Script', cursive; color: #a3752a; text-shadow: 0 .3cqw .2cqw #f7dccb, 0 -.2cqw .2cqw #7d551766; white-space: nowrap; }
+.cht-plaque .cht-letters i { margin-inline: .12em .06em; font: normal .68em/1 'Snell Roundhand', 'Oheve Roundhand', 'Pinyon Script', cursive; }
+.cht-plaque .cht-letters.is-wide { font-size: 20cqw; }
+.cht-plaque .cht-letters.is-he { font-family: 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.cht-plaque .cht-logo { position: absolute; left: 30%; top: 27%; width: 40%; height: 45%; }
+.cht-root .cht-hint { position: absolute; inset-inline: 2cqw; top: calc(50% + 76 * var(--c)); transform: translateY(-50%); text-align: center; color: #fff4dc; font-size: calc(3 * var(--c)); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 5px #2b1d08cc; }
+
+/* Durées de la maquette ; cubic-bezier(1/3, 0, 2/3, 1) = son lissage exact */
+.cht-root.is-opening .cht-door { box-shadow: 0 0 7cqw #210d0470; transition: transform 3.1s .42s cubic-bezier(.3333, 0, .6667, 1); }
+.cht-root.is-opening .cht-door::after { opacity: .28; transition: opacity 3.1s .42s cubic-bezier(.3333, 0, .6667, 1); }
+.cht-root.is-opening .cht-door.is-left { transform: translateX(-112%); }
+.cht-root.is-opening .cht-door.is-right { transform: translateX(112%); }
+.cht-root.is-opening .cht-hint { opacity: 0; transition: opacity .4s; }
+.cht-root.is-opening .cht-open { pointer-events: none; animation: cht-lift .66s .12s cubic-bezier(.3333, 0, .6667, 1) forwards; }
+@keyframes cht-lift { to { opacity: 0; transform: translateY(calc(-10.6 * var(--c))) rotate(-9.2deg) scale(1.24); } }
+.cht-root.is-closed .cht-hero-body, .cht-root.is-closed .cht-hero::before { transform: scale(1.07); }
+.cht-root.is-opening .cht-hero-body, .cht-root.is-opening .cht-hero::before { transition: transform 4.35s .35s cubic-bezier(.3333, 0, .6667, 1); }
+
+/* ── Musique et arrêt du défilement ── */
+.cht-tools { position: fixed; z-index: 6; right: max(10px, calc(50vw - var(--col) / 2 + 10px)); bottom: max(15px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.iphone-scroll .cht-tools { right: 10px; }
+.cht-tools button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #fbf4e788; border-radius: 50%; background: var(--ink); color: #fbf4e7; }
+
+/* Hébreu : pas d'italique ni d'interlettrage (illisibles sur ces lettres) */
+.cht-root[dir='rtl'] :is(.cht-it, .cht-quote, .cht-event, .cht-ask, .cht-love, .cht-city, .cht-footer, .cht-clock small, legend, .result, h2, .is-long) { font-style: normal; }
+.cht-root[dir='rtl'] :is(.cht-caps, .cht-hint, .cht-date, .cht-month, .cht-time) { letter-spacing: .03em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cht-root *, .cht-root *::before, .cht-root *::after { transition-duration: .01s !important; transition-delay: 0s !important; animation-duration: .01s !important; }
+}

@@ -153,13 +153,15 @@ const STRINGS: Record<SiteLanguage, Strings> = { fr: FR, he: HE, en: EN };
 const LOCALE: Record<SiteLanguage, string> = { fr: 'fr-FR', he: 'he-IL', en: 'en-GB' };
 
 /** Verset de la maquette de chaque modèle, quand un couple n'en a pas choisi */
-const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi', string> = {
+const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'chateau' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi', string> = {
   bleu: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   medaillon: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   minuit: 'קוֹל שָׂשׂוֹן וְקוֹל שִׂמְחָה',
   olive: 'קוֹל שָׂשׂוֹן וְקוֹל שִׂמְחָה',
   jerusalem: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   escalier: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
+  // Pas de verset sur la maquette : seulement celui que le couple choisit
+  chateau: '',
   harpe: '',
   '770': '',
   flamme: '',
@@ -208,7 +210,7 @@ export type Venue = WeddingPlace & { title: string; google?: string; waze?: stri
 /** Hôtel recommandé (étape Invités du builder), prêt à afficher */
 export type Stay = { id: string; name: string; address: string; description: string; distance: string; phone: string; book: string; google?: string; waze?: string };
 
-export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'jerusalem' | 'escalier' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi') {
+export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'jerusalem' | 'escalier' | 'chateau' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi') {
   const lang: SiteLanguage = site.language ?? 'fr';
   const S = STRINGS[lang] ?? FR;
   const c = site.content ?? {};

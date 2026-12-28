@@ -526,6 +526,25 @@ export const shoppingApi = {
   adminUploadImage: (accessToken: string, fileUri: string) =>
     uploadFile(`${API_ENDPOINTS.shopping}/admin/image`, accessToken, fileUri, 'file'),
   // Catégories (créées par l'équipe, visibles côté couples)
+  // Admin : importateur de produits (liens AliExpress, SHEIN, Amazon, Temu…)
+  adminImports: (accessToken: string) => get(`${API_ENDPOINTS.shopping}/admin/imports`, accessToken),
+  adminImport: (accessToken: string, id: number) => get(`${API_ENDPOINTS.shopping}/admin/imports/${id}`, accessToken),
+  adminImportAdd: (accessToken: string, text: string, category: string | null) =>
+    post(`${API_ENDPOINTS.shopping}/admin/imports`, { text, category }, accessToken),
+  adminImportPage: (accessToken: string, id: number, page: object) =>
+    post(`${API_ENDPOINTS.shopping}/admin/imports/${id}/page`, page, accessToken),
+  adminImportFail: (accessToken: string, id: number, message: string) =>
+    post(`${API_ENDPOINTS.shopping}/admin/imports/${id}/fail`, { message }, accessToken),
+  adminImportRetry: (accessToken: string, id: number, phone: boolean) =>
+    post(`${API_ENDPOINTS.shopping}/admin/imports/${id}/retry`, { phone }, accessToken),
+  adminImportUpdate: (accessToken: string, id: number, data: object) =>
+    patch(`${API_ENDPOINTS.shopping}/admin/imports/${id}`, data, accessToken),
+  adminImportRun: (accessToken: string, ids: number[] | undefined, publish: boolean) =>
+    post(`${API_ENDPOINTS.shopping}/admin/imports/import`, { ids, publish }, accessToken),
+  adminImportClear: (accessToken: string, scope: 'finished' | 'all') =>
+    post(`${API_ENDPOINTS.shopping}/admin/imports/clear`, { scope }, accessToken),
+  adminImportDelete: (accessToken: string, id: number) =>
+    del(`${API_ENDPOINTS.shopping}/admin/imports/${id}`, accessToken),
   adminCategories: (accessToken: string) => get(`${API_ENDPOINTS.shopping}/admin/categories`, accessToken),
   adminCreateCategory: (accessToken: string, data: { label: string; emoji?: string; hint?: string }) =>
     post(`${API_ENDPOINTS.shopping}/admin/categories`, data, accessToken),

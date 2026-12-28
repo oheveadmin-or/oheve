@@ -16,7 +16,7 @@ import { C } from '@/constants/OheveTheme';
 import { useAuth } from '@/contexts/auth-context';
 import { isWedding } from '@/lib/event-type';
 import {
-  linkHost, SHOPPING_CATEGORIES, shoppingCategory,
+  itemImages, linkHost, SHOPPING_CATEGORIES, shoppingCategory,
   type ShoppingCategory, type ShoppingCategoryInfo, type ShoppingCustomItem, type ShoppingItem, type ShoppingStatus,
 } from '@/lib/shopping';
 import { shoppingApi } from '@/services/auth/api';
@@ -32,6 +32,10 @@ import { shoppingApi } from '@/services/auth/api';
 
 type View_ = 'catalogue' | 'favoris' | 'liste';
 type Filter = 'all' | ShoppingCategory;
+// Un catalogue importé peut compter des centaines d'articles : on en montre
+// quelques-uns par catégorie dans « Tout », puis par pages dans une catégorie.
+const PREVIEW = 6;
+const PAGE = 20;
 
 function notify(title: string, message?: string) {
   if (Platform.OS === 'web') { window.alert(message ? `${title}\n\n${message}` : title); return; }
@@ -61,6 +65,66 @@ type ListRow =
   | { kind: 'item'; key: string; category: ShoppingCategory; title: string; url: string; image: string | null; bought: boolean; item: ShoppingItem }
   | { kind: 'custom'; key: string; category: ShoppingCategory; title: string; url: string; image: null; bought: boolean; custom: ShoppingCustomItem };
 
+// ── Photos d'un article (à faire glisser s'il y en a plusieurs) ───────────────
+function ItemPhotos({ images, emoji, title, onPress }: { images: string[]; emoji: string; title: string; onPress?: () => void }) {
+  const [width, setWidth] = useState(0);
+  const [page, setPage] = useState(0);
+  if (images.length === 0) {
+    return (
+      <Pressable onPress={onPress} disabled={!onPress} accessibilityLabel={`Voir ${title}`}>
+        <View style={[styles.cardImg, styles.cardImgEmpty]}><ThemedText style={styles.cardImgEmoji}>{emoji}</ThemedText></View>
+      </Pressable>
+    );
+  }
+  if (images.length === 1) {
+    return (
+      <Pressable onPress={onPress} disabled={!onPress} accessibilityLabel={`Voir ${title}`}>
+        <Image source={{ uri: images[0] }} style={styles.cardImg} contentFit="cover" transition={150} cachePolicy="memory-disk" />
+      </Pressable>
+    );
+  }
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <ScrollView
+        horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={64}
+        onScroll={(e) => { if (width) setPage(Math.max(0, Math.min(images.length - 1, Math.round(e.nativeEvent.contentOffset.x / width)))); }}
+      >
+        {images.map((u, i) => (
+          <Pressable key={u} onPress={onPress} disabled={!onPress} style={{ width: width || '100%' }} accessibilityLabel={`Voir ${title}, photo ${i + 1}`}>
+            {/* Seules la photo affichée et ses voisines sont chargées. */}
+            {Math.abs(i - page) <= 1
+              ? <Image source={{ uri: u }} style={styles.cardImg} contentFit="cover" transition={150} cachePolicy="memory-disk" />
+              : <View style={styles.cardImg} />}
+          </Pressable>
+        ))}
+      </ScrollView>
+      <View style={styles.photoCount} pointerEvents="none"><ThemedText style={styles.photoCountTxt}>{page + 1}/{images.length}</ThemedText></View>
+    </View>
+  );
+}
+
+// ── Couleurs, tailles et description repliable ───────────────────────────────
+function ItemDetails({ item }: { item: ShoppingItem }) {
+  const [open, setOpen] = useState(false);
+  const colors = item.colors ?? [];
+  const sizes = item.sizes ?? [];
+  const long = item.description.length > 140 || colors.length > 6 || sizes.length > 8;
+  const line = (list: string[], max: number) => (open || list.length <= max ? list.join(' · ') : `${list.slice(0, max).join(' · ')} +${list.length - max}`);
+  if (!item.description && !colors.length && !sizes.length) return null;
+  return (
+    <View style={{ gap: 3 }}>
+      {colors.length > 0 && <ThemedText style={styles.choices}>Couleurs : {line(colors, 6)}</ThemedText>}
+      {sizes.length > 0 && <ThemedText style={styles.choices}>Tailles : {line(sizes, 8)}</ThemedText>}
+      {!!item.description && <ThemedText style={styles.cardDesc} numberOfLines={open ? undefined : 3}>{item.description}</ThemedText>}
+      {long && (
+        <Pressable onPress={() => setOpen((o) => !o)} hitSlop={8}>
+          <ThemedText style={styles.more}>{open ? 'Réduire' : 'Voir plus'}</ThemedText>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 // Réservé aux comptes Premium (comme le Plan de table et le Budget).
 export default function ShoppingScreen() {
   return <PremiumGate feature="Shopping mariage" icon="bag-handle-outline"><ShoppingContent /></PremiumGate>;
@@ -74,7 +138,9 @@ function ShoppingContent() {
   const allowed = isAdmin || (user?.role === 'client' && isWedding(user?.event_type));
 
   const [view, setView] = useState<View_>('catalogue');
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilterRaw] = useState<Filter>('all');
+  const [limit, setLimit] = useState(PAGE);
+  const setFilter = (f: Filter) => { setFilterRaw(f); setLimit(PAGE); };
   const [items, setItems] = useState<ShoppingItem[]>([]);
   const [custom, setCustom] = useState<ShoppingCustomItem[]>([]);
   // Catégories choisies par l'équipe (admin) ; celles d'origine en attendant.
@@ -219,15 +285,7 @@ function ShoppingContent() {
     const fav = !!item.my_favorite;
     return (
       <View key={item.id} style={styles.card}>
-        <Pressable onPress={() => openLink(item.url)} disabled={!item.url} accessibilityLabel={`Voir ${item.title}`}>
-          {item.image_url ? (
-            <Image source={{ uri: item.image_url }} style={styles.cardImg} contentFit="cover" transition={150} cachePolicy="memory-disk" />
-          ) : (
-            <View style={[styles.cardImg, styles.cardImgEmpty]}>
-              <ThemedText style={styles.cardImgEmoji}>{cat.emoji}</ThemedText>
-            </View>
-          )}
-        </Pressable>
+        <ItemPhotos images={itemImages(item)} emoji={cat.emoji} title={item.title} onPress={item.url ? () => openLink(item.url) : undefined} />
         <Pressable
           style={[styles.heartBtn, fav && styles.heartBtnOn]}
           onPress={() => toggleFavorite(item)}
@@ -242,10 +300,11 @@ function ShoppingContent() {
           {(!!item.price_label || !!host) && (
             <View style={styles.metaRow}>
               {!!item.price_label && <ThemedText style={styles.price} numberOfLines={1}>{item.price_label}</ThemedText>}
+              {!!item.old_price_label && <ThemedText style={styles.oldPrice} numberOfLines={1}>{item.old_price_label}</ThemedText>}
               {!!host && <ThemedText style={styles.host} numberOfLines={1}>{host}</ThemedText>}
             </View>
           )}
-          {!!item.description && <ThemedText style={styles.cardDesc} numberOfLines={3}>{item.description}</ThemedText>}
+          <ItemDetails item={item} />
 
           <View style={styles.cardActions}>
             <Pressable
@@ -314,7 +373,14 @@ function ShoppingContent() {
               </View>
               {list.length === 0 ? (
                 <ThemedText style={styles.emptyCat}>Pas encore d&apos;article dans cette catégorie.</ThemedText>
-              ) : list.map(renderItem)}
+              ) : list.slice(0, activeFilter === 'all' ? PREVIEW : limit).map(renderItem)}
+              {list.length > (activeFilter === 'all' ? PREVIEW : limit) && (
+                <Pressable style={styles.moreBtn} onPress={() => (activeFilter === 'all' ? setFilter(c.key) : setLimit((n) => n + PAGE))}>
+                  <ThemedText style={styles.moreBtnTxt}>
+                    {activeFilter === 'all' ? `Voir les ${list.length} articles` : `Afficher plus (${list.length - limit})`}
+                  </ThemedText>
+                </Pressable>
+              )}
             </View>
           );
         })
@@ -472,6 +538,13 @@ function ShoppingContent() {
 }
 
 const styles = StyleSheet.create({
+  photoCount: { position: 'absolute', right: 10, bottom: 10, backgroundColor: 'rgba(52,54,48,0.65)', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+  photoCountTxt: { color: '#fff', fontSize: 12, fontWeight: '600' },
+  moreBtn: { alignItems: 'center', borderWidth: 1, borderColor: C.saugeDark, borderRadius: 12, paddingVertical: 12 },
+  moreBtnTxt: { fontSize: 14, fontWeight: '700', color: C.saugeDark },
+  oldPrice: { fontSize: 14, color: C.textMid, textDecorationLine: 'line-through' },
+  choices: { fontSize: 13, color: C.textDark },
+  more: { fontSize: 13, fontWeight: '700', color: C.saugeDark },
   root: { flex: 1, backgroundColor: C.background },
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,

@@ -7,11 +7,14 @@ import { requireAdmin } from '../middleware/requireAdmin';
 import { requireAuth } from '../middleware/requireAuth';
 import { optimizeUploadedImage } from '../utils/image-optim';
 import { persistUploadedFile } from '../utils/persistent-uploads';
+import { cleanText as cleanProductText } from './import/normalize';
+import { importRoutes } from './import/routes';
 import {
   ItemInput, ItemStatus, ShoppingCategory, ShoppingRepository,
 } from './repository';
 
 export { ensureShoppingSchema } from './repository';
+export { startShoppingImports } from './import/worker';
 
 // ── Shopping mariage ──────────────────────────────────────────────────────────
 // Couples (rôle « client », événement mariage) : lecture du catalogue, statut
@@ -93,8 +96,15 @@ async function readItemInput(body: Record<string, unknown>, partial: boolean): P
     if (!title) return { error: 'Le nom de l\'article est obligatoire' };
     data.title = title;
   }
-  if (!partial || body.description !== undefined) data.description = cleanText(body.description, 1000);
+  if (!partial || body.description !== undefined) data.description = cleanText(body.description, 5000);
   if (!partial || body.price_label !== undefined) data.price_label = cleanText(body.price_label, 60);
+  if (body.old_price_label !== undefined) data.old_price_label = cleanText(body.old_price_label, 60);
+  if (Array.isArray(body.images)) {
+    data.images = body.images.slice(0, 12).map(normalizeUrl).filter((u): u is string => !!u);
+  }
+  for (const k of ['colors', 'sizes'] as const) {
+    if (Array.isArray(body[k])) data[k] = (body[k] as unknown[]).slice(0, 40).map((v) => cleanProductText(v, 60)).filter(Boolean);
+  }
   if (!partial || body.url !== undefined) {
     const url = normalizeUrl(body.url);
     if (url === null) return { error: 'Lien invalide : collez une adresse qui commence par https://' };
@@ -116,6 +126,7 @@ async function readItemInput(body: Record<string, unknown>, partial: boolean): P
 // ── Administration (déclarée AVANT le middleware des couples) ─────────────────
 const admin = Router();
 admin.use(requireAdmin);
+admin.use('/imports', importRoutes);
 
 admin.get('/items', async (_req, res) => {
   try {

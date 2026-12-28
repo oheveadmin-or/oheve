@@ -130,6 +130,8 @@ export type DemarchesDoc = {
   reponses: Reponses;
   /** Questionnaire terminé au moins une fois. */
   questionnaireFini?: boolean;
+  /** Question où le couple s'est arrêté (reprise du questionnaire). */
+  etapeId?: string;
   avancement: Record<string, Avancement>;
   persos: DemandePerso[];
   surcharges: Record<string, Surcharge>;

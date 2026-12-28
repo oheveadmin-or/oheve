@@ -15,7 +15,7 @@ import { adminRoutes } from './admin';
 import { aiRoutes } from './ai';
 import { calendarRoutes } from './calendar';
 import { communityRoutes } from './community';
-import { shoppingRoutes } from './shopping';
+import { shoppingRoutes, startShoppingImports } from './shopping';
 import { demandePrestataireRoutes, demandesRoutes, startRelancesScheduler } from './demandes';
 import { startReminderScheduler } from './calendar/reminder';
 import { connexionInscriptionRoutes } from './connexion-inscription';
@@ -228,6 +228,7 @@ runMigrations()
   .then(() => {
     startReminderScheduler();
     startRelancesScheduler();
+    startShoppingImports();
     // Recompression des images uploadées avant l'ajout de l'optimisation à
     // l'upload — en tâche de fond, sans bloquer le service.
     optimizeExistingUploads().catch(err => {

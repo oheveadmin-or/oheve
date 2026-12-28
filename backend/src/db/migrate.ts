@@ -6,6 +6,7 @@ import { ensureShoppingSchema } from '../shopping/repository';
 import { ensureDemandesSchema } from '../demandes/schema';
 import { pool } from '../config/database';
 import { ensureProspectSchema } from '../admin/importProspects';
+import { CREATE_DEMARCHE_DOCUMENTS, INDEX_DEMARCHE_DOCUMENTS } from '../planning/demarche-documents';
 import { CREATE_PRESTATAIRE_DOCUMENTS } from '../prestataires/documents';
 import { ensureEstablishmentsSchema } from '../prestataires/establishments';
 
@@ -583,6 +584,10 @@ export async function runMigrations(): Promise<void> {
         PRIMARY KEY (user_id, scope)
       )
     `);
+
+    // ── PDF privés de « Mes démarches » (jamais dans /uploads, dossier public) ──
+    await pool.query(CREATE_DEMARCHE_DOCUMENTS);
+    await pool.query(INDEX_DEMARCHE_DOCUMENTS);
 
     // ── Description par photo + compteur de vues du profil prestataire ─────────
     await pool.query(`ALTER TABLE prestataire_photos ADD COLUMN IF NOT EXISTS caption TEXT`);

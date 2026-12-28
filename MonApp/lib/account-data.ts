@@ -7,6 +7,7 @@
  * dans le compte Bar Mitsva ouvert ensuite sur le même téléphone.
  */
 import { resetBudgetStore, setBudgetEvent } from './budget-store';
+import { effacerCopiesPdf } from './demarches/copies-pdf';
 import { resetDemarchesStore } from './demarches/store';
 import { clearScopeCache, configurePlanningSync, type PlanningScope } from './planning-sync';
 import { resetHomeProviders } from './providers-store';
@@ -43,6 +44,7 @@ export function deactivateAccount(): void {
   if (_activeId === null) return;
   _activeId = null;
   configurePlanningSync(null, null);
+  effacerCopiesPdf();
   resetTodoStore();
   resetBudgetStore();
   resetHomeProviders();
@@ -58,5 +60,5 @@ export async function forgetAccountOnDevice(userId?: number | null): Promise<voi
   if (userId == null) return;
   const scopes: PlanningScope[] = ['todo', 'budget', 'providers', 'seating', 'demarches'];
   resetDemarchesStore();
-  await Promise.all(scopes.map((s) => clearScopeCache(s, userId)));
+  await Promise.all([effacerCopiesPdf(), ...scopes.map((s) => clearScopeCache(s, userId))]);
 }
