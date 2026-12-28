@@ -329,6 +329,26 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-lettre',
+    label: 'Lettre grenat',
+    description: 'Une enveloppe grenat au cachet d’or sur du satin, la lettre qui en sort, un dîner face à la mer et deux colombes',
+    theme: {
+      style: 'faire-part-lettre',
+      // Couleurs du papier : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#f2e9dc',
+      textColor: '#66142a',
+      primaryColor: '#66142a',
+      secondaryColor: '#9c4a35',
+      mutedTextColor: '#9c4a35',
+      fontFamily: FAIRE_PART_DIDONE,
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 2,
+    },
+  },
+  {
     id: 'faire-part-tulipe',
     label: 'La Tulipe',
     description: 'Carte rose aux fleurs gravées et sa tulipe à toucher, le jardin, une fleur aux douze pétales à effeuiller',
@@ -1153,6 +1173,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-jerusalem',
   'faire-part-escalier',
   'faire-part-chateau',
+  'faire-part-lettre',
   // Faire-part Bat Mitsva seulement (cf. ThemePicker)
   'faire-part-tulipe',
   'faire-part-sceau',

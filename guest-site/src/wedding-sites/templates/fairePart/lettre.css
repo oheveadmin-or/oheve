@@ -1,0 +1,208 @@
+/*
+ * « Lettre grenat » — tailles relevées sur la maquette (pages de 700 × 1400),
+ * en cqw de la colonne : l'aperçu iPhone du builder est donc fidèle.
+ */
+@font-face { font-family: 'Oheve Anglaise'; src: url('/faire-part-jerusalem/anglaise.woff2') format('woff2'); font-display: swap; }
+.lg-root { --ink: #66142a; --sienna: #9c4a35; --paper: #f2e9dc; --cream: #fff4e8; --vh: var(--ia-vh, 100svh);
+  --serif: Didot, 'Bodoni 72', 'Bodoni Moda', Baskerville, Georgia, serif; --plain: Baskerville, 'Baskervville', Georgia, serif;
+  --title: 'Snell Roundhand', 'Oheve Anglaise', 'Pinyon Script', cursive; --names: var(--title);
+  position: relative; min-height: var(--vh); color: var(--ink); font-family: var(--serif); background: var(--ink); -webkit-font-smoothing: antialiased; }
+.lg-root *, .lg-root *::before, .lg-root *::after { box-sizing: border-box; }
+.lg-root p, .lg-root h1, .lg-root h2, .lg-root ol, .lg-root li { margin: 0; padding: 0; font-weight: 400; color: inherit; list-style: none; }
+.lg-root img { display: block; height: auto; }
+.lg-root a, .lg-root button { color: inherit; font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lg-root a:focus-visible, .lg-root button:focus-visible, .lg-root input:focus-visible, .lg-root textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.lg-root .lg-before a:focus-visible { outline-color: var(--cream); }
+/* Boutons flottants : visibles sur le papier comme sur le grenat */
+.lg-root .lg-nav button:focus-visible { box-shadow: 0 0 0 3px var(--cream); }
+/* Réaction au survol et au toucher (rien ne change au repos) */
+.lg-root :is(.lg-cta, .btn, .lg-links a, .lg-map, .lg-replay, .lg-close, .lg-music, .lg-pause):active { opacity: .7; }
+@media (hover: hover) {
+  .lg-root :is(.lg-cta, .btn):hover { background: #4a0c1d; }
+  .lg-root .lg-links a:hover { text-decoration-thickness: 2px; }
+  .lg-root .lg-map:hover { box-shadow: 0 1px 0 currentColor; }
+  .lg-root .lg-replay:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .lg-root :is(.lg-close, .lg-music, .lg-pause):hover { opacity: .8; }
+}
+.lg-letter:focus { outline: none; }
+/* Téléphone : toute la largeur ; ordinateur : une page haute comme la fenêtre */
+.lg-page { container: lg / inline-size; position: relative; width: 100%; margin-inline: auto; background: var(--paper); box-shadow: 0 0 46px #0004; }
+@media (min-width: 561px), (orientation: landscape) { .lg-page { width: min(100%, max(360px, calc(var(--vh) * .52))); } }
+
+/* ── Feuille de papier : double filet sur les côtés, volutes en haut ── */
+.lg-sheet { position: relative; display: flex; flex-direction: column; align-items: center; padding: 13cqw 10.5cqw; text-align: center; background: var(--paper) url('/faire-part-lettre/papier.webp') top / 100% auto repeat-y; }
+.lg-sheet > * { max-width: 100%; }
+.lg-corner { position: absolute; top: 0; left: 6.1%; width: 8.5cqw; aspect-ratio: 108 / 404; background: url('/faire-part-lettre/coin.webp') top / 100% auto no-repeat; pointer-events: none; }
+.lg-corner.is-right { left: auto; right: 6.1%; transform: scaleX(-1); }
+.lg-root .lg-rule { width: 36cqw; }
+.lg-root .lg-caps { font-size: 2.95cqw; line-height: 1.6; letter-spacing: .17em; text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
+.lg-root .is-sienna { color: var(--sienna); }
+.lg-root .lg-script { width: 100%; padding: .1em .12em; font: 13cqw/1.2 var(--title); }
+.lg-root .lg-quote, .lg-root .lg-when { font-size: 4.2cqw; line-height: 1.52; font-style: italic; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.lg-root .lg-text { font-size: 4.3cqw; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.lg-root .lg-it { font-size: 4.9cqw; line-height: 1.35; font-style: italic; overflow-wrap: anywhere; }
+.lg-root .lg-he { font: 5.2cqw/1.4 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.lg-cta { display: inline-flex; align-items: center; justify-content: center; min-width: 52cqw; min-height: 44px; padding: .9em 1.3em; border: 0; border-radius: 1px; font: clamp(14px, 4cqw, 20px)/1.2 var(--plain); letter-spacing: .04em; text-decoration: none; cursor: pointer; background: var(--ink); }
+.lg-root .lg-cta { color: var(--cream); font-family: var(--plain); }
+.lg-root .lg-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 5cqw; font-size: 3.7cqw; }
+.lg-links a { display: inline-flex; align-items: center; min-height: 40px; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+
+/* ── La lettre (1re page) : tient dans l'écran, comme la maquette ── */
+.lg-letter { --q: min(1cqw, calc(var(--vh) / 194)); min-height: var(--vh); padding: calc(var(--q) * 10.5) 9cqw calc(var(--q) * 11); justify-content: space-between; }
+.lg-letter.is-card { height: var(--vh); overflow: hidden; }
+.lg-root .lg-doves { width: calc(var(--q) * 31); }
+.lg-letter .lg-caps { margin-top: calc(var(--q) * 5); font-size: calc(var(--q) * 2.95); }
+.lg-root .lg-names { width: 100%; margin-top: calc(var(--q) * 7); padding: .12em .1em .1em; font: calc(var(--q) * 14.1)/1.2 var(--names); }
+.lg-names i, .lg-cover-names i, .lg-signature i, .lg-dialog-names i { font-style: inherit; }
+.lg-root .lg-marry { font-size: calc(var(--q) * 5.6); line-height: 1.3; font-style: italic; }
+.lg-root .lg-view { width: calc(var(--q) * 80); margin-block: calc(var(--q) * 10) calc(var(--q) * 13); }
+.lg-root .lg-digits { display: flex; justify-content: center; gap: calc(var(--q) * 5.6); font-size: calc(var(--q) * 4.6); line-height: 1.3; letter-spacing: .13em; }
+.lg-digits span { margin-inline-end: -.13em; }
+.lg-digits i { font-style: normal; }
+.lg-root .lg-city { margin-block: calc(var(--q) * 4) calc(var(--q) * 4.5); font-size: calc(var(--q) * 5.4); line-height: 1.3; font-style: italic; overflow-wrap: anywhere; }
+.lg-letter .lg-rule { width: calc(var(--q) * 36); }
+
+/* ── Enveloppe sur le satin. --u : unité de la scène (432 × 864), qui couvre l'écran ── */
+.lg-cover { --u: calc(max(100cqw, var(--vh) / 2) / 432); position: relative; height: var(--vh); overflow: hidden; background: #cdb59d; }
+.lg-scene { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 432); height: calc(var(--u) * 864); margin: calc(var(--u) * -432) 0 0 calc(var(--u) * -216); }
+.lg-scene, .lg-pocket, .lg-flap > i, .lg-flap-back { background: url('/faire-part-lettre/scene.webp') center / calc(var(--u) * 432) calc(var(--u) * 864) no-repeat; }
+.lg-scene > *, .lg-flap > i { position: absolute; inset: 0; }
+.lg-open { position: absolute; inset: 0; z-index: 9; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.lg-root .lg-open:focus-visible { outline-offset: -8px; color: var(--ink); }
+.lg-cover-words { text-align: center; left: calc(50% - 50cqw) !important; right: calc(50% - 50cqw) !important; }
+.lg-cover-words > * { position: absolute; inset-inline: 9cqw; }
+.lg-cover-words .lg-caps { top: calc(var(--u) * 139); font-size: calc(var(--u) * 12.4); }
+.lg-root .lg-cover-names { top: calc(var(--u) * 171); max-height: calc(var(--u) * 108); padding: .16em .1em .1em; font: calc(var(--u) * 57.5)/1.15 var(--names); }
+.lg-root .lg-cover-names.is-long { top: calc(var(--u) * 163); font-size: calc(var(--u) * 33); }
+.lg-root .lg-pocket .is-lure { position: absolute; inset-inline: 0; text-align: center; font-size: calc(var(--u) * 12.4); top: calc(var(--u) * 631); animation: lg-lure 2.5s ease-in-out 2; }
+@keyframes lg-lure { 50% { opacity: .84; } }
+.lg-inside { background: #380f14; clip-path: polygon(6.25% 33.2%, 93.75% 33.2%, 93.75% 40%, 50% 56%, 6.25% 40%); }
+.lg-flap, .lg-flap-back { transform-origin: 50% 33.25%; }
+.lg-flap > i, .lg-flap-back { clip-path: polygon(6% 33.15%, 94% 33.15%, 94% 36.3%, 93.4% 37.6%, 92% 38.7%, 89.4% 40%, 52% 53.7%, 50% 54.3%, 48% 53.7%, 10.2% 40%, 8% 38.7%, 6.6% 37.6%, 6% 36.3%); }
+.lg-flap-back::after { content: ''; position: absolute; inset: 0; background: #3c0c12c7; }
+.lg-flap { z-index: 6; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.lg-flap img { position: absolute; left: 42.41%; top: 49.95%; width: 14.81%; filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 3) #1c040a99); }
+.lg-pocket { z-index: 5; clip-path: polygon(6% 36%, 6.6% 38%, 8% 39.2%, 10.4% 40%, 50.2% 55.4%, 90.3% 39.6%, 92% 38.9%, 93.4% 37.8%, 94% 35.7%, 100% 35.7%, 100% 160%, 0 160%, 0 36%); }
+/* Le bas de la scène descend avec l'enveloppe : rien d'autre que le satin dessous */
+.lg-root .lg-card { z-index: 4; inset: auto; left: calc(50% - 50cqw); top: 0; width: 100cqw; opacity: 0; transform: translateY(calc(var(--u) * 293)); }
+.lg-card > div { transform-origin: 50% 0; transform: scale(calc(321 / 432)); }
+.lg-card .lg-letter { box-shadow: 0 0 calc(var(--u) * 24) #28070088; }
+
+/* Courbe (1/3, 0, 2/3, 1) : la même accélération que la maquette ; temps en secondes depuis le toucher */
+.is-opening .lg-flap, .is-opening .lg-flap-back { animation: lg-flap 1.48s .04s cubic-bezier(.333, 0, .667, 1) both; }
+/* À la verticale, le devant du rabat laisse place à l'intérieur (Safari ignore backface-visibility ici) */
+.is-opening .lg-flap { animation: lg-flap 1.48s .04s cubic-bezier(.333, 0, .667, 1) both, lg-hide .01s .78s both; }
+.is-opening .lg-card { animation: lg-show .01s .87s both, lg-lift 1.5s .87s cubic-bezier(.333, 0, .667, 1) both; }
+.is-opening .lg-card > div { animation: lg-grow 1.58s 1.95s cubic-bezier(.333, 0, .667, 1) both; }
+.is-opening .lg-pocket { animation: lg-drop 1.58s 1.95s cubic-bezier(.333, 0, .667, 1) both; }
+.is-opening .is-lure { animation: none; }
+@keyframes lg-flap { to { transform: rotateX(180deg); } }
+@keyframes lg-hide { to { opacity: 0; } }
+@keyframes lg-show { to { opacity: 1; } }
+@keyframes lg-lift { from { transform: translateY(calc(var(--u) * 293)); } to { transform: translateY(calc(var(--u) * 22)); } }
+/* Arrivée exactement sur la page : haut de l'écran, taille réelle */
+@keyframes lg-grow { from { transform: scale(calc(321 / 432)); } to { transform: translateY(calc(var(--u) * 410 - var(--vh) / 2)) scale(1); } }
+@keyframes lg-drop { to { transform: translateY(calc(var(--u) * 602)); } }
+
+/* ── Le lieu et le calendrier ── */
+.lg-venue-page { gap: 5.6cqw; padding-top: 14cqw; }
+.lg-root .lg-small-letter { width: 21.6cqw; }
+.lg-venue-page .lg-script { margin-block: -1.5cqw; }
+.lg-root .lg-he.is-names { font-size: 6.2cqw; }
+.lg-families { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; width: 100%; font-size: 4cqw; line-height: 1.45; }
+.lg-families.is-one { grid-template-columns: 1fr; }
+.lg-families > div { min-width: 0; overflow-wrap: anywhere; }
+.lg-when .lg-he { font-size: 4.7cqw; font-style: normal; }
+.lg-place { display: grid; gap: 2.4cqw; width: 100%; margin-top: 2.5cqw; }
+.lg-place > * { min-width: 0; }
+.lg-root .lg-venue { font-size: 7cqw; line-height: 1.25; letter-spacing: .035em; overflow-wrap: anywhere; text-wrap: balance; }
+.lg-venue-page .lg-rule { margin-top: 1.5cqw; }
+.lg-calendar { width: 73cqw; margin-top: 1.5cqw; }
+.lg-root .lg-caps.is-month { font-size: 3.75cqw; letter-spacing: .13em; }
+.lg-days { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 5cqw; font-size: 4.5cqw; line-height: 8.6cqw; }
+.lg-days b { font-weight: 400; font-size: 3.5cqw; color: var(--sienna); }
+.lg-days span { position: relative; }
+.lg-days svg { position: absolute; left: 50%; top: 50%; width: 8.6cqw; height: 8.3cqw; margin: -4.15cqw 0 0 -4.3cqw; fill: none; stroke: var(--sienna); stroke-width: 2.4; stroke-linecap: round; overflow: visible; }
+.lg-venue-page .lg-cta { margin-top: 4cqw; }
+
+/* ── Bandeau grenat ── */
+.lg-before { display: flex; flex-direction: column; align-items: center; padding: 9cqw 6cqw 12cqw; text-align: center; font-family: var(--plain); color: var(--cream); background: var(--ink); }
+.lg-root .lg-before h2 { margin-bottom: 5.4cqw; font-size: 3.1cqw; letter-spacing: .18em; text-transform: uppercase; }
+.lg-clock { display: flex; justify-content: center; gap: 7cqw; margin-bottom: 7cqw; font-size: 7.8cqw; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; }
+.lg-clock small { display: block; font-size: 3cqw; font-style: italic; letter-spacing: .04em; }
+/* Zone à toucher de 44 px, sans déplacer le trait */
+.lg-map::after { content: ''; position: absolute; inset: -6px -10px; }
+.lg-root .lg-map { position: relative; border-bottom: 1px solid; padding-block: 8px 4px; font-size: 4.2cqw; line-height: 1.3; text-decoration: none; }
+.lg-root .lg-map.is-waze { margin-top: 3cqw; font-size: 3.8cqw; }
+
+/* ── Programme ── */
+.lg-program { padding: 12.6cqw 10.5cqw 13cqw; }
+.lg-program > .lg-caps { margin-top: 7.6cqw; }
+.lg-program .lg-script { margin-top: 7.5cqw; }
+.lg-program ol { width: 100%; margin-top: 10cqw !important; }
+.lg-row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1cqw; min-height: 26cqw; }
+.lg-row > * { min-width: 0; }
+.lg-row img { justify-self: center; width: 28.5cqw; }
+.lg-row img[src*='verres'] { width: 26cqw; }
+.lg-row img[src*='enveloppe'] { width: 23cqw; }
+.is-odd .lg-moment { order: 2; }
+.lg-root .lg-hour { font-size: 3.7cqw; line-height: 1.4; letter-spacing: .13em; text-transform: uppercase; color: var(--sienna); }
+.lg-root .lg-event { padding: .1em 0; font-size: 5.7cqw; line-height: 1.25; font-style: italic; }
+.lg-root .lg-where { margin-top: 1cqw; font-size: 3.75cqw; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.lg-swoosh { display: block; width: 27.7cqw; margin: 3cqw 0 5cqw 34cqw; fill: none; stroke: var(--sienna); stroke-width: 1.3; overflow: visible; }
+.is-odd .lg-swoosh { margin-left: 17.5cqw; transform: scaleX(-1); }
+[dir='rtl'] .lg-swoosh { margin: 3cqw 34cqw 5cqw 0; transform: scaleX(-1); }
+[dir='rtl'] .is-odd .lg-swoosh { margin-right: 17.5cqw; transform: none; }
+.lg-last { display: grid; gap: 6cqw; margin-top: 15cqw; }
+
+/* ── Rubriques facultatives : aucune feuille vide si le couple n'a rien rempli ── */
+.lg-extras:has(.lg-optional:empty) { display: none; }
+.lg-optional { width: 100%; font-size: 4cqw; }
+.lg-optional > section:first-child { margin-top: 0 !important; }
+
+/* ── Réponse ── */
+.lg-reply { padding: 16cqw 11cqw 11cqw; }
+.lg-root .lg-big-letter { width: 37cqw; margin-bottom: 9.5cqw; }
+.lg-root .lg-question { margin-top: 4.6cqw; font-size: 5.6cqw; line-height: 1.35; font-style: italic; overflow-wrap: anywhere; }
+.lg-reply > .lg-text { margin-top: 5.6cqw; }
+.lg-reply .is-reply { margin: 9cqw 0 12cqw; letter-spacing: .1em; }
+.lg-root .lg-soon { margin-top: 8.5cqw; font-size: 4.9cqw; line-height: 1.3; font-style: italic; }
+.lg-root .lg-signature { width: 100%; margin-top: 5cqw; padding: .14em .1em .1em; font: 12.7cqw/1.2 var(--names); }
+.lg-root .lg-logo { display: block; max-width: 100%; aspect-ratio: 1; margin-top: 5cqw; }
+.lg-logo svg { width: 100%; height: 100%; }
+.lg-replay { min-height: 44px; margin-top: 8cqw; padding: 0 12px; border: 0; background: none; font: italic 16px/1.2 var(--plain); cursor: pointer; }
+
+.lg-dialog { width: min(92vw, 395px); max-height: 90vh; max-height: 90dvh; margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain; color: var(--ink); background: var(--cream); border: 1px solid var(--ink); font: 16px/1.45 var(--plain); }
+.lg-dialog::backdrop { background: #21180db5; }
+.lg-dialog > div { position: relative; padding: 27px 24px; }
+.lg-close { position: absolute; inset-inline-end: 4px; top: 4px; width: 44px; height: 44px; border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; }
+.lg-root .lg-dialog-names { margin: 12px 28px 16px; font: italic 31px/1.2 var(--plain); text-align: center; }
+.lg-dialog .fields { display: grid; gap: 14px; }
+.lg-dialog .fields label, .lg-dialog .guests { display: grid; gap: 5px; }
+.lg-dialog .guests { margin-top: 14px; }
+.lg-dialog input[type='text'], .lg-dialog textarea { width: 100%; min-width: 0; padding: 10px; font: 16px/1.3 var(--plain); color: inherit; background: #ffffff80; border: 1px solid #66142a70; border-radius: 0; }
+.lg-dialog fieldset { min-width: 0; margin: 20px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid #66142a40; }
+.lg-dialog legend { float: inline-start; width: 100%; margin-bottom: 6px; padding: 0; font: italic 19px/1.3 var(--plain); overflow-wrap: anywhere; }
+.lg-dialog legend + * { clear: both; }
+.lg-dialog .choices { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.lg-dialog .choices label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.lg-dialog .choices input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.lg-dialog .field-error, .lg-root .lg-dialog .hint { color: #a3271c; font-size: 14px; }
+.lg-dialog .form-footer { margin-top: 22px; text-align: center; }
+.lg-root .lg-dialog .btn { min-height: 48px; padding: 12px 26px; border: 0; border-radius: 1px; font: 16px/1.2 var(--plain); letter-spacing: .04em; color: var(--cream); background: var(--ink); cursor: pointer; }
+.lg-root .lg-dialog .result { margin-top: 18px; text-align: center; font-style: italic; }
+
+/* ── Musique (♫) et arrêt du défilement ── */
+.lg-nav { position: fixed; z-index: 20; right: max(12px, calc(50vw - max(180px, var(--vh) * .26) + 10px)); bottom: max(15px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 560px) and (orientation: portrait) { .lg-nav { right: 10px; } }
+.lg-music, .lg-pause { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #fff4e888 !important; border-radius: 50%; background: var(--ink); cursor: pointer; }
+.lg-music svg { display: none; }
+.lg-root .lg-music::before { content: '♫\FE0E'; font: 18px/1 Georgia, serif; color: var(--cream); }
+.lg-music[aria-pressed='false']::before { content: '♪\FE0E'; opacity: .65; }
+.lg-pause::before { content: ''; width: 9px; height: 13px; border: solid var(--cream); border-width: 0 2.5px; }
+
+/* Hébreu : ni italique ni lettres écartées */
+.lg-root[dir='rtl'] :is(.lg-quote, .lg-when, .lg-it, .lg-marry, .lg-city, .lg-event, .lg-question, .lg-soon, .lg-replay, legend, .result, small) { font-style: normal; }
+.lg-root[dir='rtl'] .lg-caps { letter-spacing: .05em; font-size: 3.5cqw; }
+
+@media (prefers-reduced-motion: reduce) { .lg-root *, .lg-root *::before { animation: none !important; } }
