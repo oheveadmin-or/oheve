@@ -77,7 +77,9 @@
 .hp-root .sv-cta { display: inline-flex; align-items: center; justify-content: center; min-width: 52cqw; min-height: max(44px, 11.6cqw); padding: .5em 1.3em; border-radius: 40px; background: var(--dark); color: var(--cream); font-size: clamp(14px, 4cqw, 20px); line-height: 1.2; letter-spacing: .04em; -webkit-font-smoothing: auto; }
 /* Repère du clavier : visible sur le papier comme sur le vert */
 .hp-root .sv-cta:focus-visible { outline-color: var(--ink); }
-.hp-root .sv-open:focus-visible { outline: 3px solid var(--cream); }
+/* Sur la couverture : dessiné par-dessus l'image, qui cacherait un contour ordinaire */
+.hp-root .sv-open:focus-visible { outline: none; }
+.sv-open:focus-visible::after { content: ''; position: absolute; z-index: 1; inset: 5px; border: 3px solid var(--focus, var(--cream)); pointer-events: none; }
 
 /* L'invitation */
 .sv-letter { padding-top: 71.3cqw; padding-bottom: 38cqw; }
@@ -229,9 +231,15 @@ html:has(dialog.sv-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 div:has(> .sv-root.is-open) + footer { background: none; color: #f9f4e3 !important; }
 
 @media (hover: hover) {
-  .sv-root .hp-submit:not(:disabled):hover, .sv-root .sv-cta:hover { background: #4b6e52; }
+  .sv-root .hp-submit:not(:disabled):hover, .sv-root .sv-cta:hover { background: #2f4834; }
+  .sv-open:hover .sv-lure { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 1px; }
+  .sv-map:hover { border-bottom-width: 2px; padding-bottom: 3px; }
+  .sv-root .hp-sound button:hover { opacity: 1; box-shadow: 0 0 0 2px var(--cream) !important; }
+  .sv-root .sv-leave:hover { background: var(--tint); }
   .sv-foot button:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
+/* Bouton pause : tous les dessins s'arrêtent où ils sont */
+.sv-root.is-still .sv-main * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .sv-root *, .is-opening .sv-half { animation: none !important; }
 }

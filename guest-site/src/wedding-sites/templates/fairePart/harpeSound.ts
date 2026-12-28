@@ -118,6 +118,17 @@ export const TUNE_SAVANE: Tune = {
   beat: 410,
 };
 
+/** Mélodie de « Dolce vita » (Brit Mila) : les arpèges de la maquette */
+export const TUNE_DOLCE_VITA: Tune = {
+  chords: [
+    [53, 60, 69, 72, 81, 72, 77, 69],
+    [57, 64, 69, 72, 76, 79, 72, 64],
+    [46, 53, 62, 65, 69, 74, 70, 65],
+    [48, 55, 64, 67, 72, 79, 76, 67],
+  ],
+  beat: 270,
+};
+
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;
 

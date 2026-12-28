@@ -27,6 +27,7 @@ import { SeptCentSoixanteDixTemplate } from '@guest/wedding-sites/templates/fair
 import { SoleilTemplate } from '@guest/wedding-sites/templates/fairePart/SoleilTemplate';
 import { BasketTemplate } from '@guest/wedding-sites/templates/fairePart/BasketTemplate';
 import { SavaneTemplate } from '@guest/wedding-sites/templates/fairePart/SavaneTemplate';
+import { DolceVitaTemplate } from '@guest/wedding-sites/templates/fairePart/DolceVitaTemplate';
 import { TaxiTemplate } from '@guest/wedding-sites/templates/fairePart/TaxiTemplate';
 import { FlammeTemplate } from '@guest/wedding-sites/templates/fairePart/FlammeTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
@@ -83,6 +84,8 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-taxi') return TaxiTemplate;
   // Petit roi de la savane (Brit Mila) : gère lui-même l'hébreu et sa couverture au lionceau
   if (theme?.style === 'faire-part-savane') return SavaneTemplate;
+  // Dolce vita (Brit Mila) : mêmes cartes, couverture aux citrons
+  if (theme?.style === 'faire-part-dolce-vita') return DolceVitaTemplate;
   // Les portes de Jérusalem : gère lui-même l'hébreu et sa porte
   if (theme?.style === 'faire-part-jerusalem') return JerusalemTemplate;
   // Le Grand Escalier : gère lui-même l'hébreu et son enveloppe

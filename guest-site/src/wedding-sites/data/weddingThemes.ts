@@ -563,6 +563,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-dolce-vita',
+    label: 'Dolce vita',
+    description: 'Un air d’Italie : damier jaune et citrons. Vos invités touchent la branche, la couverture glisse et découvre le citronnier et la Vespa, puis la matinée et la réponse (Brit Mila)',
+    theme: {
+      style: 'faire-part-dolce-vita',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fffdf1',
+      textColor: '#195377',
+      primaryColor: '#195377',
+      secondaryColor: '#4c6634',
+      mutedTextColor: '#4a6f86',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_SERIF,
+      scriptFontFamily: FAIRE_PART_SERIF,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 0,
+    },
+  },
+  {
     id: 'faire-part-libellule',
     label: 'La Libellule',
     description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
@@ -1230,6 +1252,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-basket',
   'faire-part-taxi',
   'faire-part-savane',
+  'faire-part-dolce-vita',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

@@ -9,6 +9,9 @@
  * contiennent aucun texte : tout ce qui est écrit vient du site. Les cartes grandissent
  * avec leur contenu (arche, papier répété, bas de carte).
  * Styles : harpe.css (bases communes et formulaire), puis savane.css, en cqw.
+ *
+ * Les cartes servent aussi à « Dolce vita » (DolceVitaTemplate.tsx) : même déroulé,
+ * autre habillage (cf. BritMilaLook).
  */
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -25,14 +28,12 @@ import { calendarHref, familyWords, Lettering, Lullaby, modelVars, moments, oneL
 import type { HarpeStrings } from './barMitsvaParts';
 import { fairePartData } from './data';
 import { TUNE_SAVANE, wakeAudio } from './harpeSound';
+import type { Tune } from './harpeSound';
 import { Hebrew } from './parts';
 import './harpe.css';
 import './savane.css';
 
 const ART = '/faire-part-savane';
-const INK = '#3c5a42';
-const PAPER = '#eae6d5';
-const CREAM = '#f9f4e3';
 /** Durée de l'ouverture (cf. savane.css) */
 const OPENING_MS = 4150;
 /** Défilement automatique de la maquette : rubrique, début et fin (en secondes après l'ouverture) */
@@ -46,6 +47,8 @@ const FR = {
   open: 'Touchez le lion pour ouvrir le faire-part.',
   kicker: 'Notre petit lion',
   family: (n: string) => `La famille ${n}`,
+  /** Quand la phrase française du modèle n'a pas été réécrite ; vide = celle de barMitsvaTexts */
+  thanksParents: '',
   // La phrase du modèle s'accorde quand les parents ne sont pas saisis
   thanksFamily: 'a la joie de vous inviter à la\nBrit Mila de son petit garçon.',
   thanksAlone: 'Nous avons la joie de vous inviter à la\nBrit Mila de notre petit garçon.',
@@ -66,7 +69,8 @@ const FR = {
   love: 'Avec toute notre affection,',
   again: 'Revoir l’ouverture',
   leave: 'Fermer',
-  pause: 'Arrêter le défilement',
+  pause: 'Arrêter les animations',
+  newTab: '(nouvel onglet)',
   form: {
     yes: 'Oui, avec joie\u00a0!',
     no: 'Je ne pourrai pas venir',
@@ -79,7 +83,8 @@ const FR = {
   } as Partial<HarpeStrings>,
 };
 
-const WORDS: Record<SiteLanguage, typeof FR> = {
+type Words = typeof FR;
+const WORDS: Record<SiteLanguage, Words> = {
   fr: FR,
   he: {
     cover: 'נולד לנו בן',
@@ -89,6 +94,7 @@ const WORDS: Record<SiteLanguage, typeof FR> = {
     open: 'געו באריה כדי לפתוח את ההזמנה.',
     kicker: 'האריה הקטן שלנו',
     family: (n) => `משפחת ${n}`,
+    thanksParents: '',
     thanksFamily: 'שמחה להזמינכם לברית המילה\nשל בנה הקטן.',
     thanksAlone: 'אנו שמחים להזמינכם לברית המילה\nשל בננו הקטן.',
     morning: 'סדר הבוקר',
@@ -108,7 +114,8 @@ const WORDS: Record<SiteLanguage, typeof FR> = {
     love: 'באהבה רבה,',
     again: 'לצפות שוב בפתיחה',
     leave: 'סגירה',
-    pause: 'עצירת הגלילה',
+    pause: 'עצירת האנימציות',
+    newTab: '(נפתח בלשונית חדשה)',
     form: {
       yes: 'כן, בשמחה!',
       no: 'לא אוכל להגיע',
@@ -124,6 +131,7 @@ const WORDS: Record<SiteLanguage, typeof FR> = {
     open: 'Tap the lion to open the invitation.',
     kicker: 'Our little lion',
     family: (n) => `The ${n} family`,
+    thanksParents: 'joyfully invite you to the\nBrit Milah of their baby boy.',
     thanksFamily: 'joyfully invites you to the\nBrit Milah of their baby boy.',
     thanksAlone: 'We joyfully invite you to the\nBrit Milah of our baby boy.',
     morning: 'The morning',
@@ -143,7 +151,8 @@ const WORDS: Record<SiteLanguage, typeof FR> = {
     love: 'With all our love,',
     again: 'See the opening again',
     leave: 'Close',
-    pause: 'Stop scrolling',
+    pause: 'Stop animations',
+    newTab: '(opens in a new tab)',
     form: {
       yes: 'Yes, with joy!',
       no: 'I can’t make it',
@@ -154,9 +163,72 @@ const WORDS: Record<SiteLanguage, typeof FR> = {
   },
 };
 
-const Img = ({ src, className, w = 312, h = w, lazy = false, first = false }: { src: string; className: string; w?: number; h?: number; lazy?: boolean; first?: boolean }) => (
-  <img className={className} src={`${ART}/${src}.webp`} width={w} height={h} alt="" draggable={false} decoding="async" loading={lazy ? 'lazy' : undefined} fetchPriority={first ? 'high' : undefined} />
+/** React 18 ne connaît que l'écriture en minuscules */
+const HIGH = { fetchpriority: 'high' } as Record<string, string>;
+/** `src` : chemin de l'image dans public/, sans .webp */
+export const Img = ({ src, className, w = 312, h = w, lazy = false, first = false }: { src: string; className: string; w?: number; h?: number; lazy?: boolean; first?: boolean }) => (
+  <img className={className} src={`${src}.webp`} width={w} height={h} alt="" draggable={false} decoding="async" loading={lazy ? 'lazy' : undefined} {...(first ? HIGH : {})} />
 );
+
+/** Ce qui change d'un faire-part de Brit Mila à l'autre : couleurs, dessins, mélodie et quelques mots */
+export type BritMilaLook = {
+  variant: 'savane' | 'dolce-vita';
+  style: string;
+  /** Classe ajoutée à la racine : elle porte les styles propres au modèle */
+  className: string;
+  ink: string;
+  paper: string;
+  cream: string;
+  tune: Tune;
+  words?: Record<SiteLanguage, Partial<Words>>;
+  /** La couverture ; `split` : dessinée deux fois, un battant par moitié */
+  cover: (t: Words, guest: string) => ReactNode;
+  split: boolean;
+  letterArt: ReactNode;
+  road: ReactNode;
+  /** En haut du programme, sauf si un logo est choisi */
+  programArt: ReactNode;
+  rowArt: string[];
+  moreArt: ReactNode;
+  replyArt: ReactNode;
+};
+
+const SAVANE: BritMilaLook = {
+  variant: 'savane',
+  style: STYLE_SAVANE,
+  className: '',
+  ink: '#3c5a42',
+  paper: '#eae6d5',
+  cream: '#f9f4e3',
+  tune: TUNE_SAVANE,
+  split: true,
+  cover: (t, guest) => (
+    <>
+      <Img src={`${ART}/couverture`} w={864} h={1728} className="hp-art" first />
+      <Img src={`${ART}/noeud`} w={360} className="sv-art sv-bow" />
+      <Img src={`${ART}/palmier`} className="sv-art sv-palm" />
+      <Img src={`${ART}/lion`} className="sv-art sv-lion" />
+      <span className="sv-caps sv-cover-pre">{t.cover}</span>
+      <Lettering as="span" className="sv-king">{t.king}</Lettering>
+      <span className="sv-caps sv-savanna">{t.savanna}</span>
+      <span className="sv-cover-star"><Star /></span>
+      <span className="sv-caps sv-lure">{t.lure}</span>
+      {guest ? <Lettering as="span" fixed className="sv-guest">{guest}</Lettering> : null}
+    </>
+  ),
+  letterArt: (
+    <>
+      <Img src={`${ART}/palmier`} className="sv-art sv-l-palm" />
+      <Img src={`${ART}/girafe`} className="sv-art sv-l-giraffe" />
+      <Img src={`${ART}/lion`} className="sv-art sv-l-lion" />
+    </>
+  ),
+  road: <Img src={`${ART}/jeep`} className="sv-jeep" />,
+  programArt: <Img src={`${ART}/noeud`} w={360} className="sv-art sv-p-bow" lazy />,
+  rowArt: ['coupe', 'halla', 'girafe', 'palmier'].map((n) => `${ART}/${n}`),
+  moreArt: <Img src={`${ART}/girafe`} className="sv-art sv-m-giraffe" lazy />,
+  replyArt: <Img src={`${ART}/lion`} className="sv-art sv-r-lion" lazy />,
+};
 
 /** L'étoile entre deux filets */
 const Star = () => (
@@ -228,10 +300,13 @@ function useTour(active: boolean): [boolean, () => void] {
   return [running, stop];
 }
 
-export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
-  const d = useMemo(() => fairePartData(site, 'savane'), [site]);
+export const SavaneTemplate = (props: WeddingTemplateProps) => <BritMilaCards {...props} look={SAVANE} />;
+
+export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & { look: BritMilaLook }) {
+  const { ink: INK, paper: PAPER, cream: CREAM } = look;
+  const d = useMemo(() => fairePartData(site, look.variant), [site, look]);
   const s = STR[d.lang] ?? STR.fr;
-  const t = WORDS[d.lang] ?? FR;
+  const t = useMemo<Words>(() => ({ ...(WORDS[d.lang] ?? FR), ...look.words?.[d.lang] }), [d.lang, look]);
   const c = site.content ?? {};
   const event = eventLabel(site.eventType, d.lang);
   const guest = guestName?.trim() ? s.forGuest(guestName.trim()) : '';
@@ -239,7 +314,10 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
   const { root, opener, phase, seen, preview, open, close, finish } = useOpening(OPENING_MS);
   const openedAt = useRef(0);
   const [lullaby, setLullaby] = useState(false);
-  const [touring, stopTour] = useTour(phase === 'open' && !preview);
+  const [, stopTour] = useTour(phase === 'open' && !preview);
+  // Le bouton reste après le défilement : il arrête aussi les dessins qui bougent sans fin
+  const [still, setStill] = useState(false);
+  const [calm] = useState(prefersReducedMotion);
 
   // ── Les noms : les parents en grand, le prénom du bébé seulement s'il est connu ──
   const { thanks: written, surname, parents, parentsIntro, welcome, mainText, invitation, closing } = familyWords(site, d, s, '');
@@ -248,10 +326,12 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
   const lines = d.families.flat();
   const signature = lines[0] ?? (surname ? t.family(surname) : '');
   const hosts = lines.length ? parents : signature ? [signature] : [];
-  const model = barMitsvaModel(STYLE_SAVANE);
+  const model = barMitsvaModel(look.style);
   // Site enregistré avant les phrases du faire-part : celle du modèle
-  const thanks = c.invitationTexts ? written : model?.thanks ?? '';
-  const invite = lines.length || thanks !== model?.thanks ? thanks : surname ? t.thanksFamily : t.thanksAlone;
+  // (ou phrase française du modèle jamais réécrite) : elle suit la langue du site
+  const standard = t.thanksParents || ((d.rtl ? model?.thanksHe : model?.thanks) ?? '');
+  const thanks = c.invitationTexts && written !== model?.thanks ? written : standard;
+  const invite = lines.length || thanks !== standard ? thanks : surname ? t.thanksFamily : t.thanksAlone;
 
   // ── La date, le programme et le lieu ───────────────────────────────────────
   const venue = d.venues[0];
@@ -282,23 +362,23 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
   const wazeLink = c.venue?.wazeUrl?.trim() ? venue?.waze : undefined;
 
   const showRsvp = site.sections?.rsvp !== false;
-  const extras = useMemo(() => optionalExtras(site, INK, PAPER, CREAM), [site]);
+  const extras = useMemo(() => optionalExtras(site, INK, PAPER, CREAM), [site, INK, PAPER, CREAM]);
   const logo = chosenLogo(site);
   // Taille choisie dans le builder (96 à 320 px) : 19 à 29 cqw, sans toucher le titre
   const logoSize = 19 + (10 * (Math.min(320, Math.max(96, c.monogramSizePx ?? 190)) - 96)) / 224;
   const words = useMemo<HarpeStrings>(() => ({ ...s, ...t.form }), [s, t]);
   // Une police de texte choisie à l'étape « Style » vaut aussi pour les italiques
   const plain = d.rtl ? undefined : chosenFont(site.theme, 'fontFamily');
-  const vars = { ...modelVars(site, d.rtl), ...(plain ? { '--slant': plain } : {}) } as CSSProperties;
+  const vars = { ...modelVars(site, d.rtl), ...(plain ? { '--slant': plain, '--text': plain } : {}) } as CSSProperties;
 
-  // Barre du navigateur du vert de la couverture, comme la maquette
+  // Barre du navigateur de la couleur de la couverture, comme la maquette
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!meta || root.current?.closest('.iphone-scroll')) return;
     const before = meta.content;
     meta.content = INK;
     return () => { meta.content = before; };
-  }, [root]);
+  }, [root, INK]);
 
   // ── La réponse, dans une fenêtre ───────────────────────────────────────────
   const dialog = useRef<HTMLDialogElement>(null);
@@ -320,29 +400,15 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
     </>
   );
 
-  /** La couverture, dessinée deux fois : une moitié par battant */
-  const cover = (
-    <>
-      <Img src="couverture" w={864} h={1728} className="hp-art" first />
-      <Img src="noeud" w={360} className="sv-art sv-bow" />
-      <Img src="palmier" className="sv-art sv-palm" />
-      <Img src="lion" className="sv-art sv-lion" />
-      <span className="sv-caps sv-cover-pre">{t.cover}</span>
-      <Lettering as="span" className="sv-king">{t.king}</Lettering>
-      <span className="sv-caps sv-savanna">{t.savanna}</span>
-      <span className="sv-cover-star"><Star /></span>
-      <span className="sv-caps sv-lure">{t.lure}</span>
-      {guest ? <Lettering as="span" fixed className="sv-guest">{guest}</Lettering> : null}
-    </>
-  );
+  const cover = look.cover(t, guest);
 
   return (
-    <div ref={root} className={`hp-root sv-root is-${preview ? 'preview' : phase}`} dir={d.rtl ? 'rtl' : 'ltr'} lang={d.lang} style={vars}>
+    <div ref={root} className={`hp-root sv-root ${look.className} is-${preview ? 'preview' : phase}${still ? ' is-still' : ''}`} dir={d.rtl ? 'rtl' : 'ltr'} lang={d.lang} style={vars}>
       <div className="hp-wall" aria-hidden="true" />
       {preview || phase !== 'closed' ? (
         <div className="hp-sound">
-          {c.musicUrl?.trim() ? <PublicMusicButton site={site} color={CREAM} background={INK} className="hp-song" /> : preview ? null : <Lullaby t={s} tune={TUNE_SAVANE} auto={lullaby} />}
-          {touring ? <button type="button" className="sv-pause" aria-label={t.pause} title={t.pause} onClick={stopTour}>Ⅱ</button> : null}
+          {c.musicUrl?.trim() ? <PublicMusicButton site={site} color={CREAM} background={INK} className="hp-song" /> : preview ? null : <Lullaby t={s} tune={look.tune} auto={lullaby} />}
+          {phase === 'open' && !preview && !calm ? <button type="button" className="sv-pause" aria-pressed={still} aria-label={t.pause} title={t.pause} onClick={() => { stopTour(); setStill((v) => !v); }}><span aria-hidden="true">{still ? '▶\uFE0E' : 'Ⅱ'}</span></button> : null}
         </div>
       ) : null}
 
@@ -362,8 +428,12 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
               open();
             }}
           >
-            <span className="sv-half is-left" aria-hidden="true">{cover}</span>
-            <span className="sv-half is-right" aria-hidden="true">{cover}</span>
+            {look.split ? (
+              <>
+                <span className="sv-half is-left" aria-hidden="true">{cover}</span>
+                <span className="sv-half is-right" aria-hidden="true">{cover}</span>
+              </>
+            ) : <span className="sv-half is-whole" aria-hidden="true">{cover}</span>}
           </button>
         </div>
       ) : null}
@@ -371,9 +441,7 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
       {preview || seen ? (
         <main className="sv-main" hidden={!preview && phase === 'closed'}>
           <Card id="fp-invitation" className="sv-letter" label={s.letter(baby)}>
-            <Img src="palmier" className="sv-art sv-l-palm" />
-            <Img src="girafe" className="sv-art sv-l-giraffe" />
-            <Img src="lion" className="sv-art sv-l-lion" />
+            {look.letterArt}
             {d.verse ? <Hebrew className="hp-he sv-verse">{d.verse}</Hebrew> : null}
             <p className="sv-caps sv-copper sv-kicker">{t.kicker}</p>
             <Lettering as="h1" className="sv-title">{event}</Lettering>
@@ -394,14 +462,14 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
                 {d.city ? <bdi>{d.city}</bdi> : null}
               </p>
             ) : null}
-            <span className="sv-road" aria-hidden="true"><Img src="jeep" className="sv-jeep" /></span>
+            <span className="sv-road" aria-hidden="true">{look.road}</span>
           </Card>
 
           {list.length || venueName ? (
             <Card id="fp-programme" className="sv-program" label={programTitle}>
               {logo
                 ? <CoupleLogo svg={tintMonogram(logo, INK, PAPER)} className="sv-logo" style={{ width: `${logoSize.toFixed(1)}cqw`, aspectRatio: '1' }} />
-                : <Img src="noeud" w={360} className="sv-art sv-p-bow" lazy />}
+                : look.programArt}
               <Lettering as="h2" className="sv-heading">{programTitle}</Lettering>
               {d.longDate && !d.multiDay ? <p className="sv-caps sv-copper sv-day">{d.longDate}</p> : null}
               <div className="sv-rows">
@@ -409,7 +477,7 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
                   <article className={i % 2 ? 'sv-row is-odd' : 'sv-row'} key={e.id}>
                     {i === 0 ? <Spark x={36.6} y={0.5} s={0.82} delay={-0.5} /> : null}
                     {i === 1 ? <><Spark x={62.7} y={1.4} s={1.1} delay={-1} /><Spark x={79.4} y={32.7} s={0.83} delay={-2.4} /></> : null}
-                    <Img src={['coupe', 'halla', 'girafe', 'palmier'][i % 4]} w={360} className="sv-row-art" lazy />
+                    <Img src={look.rowArt[i % look.rowArt.length]} w={360} className="sv-row-art" lazy />
                     <div>
                       {e.day ? <p className="sv-caps sv-copper">{e.day}</p> : null}
                       {e.time ? <p className="sv-caps sv-copper sv-time"><bdi>{e.time}</bdi></p> : null}
@@ -419,8 +487,8 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
                       {e.texts.map((x, k) => <p key={k} dir="auto">{x}</p>)}
                       {e.linked && (e.google || e.waze) ? (
                         <p className="hp-links">
-                          {e.google ? <a href={e.google} target="_blank" rel="noopener noreferrer" aria-label={`Google Maps · ${e.title}`}>Maps</a> : null}
-                          {e.waze ? <a href={e.waze} target="_blank" rel="noopener noreferrer" aria-label={`Waze · ${e.title}`}>Waze</a> : null}
+                          {e.google ? <a href={e.google} target="_blank" rel="noopener noreferrer" aria-label={`Google Maps · ${e.title} ${t.newTab}`}>Maps</a> : null}
+                          {e.waze ? <a href={e.waze} target="_blank" rel="noopener noreferrer" aria-label={`Waze · ${e.title} ${t.newTab}`}>Waze</a> : null}
                         </p>
                       ) : null}
                     </div>
@@ -443,13 +511,13 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
           {/* Masqué s'il est vide (cf. :has dans savane.css) : date passée et aucun lieu */}
           <section className="sv-band" id="fp-compte">
             {iso ? <Clock iso={iso} caption={t.before(event)} units={t.units} names={signature} /> : null}
-            {venue?.google ? <a className="sv-map" href={venue.google} target="_blank" rel="noopener noreferrer">{t.map} <span aria-hidden="true">↗</span></a> : null}
-            {wazeLink ? <a className="sv-map" href={wazeLink} target="_blank" rel="noopener noreferrer">{t.waze} <span aria-hidden="true">↗</span></a> : null}
+            {venue?.google ? <a className="sv-map" href={venue.google} target="_blank" rel="noopener noreferrer">{t.map} <span aria-hidden="true">↗</span><span className="hp-sr">{t.newTab}</span></a> : null}
+            {wazeLink ? <a className="sv-map" href={wazeLink} target="_blank" rel="noopener noreferrer">{t.waze} <span aria-hidden="true">↗</span><span className="hp-sr">{t.newTab}</span></a> : null}
           </section>
 
           {/* Petits mots et rubriques remplies (hôtels, photos, questions…) : rien = pas de carte */}
           <Card id="fp-suite" className="sv-more" label={t.words}>
-            <Img src="girafe" className="sv-art sv-m-giraffe" lazy />
+            {look.moreArt}
             {closing.length ? <div className="sv-closing">{closing.map((x, i) => <p key={i} dir="auto">{x}</p>)}</div> : null}
             {d.venuePhoto ? <img className="sv-photo" src={d.venuePhoto} alt={venue?.name ?? ''} width={1200} height={900} loading="lazy" /> : null}
             <div className="hp-extras">{extras}</div>
@@ -459,7 +527,7 @@ export function SavaneTemplate({ site, guestName }: WeddingTemplateProps) {
             <Spark x={26.2} y={25} s={1.2} delay={0} />
             <Spark x={74.3} y={29.2} s={1} delay={-1.7} />
             <Spark x={24} y={33.3} s={0.72} delay={-2.7} />
-            <Img src="lion" className="sv-art sv-r-lion" lazy />
+            {look.replyArt}
             {showRsvp ? (
               <>
                 <Lettering as="h2" className="sv-heading">{site.rsvpForm?.title?.trim() || t.reply}</Lettering>

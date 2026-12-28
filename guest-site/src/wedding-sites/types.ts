@@ -95,7 +95,9 @@ export type ThemeStyle =
   /** Faire-part « Le Taxi Jaune » (Coupe de cheveux) : taxi à toucher devant le 770, carte « par avion » */
   | 'faire-part-taxi'
   /** Faire-part « Petit roi de la savane » (Brit Mila) : couverture au lionceau qui s'ouvre en deux, cartes en arche */
-  | 'faire-part-savane';
+  | 'faire-part-savane'
+  /** Faire-part « Dolce vita » (Brit Mila) : damier jaune et citrons, la couverture glisse comme une carte */
+  | 'faire-part-dolce-vita';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 
