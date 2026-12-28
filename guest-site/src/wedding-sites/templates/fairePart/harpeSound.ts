@@ -107,6 +107,61 @@ export const TUNE_TAXI: Tune = {
   beat: 331,
 };
 
+/** Mélodie de « Petit roi de la savane » (Brit Mila) : une berceuse */
+export const TUNE_SAVANE: Tune = {
+  chords: [
+    [60, 67, 72, 76, 79, 76, 72, 67],
+    [57, 64, 69, 72, 76, 72, 69, 64],
+    [53, 60, 65, 69, 72, 69, 65, 60],
+    [55, 62, 67, 71, 74, 71, 67, 62],
+  ],
+  beat: 410,
+};
+
+/** Mélodie de « Petit matelot » (Brit Mila) : une barcarolle, au rythme des vagues */
+export const TUNE_MATELOT: Tune = {
+  chords: [
+    [55, 62, 67, 71, 74, 71, 67, 62],
+    [52, 59, 64, 67, 71, 67, 64, 59],
+    [48, 55, 60, 64, 67, 64, 60, 55],
+    [50, 57, 62, 66, 69, 66, 62, 57],
+  ],
+  beat: 390,
+};
+
+/** Mélodie de « Dolce vita » (Brit Mila) : les arpèges de la maquette */
+export const TUNE_DOLCE_VITA: Tune = {
+  chords: [
+    [53, 60, 69, 72, 81, 72, 77, 69],
+    [57, 64, 69, 72, 76, 79, 72, 64],
+    [46, 53, 62, 65, 69, 74, 70, 65],
+    [48, 55, 64, 67, 72, 79, 76, 67],
+  ],
+  beat: 270,
+};
+
+/** Mélodie du « petit cirque » (Brit Mila) : une boîte à musique, plus sautillante */
+export const TUNE_CIRQUE: Tune = {
+  chords: [
+    [53, 65, 69, 72, 77, 72, 69, 72],
+    [50, 62, 65, 69, 74, 69, 65, 69],
+    [46, 58, 65, 70, 74, 70, 65, 70],
+    [48, 60, 64, 70, 72, 76, 72, 67],
+  ],
+  beat: 300,
+};
+
+/** Mélodie d'« Au clair de la lune » (Brit Mila) : une berceuse plus lente, à la manière d'une boîte à musique */
+export const TUNE_LUNE: Tune = {
+  chords: [
+    [65, 72, 77, 81, 84, 81, 77, 72],
+    [62, 69, 74, 77, 81, 77, 74, 69],
+    [58, 65, 70, 74, 77, 74, 70, 65],
+    [60, 67, 72, 76, 79, 76, 72, 67],
+  ],
+  beat: 450,
+};
+
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;
 

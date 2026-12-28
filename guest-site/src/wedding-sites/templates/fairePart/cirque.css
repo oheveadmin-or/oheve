@@ -1,0 +1,117 @@
+/* « Le petit cirque » — Brit Mila. Valeurs reprises de la maquette (planche de 432 × 864,
+   soit 100cqw × 200cqw). S'ajoute à harpe.css et savane.css, corps commun des deux modèles. */
+.sv-root.cq-root {
+  --ink: #7e2f20;
+  --dark: #853625;
+  --paper: #efebdf;
+  --cream: #fff2dc;
+  --tint: #cd785280;
+  --copper: #96602c;
+  /* Écriture de la maquette sur iPhone et Mac ; la plus proche ailleurs */
+  --script: 'Savoye LET', 'Euphoria Script', cursive;
+  --title: var(--script);
+  /* Noms, date et lieux : plus étroite que la Baskerville des petites capitales */
+  --text: 'Bodoni 72', 'Bodoni Moda', Baskerville, Georgia, serif;
+  --display: var(--text);
+  /* Repère du clavier : le crème ne se verrait pas sur les rayures */
+  --focus: var(--ink);
+}
+.sv-root.cq-root[dir='rtl'] { --text: var(--plain); --script: 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.cq-root :is(.sv-hosts, .sv-date, .sv-venue, .sv-by), .cq-root .sv-row > div > p:not(.sv-caps) { font-family: var(--text); }
+.cq-root .sv-card {
+  background: url('/faire-part-cirque/carte-haut.webp') top / 100cqw 61.574cqw no-repeat, url('/faire-part-cirque/carte-bas.webp') bottom / 100cqw 35.648cqw no-repeat, url('/faire-part-cirque/carte-milieu.webp') 0 11.574cqw / 100cqw 50cqw repeat-y, var(--paper);
+}
+
+/* ── Le billet d'entrée ─────────────────────────────────────────────────── */
+.cq-tent { left: 50%; top: 54.28%; width: 67.6cqw; }
+.cq-flags { left: 50%; top: 9.72%; width: 45.83cqw; --a: 1.1deg; animation: sv-sway 3.14s ease-in-out infinite alternate; }
+.sv-root .cq-flags { height: 34.95cqw; }
+/* Jamais sous 12 px : petits téléphones et téléphone à l'horizontale */
+.sv-half > .cq-pre { top: 17.2%; font-size: max(3.2cqw, 12px); color: var(--copper); }
+.sv-half > :is(.cq-small, .cq-big) { left: 12%; width: 76%; text-transform: uppercase; font-family: var(--display); }
+.sv-half > .cq-small { top: 24.6%; }
+.cq-small > .hp-ink { font-size: 8.3cqw; letter-spacing: .155em; margin-inline-end: -.155em; line-height: 1.25; }
+.sv-half > .cq-big { top: 32.3%; }
+.cq-big > .hp-ink { font-size: 16.75cqw; line-height: 1.25; }
+.sv-half > .cq-seat { top: 79.6%; font-size: max(2.9cqw, 12px); color: var(--copper); }
+.sv-half > .cq-lure { top: 85.1%; font-size: max(3.1cqw, 12px); letter-spacing: .105em; }
+/* Lien personnel : le nom de l'invité entre « Place réservée » et « Touchez le chapiteau » */
+.sv-half > .cq-seat.has-guest { top: 78.4%; }
+.sv-half > .cq-guest { top: 81.75%; left: 14%; width: 72%; height: 7cqw; font-family: var(--slant); font-style: italic; }
+.cq-guest > .hp-ink { font-size: 5.2cqw; line-height: 1.25; }
+[dir='rtl'] .cq-guest { font-style: normal; }
+
+/* Les deux moitiés se recouvrent un peu : pas de trait clair au milieu, quelle que soit la largeur */
+.cq-root .sv-half.is-left { clip-path: inset(0 49.4% 0 0); }
+
+/* Le billet s'ouvre comme un rideau : les pans s'écartent en se soulevant */
+.cq-root.is-opening .sv-half { transform-origin: 0 0; animation: 3.87s .27s linear both; }
+.cq-root.is-opening .is-left { animation-name: cq-left; }
+.cq-root.is-opening .is-right { animation-name: cq-right; }
+@keyframes cq-left { 0% { transform: translate(-0.00%, -0.00cqw) skewY(0.00deg) scaleY(1.0000); } 5% { transform: translate(-0.06%, -0.03cqw) skewY(0.03deg) scaleY(1.0003); } 10% { transform: translate(-0.43%, -0.21cqw) skewY(0.18deg) scaleY(1.0022); } 15% { transform: translate(-1.35%, -0.66cqw) skewY(0.57deg) scaleY(1.0067); } 20% { transform: translate(-2.94%, -1.42cqw) skewY(1.24deg) scaleY(1.0145); } 25% { transform: translate(-5.25%, -2.51cqw) skewY(2.20deg) scaleY(1.0256); } 30% { transform: translate(-8.27%, -3.86cqw) skewY(3.37deg) scaleY(1.0392); } 35% { transform: translate(-11.92%, -5.30cqw) skewY(4.62deg) scaleY(1.0539); } 40% { transform: translate(-16.09%, -6.61cqw) skewY(5.76deg) scaleY(1.0672); } 45% { transform: translate(-20.63%, -7.54cqw) skewY(6.55deg) scaleY(1.0766); } 50% { transform: translate(-25.35%, -7.87cqw) skewY(6.84deg) scaleY(1.0800); } 55% { transform: translate(-30.07%, -7.54cqw) skewY(6.55deg) scaleY(1.0766); } 60% { transform: translate(-34.60%, -6.61cqw) skewY(5.76deg) scaleY(1.0672); } 65% { transform: translate(-38.77%, -5.30cqw) skewY(4.62deg) scaleY(1.0539); } 70% { transform: translate(-42.43%, -3.86cqw) skewY(3.37deg) scaleY(1.0392); } 75% { transform: translate(-45.45%, -2.51cqw) skewY(2.20deg) scaleY(1.0256); } 80% { transform: translate(-47.76%, -1.42cqw) skewY(1.24deg) scaleY(1.0145); } 85% { transform: translate(-49.34%, -0.66cqw) skewY(0.57deg) scaleY(1.0067); } 90% { transform: translate(-50.26%, -0.21cqw) skewY(0.18deg) scaleY(1.0022); } 95% { transform: translate(-50.64%, -0.03cqw) skewY(0.03deg) scaleY(1.0003); } 100% { transform: translate(-50.69%, -0.00cqw) skewY(0.00deg) scaleY(1.0000); } }
+@keyframes cq-right { 0% { transform: translate(0.00%, -0.00cqw) skewY(-0.00deg) scaleY(1.0000); } 5% { transform: translate(0.06%, -0.03cqw) skewY(-0.03deg) scaleY(1.0003); } 10% { transform: translate(0.43%, -0.21cqw) skewY(-0.18deg) scaleY(1.0022); } 15% { transform: translate(1.35%, -0.66cqw) skewY(-0.57deg) scaleY(1.0067); } 20% { transform: translate(2.94%, -1.42cqw) skewY(-1.24deg) scaleY(1.0145); } 25% { transform: translate(5.25%, -2.51cqw) skewY(-2.20deg) scaleY(1.0256); } 30% { transform: translate(8.27%, -3.86cqw) skewY(-3.37deg) scaleY(1.0392); } 35% { transform: translate(11.92%, -5.30cqw) skewY(-4.62deg) scaleY(1.0539); } 40% { transform: translate(16.09%, -6.61cqw) skewY(-5.76deg) scaleY(1.0672); } 45% { transform: translate(20.63%, -7.54cqw) skewY(-6.55deg) scaleY(1.0766); } 50% { transform: translate(25.35%, -7.87cqw) skewY(-6.84deg) scaleY(1.0800); } 55% { transform: translate(30.07%, -7.54cqw) skewY(-6.55deg) scaleY(1.0766); } 60% { transform: translate(34.60%, -6.61cqw) skewY(-5.76deg) scaleY(1.0672); } 65% { transform: translate(38.77%, -5.30cqw) skewY(-4.62deg) scaleY(1.0539); } 70% { transform: translate(42.43%, -3.86cqw) skewY(-3.37deg) scaleY(1.0392); } 75% { transform: translate(45.45%, -2.51cqw) skewY(-2.20deg) scaleY(1.0256); } 80% { transform: translate(47.76%, -1.42cqw) skewY(-1.24deg) scaleY(1.0145); } 85% { transform: translate(49.34%, -0.66cqw) skewY(-0.57deg) scaleY(1.0067); } 90% { transform: translate(50.26%, -0.21cqw) skewY(-0.18deg) scaleY(1.0022); } 95% { transform: translate(50.64%, -0.03cqw) skewY(-0.03deg) scaleY(1.0003); } 100% { transform: translate(50.69%, -0.00cqw) skewY(-0.00deg) scaleY(1.0000); } }
+
+/* ── Les dessins des cartes ─────────────────────────────────────────────── */
+.cq-l-flags { left: 50%; top: 17.82cqw; width: 73.6cqw; --a: .8deg; animation: sv-sway 3.14s ease-in-out infinite alternate; }
+.sv-root .cq-l-flags { height: 33.56cqw; }
+.cq-elephant { left: 50%; top: 45.37cqw; width: 42.8cqw; --a: 1.7deg; animation: sv-sway 3.14s ease-in-out infinite alternate; }
+/* Le tambour bat sur place : pas d'aller-retour comme la jeep de la savane */
+.cq-root .sv-road { left: 0; right: 0; bottom: 0; animation: none; }
+.cq-drum { left: 50%; bottom: 23.85cqw; width: 28.9cqw; --a: 3.7deg; animation: sv-sway 1.57s ease-in-out infinite alternate; }
+.sv-root .cq-drum { translate: -50% 50%; }
+.cq-p-drum { left: 50%; top: 24.54cqw; width: 28.9cqw; --a: 3.7deg; animation: sv-sway 3.14s ease-in-out infinite alternate; }
+.cq-m-elephant { left: 50%; top: 33cqw; width: 42cqw; }
+.cq-bear { left: 50%; top: 40.3cqw; width: 51.85cqw; --a: 3.1deg; animation: sv-sway 3.14s ease-in-out infinite alternate; }
+
+/* Hauteurs de la maquette : l'écriture est posée plus bas que les titres de la savane */
+.cq-root .sv-title { position: relative; top: 4.17cqw; }
+.cq-root .sv-title + .sv-hosts { margin-top: 2.45cqw; }
+.cq-root .sv-title + .sv-note { margin-top: 4cqw; }
+.cq-root .sv-kicker { font-size: 3.1cqw; }
+.cq-root .sv-invite { margin-top: 2.7cqw; font-size: 4.4cqw; line-height: 1.473; }
+.cq-root .sv-letter > .sv-star { margin-top: 6.5cqw; }
+.cq-root .sv-when { margin-top: 4.4cqw; }
+.cq-root .sv-program .sv-heading { position: relative; top: 2.9cqw; }
+.cq-root .sv-day { margin-top: 2.5cqw; }
+.cq-root .sv-rows { margin-top: 9.7cqw; }
+.cq-root .sv-row + .sv-row { margin-top: 7.4cqw; }
+.cq-root .sv-row h3 { margin: 2.4cqw 0 2.3cqw; }
+.cq-root .sv-program > .sv-star { margin-top: 4.7cqw; }
+.cq-root .sv-venue { margin-top: 4cqw; }
+.cq-root .sv-address { margin-top: 2.3cqw; }
+.cq-root .sv-city { margin-top: 3.2cqw; }
+.cq-root .sv-reply .sv-heading { position: relative; top: 2.4cqw; }
+.cq-root .sv-reply > .sv-star { margin-top: 9.9cqw; }
+.cq-root .sv-love { margin-top: 6.5cqw; }
+.cq-root .sv-sign { margin-top: 4.8cqw; }
+.cq-root :is(.sv-invite, .sv-note, .sv-address, .sv-closing, .sv-row h3) { font-variant-numeric: lining-nums; }
+.cq-root .sv-title > .hp-ink { font-size: 21.76cqw; line-height: 1.09; }
+.cq-root .sv-heading > .hp-ink { font-size: calc(16.4cqw * var(--title-k)); line-height: 1.08; }
+.cq-root .sv-reply .sv-heading > .hp-ink { font-size: calc(15cqw * var(--title-k)); line-height: 1.23; }
+.cq-root .sv-sign > .hp-ink { font-size: 11.8cqw; line-height: 1.27; }
+.cq-root .sv-photo { border-radius: 2.4cqw; }
+
+/* Carte longue : le tambour garde ses distances avec la dernière ligne */
+.cq-root .sv-letter { padding-bottom: 39.3cqw; }
+.cq-root .sv-baby { margin-top: 3cqw; }
+/* L'hébreu n'a pas d'écriture anglaise : ses titres sont plus larges et se posent plus haut */
+.cq-root[dir='rtl'] .sv-title > .hp-ink { font-size: 16cqw; line-height: 1.48; }
+.cq-root[dir='rtl'] .sv-heading > .hp-ink, .cq-root[dir='rtl'] .sv-reply .sv-heading > .hp-ink { font-size: calc(12.4cqw * var(--title-k)); line-height: 1.45; }
+.cq-root[dir='rtl'] .sv-title { top: 2cqw; }
+.cq-root[dir='rtl'] :is(.sv-program, .sv-reply) .sv-heading { top: 1cqw; }
+.cq-root[dir='rtl'] .cq-small > .hp-ink { letter-spacing: 0; margin: 0; font-size: 11cqw; }
+.cq-root[dir='rtl'] .sv-half > :is(.cq-pre, .cq-seat, .cq-lure) { font-size: max(4cqw, 13px); }
+.cq-root[dir='rtl'] .sv-foot button { font-style: normal; }
+
+/* Couleurs du formulaire, des boutons et du pied de page */
+.cq-root .sv-sheet .hp-form :is(input:not([type='radio'], [type='checkbox']), textarea, select),
+.cq-root .sv-sheet .hp-form :is(.hp-radios, .hp-checks) span { border-color: #85362570; }
+.cq-root .sv-sheet .hp-form [aria-invalid='true'] { border-color: #b00020; }
+.cq-root .hp-sound button { border-color: #fff2dc88 !important; }
+div:has(> .cq-root.is-open) + footer { color: #fff2dc !important; }
+@media (hover: hover) {
+  .cq-root .hp-submit:not(:disabled):hover, .cq-root .sv-cta:hover { background: #9c4733; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cq-root.is-opening .sv-half { animation: none !important; }
+}

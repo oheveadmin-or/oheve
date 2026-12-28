@@ -1,0 +1,80 @@
+/* « Petit matelot » — Brit Mila. Même gabarit que « Petit roi de la savane » (savane.css) ;
+   ici, seulement les couleurs, le décor et la vague. Valeurs de la maquette, en cqw. */
+.mt-root {
+  --ink: #1d4461;
+  --dark: #1d4461;
+  --paper: #f0e9da;
+  --cream: #fff8e9;
+  --tint: #7ca8b280;
+  --copper: #99352a;
+  --focus: var(--ink);
+}
+/* Le papier, le liseré « par avion » et ses vagues. `round` : toujours un nombre entier de
+   rayures, le liseré tombe donc juste en bas quelle que soit la hauteur de la carte. */
+.mt-root .sv-card, .mt-root .sv-half {
+  background:
+    url('/faire-part-matelot/vague.svg') 0 9.144cqw / 8.3334cqw 2.546cqw repeat-x,
+    url('/faire-part-matelot/vague.svg') 0 calc(100% - 8.912cqw) / 8.3334cqw 2.546cqw repeat-x,
+    url('/faire-part-matelot/bord.svg') 0 1.157cqw / 8.3334cqw 1.852cqw repeat-x,
+    url('/faire-part-matelot/bord.svg') 0 calc(100% - 1.157cqw) / 8.3334cqw 1.852cqw repeat-x,
+    url('/faire-part-matelot/cote.svg') 1.389cqw 0 / 1.852cqw 8.3334cqw no-repeat round,
+    url('/faire-part-matelot/cote.svg') calc(100% - 1.389cqw) 0 / 1.852cqw 8.3334cqw no-repeat round,
+    url('/faire-part-matelot/papier.webp') 0 0 / 80cqw auto,
+    var(--paper);
+}
+/* La carte postale n'a pas de vague en bas ; celle du haut est sous « Carte postale » */
+.mt-root .sv-half { background-position: 0 29.28cqw, 0 -10cqw, 0 1.157cqw, 0 calc(100% - 1.157cqw), 1.389cqw 0, calc(100% - 1.389cqw) 0, 0 0; }
+
+/* Repère du clavier : en dedans du liseré, bleu sur papier */
+.mt-root .sv-open:focus-visible::after { inset: 4.4cqw; }
+
+/* Le balancement des vagues : amplitudes et rythmes de la maquette */
+@keyframes mt-swell { from { rotate: calc(-1 * var(--a)); translate: -50% calc(-50% - var(--y, 0cqw)); } to { rotate: var(--a); translate: -50% calc(-50% + var(--y, 0cqw)); } }
+@keyframes mt-drift { from { transform: translateX(calc(-1 * var(--x))); } to { transform: translateX(var(--x)); } }
+
+/* ── La carte postale ───────────────────────────────────────────────────── */
+.mt-root .sv-half > .sv-cover-pre { top: 11.45%; white-space: nowrap; }
+.mt-root .sv-half > .mt-little { top: 25.8%; left: 14%; width: 72%; }
+.mt-little > .hp-ink { font-size: 19.7cqw; line-height: 1.25; }
+.mt-root .sv-half > .mt-sailor { top: 35.1%; font-size: 12.75cqw; line-height: 1.2; letter-spacing: .06em; text-indent: .06em; text-transform: uppercase; }
+.mt-root .sv-half > .mt-sea { top: 71.4%; height: 8.3334cqw; background: url('/faire-part-matelot/mer.svg') 0 0 / 8.3334cqw 100% repeat-x; }
+.mt-c-boat { left: 50%; top: 54.4%; width: 63.2cqw; --a: 3.67deg; --y: 1.16cqw; --x: 2.78cqw; animation: mt-swell 1.9s ease-in-out infinite alternate, mt-drift 6.28s ease-in-out infinite alternate; }
+.mt-root .sv-half > .mt-happy { top: 78.8%; font-size: 2.9cqw; }
+
+/* L'hébreu n'a pas de capitales : un peu plus grand (« Carte postale » : cf. le template) */
+.mt-root[dir='rtl'] :is(.sv-half > .mt-happy, .sv-half > .sv-lure, .sv-kicker) { font-size: 4.2cqw; }
+
+/* La vague emporte la carte vers le bas : douze ondulations, plates au départ (deux
+   tracés de même nombre de points, le navigateur passe de l'un à l'autre) */
+.mt-root.is-opening .sv-half.is-whole { animation-name: mt-wave; filter: none; }
+@keyframes mt-wave { from { clip-path: polygon(0% 0%,1.042% 0%,2.083% 0%,3.125% 0%,4.167% 0%,5.208% 0%,6.25% 0%,7.292% 0%,8.333% 0%,9.375% 0%,10.42% 0%,11.46% 0%,12.5% 0%,13.54% 0%,14.58% 0%,15.62% 0%,16.67% 0%,17.71% 0%,18.75% 0%,19.79% 0%,20.83% 0%,21.88% 0%,22.92% 0%,23.96% 0%,25% 0%,26.04% 0%,27.08% 0%,28.12% 0%,29.17% 0%,30.21% 0%,31.25% 0%,32.29% 0%,33.33% 0%,34.38% 0%,35.42% 0%,36.46% 0%,37.5% 0%,38.54% 0%,39.58% 0%,40.62% 0%,41.67% 0%,42.71% 0%,43.75% 0%,44.79% 0%,45.83% 0%,46.88% 0%,47.92% 0%,48.96% 0%,50% 0%,51.04% 0%,52.08% 0%,53.12% 0%,54.17% 0%,55.21% 0%,56.25% 0%,57.29% 0%,58.33% 0%,59.38% 0%,60.42% 0%,61.46% 0%,62.5% 0%,63.54% 0%,64.58% 0%,65.62% 0%,66.67% 0%,67.71% 0%,68.75% 0%,69.79% 0%,70.83% 0%,71.88% 0%,72.92% 0%,73.96% 0%,75% 0%,76.04% 0%,77.08% 0%,78.12% 0%,79.17% 0%,80.21% 0%,81.25% 0%,82.29% 0%,83.33% 0%,84.38% 0%,85.42% 0%,86.46% 0%,87.5% 0%,88.54% 0%,89.58% 0%,90.62% 0%,91.67% 0%,92.71% 0%,93.75% 0%,94.79% 0%,95.83% 0%,96.88% 0%,97.92% 0%,98.96% 0%,100% 0%,100% 100%,0 100%); } to { clip-path: polygon(0% 0%,1.042% -1.03%,2.083% -1.45%,3.125% -1.03%,4.167% -1.78e-16%,5.208% 1.03%,6.25% 1.45%,7.292% 1.03%,8.333% 3.55e-16%,9.375% -1.03%,10.42% -1.45%,11.46% -1.03%,12.5% -5.33e-16%,13.54% 1.03%,14.58% 1.45%,15.62% 1.03%,16.67% 7.1e-16%,17.71% -1.03%,18.75% -1.45%,19.79% -1.03%,20.83% -8.88e-16%,21.88% 1.03%,22.92% 1.45%,23.96% 1.03%,25% 1.07e-15%,26.04% -1.03%,27.08% -1.45%,28.12% -1.03%,29.17% -1.24e-15%,30.21% 1.03%,31.25% 1.45%,32.29% 1.03%,33.33% 1.42e-15%,34.38% -1.03%,35.42% -1.45%,36.46% -1.03%,37.5% -1.6e-15%,38.54% 1.03%,39.58% 1.45%,40.62% 1.03%,41.67% 1.78e-15%,42.71% -1.03%,43.75% -1.45%,44.79% -1.03%,45.83% -7.1e-15%,46.88% 1.03%,47.92% 1.45%,48.96% 1.03%,50% 2.13e-15%,51.04% -1.03%,52.08% -1.45%,53.12% -1.03%,54.17% 2.84e-15%,55.21% 1.03%,56.25% 1.45%,57.29% 1.03%,58.33% 2.49e-15%,59.38% -1.03%,60.42% -1.45%,61.46% -1.03%,62.5% -7.82e-15%,63.54% 1.03%,64.58% 1.45%,65.62% 1.03%,66.67% 2.84e-15%,67.71% -1.03%,68.75% -1.45%,69.79% -1.03%,70.83% 2.13e-15%,71.88% 1.03%,72.92% 1.45%,73.96% 1.03%,75% 3.2e-15%,76.04% -1.03%,77.08% -1.45%,78.12% -1.03%,79.17% -8.53e-15%,80.21% 1.03%,81.25% 1.45%,82.29% 1.03%,83.33% 3.55e-15%,84.38% -1.03%,85.42% -1.45%,86.46% -1.03%,87.5% 1.42e-15%,88.54% 1.03%,89.58% 1.45%,90.62% 1.03%,91.67% 1.42e-14%,92.71% -1.03%,93.75% -1.45%,94.79% -1.03%,95.83% -9.24e-15%,96.88% 1.03%,97.92% 1.45%,98.96% 1.03%,100% 4.26e-15%,100% 100%,0 100%); transform: translateY(104.8%); } }
+
+/* ── Les cartes ─────────────────────────────────────────────────────────── */
+.mt-l-tower { left: 30.8%; top: 40cqw; width: 48.84cqw; }
+.mt-l-boat { left: 61.6%; top: 44.4cqw; width: 44.7cqw; --a: 3.15deg; --y: .93cqw; --x: 2.55cqw; animation: mt-swell 1.96s ease-in-out infinite alternate, mt-drift 4.42s ease-in-out infinite alternate; }
+.mt-root .sv-road { bottom: 11.25cqw; --x: 12.7cqw; animation: mt-drift 3.78s ease-in-out infinite alternate; }
+.mt-l-crab { display: block; width: 27.1cqw; max-width: none; height: auto; margin-left: -13.55cqw; --a: 3.84deg; animation: sv-sway .785s ease-in-out infinite alternate; }
+.mt-p-anchor { left: 50%; top: 24.5cqw; width: 28.9cqw; --a: 3.72deg; --y: .93cqw; animation: mt-swell 3.14s ease-in-out infinite alternate; }
+.mt-m-tower { left: 50%; top: 36cqw; width: 42cqw; }
+.mt-r-crab { left: 50%; top: 40.3cqw; width: 51.85cqw; --a: 3.15deg; --y: 1.16cqw; --x: 1.39cqw; animation: mt-swell 3.14s ease-in-out infinite alternate, mt-drift 4.36s ease-in-out infinite alternate; }
+
+.mt-root .sv-kicker { font-size: 3.1cqw; }
+.mt-root .sv-title + .sv-hosts { margin-top: 2.7cqw; }
+.mt-root .sv-letter > .sv-star { margin-top: 6.8cqw; }
+.mt-root .sv-day { margin-top: 3cqw; }
+.mt-root .sv-row > div { font-size: 4.08cqw; }
+.mt-root .sv-row .sv-copper { font-size: 3.6cqw; }
+.mt-root .sv-row + .sv-row { margin-top: 7.7cqw; }
+.mt-root .sv-row h3 { margin: 2.4cqw 0 2.5cqw; }
+.mt-root .sv-program > .sv-star { margin-top: 4.2cqw; }
+.mt-root .sv-city { margin-top: 2.8cqw; }
+.mt-root .sv-program > .sv-cta { margin-bottom: 0; }
+.mt-root .sv-reply > .sv-cta { margin-top: 8.7cqw; }
+.mt-root .sv-reply > .sv-star { margin-top: 9.6cqw; }
+
+.mt-root .sv-sheet .hp-form :is(input:not([type='radio'], [type='checkbox']), textarea, select),
+.mt-root .sv-sheet .hp-form :is(.hp-radios, .hp-checks) span { border-color: #1d446170; }
+.mt-root .hp-sound button { border-color: #fff8e988 !important; }
+@media (hover: hover) {
+  .mt-root .hp-submit:not(:disabled):hover, .mt-root .sv-cta:hover { background: #2b5a7d; }
+}

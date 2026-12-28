@@ -16,6 +16,12 @@ export const STYLE_SOLEIL = 'faire-part-soleil';
 export const STYLE_PAPILLON = 'faire-part-papillon';
 export const STYLE_BASKET = 'faire-part-basket';
 export const STYLE_TAXI = 'faire-part-taxi';
+/** Brit Mila : ici ce sont les parents qui parlent */
+export const STYLE_SAVANE = 'faire-part-savane';
+export const STYLE_CIRQUE = 'faire-part-cirque';
+export const STYLE_DOLCE_VITA = 'faire-part-dolce-vita';
+export const STYLE_MATELOT = 'faire-part-matelot';
+export const STYLE_LUNE = 'faire-part-lune';
 
 export const HARPE_WELCOME = 'Treize ans, treize cordes, et une mélodie à écrire avec vous.';
 export const THANKS_770 = 'et moi avons la joie de vous inviter à célébrer ma Bar Mitsva.';
@@ -124,6 +130,61 @@ const MODELS: Record<string, BarMitsvaModel> = {
     logoHelp: 'Facultatif. Le logo choisi (ou importé) s’affiche en haut de la carte, au-dessus du prénom.',
     openingHelp: "L'invité arrive devant le 770 de Brooklyn, au prénom de votre fils et à la date. Il touche le taxi jaune (ou le fait glisser vers la droite) : le taxi démarre, on s'approche de l'immeuble et la carte « par avion » apparaît.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez le taxi jaune ».",
+  },
+  [STYLE_SAVANE]: {
+    welcome: '',
+    thanks: 'ont la joie de vous inviter à la\nBrit Mila de leur petit garçon.',
+    thanksHe: 'שמחים להזמינכם לברית המילה\nשל בנם הקטן.',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place du nœud, en haut de la carte du programme.',
+    openingHelp: "L'invité arrive sur une arche ivoire au lionceau, « Petit roi de la savane ». Il touche le lion : la couverture s'ouvre en deux comme une porte et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez le lion ».",
+  },
+  [STYLE_CIRQUE]: {
+    welcome: '',
+    thanks: 'ont la joie de vous inviter à la\nBrit Mila de leur petit garçon.',
+    thanksHe: 'שמחים להזמינכם לברית המילה\nשל בנם הקטן.',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place du tambour, en haut de la carte du programme.',
+    openingHelp: "L'invité reçoit un billet d'entrée pour « Le petit cirque ». Il touche le chapiteau : le billet s'ouvre en deux comme un rideau et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Place réservée », puis « Pour » et son nom sur le billet.",
+  },
+  [STYLE_MATELOT]: {
+    welcome: '',
+    thanks: 'ont la joie de vous inviter à la\nBrit Mila de leur petit garçon.',
+    thanksHe: 'שמחים להזמינכם לברית המילה\nשל בנם הקטן.',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    logoHelp: "Facultatif. Le logo choisi (ou importé) prend la place de l'ancre, en haut de la carte du programme.",
+    openingHelp: "L'invité arrive sur une carte postale au voilier, « Petit matelot ». Il touche le bateau : une vague emporte la carte et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez le bateau ».",
+  },
+  [STYLE_DOLCE_VITA]: {
+    welcome: '',
+    thanks: 'ont la joie de vous inviter à la\nBrit Mila de leur petit garçon.',
+    thanksHe: 'שמחים להזמינכם לברית המילה\nשל בנם הקטן.',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place des citrons, en haut de la carte du programme.',
+    openingHelp: "L'invité arrive sur un damier jaune, « Dolce vita » et sa branche de citrons. Il touche les citrons : la couverture glisse vers le haut comme une carte qu'on retire et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom au-dessus de « Touchez les citrons ».",
+  },
+  [STYLE_LUNE]: {
+    welcome: '',
+    thanks: 'ont la joie de vous inviter à la\nBrit Mila de leur petit garçon.',
+    thanksHe: 'שמחים להזמינכם לברית המילה\nשל בנם הקטן.',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place de Saturne, en haut de la carte du programme.',
+    openingHelp: "L'invité arrive sous une nuit étoilée où un ourson dort dans la lune, « Au clair de la lune ». Il touche la lune : un cercle s'ouvre autour d'elle et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez la lune ».",
   },
 };
 

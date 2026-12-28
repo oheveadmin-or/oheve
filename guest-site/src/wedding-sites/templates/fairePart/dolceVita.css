@@ -1,0 +1,104 @@
+/* « Dolce vita » — Brit Mila. Mêmes cartes que savane.css (432 × 864 = 100 × 200 cqw) ;
+   ici : couleurs, polices, damier et citrons de la maquette. */
+
+/* Polices de la maquette, présentes sur iPhone et Mac. Savoye est dessinée petite :
+   elle est agrandie pour occuper la place de sa remplaçante ailleurs (Euphoria Script). */
+@font-face { font-family: 'Oheve Savoye'; src: local('SavoyeLetPlain'), local('Savoye LET Plain:1.0'), local('Savoye LET'); size-adjust: 116%; }
+
+.sv-root.dv-root {
+  --ink: #195377;
+  --dark: #195377;
+  --paper: #f1efe4;
+  --cream: #fffdf1;
+  --tint: #19537740;
+  --copper: #4c6634;
+  --text: 'Bodoni 72', 'Libre Caslon Display', 'Bodoni Moda', Georgia, serif;
+  --script: 'Oheve Savoye', 'Euphoria Script', cursive;
+  --display: var(--script);
+}
+.dv-root[dir='rtl'] { --text: var(--plain); --script: 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.dv-root .sv-caps { font-family: var(--slant); }
+.dv-root :is(.sv-hosts, .sv-date, .sv-venue, .sv-by, .sv-row > div) { font-family: var(--text); }
+.dv-root .sv-row h3 { font-family: var(--slant); }
+
+/* ── La couverture ──────────────────────────────────────────────────────── */
+.dv-lemons { left: 50%; top: 57.18%; width: 56.94cqw; --a: 4.3deg; --y: 1.39cqw; animation: dv-sway 3.14s ease-in-out infinite alternate; }
+@keyframes dv-sway {
+  from { rotate: calc(var(--r, 0deg) - var(--a)); transform: translateY(calc(var(--y, 0cqw) * -1)); }
+  to { rotate: calc(var(--r, 0deg) + var(--a)); transform: translateY(var(--y, 0cqw)); }
+}
+.sv-half > .dv-welcome { top: 21.05%; font-size: 3cqw; }
+.sv-half > .dv-italy { top: 75.9%; font-size: 2.82cqw; }
+.dv-root .sv-half > .sv-lure { top: 85.05%; font-size: 2.95cqw; }
+.sv-half > .dv-guest { top: 80.5%; left: 18%; width: 64%; height: 8.6cqw; }
+.dv-guest > .hp-ink { font-size: 7cqw; line-height: 1.2; }
+
+/* Repère du clavier : le crème de la Savane ne se verrait pas sur le damier */
+.dv-root { --focus: var(--ink); }
+
+/* La couverture s'envole en tournant, comme une carte qu'on retire */
+.is-opening .sv-half.is-whole { animation-name: dv-lift; filter: drop-shadow(0 0 3.5cqw #44371f66); }
+@keyframes dv-lift { to { transform: translate(131.95%, -73.15%) rotate(28.07deg); } }
+
+/* ── Les cartes au damier ───────────────────────────────────────────────── */
+.dv-root .sv-card {
+  isolation: isolate;
+  background: url('/faire-part-dolce-vita/carte-haut.webp') top / 100cqw 69.45cqw no-repeat, url('/faire-part-dolce-vita/carte-bas.webp') bottom / 100cqw 33.34cqw no-repeat, url('/faire-part-dolce-vita/carte-milieu.webp') top / 100cqw 34.72cqw repeat-y, #f1efe4;
+}
+/* Entre le haut et le bas, les bords se répètent un nombre entier de fois : le damier
+   tombe toujours juste, quelle que soit la hauteur de la carte */
+.dv-root .sv-card::before {
+  content: ''; position: absolute; z-index: -1; inset: 69.4cqw 0 33.3cqw; max-width: none; pointer-events: none;
+  background: url('/faire-part-dolce-vita/bord-gauche.webp') left top / 7.64cqw 6.944cqw no-repeat round, url('/faire-part-dolce-vita/bord-droit.webp') right top / 7.64cqw 6.944cqw no-repeat round;
+}
+.dv-root :is(.sv-more, .sv-program) { min-height: 137cqw; }
+.dv-root .sv-program:has(.sv-venue, .sv-row + .sv-row) { min-height: 200cqw; }
+
+/* L'hébreu n'a pas de capitales : un peu plus grand pour rester lisible */
+.dv-root[dir='rtl'] :is(.dv-welcome, .dv-italy, .sv-lure, .sv-kicker, .sv-when, .sv-day, .sv-city, .sv-time) { font-size: 3.9cqw; }
+.dv-root[dir='rtl'] .sv-half > :is(.dv-welcome, .dv-italy, .sv-lure) { font-size: 4.1cqw; }
+
+/* L'invitation */
+.dv-tree { left: 50%; top: 37.96cqw; width: 56.25cqw; --a: 0deg; --y: .46cqw; animation: dv-sway 3.14s ease-in-out infinite alternate; }
+.dv-sprig { left: 18.98%; top: 62.5cqw; width: 21.3cqw; --r: -36.1deg; --a: 3.44deg; animation: sv-sway 3.14s ease-in-out infinite alternate; }
+.dv-sprig.is-right { left: 81.25%; --r: 28.65deg; }
+.dv-root .sv-road { bottom: 10.9cqw; animation: dv-ride 5.71s ease-in-out infinite alternate; }
+.dv-root .sv-jeep { width: 27.78cqw; margin-left: -13.89cqw; animation: dv-wobble .63s ease-in-out infinite alternate; }
+@keyframes dv-ride { from { transform: translateX(-14.81cqw); } to { transform: translateX(14.81cqw); } }
+@keyframes dv-wobble { from { rotate: -1.43deg; } to { rotate: 1.43deg; } }
+.dv-root .sv-letter { padding-bottom: 39.8cqw; }
+/* L'écriture penche : la maquette la cale un peu à gauche */
+.dv-root:not([dir='rtl']) :is(.sv-title, .sv-heading, .sv-sign, .sv-baby) { --shift: -2.1cqw; }
+.dv-root .sv-kicker { font-size: 3cqw; }
+.dv-root .sv-title { margin-top: 7cqw; }
+.dv-root .sv-title + .sv-hosts { margin-top: -1.6cqw; }
+.dv-root .sv-invite { margin-top: 2.3cqw; font-size: 4.4cqw; line-height: 1.48; }
+.dv-root .sv-when { margin-top: 4.6cqw; font-size: 3.1cqw; }
+
+/* La matinée */
+.dv-root .sv-p-bow { top: 24.54cqw; width: 28.94cqw; --y: .93cqw; animation-name: dv-sway; }
+.dv-root .sv-program > .sv-heading { margin-top: 3cqw; }
+.dv-root .sv-day { margin-top: -.1cqw; font-size: 2.85cqw; }
+.dv-root .sv-rows { margin-top: 9.5cqw; }
+.dv-root .sv-row + .sv-row { margin-top: 7.9cqw; }
+.dv-root .sv-program > .sv-star { margin-top: 4.2cqw; }
+.dv-root .sv-city { margin-top: 3.2cqw; }
+.dv-root .sv-program > :nth-last-child(2) { margin-bottom: 2.2cqw; }
+.dv-root .sv-row .sv-time { font-size: 3.4cqw; }
+/* « font: » remet les chiffres à l'ancienne : ceux de la maquette sont alignés */
+.dv-root :is(.sv-address, .sv-invite, .sv-note, .sv-closing, .sv-ask, .sv-row h3) { font-variant-numeric: lining-nums; }
+
+/* La réponse */
+.dv-root .sv-reply > .sv-heading { margin-top: 2cqw; }
+.dv-root .sv-ask { margin-top: .2cqw; font-size: 5.05cqw; }
+.dv-root .sv-reply > .sv-cta { margin-top: 8.9cqw; }
+.dv-root .sv-love { margin-top: 6.4cqw; }
+.dv-root .sv-sign { margin-top: 4.8cqw; }
+.dv-basket { left: 50%; top: 40.28cqw; width: 51.85cqw; --a: 3.15deg; --y: 1.16cqw; animation: dv-sway 3.14s ease-in-out infinite alternate, dv-drift 4.36s ease-in-out infinite alternate; }
+@keyframes dv-drift { from { translate: calc(-50% - 1.39cqw) -50%; } to { translate: calc(-50% + 1.39cqw) -50%; } }
+
+.dv-root .sv-sheet .hp-form :is(input:not([type='radio'], [type='checkbox']), textarea, select),
+.dv-root .sv-sheet .hp-form :is(.hp-radios, .hp-checks) span { border-color: #19537770; }
+@media (hover: hover) {
+  .dv-root .hp-submit:not(:disabled):hover, .dv-root .sv-cta:hover { background: #113e5a; }
+}

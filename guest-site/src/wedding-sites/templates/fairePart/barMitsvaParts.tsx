@@ -1,6 +1,6 @@
 /**
  * Morceaux communs aux faire-part de Bar Mitsva « La Harpe de David », « Le 770 » et « La Flamme »,
- * celui de la Coupe de cheveux « Le Soleil » et celui de Bat Mitsva « Le Papillon » :
+ * ceux de la Coupe de cheveux (« Le Soleil »…), de la Brit Mila (« Petit roi de la savane », « Au clair de la lune ») et celui de Bat Mitsva « Le Papillon » :
  * textes des trois langues, réponse enregistrée par Oheve, agenda, horaires et lieux,
  * musique, ouverture et réglages du builder. Styles : harpe.css.
  */
@@ -261,7 +261,7 @@ export const goTo = (id: string) => () => {
  * puis se réduit encore (`fixed` : sans jamais dépasser la hauteur de sa boîte).
  * `label` : le nom tel qu'on le dit, quand il est écrit en capitales.
  */
-export function Lettering({ as: Tag = 'h2', className, fixed = false, label, children }: { as?: 'h1' | 'h2' | 'p' | 'span'; className: string; fixed?: boolean; label?: string; children: string }) {
+export function Lettering({ as: Tag = 'h2', className, fixed = false, translatable = false, label, children }: { as?: 'h1' | 'h2' | 'p' | 'span'; className: string; fixed?: boolean; /** Titre ordinaire (« Votre réponse ») : le navigateur peut le traduire, pas les noms */ translatable?: boolean; label?: string; children: string }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const box = ref.current;
@@ -308,8 +308,8 @@ export function Lettering({ as: Tag = 'h2', className, fixed = false, label, chi
   const inside = <Tag className="hp-ink" aria-label={label}>{children}</Tag>;
   // Dans un bouton, seules des balises <span> sont permises
   return Tag === 'span'
-    ? <span ref={ref} className={`hp-lettering ${className}`} translate="no">{inside}</span>
-    : <div ref={ref as RefObject<HTMLDivElement>} className={`hp-lettering ${className}`} translate="no">{inside}</div>;
+    ? <span ref={ref} className={`hp-lettering ${className}`} translate={translatable ? undefined : 'no'}>{inside}</span>
+    : <div ref={ref as RefObject<HTMLDivElement>} className={`hp-lettering ${className}`} translate={translatable ? undefined : 'no'}>{inside}</div>;
 }
 
 /* ── Petits textes ───────────────────────────────────────────────────────── */
@@ -688,8 +688,9 @@ const NoteIcon = () => (
   <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10 22V8l14-4v15M10 12l14-4" strokeWidth="1.7" fill="none" stroke="currentColor" /><g fill="currentColor"><ellipse cx="6.8" cy="22.2" rx="4.1" ry="3" transform="rotate(-20 6.8 22.2)" /><ellipse cx="20.7" cy="19.3" rx="4" ry="3" transform="rotate(-20 20.7 19.3)" /></g></svg>
 );
 
-export function Lullaby({ t, tune }: { t: HarpeStrings; tune?: Tune }) {
-  const [on, setOn] = useState(false);
+/** `auto` : la mélodie commence avec l'ouverture (l'invité vient de toucher la couverture) */
+export function Lullaby({ t, tune, auto = false }: { t: HarpeStrings; tune?: Tune; auto?: boolean }) {
+  const [on, setOn] = useState(auto);
   useEffect(() => {
     if (!on) return;
     const stop = playLullaby(tune);

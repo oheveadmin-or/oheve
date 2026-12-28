@@ -27,6 +27,11 @@ import { HarpeTemplate } from '@guest/wedding-sites/templates/fairePart/HarpeTem
 import { SeptCentSoixanteDixTemplate } from '@guest/wedding-sites/templates/fairePart/SeptCentSoixanteDixTemplate';
 import { SoleilTemplate } from '@guest/wedding-sites/templates/fairePart/SoleilTemplate';
 import { BasketTemplate } from '@guest/wedding-sites/templates/fairePart/BasketTemplate';
+import { CirqueTemplate } from '@guest/wedding-sites/templates/fairePart/CirqueTemplate';
+import { SavaneTemplate } from '@guest/wedding-sites/templates/fairePart/SavaneTemplate';
+import { DolceVitaTemplate } from '@guest/wedding-sites/templates/fairePart/DolceVitaTemplate';
+import { MatelotTemplate } from '@guest/wedding-sites/templates/fairePart/MatelotTemplate';
+import { LuneTemplate } from '@guest/wedding-sites/templates/fairePart/LuneTemplate';
 import { TaxiTemplate } from '@guest/wedding-sites/templates/fairePart/TaxiTemplate';
 import { FlammeTemplate } from '@guest/wedding-sites/templates/fairePart/FlammeTemplate';
 import { isAnimatedInvitation } from '@guest/wedding-sites/themes/InvitationTheme';
@@ -83,6 +88,16 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-basket') return BasketTemplate;
   // Le Taxi Jaune (Coupe de cheveux) : gère lui-même l'hébreu et le départ du taxi
   if (theme?.style === 'faire-part-taxi') return TaxiTemplate;
+  // Petit roi de la savane (Brit Mila) : gère lui-même l'hébreu et sa couverture au lionceau
+  if (theme?.style === 'faire-part-savane') return SavaneTemplate;
+  // Le petit cirque (Brit Mila) : gère lui-même l'hébreu et son chapiteau
+  if (theme?.style === 'faire-part-cirque') return CirqueTemplate;
+  // Dolce vita (Brit Mila) : mêmes cartes, couverture aux citrons
+  if (theme?.style === 'faire-part-dolce-vita') return DolceVitaTemplate;
+  // Petit matelot (Brit Mila) : mêmes cartes, carte postale au voilier
+  if (theme?.style === 'faire-part-matelot') return MatelotTemplate;
+  // Au clair de la lune (Brit Mila) : même déroulé, couverture à la lune
+  if (theme?.style === 'faire-part-lune') return LuneTemplate;
   // Les portes de Jérusalem : gère lui-même l'hébreu et sa porte
   if (theme?.style === 'faire-part-jerusalem') return JerusalemTemplate;
   // Le Grand Escalier : gère lui-même l'hébreu et son enveloppe
