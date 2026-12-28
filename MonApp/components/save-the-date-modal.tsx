@@ -14,7 +14,8 @@ import { ThemedText } from '@/components/themed-text';
 import { C, RADIUS } from '@/constants/OheveTheme';
 import { usePremiumAccess } from '@/hooks/use-premium-access';
 import { useSiteStyle } from '@/hooks/use-site-style';
-import { generateSaveTheDateHtml } from '@/lib/seating-plan/save-the-date';
+import { generateSaveTheDateHtml, saveTheDateInfoOf } from '@/lib/seating-plan/save-the-date';
+import { useAuth } from '@/contexts/auth-context';
 
 const A4_PAGE = { width: 595, height: 842, margins: { left: 0, top: 0, right: 0, bottom: 0 } };
 
@@ -43,10 +44,11 @@ export function SaveTheDateModal({ visible, onClose }: Props) {
   // Réservé à Oheve Premium : sans Premium, rien n'est chargé ni généré.
   const { hasPremiumAccess } = usePremiumAccess();
   const site = useSiteStyle(visible && hasPremiumAccess);
+  const { user } = useAuth();
   const [busy, setBusy] = useState<'share' | 'print' | null>(null);
 
   const info = site.status === 'ready'
-    ? { date: site.site.date, city: site.site.city, venue: site.site.venue, language: site.site.language }
+    ? saveTheDateInfoOf(site.site, user?.event_type)
     : null;
   const previewHtml = useMemo(
     () => (site.status === 'ready' && info ? generateSaveTheDateHtml(site.style, info, { preview: true }) : ''),

@@ -3,12 +3,13 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 // Même générateur que l'app (MonApp) : un seul système de décors par thème.
 import { buildSiteStyle, type SiteLike } from '@print/site-style';
-import { renderSaveTheDatePage, saveTheDateCss, SAVE_THE_DATE_FONT_IMPORT } from '@print/save-the-date';
+import { renderSaveTheDatePage, saveTheDateCss, saveTheDateInfoOf, SAVE_THE_DATE_FONT_IMPORT } from '@print/save-the-date';
 
 import { getGuestViewOfSite, getSiteAccessKey, setSiteAccessKey } from '../services/weddingSiteService';
 import type { WeddingSite } from '../types';
 import { withPrettyNames } from '../utils/names';
 import { sitePath } from '../utils/eventRoutes';
+import { eventLabel as eventLabelOf, isWeddingEvent } from '../utils/eventType';
 
 /** A4 = 210 mm = 793,7 px CSS ; la page est dessinée dans un repère de 595 px. */
 const PAGE_W = 595;
@@ -57,13 +58,15 @@ export function SaveTheDatePage() {
 
   const doc = useMemo(() => {
     if (!site) return null;
-    const style = buildSiteStyle(site as unknown as SiteLike, null);
+    // Hors mariage : « Bar Mitsva Nathan » → le nom affiché est le prénom (ou « Famille X »).
+    const eventLabel = isWeddingEvent(site.eventType) ? null : eventLabelOf(site.eventType, 'fr');
+    const style = buildSiteStyle(site as unknown as SiteLike, eventLabel);
     // Visuels servis par ce même site (oheve.pages.dev en dur dans le générateur de l'app).
     style.images = Object.fromEntries(Object.entries(style.images).map(([key, url]) => [key, url.replace(/^https:\/\/oheve\.pages\.dev/, '')]));
     const css = saveTheDateCss(style);
     return {
       css,
-      html: renderSaveTheDatePage(style, { date: site.date, city: site.city, venue: site.venue, language: site.language }),
+      html: renderSaveTheDatePage(style, saveTheDateInfoOf(site as unknown as SiteLike, site.eventType)),
       title: `Save the Date — ${style.coupleName}`,
     };
   }, [site]);

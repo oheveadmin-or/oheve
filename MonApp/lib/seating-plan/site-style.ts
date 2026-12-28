@@ -200,6 +200,9 @@ const STYLE_LABELS: Record<string, string> = {
   'faire-part-770': 'Le 770',
   'faire-part-flamme': 'La Flamme',
   'faire-part-soleil': 'Le Soleil',
+  'faire-part-taxi': 'Le Taxi Jaune',
+  'faire-part-basket': 'Le Billet de Match',
+  'faire-part-cirque': 'Le petit cirque',
 };
 
 function decorFor(style: string, theme: SiteThemeLike): SiteDecor {
@@ -269,9 +272,15 @@ export function buildSiteStyle(site: SiteLike, eventLabel: string | null): SiteS
   const foil = forced?.foil ?? pick(theme.primaryColor, D.foil);
   const soft = forced?.soft ?? pick(theme.accentColor ?? theme.secondaryColor, D.soft);
 
-  const title = theme.titleFontFamily || (INVITATION_DEFAULTS[style] ? D.title : theme.fontFamily) || D.title;
-  const script = theme.scriptFontFamily || D.script;
-  const body = theme.fontFamily || D.body;
+  // Police du modèle, sauf si le client en a choisi une autre à l'étape « Style »
+  // (la Baskerville est celle que chaque faire-part enregistre d'office).
+  const af = Object.fromEntries(Object.entries(artOf(decor)?.fonts ?? {}).filter(([k]) => {
+    const own = theme[({ title: 'titleFontFamily', script: 'scriptFontFamily', body: 'fontFamily' } as const)[k as 'title' | 'script' | 'body']];
+    return !own || /^['"]?Baskerville\b/i.test(own.trim());
+  })) as NonNullable<ArtSpec['fonts']>;
+  const title = af.title || theme.titleFontFamily || (INVITATION_DEFAULTS[style] ? D.title : theme.fontFamily) || D.title;
+  const script = af.script || theme.scriptFontFamily || D.script;
+  const body = af.body || theme.fontFamily || D.body;
 
   const names = [site.brideName, site.groomName].map((n) => (n ?? '').trim()).filter(Boolean);
   // Hors mariage, le site s'appelle « Bar Mitsva Nathan » : l'affiche écrit déjà
@@ -357,7 +366,7 @@ export function siteDecorCss(s: SiteStyle): string {
 export function decorLayer(s: SiteStyle): string {
   const d = s.decor;
   const art = artOf(d);
-  if (art) return art.layer?.(s.c, s.hebrewLogo) ?? '';
+  if (art) return art.layer?.(s.c, s.hebrewLogo, s.logoChosen && s.monogramSvg ? logoHtml(s.monogramSvg, 80, s.c.foil) : '') ?? '';
   if (d.kind === 'frame' && d.set === 'pivoines') return '';
   if (d.kind === 'frame') {
     return `<div class="sd-abs sd-mid"></div><div class="sd-abs sd-top"></div><div class="sd-abs sd-bot"></div>`;

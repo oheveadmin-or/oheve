@@ -13,7 +13,7 @@
 import { PAGE_H, PAGE_W, PANEL_CSS, bar, esc } from './panel-templates';
 import {
   artOf, crestFor, decorLayer, fontVars, insetFor, nameSize, numberFont, siteDecorCss, withAlpha,
-  type SiteStyle,
+  type SiteLike, type SiteStyle,
 } from './site-style';
 
 export type SaveTheDateInfo = {
@@ -23,7 +23,46 @@ export type SaveTheDateInfo = {
   venue?: string;
   /** Langue du site : fr (défaut), he, en */
   language?: string;
+  /** Type d'événement du compte (users.event_type) ; absent ou inconnu = mariage */
+  eventType?: string | null;
+  /** Hors mariage : le prénom de l'enfant est rempli (sinon on affiche « Famille X ») */
+  hasChildName?: boolean;
 };
+
+type EventKey = 'bar_mitsva' | 'bat_mitsva' | 'brit_mila' | 'halake';
+
+/**
+ * En-tête au-dessus du nom, hors mariage. `of` précède le prénom de l'enfant
+ * (« La Bar Mitsva de » Nathan) ; `alone` précède le nom de famille, quand le
+ * prénom n'est pas rempli (« Brit Mila » / Famille Cohen).
+ */
+const EVENT_EYEBROW: Record<EventKey, Record<Lang, { of: string; alone: string }>> = {
+  bar_mitsva: { fr: { of: 'La Bar Mitsva de', alone: 'Bar Mitsva' }, he: { of: 'בר המצווה של', alone: 'בר מצווה' }, en: { of: 'The Bar Mitzvah of', alone: 'Bar Mitzvah' } },
+  bat_mitsva: { fr: { of: 'La Bat Mitsva de', alone: 'Bat Mitsva' }, he: { of: 'בת המצווה של', alone: 'בת מצווה' }, en: { of: 'The Bat Mitzvah of', alone: 'Bat Mitzvah' } },
+  brit_mila: { fr: { of: 'La Brit Mila de', alone: 'Brit Mila' }, he: { of: 'ברית המילה של', alone: 'ברית מילה' }, en: { of: 'The Brit Milah of', alone: 'Brit Milah' } },
+  halake: { fr: { of: 'La Halaké de', alone: 'Halaké' }, he: { of: 'החלאקה של', alone: 'חלאקה' }, en: { of: 'The Upsherin of', alone: 'Upsherin' } },
+};
+
+const eventKey = (v?: string | null): EventKey | null => (v && v in EVENT_EYEBROW ? (v as EventKey) : null);
+
+/** Libellé d'en-tête (« Le mariage de », « La Bar Mitsva de »…) selon l'événement et la langue. */
+export function saveTheDateEyebrow(info: Pick<SaveTheDateInfo, 'eventType' | 'hasChildName' | 'language'>): string {
+  const lang = langOf(info.language);
+  const ev = eventKey(info.eventType);
+  if (!ev) return L[lang].eyebrow;
+  const e = EVENT_EYEBROW[ev][lang];
+  return info.hasChildName ? e.of : e.alone;
+}
+
+/** Infos du Save the Date tirées du site (même lecture pour l'app et le site web). */
+export function saveTheDateInfoOf(site: SiteLike, eventType?: string | null): SaveTheDateInfo {
+  const child = (site.brideName ?? '').trim();
+  return {
+    date: site.date, city: site.city, venue: site.venue, language: site.language,
+    eventType: eventKey(eventType),
+    hasChildName: Boolean(child && child !== '…'),
+  };
+}
 
 type Lang = 'fr' | 'he' | 'en';
 
@@ -51,7 +90,7 @@ const L: Record<Lang, { title: string; eyebrow: string; follow: string; days: st
   },
 };
 
-const langOf = (l?: string): Lang => (l === 'he' || l === 'en' ? l : 'fr');
+function langOf(l?: string): Lang { return l === 'he' || l === 'en' ? l : 'fr'; }
 
 /** Date du site sans décalage de fuseau (« 2027-06-14 » lu comme un jour, pas un instant). */
 export function saveTheDateParts(date: string | undefined, lang: Lang) {
@@ -113,10 +152,10 @@ export function renderSaveTheDatePage(s: SiteStyle, info: SaveTheDateInfo): stri
       ${crest ? `<div class="pn-crest" style="height:${crest.h}px;margin-bottom:20px;">${crest.svg}</div>` : ''}
       <div style="${titleStyle}color:${c.foil};line-height:1.15;white-space:nowrap;">${esc(t.title)}</div>
       <div style="margin:14px 0 18px;">${bar(Math.min(190, w), c.foil, rule, .85)}</div>
-      ${label(t.eyebrow)}
+      ${label(saveTheDateEyebrow(info))}
       ${nameLines.length ? `<div style="font-family:${nameFont};font-size:${nameFs}px;line-height:1.25;color:${c.ink};margin-top:8px;padding:.1em .2em;max-width:100%;">${nameLines.map((n) => `<div style="white-space:nowrap;">${esc(n)}</div>`).join('')}</div>` : ''}
       ${dateBlock}
-      ${place ? `<div style="font-family:${s.f.body};font-style:italic;font-size:${fit(place, w, 17, 0.5, 11)}px;color:${c.ink};margin-top:18px;max-width:100%;">${esc(place)}</div>` : ''}
+      ${place ? `<div style="font-family:${s.f.body};font-style:italic;font-size:${fit(place, w, 17, /courier|mono/i.test(s.f.body) ? 0.62 : 0.5, 11)}px;color:${c.ink};margin-top:18px;max-width:100%;">${esc(place)}</div>` : ''}
       <div style="font-family:${s.f.body};font-style:italic;font-size:13.5px;color:${withAlpha(c.muted, 0.95)};margin-top:${parts || place ? 26 : 18}px;">${esc(t.follow)}</div>
     </div>
   </div>`;

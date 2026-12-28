@@ -304,12 +304,10 @@ export default function SiteMariageScreen() {
               </View>
 
               {/* Save the Date imprimable : même thème que le site (décor, couleurs, polices) */}
-              {wedding && (
-                <Pressable style={[styles.btnOutline, styles.saveTheDateBtn]} onPress={() => (hasPremiumAccess ? setSaveTheDateOpen(true) : setSaveTheDatePaywall(true))}>
-                  <Ionicons name={hasPremiumAccess ? 'calendar-outline' : 'lock-closed-outline'} size={16} color={C.sauge} />
-                  <ThemedText style={styles.btnOutlineTxt}>Save the Date en PDF</ThemedText>
-                </Pressable>
-              )}
+              <Pressable style={[styles.btnOutline, styles.saveTheDateBtn]} onPress={() => (hasPremiumAccess ? setSaveTheDateOpen(true) : setSaveTheDatePaywall(true))}>
+                <Ionicons name={hasPremiumAccess ? 'calendar-outline' : 'lock-closed-outline'} size={16} color={C.sauge} />
+                <ThemedText style={styles.btnOutlineTxt}>Save the Date en PDF</ThemedText>
+              </Pressable>
               <SaveTheDateModal visible={saveTheDateOpen} onClose={() => setSaveTheDateOpen(false)} />
               {/* Réservé à Oheve Premium, comme l'export PDF du plan de table */}
               <PaywallModal visible={saveTheDatePaywall} onClose={() => setSaveTheDatePaywall(false)} />

@@ -35,8 +35,10 @@ export type ArtSpec = {
   crest: 'ring' | 'oval' | 'wax' | 'gold-seal' | 'hebrew' | 'flame' | 'emblem' | 'logo' | 'none';
   /** Feuille de style du décor ; `img(clé)` rend `url("…")` */
   css?: (img: (k: string) => string, paper: string) => string;
-  /** Calque dessiné sous le texte */
-  layer?: (c: Colors, hebrew: string) => string;
+  /** Calque dessiné sous le texte ; `logo` : logo choisi par le client, à poser dans le décor quand `crest` vaut 'none' */
+  layer?: (c: Colors, hebrew: string, logo: string) => string;
+  /** Polices du faire-part quand le thème du site n'en garde qu'une générique (affiche, écriture) */
+  fonts?: { title?: string; script?: string; body?: string };
 };
 
 const svgPage = (inner: string) =>

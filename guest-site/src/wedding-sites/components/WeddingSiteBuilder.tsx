@@ -3149,7 +3149,7 @@ export function WeddingSiteBuilder() {
               </a>
             </div>}
 
-            {wedding && (
+            {publishedSlug && (
               <div style={{ marginBottom: '1rem' }}>
                 <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#166534', marginBottom: 6 }}>Save the Date (PDF)</p>
                 {/* Même thème que le site : décor, couleurs et polices (cf. SaveTheDatePage) */}

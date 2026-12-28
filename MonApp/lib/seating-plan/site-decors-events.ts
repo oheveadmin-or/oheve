@@ -2,7 +2,8 @@
 // Décors A4 des faire-part réservés aux autres événements :
 //   Bat Mitsva       La Tulipe, Le Sceau de Cire, L'Orchidée, La Libellule
 //   Bar Mitsva       La Harpe de David, Le 770, La Flamme
-//   Coupe de cheveux Le Soleil
+//   Coupe de cheveux Le Soleil, Le Taxi Jaune, Le Billet de Match
+//   Brit Mila        Le petit cirque
 // Dessins repris de guest-site/…/tulipeArt, sceauArt, orchideeArt et des
 // fichiers public/faire-part-*. Fichier PUR : aucun import React Native.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -10,7 +11,7 @@
 import { PAGE_H as H, PAGE_W as W } from './panel-templates';
 import type { ArtSpec } from './site-decors';
 
-export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil';
+export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil' | 'taxi' | 'basket' | 'cirque';
 
 const f = (n: number) => Number(n.toFixed(1));
 const svgPage = (inner: string) =>
@@ -204,6 +205,61 @@ export const EVENT_ART: Record<EventArtSet, ArtSpec> = {
       .sd-page .sd-f2{left:auto;right:0;background-position:right bottom;}`,
     layer: (c) => `<div class="sd-abs sd-ciel"></div><div class="sd-abs sd-col"></div>${svgPage(`<rect x="80" y="46" width="${W - 160}" height="${H - 46 - 158}" rx="22" fill="${c.paper}" opacity=".93"/><rect x="87" y="53" width="${W - 174}" height="${H - 53 - 165}" rx="17" fill="none" stroke="${c.soft}" stroke-width="1" opacity=".6"/>`)}<div class="sd-abs sd-f1"></div><div class="sd-abs sd-f2"></div>`,
   },
+  // Le Taxi Jaune : la carte « par avion » du faire-part (taxi.css, dessin 500 px de large → × 1,19)
+  taxi: {
+    images: { haut: 'faire-part-taxi/bord-haut.svg', cote: 'faire-part-taxi/bord-cote.svg', timbre: 'faire-part-taxi/timbre.svg', immeuble: 'faire-part-taxi/immeuble.svg' },
+    colors: { paper: '#FFF4D7', ink: '#132D50', foil: '#B83829', soft: '#73B5D4', muted: '#132D50' },
+    fonts: { title: "'Arvo', Rockwell, Georgia, serif", script: "'Damion', 'Brush Script MT', cursive", body: "'Courier Prime', 'Frank Ruhl Libre', 'Courier New', monospace" },
+    inset: [196, 84, 290, 84], heroBase: 100, rule: 'dot', crest: 'none',
+    css: (img) => {
+      const b = f(4.8 * 5.95), side = f(12.4 * 5.95);
+      return `.sd-page .sd-bh{top:0;height:${b}px;${bg(img('haut'), '0 0', `${W}px ${b}px`)}}
+      .sd-page .sd-bb{top:auto;bottom:0;height:${b}px;${bg(img('haut'), '0 0', `${W}px ${b}px`)}transform:rotate(180deg);}
+      .sd-page .sd-sl,.sd-page .sd-sr{top:${b}px;height:${H - 2 * b}px;width:${b}px;background:${img('cote')} 0 0/${b}px ${side}px repeat-y;background-repeat:no-repeat round;}
+      .sd-page .sd-sl{left:0;}.sd-page .sd-sr{left:auto;right:0;transform:rotate(180deg);}
+      .sd-page .sd-line{top:${f(4.27 * 5.95)}px;bottom:${f(4.27 * 5.95)}px;left:${f(4.27 * 5.95)}px;right:${f(4.27 * 5.95)}px;width:auto;height:auto;border:1.5px solid #12294A;border-radius:1px;}
+      .sd-page .sd-stamp{left:${f(70.4 * 5.95)}px;top:${f(13 * 5.95)}px;width:${f(17.6 * 5.95)}px;height:${f(17.6 * 5.95)}px;${bg(img('timbre'))}}
+      .sd-page .sd-house{left:${f(10 * 5.95)}px;bottom:${f(9.2 * 5.95)}px;top:auto;width:${f(80 * 5.95)}px;height:${f(80 * 5.95 * 184 / 400)}px;${bg(img('immeuble'))}}`;
+    },
+    layer: () => '<div class="sd-abs sd-bh"></div><div class="sd-abs sd-bb"></div><div class="sd-abs sd-sl"></div><div class="sd-abs sd-sr"></div><div class="sd-abs sd-line"></div><div class="sd-abs sd-stamp"></div><div class="sd-abs sd-house"></div>',
+  },
+  // Le Billet de Match : la carte au damier du faire-part (basket.css, × 1,19)
+  basket: {
+    images: { haut: 'faire-part-basket/haut.svg', bas: 'faire-part-basket/bas.svg', confettis: 'faire-part-basket/confettis.svg' },
+    colors: { paper: '#FFF4D7', ink: '#241749', foil: '#FE632E', soft: '#9788D5', muted: '#5C5078' },
+    fonts: { title: "'Anton', Impact, 'Arial Narrow', sans-serif", script: "'Anton', Impact, 'Arial Narrow', sans-serif", body: "'Courier Prime', 'Frank Ruhl Libre', 'Courier New', monospace" },
+    inset: [252, 70, 232, 70], heroBase: 100, rule: 'dot', crest: 'none',
+    css: (img) => {
+      const u = 5.95;
+      return `.sd-page .sd-bg{top:0;height:${H}px;background:#C7B5F7 ${img('confettis')} 0 0/${W}px auto no-repeat;}
+      .sd-page .sd-frame{top:${f(6.1 * u)}px;bottom:${f(6.1 * u)}px;left:${f(4.5 * u)}px;right:${f(4.5 * u)}px;width:auto;height:auto;border-radius:${f(6.3 * u)}px;background:#241749;}
+      .sd-page .sd-card{top:${f((6.1 + 1.9) * u)}px;bottom:${f((6.1 + 2.5) * u)}px;left:${f((4.5 + 2.3) * u)}px;right:${f((4.5 + 2.3) * u)}px;width:auto;height:auto;border-radius:${f(5 * u)}px;background:#FFF4D7;}
+      .sd-page .sd-top{top:0;height:${f(W * 200 / 500)}px;${bg(img('haut'))}}
+      .sd-page .sd-bot{top:auto;bottom:${f(8 * u)}px;height:${f(W * 140 / 500)}px;${bg(img('bas'))}}`;
+    },
+    layer: () => '<div class="sd-abs sd-bg"></div><div class="sd-abs sd-frame"></div><div class="sd-abs sd-card"></div><div class="sd-abs sd-top"></div><div class="sd-abs sd-bot"></div>',
+  },
+  // Le petit cirque : la carte rayée du faire-part (cirque.css), fanions et éléphant en haut, tambour en bas
+  cirque: {
+    images: { haut: 'faire-part-cirque/carte-haut.webp', milieu: 'faire-part-cirque/carte-milieu.webp', bas: 'faire-part-cirque/carte-bas.webp', fanions: 'faire-part-cirque/fanions.webp', elephant: 'faire-part-cirque/elephant.webp', tambour: 'faire-part-cirque/tambour.webp' },
+    colors: { paper: '#EFEBDF', ink: '#7E2F20', foil: '#853625', soft: '#96602C', muted: '#8A5526' },
+    fonts: { title: "'Bodoni 72', 'Bodoni Moda', Baskerville, Georgia, serif", script: "'Oheve Savoye', 'Euphoria Script', 'Frank Ruhl Libre', cursive" },
+    inset: [232, 92, 132, 92], heroBase: 100, rule: 'star', crest: 'none',
+    css: (img) => {
+      const u = W / 100;
+      const haut = f(61.574 * u), bas = f(35.648 * u);
+      // Savoye : écriture de la maquette, présente sur iPhone et Mac ; Euphoria Script ailleurs
+      return `@font-face{font-family:'Oheve Savoye';src:local('SavoyeLetPlain'),local('Savoye LET Plain:1.0'),local('Savoye LET');size-adjust:116%;}
+      .sd-page .sd-card{top:0;height:${H}px;background:${img('haut')} 0 0/${W}px ${haut}px no-repeat,${img('bas')} 0 ${f(H - bas)}px/${W}px ${bas}px no-repeat,${img('milieu')} 0 ${f(11.574 * u)}px/${W}px ${f(50 * u)}px repeat-y;}
+      .sd-page .sd-flags{left:${(W - 280) / 2}px;top:26px;width:280px;height:136px;${bg(img('fanions'), '0 -83px', '280px 280px')}}
+      .sd-page .sd-eleph{left:${(W - 124) / 2}px;top:100px;width:124px;height:124px;${bg(img('elephant'))}}
+      .sd-page .sd-drum{left:${(W - 104) / 2}px;top:auto;bottom:36px;width:104px;height:104px;${bg(img('tambour'))}}
+      .sd-page .sd-logo{left:${(W - 80) / 2}px;top:auto;bottom:46px;width:80px;}
+      .sd-page .pn-couple.script{margin-top:3px;}`;
+    },
+    // Un logo choisi prend la place du tambour, comme sur le site
+    layer: (_c, _he, logo) => `<div class="sd-abs sd-card"></div><div class="sd-abs sd-flags"></div><div class="sd-abs sd-eleph"></div>${logo ? `<div class="sd-abs sd-logo">${logo}</div>` : '<div class="sd-abs sd-drum"></div>'}`,
+  },
 };
 
 export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
@@ -215,4 +271,7 @@ export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
   'faire-part-770': 'septcent',
   'faire-part-flamme': 'flamme',
   'faire-part-soleil': 'soleil',
+  'faire-part-taxi': 'taxi',
+  'faire-part-basket': 'basket',
+  'faire-part-cirque': 'cirque',
 };
