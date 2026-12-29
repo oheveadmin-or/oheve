@@ -695,6 +695,28 @@ export const ALL_STYLE_PRESETS: ThemePreset[] = [
     },
   },
   {
+    id: 'faire-part-sauge',
+    label: 'Sauge',
+    description: 'Une enveloppe vert sauge nouée d’un ruban : vos invités touchent le nœud, elle s’ouvre sur la montgolfière, le cheval à bascule et le nounours (Brit Mila)',
+    theme: {
+      style: 'faire-part-sauge',
+      // Couleurs du faire-part : elles servent à la page de réponse séparée et aux logos
+      backgroundColor: '#fcfbef',
+      textColor: '#234a35',
+      primaryColor: '#234a35',
+      secondaryColor: '#3d6443',
+      mutedTextColor: '#55705c',
+      fontFamily: FAIRE_PART_SERIF,
+      titleFontFamily: FAIRE_PART_ROUNDHAND,
+      scriptFontFamily: FAIRE_PART_ROUNDHAND,
+      titleSize: 'large',
+      nameSize: 'medium',
+      cardStyle: 'shadow',
+      layout: 'centered',
+      borderRadius: 0,
+    },
+  },
+  {
     id: 'faire-part-libellule',
     label: 'La Libellule',
     description: 'Arche verte aux orchidées bordeaux : on touche la libellule dorée, la carte s’ouvre sur le carton ivoire, le jardin et la piste du DJ (Bat Mitsva)',
@@ -1368,6 +1390,7 @@ const VISIBLE_STYLE_IDS: ThemeStyle[] = [
   'faire-part-matelot',
   'faire-part-lune',
   'faire-part-noisette',
+  'faire-part-sauge',
 ];
 
 export const STYLE_PRESETS: ThemePreset[] = VISIBLE_STYLE_IDS

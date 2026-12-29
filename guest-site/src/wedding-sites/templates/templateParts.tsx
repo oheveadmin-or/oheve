@@ -582,7 +582,8 @@ export function PublicMusicButton({ site, color, background, className, note }: 
       data-music-toggle
       className={className}
       onClick={toggle}
-      aria-label={label}
+      // Le nom reste le même : c'est aria-pressed qui dit si la musique joue
+      aria-label={{ fr: 'Musique', he: 'מוזיקה', en: 'Music' }[site.language ?? 'fr']}
       aria-pressed={playing}
       title={label}
       style={{ width: 44, height: 44, borderRadius: '50%', border: `1.5px solid ${color}`, background, color, display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0, opacity: note && !playing ? 0.65 : 1 }}

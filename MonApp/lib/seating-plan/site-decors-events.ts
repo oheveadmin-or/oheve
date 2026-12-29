@@ -3,7 +3,7 @@
 //   Bat Mitsva       La Tulipe, Le Sceau de Cire, L'Orchidée, La Libellule
 //   Bar Mitsva       La Harpe de David, Le 770, La Flamme
 //   Coupe de cheveux Le Soleil, Le Taxi Jaune, Le Billet de Match, Le Polo
-//   Brit Mila        Le petit cirque, Petit matelot, Noisette
+//   Brit Mila        Le petit cirque, Petit matelot, Noisette, Sauge
 // Dessins repris de guest-site/…/tulipeArt, sceauArt, orchideeArt et des
 // fichiers public/faire-part-*. Fichier PUR : aucun import React Native.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -11,7 +11,7 @@
 import { PAGE_H as H, PAGE_W as W } from './panel-templates';
 import type { ArtSpec } from './site-decors';
 
-export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil' | 'taxi' | 'basket' | 'cirque' | 'matelot' | 'polo' | 'noisette';
+export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil' | 'taxi' | 'basket' | 'cirque' | 'matelot' | 'polo' | 'noisette' | 'sauge';
 
 const f = (n: number) => Number(n.toFixed(1));
 const svgPage = (inner: string) =>
@@ -147,7 +147,7 @@ const bg = (u: string, pos = 'center', size = '100% 100%') => `background:${u} $
 const LI = { k: W / 754, y0: 88, skip: 222 };
 
 /**
- * Noisette : la carte à pois du faire-part (noisette.css, 100cqw = 595 px), nœud,
+ * Noisette et Sauge : la carte à pois du faire-part (noisette.css, 100cqw = 595 px), nœud,
  * montgolfière et ballons en haut, cheval en bas. `dir` : dossier des dessins dans public/.
  */
 const ribbonArt = (dir: string, colors: ArtSpec['colors']): ArtSpec => ({
@@ -321,6 +321,8 @@ export const EVENT_ART: Record<EventArtSet, ArtSpec> = {
     layer: () => '<div class="sd-abs sd-card"></div><div class="sd-abs sd-horse"></div>',
   },
   noisette: ribbonArt('faire-part-noisette', { paper: '#F3EBDF', ink: '#532E17', foil: '#7D4A29', soft: '#BD914C', muted: '#7D4A29' }),
+  // Sauge : la même carte, en vert (sauge.css)
+  sauge: ribbonArt('faire-part-sauge', { paper: '#EEECE0', ink: '#1D462E', foil: '#234A35', soft: '#6F966E', muted: '#3D6443' }),
 };
 
 export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
@@ -338,4 +340,5 @@ export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
   'faire-part-matelot': 'matelot',
   'faire-part-polo': 'polo',
   'faire-part-noisette': 'noisette',
+  'faire-part-sauge': 'sauge',
 };

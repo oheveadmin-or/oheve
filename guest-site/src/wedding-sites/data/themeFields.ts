@@ -146,6 +146,7 @@ const HIDDEN: Record<string, BuilderField[]> = {
   'faire-part-matelot': FIRST_PERSON_CARD,
   'faire-part-lune': FIRST_PERSON_CARD,
   'faire-part-noisette': FIRST_PERSON_CARD,
+  'faire-part-sauge': FIRST_PERSON_CARD,
   // ── Bat Mitsva ──
   'faire-part-papillon': FIRST_PERSON_CARD,
   'faire-part-libellule': [

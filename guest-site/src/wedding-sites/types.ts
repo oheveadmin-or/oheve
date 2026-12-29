@@ -107,7 +107,9 @@ export type ThemeStyle =
   /** Faire-part « Au clair de la lune » (Brit Mila) : nuit étoilée, un cercle s'ouvre autour de la lune, cartes en arche */
   | 'faire-part-lune'
   /** Faire-part « Noisette » (Brit Mila) : enveloppe couleur noisette nouée d'un ruban, montgolfière et cheval à bascule */
-  | 'faire-part-noisette';
+  | 'faire-part-noisette'
+  /** Faire-part « Sauge » (Brit Mila) : le même que « Noisette », en vert sauge */
+  | 'faire-part-sauge';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

@@ -206,6 +206,7 @@ const STYLE_LABELS: Record<string, string> = {
   'faire-part-matelot': 'Petit matelot',
   'faire-part-polo': 'Le Polo',
   'faire-part-noisette': 'Noisette',
+  'faire-part-sauge': 'Sauge',
 };
 
 function decorFor(style: string, theme: SiteThemeLike): SiteDecor {

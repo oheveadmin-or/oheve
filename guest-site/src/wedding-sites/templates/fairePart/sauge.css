@@ -1,0 +1,26 @@
+/* « Sauge » — Brit Mila : les couleurs de la maquette verte. Tout le reste vient de
+   noisette.css (.no-*), d'où le double nom de classe pour passer devant. */
+.no-root.sg-root {
+  --ink: #1d462e;
+  --dark: #234a35;
+  --paper: #eeece0;
+  --cream: #fcfbef;
+  --tint: #74997366;
+  --copper: #3d6443;
+  --gold: #766239;
+}
+.no-root.sg-root .sv-half > .no-tie { filter: drop-shadow(0 1.16cqw 1.16cqw #234a3560); }
+.sg-root .no-layer > .sv-lure, .no-root.sg-root .sv-guest > .hp-ink { color: #0a2213; } /* plus foncé que la maquette : se lit sur le vert */
+.no-root.sg-root .sv-card { background-image: url('/faire-part-sauge/carte-haut.webp'), url('/faire-part-sauge/carte-bas.webp'); }
+.no-root.sg-root .sv-card::before { background-image: url('/faire-part-sauge/carte-milieu.webp'); }
+.no-root.sg-root .sv-sheet .hp-form :is(input:not([type='radio'], [type='checkbox']), textarea, select),
+.no-root.sg-root .sv-sheet .hp-form :is(.hp-radios, .hp-checks) span,
+.no-root.sg-root .hp-steps button { border-color: #234a3598; }
+/* Champ à corriger : le rouge passe devant la couleur du cadre */
+.no-root.sg-root .sv-sheet .hp-form :is(input:not([type='radio'], [type='checkbox']), textarea, select)[aria-invalid='true'],
+.no-root.sg-root .sv-sheet .hp-form :is(.hp-radios, .hp-checks):has([aria-invalid='true']) span { border-color: #8f1d2f; }
+.no-root.sg-root .hp-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%231d462e' stroke-width='2'/%3E%3C/svg%3E"); }
+.no-root.sg-root .hp-sound button { border-color: #fcfbef88 !important; }
+@media (hover: hover) {
+  .no-root.sg-root .hp-submit:not(:disabled):hover, .no-root.sg-root .sv-cta:hover { background: #315f46; }
+}
