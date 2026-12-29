@@ -105,7 +105,9 @@ export type ThemeStyle =
   /** Faire-part « Petit matelot » (Brit Mila) : carte postale au voilier emportée par une vague, liseré « par avion » */
   | 'faire-part-matelot'
   /** Faire-part « Au clair de la lune » (Brit Mila) : nuit étoilée, un cercle s'ouvre autour de la lune, cartes en arche */
-  | 'faire-part-lune';
+  | 'faire-part-lune'
+  /** Faire-part « Noisette » (Brit Mila) : enveloppe couleur noisette nouée d'un ruban, montgolfière et cheval à bascule */
+  | 'faire-part-noisette';
 
 export type TitleSize = 'small' | 'medium' | 'large' | 'huge';
 

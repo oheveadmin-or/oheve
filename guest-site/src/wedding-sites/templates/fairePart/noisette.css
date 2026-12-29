@@ -1,0 +1,168 @@
+/* « Noisette » — Brit Mila. Valeurs reprises de la maquette, en cqw (planche de 432 × 864 =
+   100cqw × 200cqw). S'ajoute à harpe.css et savane.css (.sv-*). */
+.no-root {
+  --ink: #532e17;
+  --dark: #56331e;
+  --paper: #f3ebdf;
+  --cream: #fff8ee;
+  --tint: #bf8a5b66;
+  --copper: #7d4a29;
+  --gold: #7f5f37;
+  --title: var(--script);
+}
+
+/* ── Les dessins : la place sur le cadre, le mouvement partagé entre le cadre et l'image ──
+   Mêmes amplitudes et mêmes rythmes que la maquette (une demi-période par trajet). */
+.no-root .no-at { position: absolute; display: block; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; user-select: none; }
+.no-root .no-at[style*='bottom'] { translate: -50% 50%; }
+.no-root .no-img { position: static; display: block; width: 100%; max-width: none; height: 100%; animation-delay: var(--late, 0s); }
+@keyframes no-x { from { transform: translateX(calc(-1 * var(--x))); } to { transform: translateX(var(--x)); } }
+@keyframes no-y { from { translate: 0 calc(-1 * var(--y)); } to { translate: 0 var(--y); } }
+.no-cloud { --x: 1.85cqw; opacity: .81; animation: no-x 6.54s ease-in-out infinite alternate; }
+.no-cloud > .no-img { --y: .69cqw; animation: no-y 5.42s ease-in-out infinite alternate; }
+.no-balloon { --x: .93cqw; animation: no-x 4.76s ease-in-out infinite alternate; }
+.no-balloon > .no-img { --y: 1.85cqw; --r: -5.27deg; --a: 2.75deg; animation: no-y 3.27s ease-in-out infinite alternate, sv-sway 4.49s ease-in-out infinite alternate; }
+.no-balloon.is-cover { animation: none; }
+.no-balloon.is-cover > .no-img { --y: 1.39cqw; --r: 0deg; --a: 2.29deg; animation: no-y 2.24s ease-in-out infinite alternate, sv-sway 3.49s ease-in-out infinite alternate; }
+.no-bunch { --x: .93cqw; animation: no-x 5.61s ease-in-out infinite alternate; }
+.no-bunch > .no-img { --y: 2.08cqw; --r: 4.64deg; --a: 3.44deg; animation: no-y 3.14s ease-in-out infinite alternate, sv-sway 3.7s ease-in-out infinite alternate; }
+.no-bunch.is-reply { --x: .69cqw; animation-duration: 3.14s; }
+.no-bunch.is-reply > .no-img { --y: 1.62cqw; --r: 6.88deg; --a: 0deg; animation: no-y 3.74s ease-in-out infinite alternate, sv-sway 3.7s ease-in-out infinite alternate; }
+/* Le cheval se balance sur ses patins */
+.no-horse > .no-img { --a: 5.44deg; transform-origin: 50% 89%; animation: sv-sway 1.34s ease-in-out infinite alternate; }
+.no-bear > .no-img { --y: .46cqw; --a: 1.49deg; animation: no-y 3.61s ease-in-out infinite alternate, sv-sway 3.45s ease-in-out infinite alternate; }
+.no-envelope > .no-img { --y: .93cqw; --a: 2.58deg; animation: no-y 3.14s ease-in-out infinite alternate, sv-sway 3.93s ease-in-out infinite alternate; }
+.no-root .no-bow.is-letter { aspect-ratio: 224 / 205; }
+.no-root .sv-row-art { aspect-ratio: 1; }
+.no-root .sv-spark path { fill: #bd914c; }
+.no-root .sv-spark { animation-name: no-spark; }
+@keyframes no-spark { from { transform: scale(.61); opacity: .57; } to { transform: scale(1.05); opacity: .97; } }
+/* Étoiles de la réponse : celles de la maquette, pas celles de la savane */
+.no-root .sv-reply > .sv-spark:nth-child(-n+3) { display: none; }
+
+/* ── L'enveloppe ────────────────────────────────────────────────────────── */
+.no-root .no-layer { position: absolute; inset: 0; width: auto; translate: none; display: block; }
+/* savane.css étire tout ce qui n'est pas une image : le nœud garde sa place et sa taille */
+.no-root .sv-half > .no-tie { translate: -50% -50%; filter: drop-shadow(0 1.16cqw 1.16cqw #56331e60); }
+.no-layer > :is(.sv-lure, .sv-guest) { position: absolute; left: 0; width: 100%; translate: 0 -50%; }
+.no-layer > .sv-lure { top: 91.55%; font-size: max(12px, 2.88cqw); letter-spacing: .13em; color: #4a220b; }
+.no-layer > .sv-guest { top: 95.7%; left: 16%; width: 68%; height: 8.5cqw; }
+.no-root .sv-guest > .hp-ink { color: #4a220b; }
+.no-root .sv-open:focus-visible::after { border-color: var(--dark); }
+
+/* Le nœud s'envole, le rabat se lève, l'enveloppe descend */
+.no-root.is-opening .sv-open { box-shadow: none; }
+.no-root.is-opening .sv-half { animation: none; }
+.no-root.is-opening .no-tie { animation: no-untie 1.46s .12s cubic-bezier(.467, 0, .533, 1) both !important; }
+.no-root.is-opening .no-flap { transform-origin: top; animation: no-lift 1.98s .54s cubic-bezier(.467, 0, .533, 1) both; }
+.no-root.is-opening .no-pocket { animation: no-drop 3.05s 1.09s cubic-bezier(.467, 0, .533, 1) both; }
+@keyframes no-untie { to { transform: translate(-3.47cqw, -60.2cqw) rotate(-19.5deg) scale(1.158, .741); opacity: 0; } }
+@keyframes no-lift { to { transform: scaleY(0); } }
+@keyframes no-drop { to { transform: translateY(100.2%); } }
+
+/* ── Les cartes : papier à pois et cadre aux coins creusés ──────────────── */
+/* Quatre motifs tiennent juste dans une carte de la maquette ; `round` : toujours un nombre
+   entier, le pointillé tombe donc juste en bas quelle que soit la hauteur. */
+.no-root .sv-card {
+  isolation: isolate;
+  background: url('/faire-part-noisette/carte-haut.webp') top / 100cqw 34.26cqw no-repeat, url('/faire-part-noisette/carte-bas.webp') bottom / 100cqw 23.15cqw no-repeat, var(--paper);
+}
+.no-root .sv-card::before { content: ''; position: absolute; z-index: -1; inset: 34.2cqw 0 23.1cqw; background: url('/faire-part-noisette/carte-milieu.webp') top / 100cqw 35.65cqw repeat round; }
+/* Le texte passe devant les nuages */
+.no-root .sv-card > :not(.no-at, .sv-spark, .no-bsd, .sv-town, .sv-logo, .sv-road) { position: relative; z-index: 1; }
+.no-root .sv-star { color: #b98f55; gap: 2.7cqw; }
+/* Le raccourci `font` de savane.css remet les chiffres elzéviriens */
+.no-root :is(.sv-invite, .sv-address, .sv-ask, .sv-love, .sv-closing, h3) { font-variant-numeric: lining-nums; }
+.no-root .sv-band { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
+
+/* L'invitation */
+.no-root .sv-letter { padding-top: 64.2cqw; padding-bottom: 42cqw; }
+.no-bsd { position: absolute; left: 80.4%; top: 13.5cqw; font: 600 max(12px, 2.95cqw)/1.3 'Arial Hebrew', Arial, sans-serif; color: var(--copper); }
+.no-root .sv-kicker { font-size: max(12px, 2.85cqw); letter-spacing: .13em; }
+.no-root .sv-hosts { margin-top: 4.5cqw; }
+.no-root .sv-hosts + .sv-hosts { margin-top: 0; }
+.no-root .sv-letter > .sv-invite { font-size: 4.9cqw; }
+.no-root .sv-title { width: 80cqw; margin-top: 1.7cqw; }
+.no-root .sv-title > .hp-ink { font-size: 20.2cqw; }
+.no-root .sv-kicker + .sv-invite { margin-top: 4.5cqw; }
+.no-root .sv-kicker + .sv-note { margin-top: 3cqw; }
+.no-root .sv-after { margin-top: 1.8cqw; font-size: max(12px, 3.13cqw); white-space: pre-line; line-height: 1.5; }
+.no-root .sv-letter > .sv-star { margin-top: 6.4cqw; }
+.no-root .sv-date { margin-top: 4.1cqw; }
+/* La ville, seule à côté du cheval ; un nom long se resserre dans la même hauteur */
+.no-root .sv-card > .sv-town { position: absolute; z-index: 1; left: 46.2%; bottom: 20.6cqw; width: 37cqw; height: 17cqw; font-family: var(--script); color: var(--copper); }
+.sv-town > .hp-ink { font-size: 9.4cqw; line-height: 1.25; }
+.no-root .sv-road { display: contents; }
+
+/* La matinée */
+.no-root .sv-day { margin-top: 3cqw; }
+.no-root .sv-rows { margin-top: 8.7cqw; }
+.no-root .sv-program > .sv-cta { margin-bottom: 0; }
+.no-root .sv-program > :nth-last-child(2) { margin-bottom: .4cqw; }
+.no-root .sv-program { padding-bottom: 10.6cqw; }
+.no-root .sv-program .sv-heading > .hp-ink { font-size: calc(14.4cqw * var(--title-k)); }
+.no-root .sv-row + .sv-row { margin-top: 6.8cqw; }
+.no-root .sv-row-art { width: 29.4cqw; }
+.no-root .sv-row.is-odd > .sv-row-art { width: 31.25cqw; }
+.no-root .sv-row .sv-time { color: var(--gold); }
+.no-root .sv-row h3 { margin: 2.6cqw 0 2.3cqw; }
+.no-root .sv-program > .sv-star { margin-top: 4.2cqw; }
+.no-root .sv-venue { margin-top: 5cqw; }
+.no-root .sv-address { margin-top: 2.7cqw; }
+.no-root .sv-city { margin-top: 3.6cqw; }
+.no-root .sv-logo { top: 29.5cqw; z-index: 1; }
+
+/* Petits textes : jamais sous 12 px */
+.no-root:not([dir='rtl']) :is(.sv-day, .sv-before) { font-size: max(12px, 3cqw); }
+.no-root .sv-clock small { font-size: max(12px, 3cqw); }
+.no-root .sv-row .sv-time { font-size: max(12px, 3.7cqw); }
+.no-root:not([dir='rtl']) .sv-city { font-size: max(12px, 3.3cqw); }
+.no-root .sv-oheve { font-size: max(12px, 2.65cqw); }
+/* Zone de toucher : 44 px au moins, sans changer le dessin */
+.no-root .sv-map::after { inset: -8px 0; }
+.no-root .hp-extras :is(a, button) { min-height: 44px; }
+.no-root .hp-extras a { display: inline-flex; align-items: center; }
+
+/* Petits mots */
+.no-root .sv-more { padding-top: 66cqw; }
+
+/* La réponse */
+.no-root .sv-reply .sv-heading > .hp-ink { font-size: calc(13.5cqw * var(--title-k)); line-height: 1.36; }
+.no-root .sv-reply { padding-bottom: 12.8cqw; }
+.no-root .sv-ask { margin-top: 2.5cqw; }
+.no-root .sv-reply > .sv-cta { margin-top: 8.8cqw; }
+.no-root .sv-love { margin-top: 6.2cqw; }
+
+/* L'hébreu n'a pas de capitales : un peu plus grand pour rester lisible */
+.no-root[dir='rtl'] :is(.sv-kicker, .sv-after, .sv-day, .sv-city) { font-size: 4.2cqw; }
+.no-root[dir='rtl'] .no-layer > .sv-lure { font-size: 4.4cqw; }
+/* Prénom, ville et signature dans la même écriture que le titre */
+.no-root.sv-root[dir='rtl'] :is(.sv-town, .sv-baby, .sv-sign) { font-family: var(--title); }
+
+.no-root .sv-sheet .hp-form :is(input:not([type='radio'], [type='checkbox']), textarea, select),
+.no-root .sv-sheet .hp-form :is(.hp-radios, .hp-checks) span { border-color: #56331eb0; }
+.no-root .sv-sheet .hp-form .hp-field [aria-invalid='true'] { border-color: #8f1d2f; }
+.no-root .hp-steps button { border-color: #56331eb0; }
+.no-root .hp-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23532e17' stroke-width='2'/%3E%3C/svg%3E"); }
+.no-root .sv-sheet .hp-form :is(input, textarea)::placeholder { opacity: .78; }
+/* Au toucher, le bouton répond */
+.no-root :is(.sv-cta, .hp-submit, .sv-leave, .sv-map, .sv-foot button, .hp-sound button):active { opacity: .7; }
+.no-root .hp-sound button { border-color: #fff8ee88 !important; }
+@media (hover: hover) {
+  .no-root .hp-submit:not(:disabled):hover, .no-root .sv-cta:hover { background: #6d4329; }
+}
+/* Très petit téléphone : à 12 px, la première ligne toucherait le ruban des ballons */
+@media (max-width: 359px) { .no-root:not([dir='rtl']) .sv-kicker { letter-spacing: .04em; } }
+/* Téléphone à l'horizontale : du nœud à « Touchez le nœud », en lettres lisibles */
+@media (orientation: landscape) and (max-height: 500px) {
+  .no-root .sv-open { width: 240px; margin-top: calc(100vh - 480px); margin-top: calc(100svh - 480px); }
+  .no-layer > .sv-lure { font-size: 4.6cqw; }
+}
+/* Ordinateur, page agrandie (ou fenêtre basse) : la carte grandit avec le zoom au lieu de
+   rester à la hauteur de l'écran */
+@media (orientation: landscape) and (min-height: 500.02px) and (max-height: 620px) {
+  .no-root:not(.is-preview) .sv-main { width: min(100%, 420px); }
+  .no-root.is-opening .sv-main { animation: sv-appear 1.4s .5s both; }
+  .no-root .hp-sound, .no-root.is-open .hp-sound { right: max(10px, calc(50vw - 206px)); }
+}
+@media (prefers-reduced-motion: reduce) { .no-root.is-opening .no-tie { animation: none !important; } }

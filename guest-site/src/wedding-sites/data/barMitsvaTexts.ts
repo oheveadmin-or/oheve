@@ -23,6 +23,7 @@ export const STYLE_CIRQUE = 'faire-part-cirque';
 export const STYLE_DOLCE_VITA = 'faire-part-dolce-vita';
 export const STYLE_MATELOT = 'faire-part-matelot';
 export const STYLE_LUNE = 'faire-part-lune';
+export const STYLE_NOISETTE = 'faire-part-noisette';
 
 export const HARPE_WELCOME = 'Treize ans, treize cordes, et une mélodie à écrire avec vous.';
 export const THANKS_770 = 'et moi avons la joie de vous inviter à célébrer ma Bar Mitsva.';
@@ -187,6 +188,17 @@ const MODELS: Record<string, BarMitsvaModel> = {
     logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place des citrons, en haut de la carte du programme.',
     openingHelp: "L'invité arrive sur un damier jaune, « Dolce vita » et sa branche de citrons. Il touche les citrons : la couverture glisse vers le haut comme une carte qu'on retire et découvre l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom au-dessus de « Touchez les citrons ».",
+  },
+  [STYLE_NOISETTE]: {
+    welcome: '',
+    thanks: 'vous invitent à la\nBrit Mila\nde leur petit garçon',
+    thanksHe: 'שמחים להזמינכם לשמחת\nברית המילה\nשל בנם הקטן',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    logoHelp: "Facultatif. Le logo choisi (ou importé) prend la place de la petite enveloppe, sous le nœud de la carte du programme.",
+    openingHelp: "L'invité reçoit une enveloppe couleur noisette nouée d'un ruban, avec une montgolfière et un cheval à bascule. Il touche le nœud : le ruban s'envole, le rabat se lève et l'enveloppe descend pour découvrir l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez le nœud pour ouvrir ».",
   },
   [STYLE_LUNE]: {
     welcome: '',

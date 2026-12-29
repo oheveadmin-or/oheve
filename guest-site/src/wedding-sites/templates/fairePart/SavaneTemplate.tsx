@@ -10,8 +10,8 @@
  * avec leur contenu (arche, papier répété, bas de carte).
  * Styles : harpe.css (bases communes et formulaire), puis savane.css, en cqw.
  *
- * Les cartes servent aussi à « Dolce vita », « Petit matelot », « Le petit cirque » et
- * « Au clair de la lune » : même déroulé, autre habillage (cf. BritMilaLook).
+ * Les cartes servent aussi à « Dolce vita », « Petit matelot », « Le petit cirque »,
+ * « Au clair de la lune » et « Noisette » : même déroulé, autre habillage (cf. BritMilaLook).
  */
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -49,6 +49,8 @@ const FR = {
   lure: 'Touchez le lion',
   open: 'Touchez le lion pour ouvrir le faire-part.',
   kicker: 'Notre petit lion',
+  /** Devant l'heure, seulement avec `titleInPhrase` */
+  at: 'à',
   family: (n: string) => `La famille ${n}`,
   /** Quand la phrase française du modèle n'a pas été réécrite ; vide = celle de barMitsvaTexts */
   thanksParents: '',
@@ -97,6 +99,7 @@ const WORDS: Record<SiteLanguage, Words> = {
     lure: 'געו באריה',
     open: 'געו באריה כדי לפתוח את ההזמנה.',
     kicker: 'האריה הקטן שלנו',
+    at: 'בשעה',
     family: (n) => `משפחת ${n}`,
     thanksParents: '',
     thanksFamily: 'שמחה להזמינכם לברית המילה\nשל בנה הקטן.',
@@ -135,6 +138,7 @@ const WORDS: Record<SiteLanguage, Words> = {
     lure: 'Tap the lion',
     open: 'Tap the lion to open the invitation.',
     kicker: 'Our little lion',
+    at: 'at',
     family: (n) => `The ${n} family`,
     thanksParents: 'joyfully invite you to the\nBrit Milah of their baby boy.',
     thanksFamily: 'joyfully invites you to the\nBrit Milah of their baby boy.',
@@ -177,7 +181,7 @@ export const Img = ({ src, className, w = 312, h = w, lazy = false, first = fals
 
 /** Ce qui change d'un faire-part de Brit Mila à l'autre : couleurs, dessins, mélodie et quelques mots */
 export type BritMilaLook = {
-  variant: 'savane' | 'dolce-vita' | 'matelot' | 'cirque' | 'lune';
+  variant: 'savane' | 'dolce-vita' | 'matelot' | 'cirque' | 'lune' | 'noisette';
   style: string;
   /** Classe ajoutée à la racine : elle porte les styles propres au modèle */
   className: string;
@@ -190,9 +194,14 @@ export type BritMilaLook = {
   cover: (t: Words, guest: string, place: { city: string; lang: SiteLanguage }) => ReactNode;
   split: boolean;
   letterArt: ReactNode;
+  /** Le nom de la fête s'écrit au milieu de la phrase (« vous invitent à la / Brit Mila / de
+      leur petit garçon »), et la ville seule, en bas de la carte */
+  titleInPhrase?: boolean;
   road: ReactNode;
   /** En haut du programme, sauf si un logo est choisi */
   programArt: ReactNode;
+  /** En haut du programme, même avec un logo */
+  programDecor?: ReactNode;
   rowArt: string[];
   moreArt: ReactNode;
   replyArt: ReactNode;
@@ -267,6 +276,15 @@ export function Clock({ iso, caption, units, names }: { iso: string; caption: st
       </div>
     </>
   );
+}
+
+/** « vous invitent à la / Brit Mila / de leur petit garçon. » : ce qui précède le nom de la fête, le nom, la suite */
+function aroundTitle(text: string, event: string): [string, string, string] {
+  const m = /(^|\s)(brit[\s-]+milah?|ברית\s+ה?מילה)(?=$|[\s.,!])[.,!]?/i.exec(text);
+  if (!m) return [text, event, ''];
+  // En hébreu, le nom garde l'article de la phrase
+  const name = /^[a-z]/i.test(m[2]) ? event : m[2].replace(/\s+/g, ' ');
+  return [text.slice(0, m.index).trim(), name, text.slice(m.index + m[0].length).trim()];
 }
 
 /** Charge les images de l'invitation d'avance ; `whenReady` attend la fin (au plus `max` ms) */
@@ -361,6 +379,9 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
   const standard = t.thanksParents || ((d.rtl ? model?.thanksHe : model?.thanks) ?? '');
   const thanks = c.invitationTexts && written !== model?.thanks ? written : standard;
   const invite = lines.length || thanks !== standard ? thanks : surname ? t.thanksFamily : t.thanksAlone;
+
+  const [before, title, after] = look.titleInPhrase ? aroundTitle(invite, event) : ['', event, ''];
+  const names = hosts.map((p, i) => <p className="sv-hosts" key={i} dir="auto" translate="no" style={p.length > 34 ? { fontSize: '5cqw' } : oneLine(p, look.titleInPhrase ? 7.9 : 7.4, 76, 0.5)}>{p}</p>);
 
   // ── La date, le programme et le lieu ───────────────────────────────────────
   const venue = d.venues[0];
@@ -477,18 +498,29 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
             {look.letterArt}
             {d.verse ? <Hebrew className="hp-he sv-verse">{d.verse}</Hebrew> : null}
             <p className="sv-caps sv-copper sv-kicker">{t.kicker}</p>
-            <Lettering as="h1" className="sv-title">{event}</Lettering>
+            {look.titleInPhrase ? null : <Lettering as="h1" className="sv-title">{event}</Lettering>}
             {welcome ? <p className="sv-note">{welcome}</p> : null}
             {parentsIntro ? <p className="sv-note">{parentsIntro}</p> : null}
-            {hosts.map((p, i) => <p className="sv-hosts" key={i} dir="auto" translate="no" style={p.length > 34 ? { fontSize: '5cqw' } : oneLine(p, 7.4, 76, 0.5)}>{p}</p>)}
-            {invite ? <p className="sv-invite">{invite}</p> : null}
+            {names}
+            {look.titleInPhrase ? (
+              <>
+                {before ? <p className="sv-invite">{before}</p> : null}
+                <Lettering as="h1" className="sv-title">{title}</Lettering>
+                {after ? <p className="sv-caps sv-after">{after}</p> : null}
+              </>
+            ) : invite ? <p className="sv-invite">{invite}</p> : null}
             {baby ? <Lettering as="p" className="sv-baby">{baby}</Lettering> : null}
             {d.namesHe ? <p className="hp-he sv-he" lang="he" dir="rtl" translate="no">{d.namesHe}</p> : null}
             {mainText ? <p className="sv-note">{mainText}</p> : null}
             {invitation ? <p className="sv-note">{invitation}</p> : null}
             {d.longDate || d.time || d.city ? <Star /> : null}
-            {d.longDate ? <p className="sv-date" style={oneLine(d.longDate, 5.55, 78, 0.5)}>{d.longDate}</p> : null}
-            {d.time || d.city ? (
+            {d.longDate ? <p className="sv-date" style={oneLine(d.longDate, look.titleInPhrase ? 5.77 : 5.55, 78, 0.5)}>{d.longDate}</p> : null}
+            {look.titleInPhrase ? (
+              <>
+                {d.time ? <p className="sv-invite sv-at">{t.at} <bdi>{d.time}</bdi></p> : null}
+                {d.city ? <Lettering as="p" fixed className="sv-town">{d.city}</Lettering> : null}
+              </>
+            ) : d.time || d.city ? (
               <p className="sv-caps sv-when">
                 {d.time ? <bdi>{d.time}</bdi> : null}
                 {d.time && d.city ? <span aria-hidden="true">•</span> : null}
@@ -500,6 +532,7 @@ export function BritMilaCards({ site, guestName, look }: WeddingTemplateProps & 
 
           {list.length || venueName ? (
             <Card id="fp-programme" className="sv-program" label={programTitle}>
+              {look.programDecor}
               {logo
                 ? <CoupleLogo svg={tintMonogram(logo, INK, PAPER)} className="sv-logo" style={{ width: `${logoSize.toFixed(1)}cqw`, aspectRatio: '1' }} />
                 : look.programArt}

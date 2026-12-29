@@ -3,7 +3,7 @@
 //   Bat Mitsva       La Tulipe, Le Sceau de Cire, L'Orchidée, La Libellule
 //   Bar Mitsva       La Harpe de David, Le 770, La Flamme
 //   Coupe de cheveux Le Soleil, Le Taxi Jaune, Le Billet de Match, Le Polo
-//   Brit Mila        Le petit cirque, Petit matelot
+//   Brit Mila        Le petit cirque, Petit matelot, Noisette
 // Dessins repris de guest-site/…/tulipeArt, sceauArt, orchideeArt et des
 // fichiers public/faire-part-*. Fichier PUR : aucun import React Native.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -11,7 +11,7 @@
 import { PAGE_H as H, PAGE_W as W } from './panel-templates';
 import type { ArtSpec } from './site-decors';
 
-export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil' | 'taxi' | 'basket' | 'cirque' | 'matelot' | 'polo';
+export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil' | 'taxi' | 'basket' | 'cirque' | 'matelot' | 'polo' | 'noisette';
 
 const f = (n: number) => Number(n.toFixed(1));
 const svgPage = (inner: string) =>
@@ -145,6 +145,30 @@ const bg = (u: string, pos = 'center', size = '100% 100%') => `background:${u} $
 
 /** Carton de La Libellule : 734 × 1480 deux fois trop haut ; deux moitiés fondues en diagonale. */
 const LI = { k: W / 754, y0: 88, skip: 222 };
+
+/**
+ * Noisette : la carte à pois du faire-part (noisette.css, 100cqw = 595 px), nœud,
+ * montgolfière et ballons en haut, cheval en bas. `dir` : dossier des dessins dans public/.
+ */
+const ribbonArt = (dir: string, colors: ArtSpec['colors']): ArtSpec => ({
+  images: Object.fromEntries(['carte-haut', 'carte-milieu', 'carte-bas', 'noeud', 'montgolfiere', 'ballons', 'cheval', 'nuage'].map((n) => [n, `${dir}/${n}.webp`])),
+  colors,
+  fonts: { script: "'Snell Roundhand', 'Oheve Anglaise', 'Pinyon Script', cursive" },
+  inset: [212, 78, 158, 78], heroBase: 100, rule: 'star', crest: 'none',
+  css: (img) => {
+    const top = f(34.26 * W / 100), bottom = f(23.15 * W / 100);
+    const pic = (cls: string, k: string, x: number, y: number, size: number) =>
+      `.sd-page .${cls}{left:${f(x - size / 2)}px;top:${f(y - size / 2)}px;width:${size}px;height:${size}px;${bg(img(k))}}`;
+    return `.sd-page .sd-card{top:0;height:${H}px;background:${img('carte-haut')} 0 0/${W}px ${top}px no-repeat,${img('carte-bas')} 0 ${f(H - bottom)}px/${W}px ${bottom}px no-repeat;}
+      .sd-page .sd-paper{top:${f(top - 1)}px;height:${f(H - top - bottom + 2)}px;background:${img('carte-milieu')} 0 0/${W}px ${f(35.65 * W / 100)}px repeat round;}
+      ${pic('sd-c1', 'nuage', 92, 232, 118)}${pic('sd-c2', 'nuage', 400, 136, 92)}${pic('sd-c3', 'nuage', 498, 738, 128)}${pic('sd-c4', 'nuage', 98, 738, 116)}
+      ${pic('sd-air', 'montgolfiere', 106, 148, 176)}${pic('sd-bunch', 'ballons', 492, 172, 164)}${pic('sd-bow', 'noeud', W / 2, 66, 226)}${pic('sd-horse', 'cheval', W / 2, H - 93, 106)}
+      .sd-page .sd-logo{left:${(W - 80) / 2}px;top:auto;bottom:56px;width:80px;}`;
+  },
+  // Un logo choisi prend la place du cheval
+  layer: (_c, _he, logo) => ['paper', 'card', 'c1', 'c2', 'c3', 'c4', 'air', 'bunch', 'bow'].map((k) => `<div class="sd-abs sd-${k}"></div>`).join('')
+    + (logo ? `<div class="sd-abs sd-logo">${logo}</div>` : '<div class="sd-abs sd-horse"></div>'),
+});
 
 export const EVENT_ART: Record<EventArtSet, ArtSpec> = {
   tulipe: {
@@ -296,6 +320,7 @@ export const EVENT_ART: Record<EventArtSet, ArtSpec> = {
     },
     layer: () => '<div class="sd-abs sd-card"></div><div class="sd-abs sd-horse"></div>',
   },
+  noisette: ribbonArt('faire-part-noisette', { paper: '#F3EBDF', ink: '#532E17', foil: '#7D4A29', soft: '#BD914C', muted: '#7D4A29' }),
 };
 
 export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
@@ -312,4 +337,5 @@ export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
   'faire-part-cirque': 'cirque',
   'faire-part-matelot': 'matelot',
   'faire-part-polo': 'polo',
+  'faire-part-noisette': 'noisette',
 };

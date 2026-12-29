@@ -41,7 +41,7 @@ export function pluckSound(k: number): void {
 }
 
 /** Mélodie d'accueil (arpèges + temps entre deux notes, en ms), jouée seulement si la famille n'a pas choisi de musique */
-export type Tune = { chords: number[][]; beat: number };
+export type Tune = { chords: number[][]; beat: number; /** Morceau enregistré : les accords ne servent que s'il ne se charge pas */ src?: string };
 const HARPE_TUNE: Tune = {
   chords: [
     [60, 67, 72, 76, 79, 84],
@@ -162,6 +162,9 @@ export const TUNE_LUNE: Tune = {
   beat: 450,
 };
 
+/** Mélodie de « Noisette » (Brit Mila) : le morceau de la maquette */
+export const TUNE_NOISETTE: Tune = { ...TUNE_SAVANE, src: '/faire-part-noisette/melodie.mp3' };
+
 /** Sortie de la mélodie en cours : les petits sons du modèle ne sonnent que si elle joue */
 let playing: AudioNode | null = null;
 
@@ -186,9 +189,40 @@ export function chime(...notes: [number, number, number, number?][]): void {
 }
 
 /** Lance la mélodie d'accueil ; renvoie la fonction qui l'arrête */
-export function playLullaby({ chords, beat }: Tune = HARPE_TUNE): () => void {
+export function playLullaby(tune: Tune = HARPE_TUNE): () => void {
   const audio = wakeAudio();
   if (!audio) return () => undefined;
+  return tune.src ? playRecording(audio, tune, tune.src) : playChords(audio, tune);
+}
+
+/** Le morceau enregistré, en boucle ; sans réseau, les accords prennent sa place */
+function playRecording(audio: AudioContext, tune: Tune, src: string): () => void {
+  let stopped = false;
+  let stop = () => undefined as void;
+  fetch(src)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('melody'))))
+    // Forme à rappels : Safari avant 14.1 ne renvoie pas de promesse
+    .then((data) => new Promise<AudioBuffer>((resolve, reject) => { void audio.decodeAudioData(data, resolve, reject); }))
+    .then((buffer) => {
+      if (stopped) return;
+      const source = audio.createBufferSource();
+      const gain = audio.createGain();
+      source.buffer = buffer;
+      source.loop = true;
+      gain.gain.value = 0.6;
+      source.connect(gain);
+      gain.connect(audio.destination);
+      source.start();
+      stop = () => {
+        gain.gain.setTargetAtTime(0.0001, audio.currentTime, 0.11);
+        source.stop(audio.currentTime + 0.9);
+      };
+    })
+    .catch(() => { if (!stopped) stop = playChords(audio, tune); });
+  return () => { stopped = true; stop(); };
+}
+
+function playChords(audio: AudioContext, { chords, beat }: Tune): () => void {
   const bus = audio.createGain();
   bus.gain.value = 0.0001;
   bus.connect(audio.destination);

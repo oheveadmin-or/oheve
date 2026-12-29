@@ -654,7 +654,7 @@ export function Reply({ site, d, t, name, event, pledge = '', pledgeLabel = pled
       ) : null}
       {settings?.showMessage !== false ? <div className="hp-field">
         <label htmlFor="hp-words">{t.message}{has('message') ? null : <> <i>{t.optional}</i></>}</label>
-        <textarea id="hp-words" name="message" rows={2} maxLength={480} placeholder={`${t.dear(name)}…`} value={words} onChange={(e) => { setWords(e.target.value); clear('message'); }} {...invalid('message')} />
+        <textarea id="hp-words" name="message" autoComplete="off" rows={2} maxLength={480} placeholder={`${t.dear(name)}…`} value={words} onChange={(e) => { setWords(e.target.value); clear('message'); }} {...invalid('message')} />
         {err('message')}
       </div> : null}
       {/* Toujours présent : le lecteur d'écran annonce le geste au moment où il est joint */}
