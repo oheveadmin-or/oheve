@@ -239,7 +239,7 @@ const SAVANE: BritMilaLook = {
 };
 
 /** L'étoile entre deux filets */
-const Star = () => (
+export const Star = () => (
   <div className="sv-star" aria-hidden="true">
     <svg viewBox="-10 -10 20 20" fill="none" stroke="currentColor" strokeWidth="1" focusable="false"><path d="M0-9 7.8 4.5H-7.8ZM0 9-7.8-4.5H7.8Z" /></svg>
   </div>
@@ -250,12 +250,12 @@ export const Spark = ({ x, y, s, delay }: { x: number; y: number; s: number; del
 );
 
 /** Une carte en arche : elle s'allonge avec son contenu */
-const Card = ({ id, className = '', label, children }: { id: string; className?: string; label: string; children: ReactNode }) => (
+export const Card = ({ id, className = '', label, children }: { id: string; className?: string; label: string; children: ReactNode }) => (
   <section className={`sv-card ${className}`} id={id} tabIndex={-1} aria-label={label}>{children}</section>
 );
 
 /** Jours, heures, minutes et secondes ; le jour J, les noms ; ensuite, plus rien */
-function Clock({ iso, caption, units, names }: { iso: string; caption: string; units: string[]; names: string }) {
+export function Clock({ iso, caption, units, names }: { iso: string; caption: string; units: string[]; names: string }) {
   const c = useCountdown(iso);
   if (!c.valid || c.past) return null;
   if (c.done) return names ? <p className="sv-today" dir="auto" translate="no">{names}</p> : null;
@@ -270,7 +270,7 @@ function Clock({ iso, caption, units, names }: { iso: string; caption: string; u
 }
 
 /** Charge les images de l'invitation d'avance ; `whenReady` attend la fin (au plus `max` ms) */
-function usePreload(urls: string[]) {
+export function usePreload(urls: string[]) {
   const ready = useRef(false);
   const images = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
@@ -289,7 +289,7 @@ function usePreload(urls: string[]) {
 }
 
 /** La page avance seule de rubrique en rubrique ; le premier geste de l'invité l'arrête */
-function useTour(active: boolean): [boolean, () => void] {
+export function useTour(active: boolean): [boolean, () => void] {
   const [running, setRunning] = useState(false);
   const stop = useCallback(() => setRunning(false), []);
   useEffect(() => {

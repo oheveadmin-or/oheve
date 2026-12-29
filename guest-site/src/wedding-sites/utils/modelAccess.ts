@@ -39,6 +39,7 @@ const EVENTS_BY_MODEL: Record<string, readonly SiteEventType[]> = {
   'faire-part-soleil': ['halake'],
   'faire-part-basket': ['halake'],
   'faire-part-taxi': ['halake'],
+  'faire-part-polo': ['halake'],
   // Brit Mila
   'faire-part-savane': ['brit_mila'],
   'faire-part-cirque': ['brit_mila'],

@@ -204,6 +204,7 @@ const STYLE_LABELS: Record<string, string> = {
   'faire-part-basket': 'Le Billet de Match',
   'faire-part-cirque': 'Le petit cirque',
   'faire-part-matelot': 'Petit matelot',
+  'faire-part-polo': 'Le Polo',
 };
 
 function decorFor(style: string, theme: SiteThemeLike): SiteDecor {
@@ -440,6 +441,15 @@ export function crestFor(s: SiteStyle, coupleName: string): { svg: string; h: nu
     return { svg: `<div class="sd-seal">${inner}</div>`, h: 80 };
   }
   if (art?.crest === 'flame' && !logo) return { svg: flameSvg(66), h: 66 };
+  if (art?.crest === 'emblem' && s.decor.kind === 'art' && s.decor.set === 'polo') {
+    // Blason du Polo : l'initiale (ou le logo choisi) au centre de l'ovale, comme sur le site
+    const first = esc(Array.from(coupleName.replace(/^(famille|the|משפחת)\s+/i, '').trim())[0]?.toUpperCase() ?? '');
+    const he = /[\u0590-\u05FF]/.test(first);
+    const inner = logo ? `<div style="position:absolute;left:44px;top:41px;">${logoHtml(logo, 44, s.c.ink)}</div>`
+      : first ? `<svg width="132" height="132" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg"><text x="${he ? 66 : 64}" y="${he ? 76 : 77}" text-anchor="middle" font-family="${esc(he ? "'Frank Ruhl Libre',serif" : s.f.script)}" font-size="${he ? 36 : 40}" fill="${s.c.ink}">${first}</text></svg>`
+        : `<svg width="132" height="132" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg"><path d="M66 49 78 70H54ZM66 77 54 56H78Z" fill="none" stroke="${s.c.ink}" stroke-width="1.6"/></svg>`;
+    return { svg: `<div class="sd-emblem" style="position:relative;">${inner}</div>`, h: 132 };
+  }
   if (art?.crest === 'emblem') {
     // Couronne du 770 : initiales au centre. Lyre : emblème seul, un logo choisi la remplace.
     const wreath = s.decor.kind === 'art' && s.decor.set === 'septcent';

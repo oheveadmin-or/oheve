@@ -94,6 +94,8 @@ export type ThemeStyle =
   | 'faire-part-basket'
   /** Faire-part « Le Taxi Jaune » (Coupe de cheveux) : taxi à toucher devant le 770, carte « par avion » */
   | 'faire-part-taxi'
+  /** Faire-part « Le Polo » (Coupe de cheveux) : enveloppe de cuir et tartan, médaillon à l'initiale, blason et chevaux */
+  | 'faire-part-polo'
   /** Faire-part « Petit roi de la savane » (Brit Mila) : couverture au lionceau qui s'ouvre en deux, cartes en arche */
   | 'faire-part-savane'
   /** Faire-part « Le petit cirque » (Brit Mila) : billet d'entrée au chapiteau qui s'ouvre comme un rideau, cartes rayées */

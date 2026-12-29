@@ -153,7 +153,7 @@ const STRINGS: Record<SiteLanguage, Strings> = { fr: FR, he: HE, en: EN };
 const LOCALE: Record<SiteLanguage, string> = { fr: 'fr-FR', he: 'he-IL', en: 'en-GB' };
 
 /** Verset de la maquette de chaque modèle, quand un couple n'en a pas choisi */
-const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'chateau' | 'lettre' | 'lys' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi' | 'savane' | 'cirque' | 'lune' | 'dolce-vita' | 'matelot', string> = {
+const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'chateau' | 'lettre' | 'lys' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi' | 'polo' | 'savane' | 'cirque' | 'lune' | 'dolce-vita' | 'matelot', string> = {
   bleu: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   medaillon: 'אֲנִי לְדוֹדִי וְדוֹדִי לִי',
   minuit: 'קוֹל שָׂשׂוֹן וְקוֹל שִׂמְחָה',
@@ -171,6 +171,7 @@ const DEFAULT_VERSE: Record<FairePartVariant | 'jerusalem' | 'escalier' | 'chate
   papillon: '',
   basket: '',
   taxi: '',
+  polo: '',
   savane: '',
   cirque: '',
   'dolce-vita': '',
@@ -217,7 +218,7 @@ export type Venue = WeddingPlace & { title: string; google?: string; waze?: stri
 /** Hôtel recommandé (étape Invités du builder), prêt à afficher */
 export type Stay = { id: string; name: string; address: string; description: string; distance: string; phone: string; book: string; google?: string; waze?: string };
 
-export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'jerusalem' | 'escalier' | 'chateau' | 'lettre' | 'lys' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi' | 'savane' | 'cirque' | 'lune' | 'dolce-vita' | 'matelot') {
+export function fairePartData(site: WeddingSite, variant: FairePartVariant | 'jerusalem' | 'escalier' | 'chateau' | 'lettre' | 'lys' | 'harpe' | '770' | 'flamme' | 'soleil' | 'papillon' | 'basket' | 'taxi' | 'polo' | 'savane' | 'cirque' | 'lune' | 'dolce-vita' | 'matelot') {
   const lang: SiteLanguage = site.language ?? 'fr';
   const S = STRINGS[lang] ?? FR;
   const c = site.content ?? {};

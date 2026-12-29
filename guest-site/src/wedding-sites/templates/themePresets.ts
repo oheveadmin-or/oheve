@@ -449,6 +449,7 @@ const PRESETS: Record<ThemeStyle, PresetOverride> = {
   'faire-part-770': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-flamme': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-taxi': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
+  'faire-part-polo': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-savane': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-cirque': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },
   'faire-part-dolce-vita': { heroStyle: 'faire-part', patternId: 'none', separatorStyle: 'none', cardStyle: 'shadow', cornerDecor: false },

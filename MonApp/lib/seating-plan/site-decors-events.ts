@@ -2,7 +2,7 @@
 // Décors A4 des faire-part réservés aux autres événements :
 //   Bat Mitsva       La Tulipe, Le Sceau de Cire, L'Orchidée, La Libellule
 //   Bar Mitsva       La Harpe de David, Le 770, La Flamme
-//   Coupe de cheveux Le Soleil, Le Taxi Jaune, Le Billet de Match
+//   Coupe de cheveux Le Soleil, Le Taxi Jaune, Le Billet de Match, Le Polo
 //   Brit Mila        Le petit cirque, Petit matelot
 // Dessins repris de guest-site/…/tulipeArt, sceauArt, orchideeArt et des
 // fichiers public/faire-part-*. Fichier PUR : aucun import React Native.
@@ -11,7 +11,7 @@
 import { PAGE_H as H, PAGE_W as W } from './panel-templates';
 import type { ArtSpec } from './site-decors';
 
-export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil' | 'taxi' | 'basket' | 'cirque' | 'matelot';
+export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil' | 'taxi' | 'basket' | 'cirque' | 'matelot' | 'polo';
 
 const f = (n: number) => Number(n.toFixed(1));
 const svgPage = (inner: string) =>
@@ -280,6 +280,22 @@ export const EVENT_ART: Record<EventArtSet, ArtSpec> = {
     },
     layer: () => ['post', 'sea', 'tower', 'boat', 'crab'].map((k) => `<div class="sd-abs sd-${k}"></div>`).join(''),
   },
+  // Le Polo : la carte bordée de tartan (polo.css, 100cqw = 595 px), le blason en tête, le cheval au bas
+  polo: {
+    images: { haut: 'faire-part-polo/carte-haut.webp', milieu: 'faire-part-polo/carte-milieu.webp', bas: 'faire-part-polo/carte-bas.webp', blason: 'faire-part-polo/blason.webp', galop: 'faire-part-polo/galop.webp' },
+    colors: { paper: '#F3ECDF', ink: '#512C1B', foil: '#512C1B', soft: '#9A6D3A', muted: '#7A4E2A' },
+    fonts: { title: "'Bodoni 72', 'Bodoni Moda', Baskerville, Georgia, serif", script: "'Snell Roundhand', 'Oheve Anglaise', 'Pinyon Script', cursive" },
+    inset: [44, 84, 158, 84], heroBase: 96, rule: 'star', crest: 'emblem',
+    css: (img) => {
+      // Le tartan se répète tous les quarts de largeur : 6 motifs entiers dans la hauteur, les bords tombent juste
+      const tile = H / 6;
+      const end = f(tile * 1.01852);
+      return `.sd-page .sd-card{top:0;height:${H}px;background:${img('haut')} 0 0/${W}px ${end}px no-repeat,${img('bas')} 0 ${f(H - end)}px/${W}px ${end}px no-repeat,${img('milieu')} 0 ${f(tile)}px/${W}px ${f(tile * 3)}px repeat-y;}
+        .sd-page .sd-horse{left:${(W - 150) / 2}px;top:auto;bottom:26px;width:150px;height:150px;${bg(img('galop'))}}
+        .sd-emblem{width:132px;height:132px;${bg(img('blason'))}}`;
+    },
+    layer: () => '<div class="sd-abs sd-card"></div><div class="sd-abs sd-horse"></div>',
+  },
 };
 
 export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
@@ -295,4 +311,5 @@ export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
   'faire-part-basket': 'basket',
   'faire-part-cirque': 'cirque',
   'faire-part-matelot': 'matelot',
+  'faire-part-polo': 'polo',
 };

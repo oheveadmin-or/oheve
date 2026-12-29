@@ -26,6 +26,7 @@ import { HarpeTemplate } from '@guest/wedding-sites/templates/fairePart/HarpeTem
 import { SeptCentSoixanteDixTemplate } from '@guest/wedding-sites/templates/fairePart/SeptCentSoixanteDixTemplate';
 import { SoleilTemplate } from '@guest/wedding-sites/templates/fairePart/SoleilTemplate';
 import { BasketTemplate } from '@guest/wedding-sites/templates/fairePart/BasketTemplate';
+import { PoloTemplate } from '@guest/wedding-sites/templates/fairePart/PoloTemplate';
 import { CirqueTemplate } from '@guest/wedding-sites/templates/fairePart/CirqueTemplate';
 import { SavaneTemplate } from '@guest/wedding-sites/templates/fairePart/SavaneTemplate';
 import { DolceVitaTemplate } from '@guest/wedding-sites/templates/fairePart/DolceVitaTemplate';
@@ -85,6 +86,8 @@ export function getTemplateByTheme(
   if (theme?.style === 'faire-part-basket') return BasketTemplate;
   // Le Taxi Jaune (Coupe de cheveux) : gère lui-même l'hébreu et le départ du taxi
   if (theme?.style === 'faire-part-taxi') return TaxiTemplate;
+  // Le Polo (Coupe de cheveux) : gère lui-même l'hébreu et son enveloppe au médaillon
+  if (theme?.style === 'faire-part-polo') return PoloTemplate;
   // Petit roi de la savane (Brit Mila) : gère lui-même l'hébreu et sa couverture au lionceau
   if (theme?.style === 'faire-part-savane') return SavaneTemplate;
   // Le petit cirque (Brit Mila) : gère lui-même l'hébreu et son chapiteau

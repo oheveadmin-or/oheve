@@ -27,6 +27,8 @@ export function SaveTheDatePage() {
   if (k) setSiteAccessKey(k);
 
   const [site, setSite] = useState<WeddingSite | null>(null);
+  // Sans prénom, l'en-tête est « Halaké », pas « La Halaké de Famille X » : lu avant withPrettyNames
+  const [hasChildName, setHasChildName] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [premiumRequired, setPremiumRequired] = useState(false);
   const [vw, setVw] = useState(() => window.innerWidth);
@@ -46,7 +48,10 @@ export function SaveTheDatePage() {
         // refuse un compte non Premium (le jeton du propriétaire le laisserait passer).
         const r = await getGuestViewOfSite(slug);
         if (!alive) return;
-        if (r.ok) setSite(withPrettyNames(r.site));
+        if (r.ok) {
+          setHasChildName(!!saveTheDateInfoOf(r.site as unknown as SiteLike, r.site.eventType).hasChildName);
+          setSite(withPrettyNames(r.site));
+        }
         else if (r.premiumRequired) setPremiumRequired(true);
         else setErr(r.message);
       } catch (e) {
@@ -66,10 +71,10 @@ export function SaveTheDatePage() {
     const css = saveTheDateCss(style);
     return {
       css,
-      html: renderSaveTheDatePage(style, saveTheDateInfoOf(site as unknown as SiteLike, site.eventType)),
+      html: renderSaveTheDatePage(style, { ...saveTheDateInfoOf(site as unknown as SiteLike, site.eventType), hasChildName }),
       title: `Save the Date — ${style.coupleName}`,
     };
-  }, [site]);
+  }, [site, hasChildName]);
 
   useEffect(() => {
     if (doc) document.title = doc.title;

@@ -1,0 +1,164 @@
+/* « Le Polo » — Coupe de cheveux. Valeurs reprises de la maquette (planche de 432 × 864,
+   soit 100cqw × 200cqw). S'ajoute à harpe.css et savane.css (cartes communes). */
+.sv-root.pl-root {
+  --ink: #512c1b;
+  --dark: #512c1b;
+  --paper: #f3ecdf;
+  --cream: #fff8ee;
+  --tint: #e6cfa880;
+  --copper: #875b2c;
+  --gold: #f6dc9c;
+  --script: 'Snell Roundhand', 'Oheve Anglaise', 'Pinyon Script', cursive;
+  --title: var(--script);
+  /* Le prénom et les chiffres de l'enveloppe */
+  --text: 'Bodoni 72', 'Bodoni Moda', Baskerville, Georgia, serif;
+  --display: var(--text);
+  --focus: var(--gold);
+}
+.sv-root.pl-root[dir='rtl'] { --text: var(--plain); --script: 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.pl-root .sv-card {
+  padding-inline: 11cqw;
+  background: url('/faire-part-polo/carte-haut.webp') top / 100cqw 25.463cqw no-repeat, url('/faire-part-polo/carte-bas.webp') bottom / 100cqw 25.463cqw no-repeat, url('/faire-part-polo/carte-milieu.webp') 0 25cqw / 100cqw 75cqw repeat-y, var(--paper);
+}
+
+/* ── L'enveloppe ────────────────────────────────────────────────────────── */
+.pl-pocket, .pl-flap { position: absolute; inset: 0; display: block; pointer-events: none; }
+.pl-flap { transform-origin: 50% 0; }
+.pl-pocket > :not(img), .pl-flap > :not(img) { position: absolute; left: 12%; width: 76%; translate: 0 -50%; color: var(--gold); }
+/* Jamais sous 12 px : petits téléphones et téléphone à l'horizontale */
+.pl-flap > .pl-pre { top: 19.9cqw; font-size: max(3cqw, 12px); }
+.pl-shoes { left: 50%; top: 39.12cqw; width: 33.1cqw; --a: 1.03deg; animation: pl-settle 4.9s ease-in-out both; }
+/* L'enveloppe n'a pas de bouton pause : ses mouvements s'arrêtent seuls avant 5 secondes */
+@keyframes pl-settle { 0%, 100% { rotate: 0deg; } 17%, 67% { rotate: calc(var(--a) * -1); } 42% { rotate: var(--a); } 88% { rotate: calc(var(--a) * .4); } }
+.pl-flap > .pl-age { top: 62.6cqw; font-family: var(--script); }
+.pl-age > .hp-ink { font-size: 15.6cqw; line-height: 1.25; }
+.pl-flap > .pl-digits { top: 76.2cqw; display: flex; justify-content: center; font: 3.8cqw/1.3 var(--text); letter-spacing: .1em; }
+.pl-digits > span + span::before { content: '·'; padding: 0 3.9cqw 0 4.1cqw; }
+.pl-pocket > .pl-name { top: 154.9cqw; height: 18cqw; font-family: var(--text); text-transform: uppercase; }
+.pl-name > .hp-ink { font-size: 9.3cqw; line-height: 1.2; letter-spacing: .1em; margin-inline-end: -.1em; }
+.pl-pocket > .pl-guest { top: 167cqw; height: 8cqw; font-family: var(--slant); font-style: italic; }
+.pl-guest > .hp-ink { font-size: 5.4cqw; line-height: 1.25; }
+[dir='rtl'] .pl-guest { font-style: normal; }
+.pl-pocket > .pl-lure { top: 179.2cqw; font-size: max(3cqw, 12px); color: var(--cream); }
+
+.pl-seal { position: absolute; left: 50%; top: 102.08cqw; width: 30.1cqw; aspect-ratio: 1; margin: -15.05cqw 0 0 -15.05cqw; display: grid; place-items: center; pointer-events: none; filter: drop-shadow(0 1.6cqw 1.8cqw #220e03a0); }
+.pl-seal > * { grid-area: 1 / 1; }
+.pl-wax { display: block; width: 100%; height: auto; }
+.pl-letter { width: 17cqw; color: var(--gold); font-family: var(--script); }
+.pl-letter > .hp-ink { font-size: 16.6cqw; line-height: 1; }
+.pl-seal-logo { width: 12.5cqw; aspect-ratio: 1; }
+/* Un reflet passe deux fois sur le médaillon */
+.pl-shine { width: 72%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.pl-shine::before { content: ''; display: block; height: 100%; background: linear-gradient(108deg, #ffecb800 14%, #ffecb84f 50%, #ffecb800 86%); transform: translateX(-101%); animation: pl-shine 2.4s linear 2; }
+@keyframes pl-shine { to { transform: translateX(101%); } }
+/* Réseau lent : le médaillon bat doucement pendant que l'invitation arrive */
+.pl-root .sv-open.is-waiting { cursor: progress; }
+.is-waiting .pl-seal { animation: pl-wait .8s .25s ease-in-out infinite alternate; }
+@keyframes pl-wait { to { transform: scale(.94); opacity: .82; } }
+
+/* Le médaillon s'envole, le rabat se lève, la poche descend : mêmes temps que la maquette */
+.is-opening .pl-seal { animation: pl-seal 1.46s .12s cubic-bezier(.467, 0, .533, 1) both; }
+.is-opening .pl-flap { animation: pl-flap 1.98s .54s cubic-bezier(.467, 0, .533, 1) both; }
+.is-opening .pl-pocket { animation: pl-pocket 3.05s 1.09s cubic-bezier(.467, 0, .533, 1) both; }
+@keyframes pl-seal { to { transform: translateY(-24.3cqw) rotate(-19.5deg) scale(1.277); opacity: 0; } }
+@keyframes pl-flap { to { transform: scaleY(0); } }
+@keyframes pl-pocket { to { transform: translateY(100.2%); } }
+
+/* ── L'invitation ───────────────────────────────────────────────────────── */
+.pl-root .sv-letter { padding-top: 58.9cqw; padding-bottom: 44cqw; }
+.pl-root .pl-bsd { position: absolute; right: 12.5cqw; top: 12.3cqw; font: max(12px, 3.1cqw)/1.4 'Arial Hebrew', Arial, sans-serif; }
+.pl-crest { position: absolute; left: 50%; top: 32.2cqw; width: 44.7cqw; aspect-ratio: 1; translate: -50% -50%; }
+.pl-crest-art { display: block; width: 100%; height: auto; }
+.pl-crest > :not(img) { position: absolute; left: 50%; top: 47.8%; translate: -50% -50%; }
+.pl-initial { width: 16cqw; font-family: var(--script); }
+.pl-initial > .hp-ink { font-size: 13.4cqw; line-height: 1; }
+.pl-crest > .pl-year { top: 78.9%; font: max(10px, 2.35cqw)/1 var(--text); letter-spacing: .16em; text-indent: .16em; }
+.pl-root .sv-verse { max-width: 72cqw; margin-bottom: 3cqw; }
+/* Petits textes : jamais sous 12 px */
+.pl-root .sv-kicker { font-size: max(12px, 2.95cqw); letter-spacing: .1em; }
+.pl-root:not([dir='rtl']) .sv-before { font-size: max(12px, 3.1cqw); }
+.pl-root .sv-clock small { font-size: max(12px, 3cqw); }
+.pl-root .sv-oheve { font-size: max(12px, 2.65cqw); }
+.pl-hero { width: 74cqw; margin-top: 3.4cqw; font-family: var(--text); text-transform: uppercase; }
+.pl-hero > .hp-ink { font-size: calc(15.3cqw * var(--name-k)); line-height: 1.2; letter-spacing: .02em; margin-inline-end: -.02em; }
+.pl-root .sv-heading { width: 76cqw; }
+.pl-root .sv-heading > .hp-ink { font-size: calc(12.6cqw * var(--title-k)); line-height: 1.25; }
+.pl-root .pl-title { margin-top: 1cqw; }
+.pl-root .pl-title > .hp-ink { font-size: calc(11.7cqw * var(--title-k)); }
+.pl-root .sv-letter > .sv-star { margin-top: 5.6cqw; }
+.pl-root .sv-star::before, .pl-root .sv-star::after { width: 10.7cqw; }
+.pl-root .sv-letter > .sv-star + * { margin-top: 5.6cqw; }
+.pl-root .sv-hosts { font-size: 5.4cqw; }
+.pl-root :is(.sv-invite, .sv-note) { font-size: 4.84cqw; line-height: 1.55; margin-block: 2.2cqw 0; }
+.pl-root .pl-date { margin-top: 10.3cqw; line-height: 1.4; white-space: nowrap; }
+.pl-when { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2.6cqw; margin-top: 3.2cqw; font: italic 4.84cqw/1.4 var(--slant); }
+.pl-root :is(.pl-when, .sv-address, .sv-invite, .sv-note, .sv-closing, .sv-ask, .sv-love, .sv-time, .pl-digits, .pl-year, .sv-row h3) { font-variant-numeric: lining-nums; }
+.pl-root[dir='rtl'] .pl-when { font-style: normal; }
+/* Le cheval galope sur place, au bas de la carte */
+.sv-root .pl-horse { left: 50%; bottom: 26.4cqw; width: 40.3cqw; translate: -50% 50%; animation: pl-gallop 4.76s ease-in-out infinite alternate, pl-hop 2.38s ease-in-out infinite alternate; animation-composition: add; }
+@keyframes pl-gallop { from { transform: translateX(-2.3cqw); } to { transform: translateX(2.3cqw); } }
+@keyframes pl-hop { from { transform: translateY(.46cqw); } to { transform: translateY(-.46cqw); } }
+
+/* ── Le programme ───────────────────────────────────────────────────────── */
+.pl-root .sv-program { padding: 38.4cqw 0 10.6cqw; }
+.pl-boots { left: 50%; top: 25cqw; width: 26.85cqw; --a: .97deg; animation: sv-sway 3.14s ease-in-out infinite alternate; }
+.pl-root .sv-day { margin-top: 2.7cqw; letter-spacing: .13em; color: var(--ink); white-space: nowrap; }
+.pl-root .sv-rows { margin-top: 5cqw; }
+.pl-root .sv-row { min-height: 28.9cqw; padding: 0 10cqw 0 12cqw; }
+.pl-root .sv-row.is-odd { padding: 0 13cqw 0 10cqw; }
+.pl-root .sv-row + .sv-row { margin-top: 0; }
+.pl-root .sv-row-art { width: 26.85cqw; translate: 0 -1.9cqw; }
+/* Le dernier dessin descend jusqu'à l'étoile, comme sur la maquette */
+.pl-root .sv-row:last-child { min-height: 22.6cqw; padding-top: 6.3cqw; }
+.pl-root .sv-row:last-child > .sv-row-art { margin-block: -6.3cqw; }
+.pl-root .sv-row-art.is-gateau { width: 24.8cqw; margin-inline: 1cqw; }
+.pl-root .sv-row.is-odd > .sv-row-art { width: 27.8cqw; }
+.pl-root .sv-row .sv-copper { font: 3.75cqw/1.3 var(--text); letter-spacing: .13em; }
+.pl-root .sv-row h3 { hyphens: auto; margin: 2cqw 0 1cqw; font-size: 5.4cqw; }
+.pl-root .sv-program > .sv-star { margin-top: 2.6cqw; }
+.pl-root .sv-venue { margin-top: 4.2cqw; font-size: 6.95cqw; }
+.pl-root .sv-address { margin-top: 1.8cqw; font-size: 3.95cqw; }
+.pl-root .sv-program > :nth-last-child(2) { margin-bottom: 4cqw; }
+
+/* Boutons : cuir et filet doré */
+.hp-root.pl-root .sv-cta { border-radius: 2px; outline: 1px solid #efcf97; outline-offset: -5px; }
+.hp-root.pl-root .sv-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* ── La réponse et la suite ─────────────────────────────────────────────── */
+.pl-root .sv-reply { padding-top: 63.6cqw; padding-bottom: 12.8cqw; }
+.pl-head { left: 50%; top: 37.5cqw; width: 48.6cqw; --a: .8deg; animation: sv-sway 3.6s ease-in-out infinite alternate; }
+.pl-root .sv-reply .sv-heading > .hp-ink { font-size: calc(13.7cqw * var(--title-k)); line-height: 1.31; }
+.pl-root .sv-ask { margin-top: 4.7cqw; font-size: 5.3cqw; }
+.pl-root .sv-by { margin-top: 5.3cqw; font-size: 4.75cqw; line-height: 1.47; }
+.pl-root .sv-reply > .sv-cta { margin-top: 9.2cqw; }
+.pl-root .sv-reply > .sv-star { margin-top: 9cqw; }
+.pl-root .sv-love { margin-top: 6.6cqw; font-size: 4.84cqw; white-space: pre-line; }
+.pl-root .sv-sign { margin-top: 1.2cqw; }
+.pl-root .sv-sign > .hp-ink { font-size: 11.4cqw; line-height: 1.42; }
+.pl-root .sv-sign.is-next > .hp-ink { font-size: 8cqw; line-height: 1.35; }
+.pl-root .sv-more { padding: 48cqw 13cqw 20cqw; }
+.pl-m-shoes { left: 50%; top: 28cqw; width: 33cqw; }
+.pl-root .sv-photo { border-radius: 2px; }
+
+/* L'hébreu n'a pas d'écriture anglaise : titres plus larges */
+.pl-root[dir='rtl'] .sv-card .sv-heading > .hp-ink { font-size: calc(10.4cqw * var(--title-k)); }
+.pl-root[dir='rtl'] :is(.pl-hero, .pl-name) > .hp-ink { letter-spacing: 0; margin: 0; }
+.pl-root[dir='rtl'] :is(.pl-letter, .pl-initial) > .hp-ink { font-size: 12cqw; padding-top: .16em; }
+.pl-root[dir='rtl'] :is(.pl-pre, .pl-lure) { font-size: max(4cqw, 13px); }
+.pl-root[dir='rtl'] .sv-kicker { font-size: 3.8cqw; }
+.pl-root[dir='rtl'] .sv-foot button { font-style: normal; }
+
+/* Couleurs du formulaire, des boutons et du pied de page */
+.pl-root .sv-sheet .hp-form :is(input:not([type='radio'], [type='checkbox']), textarea, select),
+.pl-root .sv-sheet .hp-form :is(.hp-radios, .hp-checks) span { border-color: #512c1b70; }
+.pl-root .sv-sheet .hp-form [aria-invalid='true'] { border-color: #b00020; }
+.pl-root .hp-submit { border-radius: 2px; }
+.pl-root .hp-sound button { border-color: #fff8ee88 !important; font-size: 17px; }
+div:has(> .pl-root.is-open) + footer { color: #fff8ee !important; }
+@media (hover: hover) {
+  .pl-root .hp-submit:not(:disabled):hover, .pl-root .sv-cta:hover { background: #6a3b26; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-root .sv-open *, .pl-shine::before, .pl-root.is-opening :is(.pl-seal, .pl-flap, .pl-pocket) { animation: none !important; }
+  .is-waiting .pl-seal { opacity: .8; }
+}

@@ -16,6 +16,7 @@ export const STYLE_SOLEIL = 'faire-part-soleil';
 export const STYLE_PAPILLON = 'faire-part-papillon';
 export const STYLE_BASKET = 'faire-part-basket';
 export const STYLE_TAXI = 'faire-part-taxi';
+export const STYLE_POLO = 'faire-part-polo';
 /** Brit Mila : ici ce sont les parents qui parlent */
 export const STYLE_SAVANE = 'faire-part-savane';
 export const STYLE_CIRQUE = 'faire-part-cirque';
@@ -130,6 +131,18 @@ const MODELS: Record<string, BarMitsvaModel> = {
     logoHelp: 'Facultatif. Le logo choisi (ou importé) s’affiche en haut de la carte, au-dessus du prénom.',
     openingHelp: "L'invité arrive devant le 770 de Brooklyn, au prénom de votre fils et à la date. Il touche le taxi jaune (ou le fait glisser vers la droite) : le taxi démarre, on s'approche de l'immeuble et la carte « par avion » apparaît.",
     guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous « Touchez le taxi jaune ».",
+  },
+  [STYLE_POLO]: {
+    welcome: '',
+    thanks: 'Papa et Maman vous invitent\nà partager ce grand jour avec nous.',
+    thanksHe: 'אבא ואמא מזמינים אתכם\nלחגוג איתנו את היום הגדול.',
+    invitation: '',
+    invitationHe: '',
+    withParents: '',
+    thanksHint: 'Sous « Ma première coupe »',
+    logoHelp: 'Facultatif. Le logo choisi (ou importé) prend la place de l’initiale du prénom, sur le médaillon de l’enveloppe et dans le blason de la carte.',
+    openingHelp: "L'invité reçoit une enveloppe de cuir doublée de tartan, fermée par un médaillon à l'initiale de votre fils. Il touche le médaillon : le rabat se lève et l'enveloppe descend pour découvrir l'invitation. La page défile ensuite toute seule, jusqu'à ce que l'invité touche l'écran.",
+    guestHelp: "Envoyez à chacun son propre lien : en l'ouvrant, il lit « Pour » et son nom sous le prénom de votre fils, sur l'enveloppe.",
   },
   [STYLE_SAVANE]: {
     welcome: '',
