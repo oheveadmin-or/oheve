@@ -3,7 +3,7 @@
 //   Bat Mitsva       La Tulipe, Le Sceau de Cire, L'Orchidée, La Libellule
 //   Bar Mitsva       La Harpe de David, Le 770, La Flamme
 //   Coupe de cheveux Le Soleil, Le Taxi Jaune, Le Billet de Match
-//   Brit Mila        Le petit cirque
+//   Brit Mila        Le petit cirque, Petit matelot
 // Dessins repris de guest-site/…/tulipeArt, sceauArt, orchideeArt et des
 // fichiers public/faire-part-*. Fichier PUR : aucun import React Native.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -11,7 +11,7 @@
 import { PAGE_H as H, PAGE_W as W } from './panel-templates';
 import type { ArtSpec } from './site-decors';
 
-export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil' | 'taxi' | 'basket' | 'cirque';
+export type EventArtSet = 'tulipe' | 'sceau' | 'orchidee' | 'libellule' | 'harpe' | 'septcent' | 'flamme' | 'soleil' | 'taxi' | 'basket' | 'cirque' | 'matelot';
 
 const f = (n: number) => Number(n.toFixed(1));
 const svgPage = (inner: string) =>
@@ -260,6 +260,26 @@ export const EVENT_ART: Record<EventArtSet, ArtSpec> = {
     // Un logo choisi prend la place du tambour, comme sur le site
     layer: (_c, _he, logo) => `<div class="sd-abs sd-card"></div><div class="sd-abs sd-flags"></div><div class="sd-abs sd-eleph"></div>${logo ? `<div class="sd-abs sd-logo">${logo}</div>` : '<div class="sd-abs sd-drum"></div>'}`,
   },
+  // Petit matelot : la carte postale « par avion » du faire-part (matelot.css, 100cqw = 595 px)
+  matelot: {
+    images: { bord: 'faire-part-matelot/bord.svg', cote: 'faire-part-matelot/cote.svg', vague: 'faire-part-matelot/vague.svg', mer: 'faire-part-matelot/mer.svg', papier: 'faire-part-matelot/papier.webp', phare: 'faire-part-matelot/phare.webp', voilier: 'faire-part-matelot/voilier.webp', crabe: 'faire-part-matelot/crabe.webp' },
+    colors: { paper: '#F0E9DA', ink: '#1D4461', foil: '#1D4461', soft: '#7CA8B2', muted: '#99352A' },
+    fonts: { script: "'Snell Roundhand', 'Oheve Anglaise', 'Pinyon Script', cursive" },
+    inset: [204, 72, 140, 72], heroBase: 100, rule: 'star', crest: 'none',
+    css: (img) => {
+      const tile = f(W / 12); // 12 motifs entiers dans la largeur
+      const pic = (cls: string, k: string, x: number, y: number, size: number) =>
+        `.sd-page .${cls}{left:${x}px;top:${y}px;width:${size}px;height:${size}px;${bg(img(k))}}`;
+      return `.sd-page .sd-post{top:0;height:${H}px;background:
+          ${img('vague')} 0 40px/${tile}px 15px repeat-x,
+          ${img('bord')} 0 7px/${tile}px 11px repeat-x,${img('bord')} 0 ${H - 18}px/${tile}px 11px repeat-x,
+          ${img('cote')} 8px 0/11px 50px no-repeat round,${img('cote')} ${W - 19}px 0/11px 50px no-repeat round,
+          ${img('papier')} 0 0/476px auto;}
+        .sd-page .sd-sea{top:${H - 78}px;height:50px;${`background:${img('mer')} 0 0/${tile}px 50px repeat-x;`}}
+        ${pic('sd-tower', 'phare', 152, 36, 172)}${pic('sd-boat', 'voilier', 274, 46, 158)}${pic('sd-crab', 'crabe', (W - 88) / 2, H - 142, 88)}`;
+    },
+    layer: () => ['post', 'sea', 'tower', 'boat', 'crab'].map((k) => `<div class="sd-abs sd-${k}"></div>`).join(''),
+  },
 };
 
 export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
@@ -274,4 +294,5 @@ export const EVENT_STYLE_ART: Record<string, EventArtSet> = {
   'faire-part-taxi': 'taxi',
   'faire-part-basket': 'basket',
   'faire-part-cirque': 'cirque',
+  'faire-part-matelot': 'matelot',
 };

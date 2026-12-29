@@ -34,12 +34,14 @@
 
 /* ── La carte postale ───────────────────────────────────────────────────── */
 .mt-root .sv-half > .sv-cover-pre { top: 11.45%; white-space: nowrap; }
+.mt-root .sv-half > .is-two { left: 9%; width: 82%; white-space: normal; text-wrap: balance; }
+.mt-word { white-space: nowrap; }
 .mt-root .sv-half > .mt-little { top: 25.8%; left: 14%; width: 72%; }
 .mt-little > .hp-ink { font-size: 19.7cqw; line-height: 1.25; }
 .mt-root .sv-half > .mt-sailor { top: 35.1%; font-size: 12.75cqw; line-height: 1.2; letter-spacing: .06em; text-indent: .06em; text-transform: uppercase; }
 .mt-root .sv-half > .mt-sea { top: 71.4%; height: 8.3334cqw; background: url('/faire-part-matelot/mer.svg') 0 0 / 8.3334cqw 100% repeat-x; }
 .mt-c-boat { left: 50%; top: 54.4%; width: 63.2cqw; --a: 3.67deg; --y: 1.16cqw; --x: 2.78cqw; animation: mt-swell 1.9s ease-in-out infinite alternate, mt-drift 6.28s ease-in-out infinite alternate; }
-.mt-root .sv-half > .mt-happy { top: 78.8%; font-size: 2.9cqw; }
+.mt-root .sv-half > .mt-happy { top: 78.8%; font-size: 3.08cqw; }
 
 /* L'hébreu n'a pas de capitales : un peu plus grand (« Carte postale » : cf. le template) */
 .mt-root[dir='rtl'] :is(.sv-half > .mt-happy, .sv-half > .sv-lure, .sv-kicker) { font-size: 4.2cqw; }
@@ -58,7 +60,11 @@
 .mt-m-tower { left: 50%; top: 36cqw; width: 42cqw; }
 .mt-r-crab { left: 50%; top: 40.3cqw; width: 51.85cqw; --a: 3.15deg; --y: 1.16cqw; --x: 1.39cqw; animation: mt-swell 3.14s ease-in-out infinite alternate, mt-drift 4.36s ease-in-out infinite alternate; }
 
-.mt-root .sv-kicker { font-size: 3.1cqw; }
+/* Petits textes : jamais sous 12 px */
+.mt-root .sv-kicker { font-size: max(12px, 3.1cqw); }
+.mt-root:not([dir='rtl']) :is(.sv-day, .sv-before) { font-size: max(12px, 3.1cqw); }
+.mt-root .sv-clock small { font-size: max(12px, 3.1cqw); }
+.mt-root .sv-oheve { font-size: max(12px, 2.65cqw); }
 .mt-root .sv-title + .sv-hosts { margin-top: 2.7cqw; }
 .mt-root .sv-letter > .sv-star { margin-top: 6.8cqw; }
 .mt-root .sv-day { margin-top: 3cqw; }
@@ -75,6 +81,17 @@
 .mt-root .sv-sheet .hp-form :is(input:not([type='radio'], [type='checkbox']), textarea, select),
 .mt-root .sv-sheet .hp-form :is(.hp-radios, .hp-checks) span { border-color: #1d446170; }
 .mt-root .hp-sound button { border-color: #fff8e988 !important; }
+/* Boutons des hôtels, photos, questions : 44 px au moins */
+.mt-root .hp-extras :is(a, button) { min-height: 44px; }
+.mt-root .hp-extras a { display: inline-flex; align-items: center; }
+
+/* Ordinateur, page agrandie (ou fenêtre basse) : la carte grandit avec le zoom au lieu de
+   rester à la hauteur de l'écran */
+@media (orientation: landscape) and (min-height: 500.02px) and (max-height: 620px) {
+  .mt-root:not(.is-preview) .sv-main { width: min(100%, 420px); }
+  .mt-root.is-opening .sv-main { animation: sv-appear 1.4s .5s both; }
+  .mt-root .hp-sound, .mt-root.is-open .hp-sound { right: max(10px, calc(50vw - 206px)); }
+}
 @media (hover: hover) {
   .mt-root .hp-submit:not(:disabled):hover, .mt-root .sv-cta:hover { background: #2b5a7d; }
 }

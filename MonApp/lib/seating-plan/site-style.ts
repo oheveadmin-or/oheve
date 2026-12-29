@@ -203,6 +203,7 @@ const STYLE_LABELS: Record<string, string> = {
   'faire-part-taxi': 'Le Taxi Jaune',
   'faire-part-basket': 'Le Billet de Match',
   'faire-part-cirque': 'Le petit cirque',
+  'faire-part-matelot': 'Petit matelot',
 };
 
 function decorFor(style: string, theme: SiteThemeLike): SiteDecor {

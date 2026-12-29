@@ -9,6 +9,7 @@
  * vagues se répètent : les cartes grandissent avec leur contenu.
  * Styles : harpe.css, savane.css, puis matelot.css.
  */
+import { Fragment } from 'react';
 import type { SiteLanguage, WeddingTemplateProps } from '../../types';
 import { STYLE_MATELOT } from '../../data/barMitsvaTexts';
 import { deFr, Lettering, oneLine } from './barMitsvaParts';
@@ -26,6 +27,10 @@ const POSTCARD: Record<SiteLanguage, (city: string) => string> = {
   he: (city) => (city ? `גלויה מ${city}` : 'גלויה'),
   en: (city) => (city ? `Postcard from ${city}` : 'Postcard'),
 };
+/** Sur deux lignes, « Saint-Germain-en-Laye » ne se coupe pas à ses traits d'union */
+const wholeWords = (text: string) => text.split(' ').map((w, i) => (
+  <Fragment key={i}>{i ? ' ' : ''}{w.length > 26 ? w : <span className="mt-word">{w}</span>}</Fragment>
+));
 const HAPPY: Record<SiteLanguage, string> = { fr: 'Un heureux événement', he: 'אירוע משמח', en: 'A happy event' };
 
 const LOOK: BritMilaLook = {
@@ -46,10 +51,12 @@ const LOOK: BritMilaLook = {
     // « Paris 9e » : la carte postale vient de Paris
     const postcard = (POSTCARD[lang] ?? POSTCARD.fr)(city.replace(/\s+\d+\s*(er|e|è|ème|eme)?$/i, ''));
     // L'hébreu n'a pas de capitales : lettres plus grandes, mais plus étroites
-    const size = lang === 'he' ? oneLine(postcard, 4.2, 80, 0.5) : oneLine(postcard, 2.9, 80, 0.86);
+    // Une ville longue passe sur deux lignes au lieu de devenir minuscule
+    const two = postcard.length > 30;
+    const size = lang === 'he' ? oneLine(postcard, 4.2, two ? 150 : 80, 0.5) : oneLine(postcard, 3.08, two ? 140 : 80, 0.86);
     return (
       <>
-        <span className="sv-caps sv-cover-pre" style={size}>{postcard}</span>
+        <span className={`sv-caps sv-cover-pre${two ? ' is-two' : ''}`} style={size}>{two ? wholeWords(postcard) : postcard}</span>
         <Lettering as="span" className="mt-little">{t.king}</Lettering>
         <span className="mt-sailor">{t.savanna}</span>
         <span className="mt-sea" />
