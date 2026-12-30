@@ -25,6 +25,7 @@ export function WeddingRSVPForm({
   preview = false,
   slugHint,
   embedded = false,
+  extraMessage,
 }: {
   site: WeddingSite;
   form: RSVPForm;
@@ -32,6 +33,8 @@ export function WeddingRSVPForm({
   slugHint?: string;
   /** Intégré dans la page du site (modèle Invitation animée) : ni cadre de page ni lien retour */
   embedded?: boolean;
+  /** Texte joint au message de l'invité à l'envoi (capsule du temps de « La Lettre Grenat ») */
+  extraMessage?: string;
 }) {
   const ui = useWeddingTheme(site, form);
   const lang = site.language;
@@ -116,7 +119,9 @@ export function WeddingRSVPForm({
     setErrors({});
     setSubmitting(true);
     try {
-      await submitRSVPAnswer(slugHint ?? site.slug, form.id, draft);
+      const extra = extraMessage?.trim();
+      const answer = extra ? { ...draft, message: [(draft.message ?? '').trim(), extra].filter(Boolean).join('\n\n') } : draft;
+      await submitRSVPAnswer(slugHint ?? site.slug, form.id, answer);
       setSuccess(true);
     } catch {
       setErrors({ _: S.errorSend });

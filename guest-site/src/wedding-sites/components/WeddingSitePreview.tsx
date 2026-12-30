@@ -102,7 +102,7 @@ export function WeddingSitePreview({ draft, openingReplay = 0, openingGuestName 
     scrollRef.current?.scrollTo({ top: 0 });
     // L'aperçu ne reçoit pas les clics : on « touche » le cachet / le ruban à la place de l'invité
     const timer = window.setTimeout(() => {
-      scrollRef.current?.querySelector<HTMLElement>('.es-open, .cht-open, .lg-open, .ly-open, .hp-open, .sv-open, .jr-knock, .or-scene, .tl-scene, .sc-scene, .nc-gate .nc-wax')?.click();
+      scrollRef.current?.querySelector<HTMLElement>('.es-open, .cht-open, .lg-open, .ly-open, .hp-open, .sv-open, .jr-knock, .or-scene, .tl-scene, .sc-scene, .nc-gate .nc-wax, .gr-scene')?.click();
     }, 1400);
     // Lettre grenat et Brit Mila : l'ouverture dure plus longtemps
     const slow: Record<string, number> = { 'faire-part-lettre': 6400, 'faire-part-savane': 6200, 'faire-part-polo': 6200, 'faire-part-dolce-vita': 6200, 'faire-part-matelot': 6200, 'faire-part-cirque': 6200, 'faire-part-lune': 6200, 'faire-part-noisette': 6200, 'faire-part-sauge': 6200 };
