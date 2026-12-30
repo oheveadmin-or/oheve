@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
+import { AppState, AppStateStatus, Platform } from 'react-native';
 import * as Updates from 'expo-updates';
 
 /**
@@ -48,6 +48,10 @@ export function useOtaUpdates() {
       if (away < MIN_AWAY_MS) return;
 
       if (pendingRef.current) {
+        // iOS : jamais de redémarrage dans une app déjà ouverte (requêtes, vidéos
+        // et sons en cours → crash natif, voir QUIET_BEFORE_RELOAD_MS). La mise à
+        // jour déjà téléchargée s'applique à la prochaine ouverture à froid.
+        if (Platform.OS === 'ios') return;
         // Sans écran de rechargement, Android affichait un écran noir/vide
         // pendant le redémarrage (impression que l'app avait planté).
         Updates.reloadAsync({ reloadScreenOptions: RELOAD_SCREEN }).catch(() => {});
@@ -84,9 +88,20 @@ export function useOtaUpdates() {
  */
 const MAX_BOOT_WAIT_MS = 20 * 1000;
 
+/**
+ * Crash iOS au lancement (rapport du 2026-12-29, build 37) : reloadAsync()
+ * détruit le moteur JS. Si un appel natif Expo est encore en cours à ce moment
+ * (chargement des polices…), sa promesse est libérée sur un moteur qui n'existe
+ * plus → EXC_BAD_ACCESS dans « destroy for JavaScriptPromise ».
+ * Bug d'expo-modules-jsi 56, corrigé seulement en SDK 57 (expo/expo#47521).
+ * Donc : on attend la fin du chargement des polices, puis ce court délai.
+ */
+const QUIET_BEFORE_RELOAD_MS = 600;
+
 export type OtaBootState = { ready: boolean; downloading: boolean; progress?: number };
 
-export function useOtaStartupGate(): OtaBootState {
+/** @param nativeIdle true quand les appels natifs du démarrage (polices) sont terminés. */
+export function useOtaStartupGate(nativeIdle: boolean): OtaBootState {
   const u = Updates.useUpdates();
   const [timedOut, setTimedOut] = useState(false);
   const [reloadFailed, setReloadFailed] = useState(false);
@@ -104,13 +119,17 @@ export function useOtaStartupGate(): OtaBootState {
   }, []);
 
   useEffect(() => {
-    if (opened.current || reloading.current || !canReload || !u.isUpdatePending) return;
-    reloading.current = true;
-    Updates.reloadAsync({ reloadScreenOptions: RELOAD_SCREEN }).catch(() => {
-      reloading.current = false;
-      setReloadFailed(true);
-    });
-  }, [u.isUpdatePending, canReload]);
+    if (opened.current || reloading.current || !canReload || !u.isUpdatePending || !nativeIdle) return;
+    const t = setTimeout(() => {
+      if (opened.current || reloading.current) return; // app ouverte entre-temps (plafond atteint)
+      reloading.current = true;
+      Updates.reloadAsync({ reloadScreenOptions: RELOAD_SCREEN }).catch(() => {
+        reloading.current = false;
+        setReloadFailed(true);
+      });
+    }, QUIET_BEFORE_RELOAD_MS);
+    return () => clearTimeout(t);
+  }, [u.isUpdatePending, canReload, nativeIdle]);
 
   const busy =
     canReload &&

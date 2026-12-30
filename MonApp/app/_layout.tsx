@@ -47,7 +47,7 @@ export default function RootLayout() {
   useOtaUpdates();
   // 1re ouverture / après une MAJ Store : on attend la dernière version au lieu
   // d'afficher l'ancienne (voir lib/ota-updates.ts).
-  const boot = useOtaStartupGate();
+  const boot = useOtaStartupGate(fontsLoaded || !!fontError);
   if (!boot.ready) return <OtaBootScreen downloading={boot.downloading} progress={boot.progress} />;
   if (!fontsLoaded && !fontError) return null;
 
